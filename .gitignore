@@ -1,0 +1,22 @@
+﻿# Python caches
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+
+# Jupyter/IPython generated state
+.ipynb_checkpoints/
+
+# IDE metadata
+.idea/
+
+# Model checkpoints and generated binary arrays
+*.pt
+*.pth
+*.ckpt
+*.npy
+
+# Large downloaded corpora
+wikitext103_full.txt
+wikitext103_subset.txt
