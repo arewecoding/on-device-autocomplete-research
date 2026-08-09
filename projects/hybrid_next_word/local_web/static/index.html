@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Local LSTM Playground</title>
+    <meta
+      name="description"
+      content="A private, local playground for testing next-word suggestions."
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">N</span>
+          <div>
+            <p class="eyebrow">Inference workspace</p>
+            <h1>Local LSTM Playground</h1>
+          </div>
+        </div>
+        <div class="local-status" id="modelStatus" aria-live="polite">
+          <span class="status-dot"></span>
+          Loading model
+        </div>
+      </header>
+
+      <section class="workspace" aria-labelledby="editorHeading">
+        <div class="workspace-head">
+          <div>
+            <p class="section-number">01 / PROMPT</p>
+            <h2 id="editorHeading">Write naturally. Pause for a suggestion.</h2>
+          </div>
+          <div class="controls" aria-label="Prediction controls">
+            <label>
+              <span>Source</span>
+              <select id="modeSelect">
+                <option value="lstm">LSTM only</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
+            </label>
+            <label>
+              <span>Length</span>
+              <select id="lengthSelect">
+                <option value="1">1 word</option>
+                <option value="2">2 words</option>
+                <option value="3">3 words</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="editor-wrap">
+          <textarea
+            id="editor"
+            rows="10"
+            maxlength="20000"
+            spellcheck="true"
+            aria-describedby="editorHelp"
+          >The main problem is</textarea>
+          <div class="editor-footer">
+            <p id="editorHelp"><kbd>Tab</kbd> accepts the first suggestion</p>
+            <button id="suggestButton" type="button">Suggest</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="results" aria-labelledby="suggestionsHeading">
+        <div class="results-head">
+          <div>
+            <p class="section-number">02 / COMPLETIONS</p>
+            <h2 id="suggestionsHeading">Suggestions</h2>
+          </div>
+          <p class="latency" id="latency">Waiting for the model</p>
+        </div>
+        <div id="suggestions" class="suggestions" aria-live="polite">
+          <div class="empty-state">The first local prediction will appear here.</div>
+        </div>
+      </section>
+
+      <footer>
+        <span>Bound to localhost</span>
+        <span aria-hidden="true">•</span>
+        <span>No text leaves this computer</span>
+      </footer>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

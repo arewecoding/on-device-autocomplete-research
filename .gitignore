@@ -20,3 +20,9 @@ __pycache__/
 # Large downloaded corpora
 wikitext103_full.txt
 wikitext103_subset.txt
+
+# Reproducible generated dataset artifacts (keep scripts/docs, rebuild text locally)
+projects/hybrid_next_word/data/next_word_v1/generated/
+
+# Colab/local training artifacts (tokenizers, caches, checkpoints, evaluations)
+projects/hybrid_next_word/artifacts/
