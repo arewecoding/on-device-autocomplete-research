@@ -41,8 +41,8 @@ language profile, retrieval system, and evaluation loop are stable.
 
 - Workspace manifest: [package.json](package.json)
 - Phase plan: [docs/implementation-plan.md](docs/implementation-plan.md)
-- Current phase note: [docs/phases/phase-0-foundation.md](docs/phases/phase-0-foundation.md)
-- ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md)
+- Current phase note: [docs/phases/phase-1-language-profile.md](docs/phases/phase-1-language-profile.md)
+- ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md) and [docs/adr/0002-versioned-katex-profile.md](docs/adr/0002-versioned-katex-profile.md)
 
 ## Research trail
 

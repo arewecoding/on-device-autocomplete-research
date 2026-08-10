@@ -10,10 +10,16 @@ const filesToCheck = [
   "docs/README.md",
   "docs/implementation-plan.md",
   "docs/phases/phase-0-foundation.md",
+  "docs/phases/phase-1-language-profile.md",
   "docs/adr/0001-standalone-engine.md",
+  "docs/adr/0002-versioned-katex-profile.md",
   "packages/katex-language-profile/package.json",
   "packages/katex-language-profile/tsconfig.json",
+  "packages/katex-language-profile/data/profile-source.json",
+  "packages/katex-language-profile/src/generated-profile.ts",
   "packages/katex-language-profile/src/index.ts",
+  "packages/katex-language-profile/src/profile.test.ts",
+  "packages/katex-language-profile/src/types.ts",
   "packages/katex-completion-core/package.json",
   "packages/katex-completion-core/tsconfig.json",
   "packages/katex-completion-core/src/contracts.ts",
@@ -30,7 +36,8 @@ const filesToCheck = [
   "packages/katex-completion-cli/tsconfig.json",
   "packages/katex-completion-cli/src/index.ts",
   "scripts/check-format.mjs",
-  "scripts/check-workspace-lint.mjs"
+  "scripts/check-workspace-lint.mjs",
+  "scripts/generate-katex-profile.mjs"
 ];
 
 const failures = [];

@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "katexVersion": "0.17.0",
+  "provenance": [
+    {
+      "id": "katex-api",
+      "url": "https://katex.org/docs/api",
+      "description": "Public KaTeX rendering API and error handling reference."
+    },
+    {
+      "id": "katex-options",
+      "url": "https://katex.org/docs/options",
+      "description": "Public KaTeX option reference used for validation policy."
+    },
+    {
+      "id": "katex-support-table",
+      "url": "https://katex.org/docs/support_table.html",
+      "description": "Supported functions and environments reference for syntax scope."
+    },
+    {
+      "id": "katex-repository",
+      "url": "https://github.com/KaTeX/KaTeX",
+      "description": "Pinned upstream repository used as the source of public examples and version provenance."
+    }
+  ],
+  "policy": {
+    "throwOnError": true,
+    "trust": false,
+    "strict": "error",
+    "maxExpand": 100,
+    "maxSize": 10,
+    "maxSourceLength": 4096,
+    "singleLineOnly": true
+  },
+  "entries": [
+    {
+      "name": "\\alpha",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\alpha",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\alpha + \\beta"
+        }
+      ]
+    },
+    {
+      "name": "\\frac",
+      "kind": "command",
+      "category": "fractions",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\frac{}{}",
+      "snippetTemplate": "\\frac{${1}}{${2}}",
+      "argumentSlots": [
+        {
+          "name": "numerator",
+          "kind": "required",
+          "placeholder": "num"
+        },
+        {
+          "name": "denominator",
+          "kind": "required",
+          "placeholder": "den"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\frac{x+1}{y}"
+        }
+      ]
+    },
+    {
+      "name": "\\mathcal",
+      "kind": "command",
+      "category": "styling",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\mathcal{}",
+      "snippetTemplate": "\\mathcal{${1}}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "X"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\mathcal{L}"
+        }
+      ]
+    },
+    {
+      "name": "\\sqrt",
+      "kind": "command",
+      "category": "roots",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\sqrt{}",
+      "snippetTemplate": "\\sqrt{${1}}",
+      "argumentSlots": [
+        {
+          "name": "radicand",
+          "kind": "required",
+          "placeholder": "x"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\sqrt{x^2 + y^2}"
+        }
+      ]
+    },
+    {
+      "name": "\\sum",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\sum_{}^{}",
+      "snippetTemplate": "\\sum_{${1}}^{${2}}",
+      "argumentSlots": [
+        {
+          "name": "lowerBound",
+          "kind": "required",
+          "placeholder": "i=1"
+        },
+        {
+          "name": "upperBound",
+          "kind": "required",
+          "placeholder": "n"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\sum_{i=1}^{n} x_i"
+        }
+      ]
+    },
+    {
+      "name": "\\text",
+      "kind": "command",
+      "category": "text",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\text{}",
+      "snippetTemplate": "\\text{${1}}",
+      "argumentSlots": [
+        {
+          "name": "content",
+          "kind": "required",
+          "placeholder": "text"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\text{loss}"
+        }
+      ]
+    },
+    {
+      "name": "aligned",
+      "kind": "environment",
+      "category": "environments",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\begin{aligned}  \\end{aligned}",
+      "snippetTemplate": "\\begin{aligned} ${1} \\end{aligned}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "a &= b"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\begin{aligned} a &= b + c \\\\ d &= e + f \\end{aligned}",
+          "displayMode": true
+        }
+      ]
+    },
+    {
+      "name": "cases",
+      "kind": "environment",
+      "category": "environments",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\begin{cases}  \\end{cases}",
+      "snippetTemplate": "\\begin{cases} ${1} \\end{cases}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "x & x > 0"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\begin{cases} x & x > 0 \\\\ 0 & x = 0 \\end{cases}",
+          "displayMode": true
+        }
+      ]
+    },
+    {
+      "name": "matrix",
+      "kind": "environment",
+      "category": "environments",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\begin{matrix}  \\end{matrix}",
+      "snippetTemplate": "\\begin{matrix} ${1} \\end{matrix}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "a & b"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\begin{matrix} a & b \\\\ c & d \\end{matrix}",
+          "displayMode": true
+        }
+      ]
+    }
+  ],
+  "blockedEntries": [
+    {
+      "name": "\\href",
+      "kind": "command",
+      "category": "html",
+      "blockedReason": "Requires trust-enabled link output, which is disabled in the standalone engine policy.",
+      "examples": [
+        {
+          "input": "\\href{https://example.com}{example}"
+        }
+      ]
+    },
+    {
+      "name": "\\htmlClass",
+      "kind": "command",
+      "category": "html",
+      "blockedReason": "Injects HTML-specific behavior that depends on trust-enabled rendering.",
+      "examples": [
+        {
+          "input": "\\htmlClass{highlight}{x}"
+        }
+      ]
+    },
+    {
+      "name": "\\includegraphics",
+      "kind": "command",
+      "category": "html",
+      "blockedReason": "External resource embedding is outside the standalone engine trust model.",
+      "examples": [
+        {
+          "input": "\\includegraphics{plot.png}"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The phase 1 profile is curated and intentionally small. It defines the supported completion subset before the analyzer and retriever exist.",
+    "Safe one-line matrix, cases, and aligned environments are explicitly allowed in v1.",
+    "Commands requiring trust-enabled HTML behavior are blocked and recorded with reasons."
+  ]
+}

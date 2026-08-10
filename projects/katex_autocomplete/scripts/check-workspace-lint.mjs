@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const rootPackage = JSON.parse(readFileSync("package.json", "utf8"));
@@ -43,8 +44,8 @@ for (const packageFile of packageFiles) {
     failures.push(`${packageFile}: packages must use ESM`);
   }
 
-  if (packageJson.version !== "0.0.0-phase-0") {
-    failures.push(`${packageFile}: version must stay pinned to 0.0.0-phase-0 during the contract phase`);
+  if (packageJson.version !== "0.0.0-phase-1") {
+    failures.push(`${packageFile}: version must stay pinned to 0.0.0-phase-1 during the language-profile phase`);
   }
 }
 
@@ -53,5 +54,20 @@ if (failures.length > 0) {
   for (const failure of failures) {
     console.error(`- ${failure}`);
   }
+  process.exitCode = 1;
+}
+
+try {
+  execFileSync("node", ["./scripts/generate-katex-profile.mjs", "--check"], {
+    cwd: process.cwd(),
+    stdio: "pipe"
+  });
+} catch (error) {
+  const output = error instanceof Error && "stdout" in error
+    ? String(error.stdout) + String(error.stderr)
+    : String(error);
+
+  console.error("workspace lint failed");
+  console.error(output.trim());
   process.exitCode = 1;
 }

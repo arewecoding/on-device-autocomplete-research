@@ -1,13 +1,22 @@
-export type ProfileManifest = {
-  readonly katexVersion: string;
-  readonly generatedFrom: readonly string[];
-  readonly notes: readonly string[];
-};
+import { GENERATED_LANGUAGE_PROFILE } from "./generated-profile.js";
 
-export const EMPTY_PROFILE_MANIFEST: ProfileManifest = {
-  katexVersion: "0.17.0",
-  generatedFrom: [],
-  notes: [
-    "Phase 0 placeholder. The versioned language profile is introduced in Phase 1."
-  ]
-};
+export const KATEX_LANGUAGE_PROFILE = GENERATED_LANGUAGE_PROFILE;
+export const KATEX_VALIDATION_POLICY =
+  KATEX_LANGUAGE_PROFILE.validationPolicy;
+export const KATEX_PROFILE_MANIFEST = KATEX_LANGUAGE_PROFILE.manifest;
+export const KATEX_PROFILE_ENTRIES = KATEX_LANGUAGE_PROFILE.entries;
+export const KATEX_BLOCKED_PROFILE_ENTRIES =
+  KATEX_LANGUAGE_PROFILE.blockedEntries;
+export type {
+  BlockedProfileEntry,
+  LanguageProfile,
+  ProfileArgumentSlot,
+  ProfileEntry,
+  ProfileEntryKind,
+  ProfileExample,
+  ProfileManifest,
+  ProfileProvenanceSource,
+  ProfileSafety,
+  ProfileSchemaVersion,
+  ValidationPolicy
+} from "./types.js";

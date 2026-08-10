@@ -10,6 +10,8 @@
     "packages/*"
   ],
   "scripts": {
+    "profile:generate": "node ./scripts/generate-katex-profile.mjs",
+    "profile:check": "node ./scripts/generate-katex-profile.mjs --check",
     "build": "tsc -b tsconfig.json",
     "typecheck": "tsc -b tsconfig.json --pretty false",
     "test": "vitest run --passWithNoTests false",

@@ -1,6 +1,6 @@
 {
   "name": "@arewecoding/katex-language-profile",
-  "version": "0.0.0-phase-0",
+  "version": "0.0.0-phase-1",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -10,5 +10,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "dependencies": {
+    "katex": "0.17.0"
   }
 }
