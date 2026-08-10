@@ -1,0 +1,62 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const filesToCheck = [
+  "README.md",
+  "package.json",
+  "tsconfig.base.json",
+  "tsconfig.json",
+  "vitest.config.ts",
+  "docs/README.md",
+  "docs/implementation-plan.md",
+  "docs/phases/phase-0-foundation.md",
+  "docs/adr/0001-standalone-engine.md",
+  "packages/katex-language-profile/package.json",
+  "packages/katex-language-profile/tsconfig.json",
+  "packages/katex-language-profile/src/index.ts",
+  "packages/katex-completion-core/package.json",
+  "packages/katex-completion-core/tsconfig.json",
+  "packages/katex-completion-core/src/contracts.ts",
+  "packages/katex-completion-core/src/fixtures.ts",
+  "packages/katex-completion-core/src/index.ts",
+  "packages/katex-completion-core/src/contracts.test.ts",
+  "packages/katex-memory-sqlite/package.json",
+  "packages/katex-memory-sqlite/tsconfig.json",
+  "packages/katex-memory-sqlite/src/index.ts",
+  "packages/katex-lsp/package.json",
+  "packages/katex-lsp/tsconfig.json",
+  "packages/katex-lsp/src/index.ts",
+  "packages/katex-completion-cli/package.json",
+  "packages/katex-completion-cli/tsconfig.json",
+  "packages/katex-completion-cli/src/index.ts",
+  "scripts/check-format.mjs",
+  "scripts/check-workspace-lint.mjs"
+];
+
+const failures = [];
+
+for (const relativePath of filesToCheck) {
+  const absolutePath = join(process.cwd(), relativePath);
+  const content = readFileSync(absolutePath, "utf8");
+
+  if (!content.endsWith("\n")) {
+    failures.push(`${relativePath}: expected a trailing newline`);
+  }
+
+  const lines = content.split("\n");
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? "";
+
+    if (line.endsWith(" ") || line.endsWith("\t")) {
+      failures.push(`${relativePath}:${index + 1}: trailing whitespace`);
+    }
+  }
+}
+
+if (failures.length > 0) {
+  console.error("format check failed");
+  for (const failure of failures) {
+    console.error(`- ${failure}`);
+  }
+  process.exitCode = 1;
+}

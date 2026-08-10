@@ -5,6 +5,11 @@ __pycache__/
 # Virtual environments
 .venv/
 
+# Node workspace artifacts
+node_modules/
+dist/
+*.tsbuildinfo
+
 # Jupyter/IPython generated state
 .ipynb_checkpoints/
 

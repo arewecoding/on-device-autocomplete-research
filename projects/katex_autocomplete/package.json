@@ -1,0 +1,23 @@
+{
+  "name": "@arewecoding/katex-autocomplete-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.6.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b tsconfig.json",
+    "typecheck": "tsc -b tsconfig.json --pretty false",
+    "test": "vitest run --passWithNoTests false",
+    "lint": "node ./scripts/check-workspace-lint.mjs",
+    "format:check": "node ./scripts/check-format.mjs"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "vitest": "4.1.7"
+  }
+}
