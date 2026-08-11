@@ -1,0 +1,17 @@
+{
+  "name": "@arewecoding/katex-playground",
+  "version": "0.0.0-playground-phase-0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@arewecoding/katex-completion-core": "0.0.0-phase-7",
+    "@arewecoding/katex-lsp": "0.0.0-phase-7",
+    "katex": "0.17.0"
+  }
+}
