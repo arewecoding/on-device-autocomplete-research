@@ -1,6 +1,6 @@
 {
   "name": "@arewecoding/katex-language-profile",
-  "version": "0.0.0-phase-6",
+  "version": "0.0.0-phase-7",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",

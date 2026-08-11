@@ -41,8 +41,8 @@ language profile, retrieval system, and evaluation loop are stable.
 
 - Workspace manifest: [package.json](package.json)
 - Phase plan: [docs/implementation-plan.md](docs/implementation-plan.md)
-- Current phase note: [docs/phases/phase-6-cli-lsp.md](docs/phases/phase-6-cli-lsp.md)
-- ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md), [docs/adr/0002-versioned-katex-profile.md](docs/adr/0002-versioned-katex-profile.md), [docs/adr/0003-bounded-structural-analyzer.md](docs/adr/0003-bounded-structural-analyzer.md), [docs/adr/0004-strict-hypothetical-validation.md](docs/adr/0004-strict-hypothetical-validation.md), [docs/adr/0005-authoritative-records-derived-indexes.md](docs/adr/0005-authoritative-records-derived-indexes.md), [docs/adr/0006-frozen-evaluation-fixtures.md](docs/adr/0006-frozen-evaluation-fixtures.md), and [docs/adr/0007-thin-adapter-boundaries.md](docs/adr/0007-thin-adapter-boundaries.md)
+- Current phase note: [docs/phases/phase-7-hardening-v1.md](docs/phases/phase-7-hardening-v1.md)
+- ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md), [docs/adr/0002-versioned-katex-profile.md](docs/adr/0002-versioned-katex-profile.md), [docs/adr/0003-bounded-structural-analyzer.md](docs/adr/0003-bounded-structural-analyzer.md), [docs/adr/0004-strict-hypothetical-validation.md](docs/adr/0004-strict-hypothetical-validation.md), [docs/adr/0005-authoritative-records-derived-indexes.md](docs/adr/0005-authoritative-records-derived-indexes.md), [docs/adr/0006-frozen-evaluation-fixtures.md](docs/adr/0006-frozen-evaluation-fixtures.md), [docs/adr/0007-thin-adapter-boundaries.md](docs/adr/0007-thin-adapter-boundaries.md), and [docs/adr/0008-non-neural-v1.md](docs/adr/0008-non-neural-v1.md)
 
 ## Current adapter surfaces
 
@@ -52,6 +52,13 @@ language profile, retrieval system, and evaluation loop are stable.
 The CLI is meant for inspection and debugging. The LSP package currently offers
 session/document management plus LSP-shaped completion and diagnostic surfaces,
 without binding us to one transport runtime yet.
+
+## V1 decision
+
+The current project decision is to carry the standalone engine forward as a
+non-neural v1. That means deterministic completion, validation, retrieval, and
+thin adapters are considered sufficient to integrate into a host before we add a
+learned reranker or small model layer.
 
 ## Research trail
 

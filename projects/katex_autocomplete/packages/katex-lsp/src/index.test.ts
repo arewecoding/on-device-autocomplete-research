@@ -85,6 +85,52 @@ describe("standalone LSP session", () => {
     ).toBe(true);
   });
 
+  it("forwards document macros into validation and completion flows", async () => {
+    const session = createLspSession();
+    session.openDocument({
+      uri: "file:///macro.katex",
+      version: 1,
+      text: "\\RR + \\sq",
+      scope: {
+        kind: "document",
+        scopeId: "note-5"
+      },
+      macros: [
+        {
+          name: "\\RR",
+          expansion: "\\mathbb{R}"
+        }
+      ]
+    });
+
+    const diagnostics = session.getDiagnostics("file:///macro.katex");
+    const result = await session.getCompletion("file:///macro.katex", {
+      line: 0,
+      character: 9
+    });
+
+    expect(diagnostics.every((diagnostic) => diagnostic.code !== "unknown-command")).toBe(true);
+    expect(result.items[0]?.textEdit.newText).toBe("\\sqrt{}");
+  });
+
+  it("removes document state after close", () => {
+    const session = createLspSession();
+    session.openDocument({
+      uri: "file:///close-me.katex",
+      version: 1,
+      text: "\\sq",
+      scope: {
+        kind: "document",
+        scopeId: "note-6"
+      }
+    });
+
+    session.closeDocument("file:///close-me.katex");
+
+    expect(session.getDocument("file:///close-me.katex")).toBeNull();
+    expect(() => session.getDiagnostics("file:///close-me.katex")).toThrow(/not open/i);
+  });
+
   it("exposes stable standalone capabilities", () => {
     const session = createLspSession();
 

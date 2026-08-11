@@ -44,8 +44,8 @@ for (const packageFile of packageFiles) {
     failures.push(`${packageFile}: packages must use ESM`);
   }
 
-  if (packageJson.version !== "0.0.0-phase-6") {
-    failures.push(`${packageFile}: version must stay pinned to 0.0.0-phase-6 during the adapter phase`);
+  if (packageJson.version !== "0.0.0-phase-7") {
+    failures.push(`${packageFile}: version must stay pinned to 0.0.0-phase-7 during the hardening phase`);
   }
 }
 
@@ -74,6 +74,21 @@ try {
 
 try {
   execFileSync("node", ["./scripts/generate-phase5-report.mjs", "--check"], {
+    cwd: process.cwd(),
+    stdio: "pipe"
+  });
+} catch (error) {
+  const output = error instanceof Error && "stdout" in error
+    ? String(error.stdout) + String(error.stderr)
+    : String(error);
+
+  console.error("workspace lint failed");
+  console.error(output.trim());
+  process.exitCode = 1;
+}
+
+try {
+  execFileSync("node", ["./scripts/smoke-adapters.mjs"], {
     cwd: process.cwd(),
     stdio: "pipe"
   });

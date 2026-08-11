@@ -17,6 +17,16 @@ const makeEnvironment = () => {
 };
 
 describe("standalone CLI", () => {
+  it("prints help output successfully", async () => {
+    const { stdout, stderr, env } = makeEnvironment();
+
+    const exitCode = await runCli(["help"], env);
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toEqual([]);
+    expect(stdout[0]).toContain("Commands:");
+  });
+
   it("parses analyze args with a cursor into a zero-width selection", () => {
     const invocation = parseCliArgs([
       "analyze",
@@ -65,5 +75,25 @@ describe("standalone CLI", () => {
     expect(exitCode).toBe(1);
     expect(stderr[0]).toContain("require --cursor or --selection");
     expect(stderr.at(-1)).toContain("Commands:");
+  });
+
+  it("rejects invalid scope kinds", async () => {
+    const { stderr, env } = makeEnvironment();
+
+    const exitCode = await runCli(
+      [
+        "complete",
+        "--source",
+        "\\sq",
+        "--cursor",
+        "3",
+        "--scope-kind",
+        "note"
+      ],
+      env
+    );
+
+    expect(exitCode).toBe(1);
+    expect(stderr[0]).toContain("--scope-kind must be");
   });
 });

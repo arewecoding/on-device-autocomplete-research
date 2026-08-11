@@ -14,6 +14,7 @@
     "profile:check": "node ./scripts/generate-katex-profile.mjs --check",
     "eval:report": "node ./scripts/generate-phase5-report.mjs",
     "eval:check": "node ./scripts/generate-phase5-report.mjs --check",
+    "smoke:adapters": "node ./scripts/smoke-adapters.mjs",
     "build": "tsc -b tsconfig.json",
     "typecheck": "tsc -b tsconfig.json --pretty false",
     "test": "vitest run --passWithNoTests false",

@@ -1,6 +1,6 @@
 {
   "name": "@arewecoding/katex-lsp",
-  "version": "0.0.0-phase-6",
+  "version": "0.0.0-phase-7",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -12,6 +12,6 @@
     }
   },
   "dependencies": {
-    "@arewecoding/katex-completion-core": "0.0.0-phase-6"
+    "@arewecoding/katex-completion-core": "0.0.0-phase-7"
   }
 }

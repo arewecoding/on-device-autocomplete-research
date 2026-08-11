@@ -16,6 +16,7 @@ const filesToCheck = [
   "docs/phases/phase-4-memory-retrieval.md",
   "docs/phases/phase-5-evaluation.md",
   "docs/phases/phase-6-cli-lsp.md",
+  "docs/phases/phase-7-hardening-v1.md",
   "docs/adr/0001-standalone-engine.md",
   "docs/adr/0002-versioned-katex-profile.md",
   "docs/adr/0003-bounded-structural-analyzer.md",
@@ -23,6 +24,7 @@ const filesToCheck = [
   "docs/adr/0005-authoritative-records-derived-indexes.md",
   "docs/adr/0006-frozen-evaluation-fixtures.md",
   "docs/adr/0007-thin-adapter-boundaries.md",
+  "docs/adr/0008-non-neural-v1.md",
   "evaluation/completion-fixtures.json",
   "evaluation/retrieval-fixtures.json",
   "evaluation/manual-review-template.csv",
@@ -66,7 +68,8 @@ const filesToCheck = [
   "scripts/check-format.mjs",
   "scripts/check-workspace-lint.mjs",
   "scripts/generate-katex-profile.mjs",
-  "scripts/generate-phase5-report.mjs"
+  "scripts/generate-phase5-report.mjs",
+  "scripts/smoke-adapters.mjs"
 ];
 
 const failures = [];

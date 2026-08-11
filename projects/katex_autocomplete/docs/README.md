@@ -14,13 +14,15 @@ phase notes with the project that they describe.
 6. [Phase 4 memory and retrieval note](phases/phase-4-memory-retrieval.md)
 7. [Phase 5 evaluation note](phases/phase-5-evaluation.md)
 8. [Phase 6 CLI and LSP note](phases/phase-6-cli-lsp.md)
-9. [ADR 0001: Standalone engine](adr/0001-standalone-engine.md)
-10. [ADR 0002: Versioned KaTeX profile](adr/0002-versioned-katex-profile.md)
-11. [ADR 0003: Bounded structural analyzer](adr/0003-bounded-structural-analyzer.md)
-12. [ADR 0004: Strict hypothetical validation](adr/0004-strict-hypothetical-validation.md)
-13. [ADR 0005: Authoritative records, derived indexes](adr/0005-authoritative-records-derived-indexes.md)
-14. [ADR 0006: Frozen evaluation fixtures](adr/0006-frozen-evaluation-fixtures.md)
-15. [ADR 0007: Thin adapter boundaries](adr/0007-thin-adapter-boundaries.md)
+9. [Phase 7 hardening and v1 note](phases/phase-7-hardening-v1.md)
+10. [ADR 0001: Standalone engine](adr/0001-standalone-engine.md)
+11. [ADR 0002: Versioned KaTeX profile](adr/0002-versioned-katex-profile.md)
+12. [ADR 0003: Bounded structural analyzer](adr/0003-bounded-structural-analyzer.md)
+13. [ADR 0004: Strict hypothetical validation](adr/0004-strict-hypothetical-validation.md)
+14. [ADR 0005: Authoritative records, derived indexes](adr/0005-authoritative-records-derived-indexes.md)
+15. [ADR 0006: Frozen evaluation fixtures](adr/0006-frozen-evaluation-fixtures.md)
+16. [ADR 0007: Thin adapter boundaries](adr/0007-thin-adapter-boundaries.md)
+17. [ADR 0008: Non-neural v1](adr/0008-non-neural-v1.md)
 
 ## Documentation rules
 
