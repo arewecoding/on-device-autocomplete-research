@@ -48,6 +48,125 @@
       ]
     },
     {
+      "name": "\\beta",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\beta",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\beta = 1 - \\alpha"
+        }
+      ]
+    },
+    {
+      "name": "\\delta",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\delta",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\delta x"
+        }
+      ]
+    },
+    {
+      "name": "\\emptyset",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\emptyset",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "A = \\emptyset"
+        }
+      ]
+    },
+    {
+      "name": "\\epsilon",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\epsilon",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\epsilon > 0"
+        }
+      ]
+    },
+    {
+      "name": "\\equiv",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\equiv",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "a \\equiv b"
+        }
+      ]
+    },
+    {
+      "name": "\\eta",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\eta",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\eta = \\frac{P_{out}}{P_{in}}"
+        }
+      ]
+    },
+    {
+      "name": "\\exists",
+      "kind": "command",
+      "category": "logic",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\exists",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\exists x \\in A"
+        }
+      ]
+    },
+    {
+      "name": "\\exp",
+      "kind": "command",
+      "category": "functions",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\exp{}",
+      "snippetTemplate": "\\exp(${1})",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "x"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\exp(x)"
+        }
+      ]
+    },
+    {
       "name": "\\frac",
       "kind": "command",
       "category": "fractions",
@@ -74,6 +193,95 @@
       ]
     },
     {
+      "name": "\\gamma",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\gamma",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\gamma = \\frac{1}{\\sqrt{1-v^2}}"
+        }
+      ]
+    },
+    {
+      "name": "\\infty",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\infty",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\lim_{x \\to \\infty} f(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\int",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\int_{}^{}",
+      "snippetTemplate": "\\int_{${1}}^{${2}}",
+      "argumentSlots": [
+        {
+          "name": "lowerBound",
+          "kind": "required",
+          "placeholder": "0"
+        },
+        {
+          "name": "upperBound",
+          "kind": "required",
+          "placeholder": "\\infty"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\int_{0}^{1} x^2 \\, dx"
+        }
+      ]
+    },
+    {
+      "name": "\\lambda",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\lambda",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\lambda x"
+        }
+      ]
+    },
+    {
+      "name": "\\mathbb",
+      "kind": "command",
+      "category": "styling",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\mathbb{}",
+      "snippetTemplate": "\\mathbb{${1}}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "R"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\mathbb{R}"
+        }
+      ]
+    },
+    {
       "name": "\\mathcal",
       "kind": "command",
       "category": "styling",
@@ -95,6 +303,104 @@
       ]
     },
     {
+      "name": "\\mathbf",
+      "kind": "command",
+      "category": "styling",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\mathbf{}",
+      "snippetTemplate": "\\mathbf{${1}}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "x"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\mathbf{x}"
+        }
+      ]
+    },
+    {
+      "name": "\\mathrm",
+      "kind": "command",
+      "category": "styling",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\mathrm{}",
+      "snippetTemplate": "\\mathrm{${1}}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "d"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\mathrm{d}x"
+        }
+      ]
+    },
+    {
+      "name": "\\mu",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\mu",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\mu = \\frac{1}{n}\\sum_{i=1}^{n} x_i"
+        }
+      ]
+    },
+    {
+      "name": "\\omega",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\omega",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\omega t"
+        }
+      ]
+    },
+    {
+      "name": "\\phi",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\phi",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\phi(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\pi",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\pi",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "2\\pi r"
+        }
+      ]
+    },
+    {
       "name": "\\sqrt",
       "kind": "command",
       "category": "roots",
@@ -112,6 +418,20 @@
       "examples": [
         {
           "input": "\\sqrt{x^2 + y^2}"
+        }
+      ]
+    },
+    {
+      "name": "\\sigma",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\sigma",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\sigma^2"
         }
       ]
     },
@@ -142,6 +462,20 @@
       ]
     },
     {
+      "name": "\\theta",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\theta",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\theta = \\frac{\\pi}{2}"
+        }
+      ]
+    },
+    {
       "name": "\\text",
       "kind": "command",
       "category": "text",
@@ -159,6 +493,20 @@
       "examples": [
         {
           "input": "\\text{loss}"
+        }
+      ]
+    },
+    {
+      "name": "\\varphi",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\varphi",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\varphi = \\frac{1+\\sqrt{5}}{2}"
         }
       ]
     },
@@ -265,7 +613,7 @@
     }
   ],
   "notes": [
-    "The phase 1 profile is curated and intentionally small. It defines the supported completion subset before the analyzer and retriever exist.",
+    "The phase 1 profile is curated but broad enough to support IDE-style prefix completion across common Greek letters, operators, styling commands, and core environments.",
     "Safe one-line matrix, cases, and aligned environments are explicitly allowed in v1.",
     "Commands requiring trust-enabled HTML behavior are blocked and recorded with reasons."
   ]

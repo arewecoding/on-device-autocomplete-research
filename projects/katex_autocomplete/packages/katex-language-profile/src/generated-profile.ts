@@ -4,7 +4,7 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
   manifest: {
     schemaVersion: 1,
     katexVersion: "0.17.0",
-    sourceChecksumSha256: "5fc44ff65fc353e28b805ce8e3d21c976ad7863ae2a8d05fa08d70df25e0ba07",
+    sourceChecksumSha256: "24dab900a41df7849f0654c457fdf58eed64b117d7e91698a00be287272da17f",
     generatedFrom: [
       {
         description: "Public KaTeX rendering API and error handling reference.",
@@ -28,12 +28,12 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       }
     ],
     notes: [
-      "The phase 1 profile is curated and intentionally small. It defines the supported completion subset before the analyzer and retriever exist.",
+      "The phase 1 profile is curated but broad enough to support IDE-style prefix completion across common Greek letters, operators, styling commands, and core environments.",
       "Safe one-line matrix, cases, and aligned environments are explicitly allowed in v1.",
       "Commands requiring trust-enabled HTML behavior are blocked and recorded with reasons."
     ],
     entryCounts: {
-      enabled: 9,
+      enabled: 31,
       blocked: 3
     }
   },
@@ -62,6 +62,125 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       safety: "safe"
     },
     {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\beta = 1 - \\alpha"
+        }
+      ],
+      insertText: "\\beta",
+      kind: "command",
+      name: "\\beta",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\delta x"
+        }
+      ],
+      insertText: "\\delta",
+      kind: "command",
+      name: "\\delta",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "A = \\emptyset"
+        }
+      ],
+      insertText: "\\emptyset",
+      kind: "command",
+      name: "\\emptyset",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\epsilon > 0"
+        }
+      ],
+      insertText: "\\epsilon",
+      kind: "command",
+      name: "\\epsilon",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "a \\equiv b"
+        }
+      ],
+      insertText: "\\equiv",
+      kind: "command",
+      name: "\\equiv",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\eta = \\frac{P_{out}}{P_{in}}"
+        }
+      ],
+      insertText: "\\eta",
+      kind: "command",
+      name: "\\eta",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "logic",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\exists x \\in A"
+        }
+      ],
+      insertText: "\\exists",
+      kind: "command",
+      name: "\\exists",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "body",
+          placeholder: "x"
+        }
+      ],
+      category: "functions",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\exp(x)"
+        }
+      ],
+      insertText: "\\exp{}",
+      kind: "command",
+      name: "\\exp",
+      safety: "safe",
+      snippetTemplate: "\\exp(${1})"
+    },
+    {
       argumentSlots: [
         {
           kind: "required",
@@ -88,6 +207,116 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       snippetTemplate: "\\frac{${1}}{${2}}"
     },
     {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\gamma = \\frac{1}{\\sqrt{1-v^2}}"
+        }
+      ],
+      insertText: "\\gamma",
+      kind: "command",
+      name: "\\gamma",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\lim_{x \\to \\infty} f(x)"
+        }
+      ],
+      insertText: "\\infty",
+      kind: "command",
+      name: "\\infty",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "lowerBound",
+          placeholder: "0"
+        },
+        {
+          kind: "required",
+          name: "upperBound",
+          placeholder: "\\infty"
+        }
+      ],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\int_{0}^{1} x^2 \\, dx"
+        }
+      ],
+      insertText: "\\int_{}^{}",
+      kind: "command",
+      name: "\\int",
+      safety: "safe",
+      snippetTemplate: "\\int_{${1}}^{${2}}"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\lambda x"
+        }
+      ],
+      insertText: "\\lambda",
+      kind: "command",
+      name: "\\lambda",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "body",
+          placeholder: "R"
+        }
+      ],
+      category: "styling",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\mathbb{R}"
+        }
+      ],
+      insertText: "\\mathbb{}",
+      kind: "command",
+      name: "\\mathbb",
+      safety: "safe",
+      snippetTemplate: "\\mathbb{${1}}"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "body",
+          placeholder: "x"
+        }
+      ],
+      category: "styling",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\mathbf{x}"
+        }
+      ],
+      insertText: "\\mathbf{}",
+      kind: "command",
+      name: "\\mathbf",
+      safety: "safe",
+      snippetTemplate: "\\mathbf{${1}}"
+    },
+    {
       argumentSlots: [
         {
           kind: "required",
@@ -107,6 +336,97 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       name: "\\mathcal",
       safety: "safe",
       snippetTemplate: "\\mathcal{${1}}"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "body",
+          placeholder: "d"
+        }
+      ],
+      category: "styling",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\mathrm{d}x"
+        }
+      ],
+      insertText: "\\mathrm{}",
+      kind: "command",
+      name: "\\mathrm",
+      safety: "safe",
+      snippetTemplate: "\\mathrm{${1}}"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\mu = \\frac{1}{n}\\sum_{i=1}^{n} x_i"
+        }
+      ],
+      insertText: "\\mu",
+      kind: "command",
+      name: "\\mu",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\omega t"
+        }
+      ],
+      insertText: "\\omega",
+      kind: "command",
+      name: "\\omega",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\phi(x)"
+        }
+      ],
+      insertText: "\\phi",
+      kind: "command",
+      name: "\\phi",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "2\\pi r"
+        }
+      ],
+      insertText: "\\pi",
+      kind: "command",
+      name: "\\pi",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\sigma^2"
+        }
+      ],
+      insertText: "\\sigma",
+      kind: "command",
+      name: "\\sigma",
+      safety: "safe"
     },
     {
       argumentSlots: [
@@ -175,6 +495,34 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       name: "\\text",
       safety: "safe",
       snippetTemplate: "\\text{${1}}"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\theta = \\frac{\\pi}{2}"
+        }
+      ],
+      insertText: "\\theta",
+      kind: "command",
+      name: "\\theta",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\varphi = \\frac{1+\\sqrt{5}}{2}"
+        }
+      ],
+      insertText: "\\varphi",
+      kind: "command",
+      name: "\\varphi",
+      safety: "safe"
     },
     {
       argumentSlots: [

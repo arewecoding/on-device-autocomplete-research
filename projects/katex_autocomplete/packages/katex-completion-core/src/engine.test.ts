@@ -78,4 +78,27 @@ describe("deterministic completion engine", () => {
 
     expect(response.candidates[0]?.textEdit.newText).toBe("_{}");
   });
+
+  it("returns multiple prefix matches for short ambiguous commands like \\e", async () => {
+    const response = await engine.complete({
+      requestId: "req-e-prefix",
+      documentVersion: 1,
+      source: "\\e",
+      selection: {
+        start: 2,
+        end: 2
+      },
+      scope: {
+        kind: "document",
+        scopeId: "note-1"
+      },
+      maxCandidates: 8
+    });
+
+    const emitted = response.candidates.map((candidate) => candidate.textEdit.newText);
+
+    expect(emitted.length).toBeGreaterThan(1);
+    expect(emitted).toContain("\\epsilon");
+    expect(emitted).toContain("\\eta");
+  });
 });

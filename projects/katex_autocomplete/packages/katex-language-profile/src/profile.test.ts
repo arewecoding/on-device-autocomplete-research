@@ -74,4 +74,21 @@ describe("KaTeX language profile", () => {
 
     expect(environmentNames).toEqual(["aligned", "cases", "matrix"]);
   });
+
+  it("includes enough common e-prefixed commands for dropdown-style prefix completion", () => {
+    const eCommands = KATEX_LANGUAGE_PROFILE.entries
+      .filter((entry) => entry.kind === "command")
+      .map((entry) => entry.name)
+      .filter((name) => name.startsWith("\\e"))
+      .sort();
+
+    expect(eCommands).toEqual([
+      "\\emptyset",
+      "\\epsilon",
+      "\\equiv",
+      "\\eta",
+      "\\exists",
+      "\\exp"
+    ]);
+  });
 });
