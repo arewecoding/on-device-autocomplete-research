@@ -2,7 +2,8 @@ import type {
   CompletionCandidate,
   CompletionResponse,
   ContractFixture,
-  FormulaRecord
+  FormulaRecord,
+  AnalysisState
 } from "./contracts.js";
 
 const makeCandidate = (candidate: CompletionCandidate): CompletionCandidate => candidate;
@@ -21,6 +22,31 @@ const memoryRecord: FormulaRecord = {
 };
 
 const makeResponse = (response: CompletionResponse): CompletionResponse => response;
+const makeAnalysis = (
+  analysis: Omit<
+    AnalysisState,
+    | "openGroups"
+    | "environmentStack"
+    | "mode"
+    | "rowIndex"
+    | "scannedWindow"
+    | "truncated"
+    | "inMathMode"
+  > &
+    Partial<Pick<AnalysisState, "openGroups" | "environmentStack" | "mode" | "rowIndex" | "scannedWindow" | "truncated" | "inMathMode">>
+): AnalysisState => ({
+  openGroups: [],
+  environmentStack: [],
+  mode: "math",
+  rowIndex: 0,
+  scannedWindow: {
+    start: 0,
+    end: analysis.sourceLength
+  },
+  truncated: false,
+  inMathMode: true,
+  ...analysis
+});
 
 export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
   {
@@ -40,7 +66,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
       },
       maxCandidates: 5
     },
-    analysis: {
+    analysis: makeAnalysis({
       replacementRange: {
         start: 1,
         end: 3
@@ -50,7 +76,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
       inMathMode: true,
       selectionLength: 2,
       sourceLength: 3
-    },
+    }),
     response: makeResponse({
       requestId: "req-command-prefix",
       documentVersion: 4,
@@ -98,7 +124,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
         scopeId: "note-1"
       }
     },
-    analysis: {
+    analysis: makeAnalysis({
       replacementRange: {
         start: 1,
         end: 5
@@ -108,7 +134,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
       inMathMode: true,
       selectionLength: 4,
       sourceLength: 5
-    },
+    }),
     response: makeResponse({
       requestId: "req-structural-snippet",
       documentVersion: 9,
@@ -160,7 +186,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
         scopeId: "note-1"
       }
     },
-    analysis: {
+    analysis: makeAnalysis({
       replacementRange: {
         start: 0,
         end: 3
@@ -169,7 +195,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
       inMathMode: true,
       selectionLength: 3,
       sourceLength: 3
-    },
+    }),
     response: makeResponse({
       requestId: "req-selection-replacement",
       documentVersion: 5,
@@ -216,7 +242,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
         scopeId: "note-1"
       }
     },
-    analysis: {
+    analysis: makeAnalysis({
       replacementRange: {
         start: 8,
         end: 10
@@ -226,7 +252,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
       inMathMode: true,
       selectionLength: 2,
       sourceLength: 10
-    },
+    }),
     response: makeResponse({
       requestId: "req-mid-formula-edit",
       documentVersion: 12,
@@ -274,7 +300,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
         scopeId: "note-1"
       }
     },
-    analysis: {
+    analysis: makeAnalysis({
       replacementRange: {
         start: 1,
         end: 5
@@ -284,7 +310,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
       inMathMode: true,
       selectionLength: 4,
       sourceLength: 5
-    },
+    }),
     memoryRecords: [memoryRecord],
     response: makeResponse({
       requestId: "req-memory-backed-evidence",
@@ -333,7 +359,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
         scopeId: "note-1"
       }
     },
-    analysis: {
+    analysis: makeAnalysis({
       replacementRange: {
         start: 1,
         end: 15
@@ -343,7 +369,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
       inMathMode: true,
       selectionLength: 14,
       sourceLength: 15
-    },
+    }),
     response: makeResponse({
       requestId: "req-abstention",
       documentVersion: 3,

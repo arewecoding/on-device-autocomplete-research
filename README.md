@@ -43,7 +43,7 @@ validate, which makes it a better place to pursue useful on-device completion.
 
 1. Start with [projects/katex_autocomplete/README.md](projects/katex_autocomplete/README.md) for the current problem statement.
 2. Continue to [projects/katex_autocomplete/docs/implementation-plan.md](projects/katex_autocomplete/docs/implementation-plan.md) for the execution plan.
-3. See [projects/katex_autocomplete/docs/phases/phase-1-language-profile.md](projects/katex_autocomplete/docs/phases/phase-1-language-profile.md), [projects/katex_autocomplete/docs/adr/0001-standalone-engine.md](projects/katex_autocomplete/docs/adr/0001-standalone-engine.md), and [projects/katex_autocomplete/docs/adr/0002-versioned-katex-profile.md](projects/katex_autocomplete/docs/adr/0002-versioned-katex-profile.md) for the current implementation decisions.
+3. See [projects/katex_autocomplete/docs/phases/phase-2-analyzer.md](projects/katex_autocomplete/docs/phases/phase-2-analyzer.md), [projects/katex_autocomplete/docs/adr/0001-standalone-engine.md](projects/katex_autocomplete/docs/adr/0001-standalone-engine.md), [projects/katex_autocomplete/docs/adr/0002-versioned-katex-profile.md](projects/katex_autocomplete/docs/adr/0002-versioned-katex-profile.md), and [projects/katex_autocomplete/docs/adr/0003-bounded-structural-analyzer.md](projects/katex_autocomplete/docs/adr/0003-bounded-structural-analyzer.md) for the current implementation decisions.
 4. Read the earlier project READMEs if you want the full research trail that led here.
 
 ## Key references

@@ -9,8 +9,10 @@ phase notes with the project that they describe.
 1. [Implementation plan](implementation-plan.md)
 2. [Phase 0 foundation note](phases/phase-0-foundation.md)
 3. [Phase 1 language profile note](phases/phase-1-language-profile.md)
-4. [ADR 0001: Standalone engine](adr/0001-standalone-engine.md)
-5. [ADR 0002: Versioned KaTeX profile](adr/0002-versioned-katex-profile.md)
+4. [Phase 2 analyzer note](phases/phase-2-analyzer.md)
+5. [ADR 0001: Standalone engine](adr/0001-standalone-engine.md)
+6. [ADR 0002: Versioned KaTeX profile](adr/0002-versioned-katex-profile.md)
+7. [ADR 0003: Bounded structural analyzer](adr/0003-bounded-structural-analyzer.md)
 
 ## Documentation rules
 

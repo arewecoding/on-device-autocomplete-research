@@ -7,6 +7,40 @@ export type TextRange = {
 
 export type TextSelection = TextRange;
 
+export type AnalyzerMode = "math" | "text";
+
+export type GroupKind = "brace" | "bracket";
+
+export type GroupState = {
+  readonly kind: GroupKind;
+  readonly start: Utf16Offset;
+  readonly end?: Utf16Offset;
+  readonly modeAtOpen: AnalyzerMode;
+  readonly introducedByCommand?: string;
+};
+
+export type EnvironmentState = {
+  readonly name: string;
+  readonly start: Utf16Offset;
+  readonly rowIndex: number;
+};
+
+export type ScriptKind = "subscript" | "superscript";
+
+export type PendingScriptState = {
+  readonly kind: ScriptKind;
+  readonly operatorOffset: Utf16Offset;
+  readonly awaitingArgument: boolean;
+};
+
+export type ArgumentExpectation = {
+  readonly command: string;
+  readonly expectedArgumentCount: number;
+  readonly completedArgumentCount: number;
+  readonly nextArgumentIndex: number;
+  readonly isInsideArgument: boolean;
+};
+
 export type CompletionCandidateKind =
   | "command"
   | "snippet"
@@ -80,11 +114,20 @@ export type CompletionDiagnostic = {
 export type AnalysisState = {
   readonly replacementRange: TextRange;
   readonly activeCommand?: string;
+  readonly activeCommandRange?: TextRange;
   readonly openGroupCount: number;
+  readonly openGroups: readonly GroupState[];
   readonly activeEnvironment?: string;
+  readonly environmentStack: readonly EnvironmentState[];
   readonly inMathMode: boolean;
+  readonly mode: AnalyzerMode;
   readonly selectionLength: number;
   readonly sourceLength: number;
+  readonly rowIndex: number;
+  readonly argumentExpectation?: ArgumentExpectation;
+  readonly pendingScript?: PendingScriptState;
+  readonly scannedWindow: TextRange;
+  readonly truncated: boolean;
 };
 
 export type CompletionResponse = {
