@@ -41,8 +41,8 @@ language profile, retrieval system, and evaluation loop are stable.
 
 - Workspace manifest: [package.json](package.json)
 - Phase plan: [docs/implementation-plan.md](docs/implementation-plan.md)
-- Current phase note: [docs/phases/phase-4-memory-retrieval.md](docs/phases/phase-4-memory-retrieval.md)
-- ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md), [docs/adr/0002-versioned-katex-profile.md](docs/adr/0002-versioned-katex-profile.md), [docs/adr/0003-bounded-structural-analyzer.md](docs/adr/0003-bounded-structural-analyzer.md), [docs/adr/0004-strict-hypothetical-validation.md](docs/adr/0004-strict-hypothetical-validation.md), and [docs/adr/0005-authoritative-records-derived-indexes.md](docs/adr/0005-authoritative-records-derived-indexes.md)
+- Current phase note: [docs/phases/phase-5-evaluation.md](docs/phases/phase-5-evaluation.md)
+- ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md), [docs/adr/0002-versioned-katex-profile.md](docs/adr/0002-versioned-katex-profile.md), [docs/adr/0003-bounded-structural-analyzer.md](docs/adr/0003-bounded-structural-analyzer.md), [docs/adr/0004-strict-hypothetical-validation.md](docs/adr/0004-strict-hypothetical-validation.md), [docs/adr/0005-authoritative-records-derived-indexes.md](docs/adr/0005-authoritative-records-derived-indexes.md), and [docs/adr/0006-frozen-evaluation-fixtures.md](docs/adr/0006-frozen-evaluation-fixtures.md)
 
 ## Research trail
 

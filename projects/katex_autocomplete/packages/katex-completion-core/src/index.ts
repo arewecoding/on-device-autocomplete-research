@@ -1,6 +1,17 @@
 export { analyzeFormula } from "./analyzer.js";
 export { createCompletionEngine } from "./engine.js";
 export {
+  evaluateCompletionFixtures,
+  evaluateRetrievalFixtures,
+  loadRetrievalRecords
+} from "./eval.js";
+export type {
+  CompletionEvalFixture,
+  CompletionEvalMetrics,
+  RetrievalEvalFixture,
+  RetrievalEvalMetrics
+} from "./eval.js";
+export {
   deriveFormulaFeatures,
   InMemoryFeedbackStore,
   InMemoryFormulaRetriever,

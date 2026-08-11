@@ -14,11 +14,18 @@ const filesToCheck = [
   "docs/phases/phase-2-analyzer.md",
   "docs/phases/phase-3-deterministic-engine.md",
   "docs/phases/phase-4-memory-retrieval.md",
+  "docs/phases/phase-5-evaluation.md",
   "docs/adr/0001-standalone-engine.md",
   "docs/adr/0002-versioned-katex-profile.md",
   "docs/adr/0003-bounded-structural-analyzer.md",
   "docs/adr/0004-strict-hypothetical-validation.md",
   "docs/adr/0005-authoritative-records-derived-indexes.md",
+  "docs/adr/0006-frozen-evaluation-fixtures.md",
+  "evaluation/completion-fixtures.json",
+  "evaluation/retrieval-fixtures.json",
+  "evaluation/manual-review-template.csv",
+  "evaluation/reports/phase-5-baseline.json",
+  "evaluation/reports/phase-5-baseline.md",
   "packages/katex-language-profile/package.json",
   "packages/katex-language-profile/tsconfig.json",
   "packages/katex-language-profile/data/profile-source.json",
@@ -40,6 +47,8 @@ const filesToCheck = [
   "packages/katex-completion-core/src/validator.ts",
   "packages/katex-completion-core/src/memory.test.ts",
   "packages/katex-completion-core/src/memory.ts",
+  "packages/katex-completion-core/src/eval.test.ts",
+  "packages/katex-completion-core/src/eval.ts",
   "packages/katex-memory-sqlite/package.json",
   "packages/katex-memory-sqlite/tsconfig.json",
   "packages/katex-memory-sqlite/src/sqlite.test.ts",
@@ -52,7 +61,8 @@ const filesToCheck = [
   "packages/katex-completion-cli/src/index.ts",
   "scripts/check-format.mjs",
   "scripts/check-workspace-lint.mjs",
-  "scripts/generate-katex-profile.mjs"
+  "scripts/generate-katex-profile.mjs",
+  "scripts/generate-phase5-report.mjs"
 ];
 
 const failures = [];

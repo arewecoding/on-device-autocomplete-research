@@ -1,6 +1,6 @@
 {
   "name": "@arewecoding/katex-memory-sqlite",
-  "version": "0.0.0-phase-4",
+  "version": "0.0.0-phase-5",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -12,7 +12,7 @@
     }
   },
   "dependencies": {
-    "@arewecoding/katex-completion-core": "0.0.0-phase-4",
+    "@arewecoding/katex-completion-core": "0.0.0-phase-5",
     "better-sqlite3": "12.10.0"
   }
 }

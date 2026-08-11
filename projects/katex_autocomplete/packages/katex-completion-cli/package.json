@@ -1,6 +1,6 @@
 {
   "name": "@arewecoding/katex-completion-cli",
-  "version": "0.0.0-phase-4",
+  "version": "0.0.0-phase-5",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",

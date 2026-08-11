@@ -1,0 +1,6 @@
+fixture_id,title,shown_candidate_rank,shown_candidate_text,label,notes
+completion-command-sqrt,Command prefix for square root,1,\sqrt{},,
+completion-frac,Fraction snippet,1,\frac{}{},,
+completion-wrap-selection,Explicit selection wrap,1,(x+y),,
+completion-script,Pending subscript,1,_{},,
+completion-abstain,Unsupported unknown command,0,,,
