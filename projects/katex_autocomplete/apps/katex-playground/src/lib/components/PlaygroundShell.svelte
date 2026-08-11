@@ -10,6 +10,14 @@
     PlaygroundInspectResponse
   } from "$lib/contracts";
   import type { PlaygroundClient } from "$lib/services/playground-client";
+  import {
+    DEFAULT_MAX_CANDIDATES,
+    DEFAULT_SCOPE_ID,
+    DEFAULT_SCOPE_KIND,
+    parseMacroEditorValue,
+    PLAYGROUND_PRESETS,
+    type PlaygroundPreset
+  } from "$lib/services/playground-inspection";
 
   type Props = {
     client: PlaygroundClient;
@@ -33,11 +41,22 @@
   let error = $state<string | null>(null);
   let activeCandidateIndex = $state(0);
   let dropdownOpen = $state(false);
+  let scopeKind = $state(DEFAULT_SCOPE_KIND);
+  let scopeId = $state(DEFAULT_SCOPE_ID);
+  let maxCandidates = $state(DEFAULT_MAX_CANDIDATES);
+  let macrosEditorValue = $state("");
+  let selectedPresetId = $state(PLAYGROUND_PRESETS[0]?.id ?? "sqrt");
+  let showDebugJson = $state(false);
+  let suppressSelectionInspect = $state(false);
 
   let requestVersion = 0;
 
   const candidates = $derived(result?.completion.candidates ?? []);
   const activeCandidate = $derived(candidates[activeCandidateIndex] ?? null);
+  const parsedMacros = $derived(parseMacroEditorValue(macrosEditorValue));
+  const selectedPreset = $derived(
+    PLAYGROUND_PRESETS.find((preset) => preset.id === selectedPresetId) ?? null
+  );
 
   const clamp = (value: number, minimum: number, maximum: number): number =>
     Math.min(Math.max(value, minimum), maximum);
@@ -83,9 +102,10 @@
         text: source,
         selectionStart: selection.start,
         selectionEnd: selection.end,
-        maxCandidates: 8,
-        scopeKind: "document",
-        scopeId: "playground"
+        maxCandidates,
+        scopeKind,
+        scopeId,
+        macros: parsedMacros
       });
 
       if (currentRequest !== requestVersion) {
@@ -147,10 +167,30 @@
   };
 
   const handleSelectionChange = async (): Promise<void> => {
+    if (suppressSelectionInspect) {
+      suppressSelectionInspect = false;
+      return;
+    }
+
     if (!result) {
       return;
     }
 
+    await inspectFromEditor();
+  };
+
+  const applyPreset = async (preset: PlaygroundPreset): Promise<void> => {
+    selectedPresetId = preset.id;
+    source = preset.source;
+
+    const start = preset.selectionStart ?? preset.source.length;
+    const end = preset.selectionEnd ?? start;
+
+    await setSelection(start, end);
+    await inspectFromEditor();
+  };
+
+  const handleControlChange = async (): Promise<void> => {
     await inspectFromEditor();
   };
 
@@ -161,24 +201,28 @@
 
     if (event.key === "ArrowDown") {
       event.preventDefault();
+      suppressSelectionInspect = true;
       moveActiveCandidate(1);
       return;
     }
 
     if (event.key === "ArrowUp") {
       event.preventDefault();
+      suppressSelectionInspect = true;
       moveActiveCandidate(-1);
       return;
     }
 
     if (event.key === "Tab" || event.key === "Enter") {
       event.preventDefault();
+      suppressSelectionInspect = true;
       await acceptActiveCandidate();
       return;
     }
 
     if (event.key === "Escape") {
       event.preventDefault();
+      suppressSelectionInspect = true;
       dropdownOpen = false;
     }
   };
@@ -230,6 +274,82 @@
       <div class="meta">{pending ? "Inspecting…" : "Local only"}</div>
     </div>
 
+    <section class="controls-grid">
+      <section class="panel control-panel">
+        <h3>Local controls</h3>
+        <div class="control-fields">
+          <label class="field">
+            <span>Preset</span>
+            <select
+              aria-label="Preset"
+              bind:value={selectedPresetId}
+              onchange={() => {
+                const preset = selectedPreset;
+                if (preset) {
+                  void applyPreset(preset);
+                }
+              }}
+            >
+              {#each PLAYGROUND_PRESETS as preset}
+                <option value={preset.id}>{preset.label} — {preset.description}</option>
+              {/each}
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Scope kind</span>
+            <select
+              aria-label="Scope kind"
+              bind:value={scopeKind}
+              onchange={() => void handleControlChange()}
+            >
+              <option value="session">session</option>
+              <option value="document">document</option>
+              <option value="workspace">workspace</option>
+              <option value="global">global</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Scope ID</span>
+            <input
+              aria-label="Scope ID"
+              type="text"
+              bind:value={scopeId}
+              onblur={() => void handleControlChange()}
+            />
+          </label>
+
+          <label class="field">
+            <span>Candidate count</span>
+            <input
+              aria-label="Candidate count"
+              type="number"
+              min="1"
+              max="10"
+              bind:value={maxCandidates}
+              onblur={() => void handleControlChange()}
+            />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel control-panel">
+        <h3>Optional macros</h3>
+        <p class="helper">
+          One per line, using <code>\name=\expansion</code>.
+        </p>
+        <textarea
+          class="macro-editor"
+          aria-label="Optional macros"
+          bind:value={macrosEditorValue}
+          rows="4"
+          spellcheck="false"
+          onblur={() => void handleControlChange()}
+        ></textarea>
+      </section>
+    </section>
+
     <section class="editor-panel">
       <label class="editor-label" for="katex-source">KaTeX source</label>
       <div class="editor-stack">
@@ -256,7 +376,7 @@
               {#each candidates as candidate, index}
                 <li
                   role="option"
-                  aria-selected={index === activeCandidateIndex}
+                  aria-selected={index === activeCandidateIndex ? "true" : "false"}
                   class:active={index === activeCandidateIndex}
                 >
                   <button
@@ -314,9 +434,28 @@
                 <li>{diagnostic.message}</li>
               {/each}
             </ul>
+          {:else}
+            <div class="empty">No validation diagnostics.</div>
           {/if}
         {:else}
           <div class="empty">No validation state yet.</div>
+        {/if}
+      </section>
+
+      <section class="panel">
+        <h3>LSP diagnostics</h3>
+        {#if result}
+          {#if result.lsp.diagnostics.length}
+            <ul class="diagnostic-list">
+              {#each result.lsp.diagnostics as diagnostic}
+                <li>{diagnostic.message}</li>
+              {/each}
+            </ul>
+          {:else}
+            <div class="empty">No LSP diagnostics.</div>
+          {/if}
+        {:else}
+          <div class="empty">No LSP state yet.</div>
         {/if}
       </section>
 
@@ -326,22 +465,63 @@
           <p>Mode: {result.analysis.mode}</p>
           <p>Command: {result.analysis.activeCommand ?? "(none)"}</p>
           <p>Replacement: {result.analysis.replacementRange.start}–{result.analysis.replacementRange.end}</p>
+          <p>Open groups: {result.analysis.openGroupCount}</p>
+          <p>Row index: {result.analysis.rowIndex}</p>
         {:else}
           <div class="empty">No analyzer state yet.</div>
         {/if}
       </section>
 
-      <section class="panel">
+      <section class="panel panel-wide">
         <h3>Preview</h3>
         {#if result}
           <div class="preview" data-testid="preview-html">
             {@html result.preview.html}
           </div>
+          {#if result.preview.error}
+            <p class="preview-error">{result.preview.error}</p>
+          {/if}
         {:else}
           <div class="empty">No preview yet.</div>
         {/if}
       </section>
     </div>
+
+    <section class="panel debug-panel">
+      <button
+        type="button"
+        class="debug-toggle"
+        aria-expanded={showDebugJson}
+        onclick={() => {
+          showDebugJson = !showDebugJson;
+        }}
+      >
+        {showDebugJson ? "Hide" : "Show"} request/response JSON
+      </button>
+
+      {#if showDebugJson}
+        <div class="debug-grid">
+          <div>
+            <h3>Request</h3>
+            <pre>{JSON.stringify(
+              {
+                text: source,
+                scopeKind,
+                scopeId,
+                maxCandidates,
+                macros: parsedMacros
+              },
+              null,
+              2
+            )}</pre>
+          </div>
+          <div>
+            <h3>Response</h3>
+            <pre>{JSON.stringify(result, null, 2)}</pre>
+          </div>
+        </div>
+      {/if}
+    </section>
   </section>
 </main>
 
@@ -412,6 +592,48 @@
     border-radius: 18px;
     border: 1px solid #30312b;
     background: #181916;
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .control-panel {
+    min-height: initial;
+  }
+
+  .control-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field span,
+  .helper {
+    color: #98958c;
+    font-size: 12px;
+  }
+
+  .field input,
+  .field select,
+  .macro-editor {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: 1px solid #30312b;
+    background: #12130f;
+    color: #f0eee8;
+    padding: 10px 12px;
+    font: inherit;
   }
 
   .editor-panel {
@@ -506,6 +728,41 @@
     padding: 16px;
   }
 
+  .panel-wide {
+    grid-column: 1 / -1;
+  }
+
+  .debug-panel {
+    margin-top: 14px;
+    min-height: initial;
+  }
+
+  .debug-toggle {
+    border: 1px solid #30312b;
+    background: #12130f;
+    color: #f0eee8;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+
+  .debug-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border-radius: 10px;
+    background: #12130f;
+    padding: 14px;
+    overflow: auto;
+  }
+
   .candidate-list,
   .diagnostic-list {
     margin: 0;
@@ -522,5 +779,10 @@
 
   .preview :global(.katex-display) {
     margin: 0;
+  }
+
+  .preview-error {
+    color: #ffb4a8;
+    margin-top: 12px;
   }
 </style>

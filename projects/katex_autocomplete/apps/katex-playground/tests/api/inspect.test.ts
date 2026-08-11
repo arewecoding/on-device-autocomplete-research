@@ -42,4 +42,36 @@ describe("POST /api/inspect", () => {
 
     expect(response.status).toBe(400);
   });
+
+  it("forwards macros and custom scope data through the inspect route", async () => {
+    const response = await POST({
+      request: new Request("http://localhost/api/inspect", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          text: "\\RR",
+          cursor: 3,
+          maxCandidates: 3,
+          scopeKind: "workspace",
+          scopeId: "vault-a",
+          macros: [
+            {
+              name: "\\RR",
+              expansion: "\\mathbb{R}"
+            }
+          ]
+        })
+      })
+    });
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.request.scope.kind).toBe("workspace");
+    expect(payload.request.scope.scopeId).toBe("vault-a");
+    expect(payload.request.maxCandidates).toBe(3);
+    expect(payload.preview.error).toBeUndefined();
+    expect(payload.preview.html).toContain("katex");
+  });
 });
