@@ -1,4 +1,6 @@
 export { analyzeFormula } from "./analyzer.js";
+export { createCompletionEngine } from "./engine.js";
+export { validateFormula } from "./validator.js";
 export type {
   AnalysisState,
   AnalyzerMode,
@@ -8,6 +10,7 @@ export type {
   CompletionCandidateSource,
   CompletionDiagnostic,
   CompletionEngine,
+  CompletionOptions,
   CompletionRequest,
   CompletionResponse,
   CompletionSnippet,

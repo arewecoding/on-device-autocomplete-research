@@ -41,8 +41,8 @@ language profile, retrieval system, and evaluation loop are stable.
 
 - Workspace manifest: [package.json](package.json)
 - Phase plan: [docs/implementation-plan.md](docs/implementation-plan.md)
-- Current phase note: [docs/phases/phase-2-analyzer.md](docs/phases/phase-2-analyzer.md)
-- ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md), [docs/adr/0002-versioned-katex-profile.md](docs/adr/0002-versioned-katex-profile.md), and [docs/adr/0003-bounded-structural-analyzer.md](docs/adr/0003-bounded-structural-analyzer.md)
+- Current phase note: [docs/phases/phase-3-deterministic-engine.md](docs/phases/phase-3-deterministic-engine.md)
+- ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md), [docs/adr/0002-versioned-katex-profile.md](docs/adr/0002-versioned-katex-profile.md), [docs/adr/0003-bounded-structural-analyzer.md](docs/adr/0003-bounded-structural-analyzer.md), and [docs/adr/0004-strict-hypothetical-validation.md](docs/adr/0004-strict-hypothetical-validation.md)
 
 ## Research trail
 

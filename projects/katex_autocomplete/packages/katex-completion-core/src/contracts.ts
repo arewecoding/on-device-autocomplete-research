@@ -147,12 +147,16 @@ export type ValidationResult = {
   readonly diagnostics: readonly CompletionDiagnostic[];
 };
 
+export type CompletionOptions = {
+  readonly signal?: AbortSignal;
+};
+
 export type CompletionEngine = {
   analyze(source: string, selection: TextSelection): AnalysisState;
   validate(source: string, options?: ValidationOptions): ValidationResult;
   complete(
     request: CompletionRequest,
-    options?: { readonly signal?: AbortSignal }
+    options?: CompletionOptions
   ): Promise<CompletionResponse>;
 };
 
