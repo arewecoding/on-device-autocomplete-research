@@ -2,20 +2,21 @@
 
 ## Summary
 
-We will treat the current engine work as the completed backend foundation and make the **standalone Svelte playground** the new proving surface for the “fast, valid, non-neural quality floor.” We will **not** build against Sushi directly in this phase set. Instead, we will build a Svelte-first standalone app inside the current KaTeX workspace, keep the engine packages host-neutral, and make later Sushi integration a thin adapter step.
+We will treat the current engine work as the completed backend foundation and make the standalone Svelte playground the new proving surface for the “fast, valid, non-neural quality floor.” We will not build against Sushi directly in this phase set. Instead, we will build a Svelte-first standalone app inside the current KaTeX workspace, keep the engine packages host-neutral, and make later Sushi integration a thin adapter step.
 
 Chosen defaults:
-- **Linear**: reuse the existing `Sushi KaTeX Autocomplete` project and update issues there
-- **Frontend**: add a **SvelteKit app inside the current workspace**
-- **Architecture**: the Svelte app talks to a local server-side app service/API layer; UI never imports engine internals directly
-- **TDD rhythm**: each phase starts with failing tests for the intended behavior, then implementation, then verification, then a dedicated commit
+
+- Linear: reuse the existing `Sushi KaTeX Autocomplete` project and update issues there
+- Frontend: add a SvelteKit app inside the current workspace
+- Architecture: the Svelte app talks to a local server-side app service/API layer; UI never imports engine internals directly
+- TDD rhythm: each phase starts with failing tests for the intended behavior, then implementation, then verification, then a dedicated commit
 
 ## Key implementation changes
 
 ### Cross-cutting structure and SOLID boundaries
 
 - Add a new app under the current workspace, e.g. `apps/katex-playground`, and extend workspace config from `packages/*` to include `apps/*`.
-- Use **SvelteKit** for the standalone app so the component, store, route, and API patterns are close to Sushi.
+- Use SvelteKit for the standalone app so the component, store, route, and API patterns are close to Sushi.
 - Replace the current Python `local_web` runtime as the primary playground with the Svelte app; keep `local_web` only as a temporary legacy reference until feature parity is reached, then remove it in the final hardening phase.
 - Introduce a thin internal app-service boundary:
   - `CompletionService` interface for completion/analysis/validation requests
@@ -29,16 +30,16 @@ Chosen defaults:
 
 ### Linear update plan
 
-- Update `MLR-8` so it explicitly becomes the **standalone Phase 1 catalog-completeness issue**, including:
+- Update `MLR-8` so it explicitly becomes the standalone Phase 1 catalog-completeness issue, including:
   - IDE-style prefix dropdown behavior
   - ambiguous short-prefix coverage such as `\e`, `\s`, `\m`, `\b`
   - common Greek letters, operators, environments, styling commands
 - Create or update phase issues in the existing project as:
-  - **Phase 0** — Standalone Svelte playground foundation and host-neutral app boundary
-  - **Phase 1** — Expand version-pinned KaTeX command catalog for rich prefix completion
-  - **Phase 2** — Build IDE-style completion UX in the standalone Svelte editor
-  - **Phase 3** — Add analyzer/validation/render inspection surfaces and local context controls
-  - **Phase 4** — Harden the standalone app, smoke tests, docs, and Sushi handoff contract
+  - Phase 0 — Standalone Svelte playground foundation and host-neutral app boundary
+  - Phase 1 — Expand version-pinned KaTeX command catalog for rich prefix completion
+  - Phase 2 — Build IDE-style completion UX in the standalone Svelte editor
+  - Phase 3 — Add analyzer/validation/render inspection surfaces and local context controls
+  - Phase 4 — Harden the standalone app, smoke tests, docs, and Sushi handoff contract
 - Apply labels consistently:
   - Phase 0: `Architecture`, `Frontend`, `Tooling`
   - Phase 1: `KaTeX`, `Architecture`, `Tooling`
@@ -49,9 +50,11 @@ Chosen defaults:
 ### Phase 0 — Svelte playground foundation
 
 Intent:
+
 - make the standalone Svelte app the official proving surface
 
 Implementation:
+
 - create `apps/katex-playground` using SvelteKit + Vite
 - add a local API route such as `POST /api/inspect` and `GET /api/health`
 - move the current playground contract into typed TS request/response objects
@@ -65,19 +68,23 @@ Implementation:
 - keep current engine invocation on the server side of the Svelte app, not inside browser components
 
 TDD:
+
 - failing route tests for `/api/health` and `/api/inspect`
 - failing component test for first successful render of the playground shell
 - failing smoke test for end-to-end local request returning `\sqrt{}` from `\sq`
 
 Commit:
+
 - `feat(playground): add standalone svelte foundation`
 
 ### Phase 1 — Command catalog completeness and prefix behavior
 
 Intent:
+
 - establish the real command-quality floor for deterministic prefix completion
 
 Implementation:
+
 - expand the version-pinned profile to cover the common KaTeX command surface needed for real note-taking:
   - Greek letters
   - standard relations and operators
@@ -94,19 +101,23 @@ Implementation:
   - no semantic ranking model yet
 
 TDD:
+
 - failing profile tests for representative `\e`, `\s`, `\m`, `\b` coverage
 - failing engine tests asserting multi-candidate results for short ambiguous prefixes
 - failing snapshot or fixture tests for ordered completion lists on representative inputs
 
 Commit:
+
 - `feat(profile): expand deterministic command surface`
 
 ### Phase 2 — IDE-style completion UX in Svelte
 
 Intent:
+
 - make the standalone app feel like a real editor, not an inspection console
 
 Implementation:
+
 - replace the plain textarea behavior with an editor interaction model that supports:
   - dropdown completion list
   - keyboard navigation with arrow keys
@@ -123,6 +134,7 @@ Implementation:
 - preserve a clean adapter boundary so later Sushi integration can reuse the interaction state machine
 
 TDD:
+
 - failing component tests for:
   - dropdown opens on matching prefix
   - arrow navigation changes active item
@@ -131,14 +143,17 @@ TDD:
   - selection replacement uses engine ranges correctly
 
 Commit:
+
 - `feat(playground): add production-like completion interaction`
 
 ### Phase 3 — Inspection, diagnostics, and local context controls
 
 Intent:
+
 - make the standalone app good enough to evaluate the quality floor honestly
 
 Implementation:
+
 - add clearly separated panels for:
   - analyzer state
   - validation diagnostics
@@ -155,23 +170,27 @@ Implementation:
   - `\frac{`
   - `x_`
   - styling commands and environment snippets
-- optionally add a compact “request/response JSON” debug drawer, hidden by default
+- optionally add a compact request/response JSON debug drawer, hidden by default
 - keep this inspection layer app-only; do not expand engine contracts unless genuinely needed
 
 TDD:
+
 - failing component tests for macro forwarding, diagnostic rendering, and preview updates
 - failing route/service tests for macro and scope propagation
 - failing smoke test covering one macro-backed example and one invalid-line diagnostic example
 
 Commit:
+
 - `feat(playground): add diagnostics preview and inspection tools`
 
 ### Phase 4 — Hardening, cleanup, and Sushi handoff contract
 
 Intent:
+
 - finish the standalone app so it is the stable handoff point for later integration
 
 Implementation:
+
 - remove or formally deprecate the Python `local_web` playground once Svelte parity is complete
 - add a dedicated standalone app smoke script that boots the Svelte app or exercises its API/build outputs
 - document the standalone app as the canonical demo surface in the KaTeX project README/docs
@@ -184,11 +203,13 @@ Implementation:
 - ensure the current non-neural v1 decision explicitly references the standalone Svelte app as proof surface
 
 TDD:
+
 - failing smoke/build checks before implementation
 - final docs/readme consistency checks
 - final acceptance test checklist captured in docs and validated by commands
 
 Commit:
+
 - `feat(hardening): finalize standalone svelte proving surface`
 
 ## Test plan
@@ -214,5 +235,5 @@ Commit:
 - The existing standalone engine packages remain the core and are not rewritten into app-specific logic.
 - SvelteKit is preferred over a raw Vite Svelte app because it aligns better with Sushi’s frontend architecture and gives us local API routes cleanly.
 - The standalone app is the official proving surface; Sushi integration is explicitly deferred.
-- Phase numbering for this standalone frontend track starts at **Phase 0** again because it is a new execution track built on top of the already-completed engine foundation.
+- Phase numbering for this standalone frontend track starts at Phase 0 again because it is a new execution track built on top of the already-completed engine foundation.
 - Linear should be updated within the current existing project rather than split into a new project.

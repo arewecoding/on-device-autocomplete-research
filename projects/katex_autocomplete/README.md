@@ -41,8 +41,27 @@ language profile, retrieval system, and evaluation loop are stable.
 
 - Workspace manifest: [package.json](package.json)
 - Phase plan: [docs/implementation-plan.md](docs/implementation-plan.md)
+- Standalone Svelte playground plan: [docs/phase-1-implementation-plan.md](docs/phase-1-implementation-plan.md)
 - Current phase note: [docs/phases/phase-7-hardening-v1.md](docs/phases/phase-7-hardening-v1.md)
+- Standalone playground handoff contract: [docs/standalone-playground-handoff.md](docs/standalone-playground-handoff.md)
 - ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md), [docs/adr/0002-versioned-katex-profile.md](docs/adr/0002-versioned-katex-profile.md), [docs/adr/0003-bounded-structural-analyzer.md](docs/adr/0003-bounded-structural-analyzer.md), [docs/adr/0004-strict-hypothetical-validation.md](docs/adr/0004-strict-hypothetical-validation.md), [docs/adr/0005-authoritative-records-derived-indexes.md](docs/adr/0005-authoritative-records-derived-indexes.md), [docs/adr/0006-frozen-evaluation-fixtures.md](docs/adr/0006-frozen-evaluation-fixtures.md), [docs/adr/0007-thin-adapter-boundaries.md](docs/adr/0007-thin-adapter-boundaries.md), and [docs/adr/0008-non-neural-v1.md](docs/adr/0008-non-neural-v1.md)
+
+## Canonical demo surface
+
+The canonical demo surface is now the standalone Svelte playground:
+
+- App source: [apps/katex-playground](apps/katex-playground)
+- Health and inspect routes:
+  - [apps/katex-playground/src/routes/api/health/+server.ts](apps/katex-playground/src/routes/api/health/+server.ts)
+  - [apps/katex-playground/src/routes/api/inspect/+server.ts](apps/katex-playground/src/routes/api/inspect/+server.ts)
+
+Useful commands:
+
+- `npm run playground:check`
+- `npm run smoke:playground`
+- `npm run playground:dev`
+
+The older Python `local_web` playground should now be considered legacy reference material rather than the main proof surface.
 
 ## Current adapter surfaces
 
@@ -58,7 +77,8 @@ without binding us to one transport runtime yet.
 The current project decision is to carry the standalone engine forward as a
 non-neural v1. That means deterministic completion, validation, retrieval, and
 thin adapters are considered sufficient to integrate into a host before we add a
-learned reranker or small model layer.
+learned reranker or small model layer. The standalone Svelte playground is the
+current proof surface for that decision.
 
 ## Research trail
 
