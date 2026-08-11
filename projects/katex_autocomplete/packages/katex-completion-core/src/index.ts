@@ -1,5 +1,11 @@
 export { analyzeFormula } from "./analyzer.js";
 export { createCompletionEngine } from "./engine.js";
+export {
+  deriveFormulaFeatures,
+  InMemoryFeedbackStore,
+  InMemoryFormulaRetriever,
+  InMemoryFormulaStore
+} from "./memory.js";
 export { validateFormula } from "./validator.js";
 export type {
   AnalysisState,
@@ -16,6 +22,7 @@ export type {
   CompletionSnippet,
   ContractFixture,
   DiagnosticSeverity,
+  FormulaPrivacy,
   EnvironmentState,
   FeedbackEvent,
   FeedbackEventType,

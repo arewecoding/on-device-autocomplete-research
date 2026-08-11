@@ -44,8 +44,8 @@ for (const packageFile of packageFiles) {
     failures.push(`${packageFile}: packages must use ESM`);
   }
 
-  if (packageJson.version !== "0.0.0-phase-3") {
-    failures.push(`${packageFile}: version must stay pinned to 0.0.0-phase-3 during the deterministic-engine phase`);
+  if (packageJson.version !== "0.0.0-phase-4") {
+    failures.push(`${packageFile}: version must stay pinned to 0.0.0-phase-4 during the memory-retrieval phase`);
   }
 }
 

@@ -10,6 +10,7 @@
     "sourceMap": true,
     "composite": true,
     "incremental": true,
+    "types": ["node"],
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "exactOptionalPropertyTypes": true,

@@ -1,6 +1,6 @@
 {
   "name": "@arewecoding/katex-lsp",
-  "version": "0.0.0-phase-3",
+  "version": "0.0.0-phase-4",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",

@@ -61,6 +61,8 @@ export type FormulaRecordKind = "formula" | "fragment" | "symbol" | "snippet";
 
 export type FormulaScopeKind = "session" | "document" | "workspace" | "global";
 
+export type FormulaPrivacy = "private" | "shared";
+
 export type HostMacro = {
   readonly name: string;
   readonly expansion: string;
@@ -167,12 +169,16 @@ export type FormulaRecord = {
   readonly source: string;
   readonly label?: string;
   readonly metadata?: Readonly<Record<string, string>>;
+  readonly provenance?: string;
+  readonly privacy?: FormulaPrivacy;
+  readonly usageCount?: number;
   readonly createdAt: string;
   readonly updatedAt: string;
 };
 
 export type FormulaSearchQuery = {
   readonly scope: FormulaScope;
+  readonly kinds?: readonly FormulaRecordKind[];
   readonly prefix?: string;
   readonly source?: string;
   readonly limit: number;
@@ -204,6 +210,7 @@ export type FeedbackEvent = {
   readonly eventType: FeedbackEventType;
   readonly occurredAt: string;
   readonly scope: FormulaScope;
+  readonly recordId?: string;
 };
 
 export type FeedbackStore = {
