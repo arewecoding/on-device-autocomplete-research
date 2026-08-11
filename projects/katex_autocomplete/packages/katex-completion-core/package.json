@@ -1,6 +1,6 @@
 {
   "name": "@arewecoding/katex-completion-core",
-  "version": "0.0.0-phase-5",
+  "version": "0.0.0-phase-6",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -12,7 +12,7 @@
     }
   },
   "dependencies": {
-    "@arewecoding/katex-language-profile": "0.0.0-phase-5",
+    "@arewecoding/katex-language-profile": "0.0.0-phase-6",
     "katex": "0.17.0"
   }
 }

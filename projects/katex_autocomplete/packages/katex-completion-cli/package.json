@@ -1,14 +1,20 @@
 {
   "name": "@arewecoding/katex-completion-cli",
-  "version": "0.0.0-phase-5",
+  "version": "0.0.0-phase-6",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "katex-autocomplete": "./dist/index.js"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "dependencies": {
+    "@arewecoding/katex-completion-core": "0.0.0-phase-6"
   }
 }
