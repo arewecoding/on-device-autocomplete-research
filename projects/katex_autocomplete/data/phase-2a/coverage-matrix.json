@@ -1,0 +1,293 @@
+{
+  "version": "phase-2a/v1",
+  "scope": {
+    "katexVersionBoundary": "KaTeX-supported single-line math syntax as pinned by the local language profile",
+    "personalNotes": "excluded",
+    "lineScope": "single-line",
+    "generationStage": "taxonomy-and-coverage-only"
+  },
+  "domainBuckets": [
+    {
+      "id": "algebra",
+      "label": "Algebra",
+      "description": "Equations, inequalities, polynomials, rational expressions, powers, roots, and symbolic manipulation.",
+      "targetDatasetExamples": 4,
+      "targetShare": 0.14
+    },
+    {
+      "id": "calculus",
+      "label": "Calculus",
+      "description": "Limits, derivatives, integrals, gradients, series, and optimization expressions.",
+      "targetDatasetExamples": 4,
+      "targetShare": 0.16
+    },
+    {
+      "id": "linear-algebra",
+      "label": "Linear algebra",
+      "description": "Vectors, matrices, norms, transposes, products, eigen notation, and indexed tensors.",
+      "targetDatasetExamples": 4,
+      "targetShare": 0.15
+    },
+    {
+      "id": "probability-statistics",
+      "label": "Probability and statistics",
+      "description": "Distributions, expectations, variance, conditional probability, estimators, and likelihoods.",
+      "targetDatasetExamples": 4,
+      "targetShare": 0.16
+    },
+    {
+      "id": "ml-optimization",
+      "label": "Machine learning and optimization",
+      "description": "Losses, gradients, argmin/argmax, regularization, model parameters, and training notation.",
+      "targetDatasetExamples": 4,
+      "targetShare": 0.16
+    },
+    {
+      "id": "discrete-logic",
+      "label": "Discrete math and logic",
+      "description": "Sets, maps, quantifiers, implications, equivalences, combinatorics, and graph notation.",
+      "targetDatasetExamples": 3,
+      "targetShare": 0.11
+    },
+    {
+      "id": "physics-style",
+      "label": "Physics-style notation",
+      "description": "Common note-taking notation for mechanics, energy, fields, proportionality, and units-like symbols.",
+      "targetDatasetExamples": 3,
+      "targetShare": 0.08
+    },
+    {
+      "id": "general-note-taking",
+      "label": "General note-taking",
+      "description": "Short reusable symbols, labels, annotations, and formatting fragments that appear across domains.",
+      "targetDatasetExamples": 3,
+      "targetShare": 0.04
+    }
+  ],
+  "commandFamilies": [
+    {
+      "id": "greek-lowercase",
+      "label": "Lowercase Greek letters",
+      "examples": ["\\alpha", "\\beta", "\\epsilon", "\\eta", "\\lambda"],
+      "targetDatasetExamples": 6
+    },
+    {
+      "id": "greek-uppercase",
+      "label": "Uppercase Greek letters",
+      "examples": ["\\Delta", "\\Gamma", "\\Lambda", "\\Sigma", "\\Omega"],
+      "targetDatasetExamples": 4
+    },
+    {
+      "id": "relations",
+      "label": "Relations and comparisons",
+      "examples": ["\\leq", "\\geq", "\\neq", "\\approx", "\\propto"],
+      "targetDatasetExamples": 5
+    },
+    {
+      "id": "operators",
+      "label": "Operators",
+      "examples": ["\\sum", "\\prod", "\\int", "\\lim", "\\nabla"],
+      "targetDatasetExamples": 6
+    },
+    {
+      "id": "arrows",
+      "label": "Arrows and mappings",
+      "examples": ["\\to", "\\mapsto", "\\Rightarrow", "\\leftrightarrow"],
+      "targetDatasetExamples": 3
+    },
+    {
+      "id": "structures",
+      "label": "Structural commands",
+      "examples": ["\\frac{}{}", "\\sqrt{}", "\\binom{}{}", "\\overline{}"],
+      "targetDatasetExamples": 5
+    },
+    {
+      "id": "scripts",
+      "label": "Superscript and subscript forms",
+      "examples": ["x_{}", "x^{}", "x_{}^{}"],
+      "targetDatasetExamples": 5
+    },
+    {
+      "id": "delimiters",
+      "label": "Delimiters and grouping",
+      "examples": ["\\left(\\right)", "\\left[\\right]", "\\{\\}"],
+      "targetDatasetExamples": 4
+    },
+    {
+      "id": "styling",
+      "label": "Styling and text commands",
+      "examples": ["\\mathbf{}", "\\mathcal{}", "\\mathrm{}", "\\text{}"],
+      "targetDatasetExamples": 4
+    },
+    {
+      "id": "environments",
+      "label": "Single-line environments",
+      "examples": ["matrix", "pmatrix", "cases"],
+      "targetDatasetExamples": 3
+    }
+  ],
+  "structuralPatterns": [
+    {
+      "id": "symbol-only",
+      "label": "Symbol-only expression",
+      "description": "One command or symbol that can be completed from an ambiguous prefix.",
+      "targetDatasetExamples": 6
+    },
+    {
+      "id": "binary-relation",
+      "label": "Binary relation",
+      "description": "Two sides connected by equality, inequality, approximation, implication, or proportionality.",
+      "targetDatasetExamples": 5
+    },
+    {
+      "id": "fraction",
+      "label": "Fraction",
+      "description": "Simple and nested numerator/denominator structures.",
+      "targetDatasetExamples": 5
+    },
+    {
+      "id": "root",
+      "label": "Root",
+      "description": "Square-root and indexed-root structures.",
+      "targetDatasetExamples": 3
+    },
+    {
+      "id": "scripted-symbol",
+      "label": "Scripted symbol",
+      "description": "Subscripts, superscripts, and combined subscript-superscript notation.",
+      "targetDatasetExamples": 6
+    },
+    {
+      "id": "large-operator",
+      "label": "Large operator",
+      "description": "Summations, products, integrals, limits, and expectations with bounds or arguments.",
+      "targetDatasetExamples": 6
+    },
+    {
+      "id": "function-call",
+      "label": "Function-like expression",
+      "description": "Named functions, distributions, losses, and transformations with parenthesized arguments.",
+      "targetDatasetExamples": 4
+    },
+    {
+      "id": "vector-matrix",
+      "label": "Vector or matrix expression",
+      "description": "Vector notation, matrix products, transposes, inverses, and compact single-line matrices.",
+      "targetDatasetExamples": 4
+    },
+    {
+      "id": "set-logic",
+      "label": "Set or logic expression",
+      "description": "Membership, subset, quantifier, implication, and map notation.",
+      "targetDatasetExamples": 4
+    },
+    {
+      "id": "styled-identifier",
+      "label": "Styled identifier",
+      "description": "Identifiers wrapped in mathcal, mathbb, mathbf, mathrm, text, or related styles.",
+      "targetDatasetExamples": 4
+    }
+  ],
+  "completionTaskTypes": [
+    {
+      "id": "command-prefix",
+      "label": "Command prefix completion",
+      "description": "Complete a partially typed KaTeX command such as \\sq into \\sqrt{}.",
+      "targetDatasetExamples": 8
+    },
+    {
+      "id": "ambiguous-short-prefix",
+      "label": "Ambiguous short-prefix dropdown",
+      "description": "Return multiple candidates for prefixes such as \\e, \\s, \\m, and \\b.",
+      "targetDatasetExamples": 8
+    },
+    {
+      "id": "structural-snippet",
+      "label": "Structural snippet completion",
+      "description": "Suggest bracketed command skeletons such as fractions, roots, and binomials.",
+      "targetDatasetExamples": 6
+    },
+    {
+      "id": "script-continuation",
+      "label": "Script continuation",
+      "description": "Suggest safe placeholder forms after partial script markers like x_ or x^.",
+      "targetDatasetExamples": 5
+    },
+    {
+      "id": "formula-continuation",
+      "label": "Formula continuation",
+      "description": "Predict plausible next formula fragments after a syntactically valid partial expression.",
+      "targetDatasetExamples": 5
+    },
+    {
+      "id": "retrieval-repetition",
+      "label": "Retrieval-style repetition",
+      "description": "Represent repeated formula skeletons that future note-local/global retrieval should surface.",
+      "targetDatasetExamples": 5
+    },
+    {
+      "id": "diagnostic-invalid",
+      "label": "Invalid or incomplete diagnostic case",
+      "description": "Include incomplete formulas that should produce validation signals rather than completions alone.",
+      "targetDatasetExamples": 4
+    }
+  ],
+  "complexityLevels": [
+    {
+      "id": "level-1-atomic",
+      "description": "Single command, symbol, or placeholder snippet."
+    },
+    {
+      "id": "level-2-simple-expression",
+      "description": "One operator or relation with shallow arguments."
+    },
+    {
+      "id": "level-3-composed-expression",
+      "description": "Two or more structures combined without deep nesting."
+    },
+    {
+      "id": "level-4-dense-single-line",
+      "description": "Dense but still single-line formulas with nested scripts, bounds, or grouped terms."
+    }
+  ],
+  "sourceMixHypothesis": [
+    {
+      "id": "public-real-formulas",
+      "targetShare": 0.4,
+      "role": "Natural math expression distribution without personal data."
+    },
+    {
+      "id": "documentation-derived",
+      "targetShare": 0.2,
+      "role": "KaTeX command coverage and syntax-boundary examples."
+    },
+    {
+      "id": "synthetic-task-generated",
+      "targetShare": 0.25,
+      "role": "Fill deliberate gaps from the coverage matrix."
+    },
+    {
+      "id": "curated-hand-fixtures",
+      "targetShare": 0.15,
+      "role": "Small, high-signal fixtures for tests, demos, and sanity checks."
+    }
+  ],
+  "qualityGates": [
+    "schema-valid-jsonl-or-json",
+    "single-line-only",
+    "pinned-profile-supported-commands-only",
+    "katex-render-valid-when-intended-valid",
+    "explicit-invalid-label-when-intended-invalid",
+    "exact-deduplication",
+    "structural-deduplication",
+    "coverage-bucket-assignment",
+    "train-eval-leakage-grouping-by-structural-family"
+  ],
+  "acceptanceCriteria": {
+    "minimumDomains": 8,
+    "minimumCommandFamilies": 10,
+    "minimumStructuralPatterns": 10,
+    "minimumCompletionTaskTypes": 7,
+    "requiresAutomatedValidation": true
+  }
+}

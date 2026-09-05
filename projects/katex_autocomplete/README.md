@@ -42,6 +42,8 @@ language profile, retrieval system, and evaluation loop are stable.
 - Workspace manifest: [package.json](package.json)
 - Phase plan: [docs/implementation-plan.md](docs/implementation-plan.md)
 - Standalone Svelte playground plan: [docs/phase-1-implementation-plan.md](docs/phase-1-implementation-plan.md)
+- Phase 2A data taxonomy: [docs/data/phase-2a-taxonomy.md](docs/data/phase-2a-taxonomy.md)
+- Phase 2A data planning artifacts: [data/phase-2a](data/phase-2a)
 - Current phase note: [docs/phases/phase-7-hardening-v1.md](docs/phases/phase-7-hardening-v1.md)
 - Standalone playground handoff contract: [docs/standalone-playground-handoff.md](docs/standalone-playground-handoff.md)
 - ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md), [docs/adr/0002-versioned-katex-profile.md](docs/adr/0002-versioned-katex-profile.md), [docs/adr/0003-bounded-structural-analyzer.md](docs/adr/0003-bounded-structural-analyzer.md), [docs/adr/0004-strict-hypothetical-validation.md](docs/adr/0004-strict-hypothetical-validation.md), [docs/adr/0005-authoritative-records-derived-indexes.md](docs/adr/0005-authoritative-records-derived-indexes.md), [docs/adr/0006-frozen-evaluation-fixtures.md](docs/adr/0006-frozen-evaluation-fixtures.md), [docs/adr/0007-thin-adapter-boundaries.md](docs/adr/0007-thin-adapter-boundaries.md), and [docs/adr/0008-non-neural-v1.md](docs/adr/0008-non-neural-v1.md)
@@ -79,6 +81,16 @@ non-neural v1. That means deterministic completion, validation, retrieval, and
 thin adapters are considered sufficient to integrate into a host before we add a
 learned reranker or small model layer. The standalone Svelte playground is the
 current proof surface for that decision.
+
+## Data planning track
+
+The data track starts with Phase 2A, which defines the formula taxonomy and
+coverage matrix before any large corpus is collected or generated. Personal
+notes remain out of scope for this stage. The checked-in artifacts are:
+
+- [docs/data/phase-2a-taxonomy.md](docs/data/phase-2a-taxonomy.md)
+- [data/phase-2a/coverage-matrix.json](data/phase-2a/coverage-matrix.json)
+- [data/phase-2a/seed-fixtures.json](data/phase-2a/seed-fixtures.json)
 
 ## Research trail
 
