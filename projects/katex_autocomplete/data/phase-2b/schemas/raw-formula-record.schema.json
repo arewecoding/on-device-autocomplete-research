@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arewecoding.dev/katex-autocomplete/schemas/phase-2b/raw-formula-record",
+  "title": "Phase 2B Raw Formula Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "sourceKind",
+    "sourceName",
+    "sourceUrl",
+    "sourceLicense",
+    "rawFormula",
+    "extractionMethod",
+    "collectedAt"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "sourceKind": {
+      "type": "string",
+      "enum": [
+        "documentation-derived",
+        "curated-hand-fixtures",
+        "public-real-formulas",
+        "synthetic-task-generated",
+        "interaction-replay-fixtures"
+      ]
+    },
+    "sourceName": { "type": "string", "minLength": 1 },
+    "sourceUrl": { "type": ["string", "null"] },
+    "sourceLicense": { "type": "string", "minLength": 1 },
+    "rawFormula": { "type": "string", "minLength": 1 },
+    "surroundingText": { "type": ["string", "null"] },
+    "extractionMethod": {
+      "type": "string",
+      "enum": [
+        "manual-curation",
+        "documentation-parser",
+        "public-dataset-parser",
+        "synthetic-generator",
+        "local-interaction-replay"
+      ]
+    },
+    "collectedAt": { "type": "string" },
+    "provenanceNotes": { "type": ["string", "null"] }
+  }
+}

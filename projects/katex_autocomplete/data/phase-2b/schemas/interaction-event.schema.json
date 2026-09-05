@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arewecoding.dev/katex-autocomplete/schemas/phase-2b/interaction-event",
+  "title": "Phase 2B Interaction Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "sessionId",
+    "eventType",
+    "privacyMode",
+    "timestamp",
+    "context",
+    "suggestion",
+    "outcome"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "sessionId": { "type": "string", "minLength": 1 },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "suggestion-shown",
+        "suggestion-accepted",
+        "suggestion-dismissed",
+        "suggestion-edited-after-acceptance",
+        "typed-after-rejection"
+      ]
+    },
+    "privacyMode": { "type": "string", "enum": ["local-only"] },
+    "timestamp": { "type": "string" },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lineBeforeCursor", "lineAfterCursor", "scopeKind"],
+      "properties": {
+        "lineBeforeCursor": { "type": "string" },
+        "lineAfterCursor": { "type": "string" },
+        "scopeKind": {
+          "type": "string",
+          "enum": ["inline-math", "display-math", "katex-block"]
+        }
+      }
+    },
+    "suggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateId", "label", "insertText", "rank", "source"],
+      "properties": {
+        "candidateId": { "type": "string" },
+        "label": { "type": "string" },
+        "insertText": { "type": "string" },
+        "rank": { "type": "integer", "minimum": 1 },
+        "source": {
+          "type": "string",
+          "enum": [
+            "deterministic-profile",
+            "note-local-memory",
+            "global-memory",
+            "neural-suggestion"
+          ]
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted",
+        "acceptedBy",
+        "finalLine",
+        "postAcceptEditDistance"
+      ],
+      "properties": {
+        "accepted": { "type": "boolean" },
+        "acceptedBy": {
+          "type": ["string", "null"],
+          "enum": ["tab", "enter", "mouse", "touch", null]
+        },
+        "finalLine": { "type": "string" },
+        "postAcceptEditDistance": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  }
+}

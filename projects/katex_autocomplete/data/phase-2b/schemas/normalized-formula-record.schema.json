@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arewecoding.dev/katex-autocomplete/schemas/phase-2b/normalized-formula-record",
+  "title": "Phase 2B Normalized Formula Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "rawRecordId",
+    "expression",
+    "normalizedExpression",
+    "intendedValidity",
+    "domains",
+    "commandFamilies",
+    "structuralPatterns",
+    "completionTaskTypes",
+    "complexity",
+    "structuralFamilyId",
+    "split"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "rawRecordId": { "type": "string" },
+    "expression": { "type": "string", "minLength": 1 },
+    "normalizedExpression": { "type": "string", "minLength": 1 },
+    "intendedValidity": {
+      "type": "string",
+      "enum": ["valid", "invalid-incomplete", "invalid-unsupported", "invalid-other"]
+    },
+    "domains": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "commandFamilies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "structuralPatterns": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "completionTaskTypes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "complexity": { "type": "string" },
+    "structuralFamilyId": { "type": "string", "minLength": 1 },
+    "split": {
+      "type": "string",
+      "enum": ["train", "validation", "test", "evaluation-only"]
+    },
+    "normalizationNotes": { "type": "array", "items": { "type": "string" } }
+  }
+}

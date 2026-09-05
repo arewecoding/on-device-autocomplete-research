@@ -5,6 +5,32 @@ export {
   evaluateRetrievalFixtures,
   loadRetrievalRecords
 } from "./eval.js";
+export {
+  DATASET_REJECTION_REASONS,
+  DATASET_SOURCE_KINDS,
+  DATASET_SPLITS,
+  FORMULA_EXTRACTION_METHODS,
+  INTENDED_FORMULA_VALIDITIES,
+  INTERACTION_EVENT_TYPES,
+  INTERACTION_SUGGESTION_SOURCES,
+  VALIDATION_STATUSES
+} from "./dataset-contracts.js";
+export type {
+  CompletionInteractionEvent,
+  DatasetRejectionReason,
+  DatasetSourceKind,
+  DatasetSplit,
+  DatasetValidationDiagnostic,
+  FormulaExtractionMethod,
+  FormulaValidationResultRecord,
+  IntendedFormulaValidity,
+  InteractionEventType,
+  InteractionSuggestionSource,
+  NormalizedFormulaRecord,
+  RawFormulaRecord,
+  SyntheticGenerationTask,
+  ValidationStatus
+} from "./dataset-contracts.js";
 export type {
   CompletionEvalFixture,
   CompletionEvalMetrics,

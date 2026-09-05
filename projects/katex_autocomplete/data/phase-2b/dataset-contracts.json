@@ -1,0 +1,84 @@
+{
+  "version": "phase-2b/v1",
+  "scope": {
+    "personalNotes": "excluded",
+    "lineScope": "single-line",
+    "purpose": "Dataset contract definitions for KaTeX autocomplete data ingestion, validation, splitting, synthetic generation, and future interaction replay."
+  },
+  "schemas": [
+    {
+      "id": "raw-formula-record",
+      "path": "data/phase-2b/schemas/raw-formula-record.schema.json",
+      "role": "Captures an untrusted formula candidate with source and provenance metadata before cleanup."
+    },
+    {
+      "id": "normalized-formula-record",
+      "path": "data/phase-2b/schemas/normalized-formula-record.schema.json",
+      "role": "Captures a cleaned single-line KaTeX expression ready for deterministic validation and split assignment."
+    },
+    {
+      "id": "validation-result",
+      "path": "data/phase-2b/schemas/validation-result.schema.json",
+      "role": "Captures automated acceptance, rejection, diagnostics, and deduplication results."
+    },
+    {
+      "id": "synthetic-generation-task",
+      "path": "data/phase-2b/schemas/synthetic-generation-task.schema.json",
+      "role": "Captures provider-neutral generation jobs used to fill explicit taxonomy coverage gaps."
+    },
+    {
+      "id": "interaction-event",
+      "path": "data/phase-2b/schemas/interaction-event.schema.json",
+      "role": "Captures future local-only autocomplete interaction telemetry for evaluation and optional personalization."
+    }
+  ],
+  "datasetStages": [
+    "raw",
+    "normalized",
+    "validated",
+    "split-assigned",
+    "evaluation-ready"
+  ],
+  "splitPolicy": {
+    "allowedSplits": ["train", "validation", "test", "evaluation-only"],
+    "leakageKey": "structuralFamilyId",
+    "evaluationOnlySources": [
+      "curated-hand-fixtures",
+      "documentation-derived",
+      "interaction-replay-fixtures"
+    ],
+    "notes": "Records sharing the same structuralFamilyId must not cross train/validation/test boundaries. Evaluation-only records are reserved for smoke tests, demos, and stable quality checks."
+  },
+  "provenancePolicy": {
+    "requiredFields": [
+      "sourceKind",
+      "sourceName",
+      "sourceLicense",
+      "sourceUrl",
+      "extractionMethod",
+      "collectedAt"
+    ],
+    "personalDataPolicy": "reject",
+    "notes": "Phase 2B does not ingest personal notes. Future private/local memory must use a separate source kind and local-only storage policy."
+  },
+  "rejectionReasons": [
+    "personal-or-private-content",
+    "not-single-line",
+    "empty-expression",
+    "unsupported-katex-command",
+    "invalid-katex",
+    "duplicate-exact",
+    "duplicate-structural",
+    "source-license-unknown",
+    "source-provenance-incomplete",
+    "quality-too-trivial",
+    "quality-too-dense",
+    "outside-taxonomy-scope"
+  ],
+  "acceptanceCriteria": {
+    "schemasAreClosedObjects": true,
+    "schemasIncludeProvenance": true,
+    "fixturesCoverEverySchema": true,
+    "futurePersonalDataIsExplicitlyOutOfScope": true
+  }
+}
