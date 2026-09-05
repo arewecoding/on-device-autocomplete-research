@@ -16,6 +16,7 @@
     "eval:report": "node ./scripts/generate-phase5-report.mjs",
     "eval:check": "node ./scripts/generate-phase5-report.mjs --check",
     "smoke:adapters": "node ./scripts/smoke-adapters.mjs",
+    "smoke:data-validation": "node ./scripts/smoke-dataset-validation.mjs",
     "playground:dev": "npm --workspace @arewecoding/katex-playground run dev",
     "playground:build": "npm --workspace @arewecoding/katex-playground run build",
     "playground:check": "npm --workspace @arewecoding/katex-playground run check",

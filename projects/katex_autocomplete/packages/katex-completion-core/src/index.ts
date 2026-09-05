@@ -31,6 +31,15 @@ export type {
   SyntheticGenerationTask,
   ValidationStatus
 } from "./dataset-contracts.js";
+export {
+  createDatasetValidationPipeline,
+  validateDatasetRecord
+} from "./dataset-validation.js";
+export type {
+  DatasetRecordPair,
+  DatasetValidationOptions,
+  DatasetValidationPipeline
+} from "./dataset-validation.js";
 export type {
   CompletionEvalFixture,
   CompletionEvalMetrics,

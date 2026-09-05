@@ -1,0 +1,64 @@
+{
+  "version": "phase-2c/v1",
+  "description": "Tiny local fixtures for proving the reusable dataset validation pipeline. Corpus-scale validation runs in Colab/cloud storage.",
+  "records": [
+    {
+      "raw": {
+        "id": "raw-phase2c-sqrt-001",
+        "sourceKind": "documentation-derived",
+        "sourceName": "KaTeX supported functions documentation",
+        "sourceUrl": "https://katex.org/docs/supported",
+        "sourceLicense": "documentation-reference",
+        "rawFormula": "\\sqrt{x}",
+        "surroundingText": "Representative square-root command example.",
+        "extractionMethod": "manual-curation",
+        "collectedAt": "2026-09-06",
+        "provenanceNotes": "Small fixture used to prove Phase 2C validation only."
+      },
+      "normalized": {
+        "id": "norm-phase2c-sqrt-001",
+        "rawRecordId": "raw-phase2c-sqrt-001",
+        "expression": "\\sqrt{x}",
+        "normalizedExpression": "\\sqrt{x}",
+        "intendedValidity": "valid",
+        "domains": ["algebra"],
+        "commandFamilies": ["structures"],
+        "structuralPatterns": ["root"],
+        "completionTaskTypes": ["command-prefix", "structural-snippet"],
+        "complexity": "level-2-simple-expression",
+        "structuralFamilyId": "root:sqrt:single-argument",
+        "split": "train",
+        "normalizationNotes": ["preserved-command", "single-line"]
+      }
+    },
+    {
+      "raw": {
+        "id": "raw-phase2c-overline-001",
+        "sourceKind": "documentation-derived",
+        "sourceName": "KaTeX supported functions documentation",
+        "sourceUrl": "https://katex.org/docs/supported",
+        "sourceLicense": "documentation-reference",
+        "rawFormula": "\\overline{x}",
+        "surroundingText": "KaTeX-valid command that is intentionally outside the pinned autocomplete profile.",
+        "extractionMethod": "manual-curation",
+        "collectedAt": "2026-09-06",
+        "provenanceNotes": "Expected to reject until the profile intentionally supports accents."
+      },
+      "normalized": {
+        "id": "norm-phase2c-overline-001",
+        "rawRecordId": "raw-phase2c-overline-001",
+        "expression": "\\overline{x}",
+        "normalizedExpression": "\\overline{x}",
+        "intendedValidity": "valid",
+        "domains": ["general-note-taking"],
+        "commandFamilies": ["operators"],
+        "structuralPatterns": ["decorated-symbol"],
+        "completionTaskTypes": ["command-prefix"],
+        "complexity": "level-2-simple-expression",
+        "structuralFamilyId": "accent:overline:single-argument",
+        "split": "train",
+        "normalizationNotes": ["single-line", "profile-gap-fixture"]
+      }
+    }
+  ]
+}
