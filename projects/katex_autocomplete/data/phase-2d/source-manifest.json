@@ -1,0 +1,22 @@
+{
+  "version": "phase-2d/v1",
+  "description": "Tiny source-ingestion fixture manifest. Real source downloads and shards run in Colab/cloud storage.",
+  "defaults": {
+    "split": "evaluation-only",
+    "collectedAt": "2026-09-06T00:00:00.000Z"
+  },
+  "sources": [
+    {
+      "id": "phase2d-public-markdown-fixture",
+      "sourceKind": "public-real-formulas",
+      "sourceName": "Tiny public markdown fixture",
+      "sourceUrl": "https://example.test/katex-fixture.md",
+      "sourceLicense": "CC-BY-4.0",
+      "adapterKind": "markdown-latex",
+      "content": "Euler identity: $e^{i\\pi}+1=0$.\n\nRoot expression: $\\sqrt{x}$.\n\nFraction expression: $$\\frac{a}{b}$$.\n\nMultiline display must not be extracted: $$a\n+b$$",
+      "defaultDomains": ["general-note-taking", "algebra"],
+      "provenanceNotes": "Committed local fixture only; not a real dataset source."
+    }
+  ]
+}
+

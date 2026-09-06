@@ -40,6 +40,18 @@ export type {
   DatasetValidationOptions,
   DatasetValidationPipeline
 } from "./dataset-validation.js";
+export {
+  createMarkdownFormulaAdapter,
+  ingestFormulaSourceManifest
+} from "./dataset-ingestion.js";
+export type {
+  FormulaCandidate,
+  FormulaIngestionResult,
+  FormulaSourceAdapter,
+  FormulaSourceAdapterKind,
+  FormulaSourceManifest,
+  FormulaSourceManifestEntry
+} from "./dataset-ingestion.js";
 export type {
   CompletionEvalFixture,
   CompletionEvalMetrics,
