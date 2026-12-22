@@ -34,6 +34,7 @@ to local development and Colab execution responsibilities.
 17. [ADR 0006: Frozen evaluation fixtures](adr/0006-frozen-evaluation-fixtures.md)
 18. [ADR 0007: Thin adapter boundaries](adr/0007-thin-adapter-boundaries.md)
 19. [ADR 0008: Non-neural v1](adr/0008-non-neural-v1.md)
+20. [ADR 0009: Rust library](adr/0009-rust-library.md)
 
 ## Documentation rules
 
