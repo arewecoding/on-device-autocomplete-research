@@ -436,6 +436,33 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
 3. Should `\href`, `\url` and `\includegraphics` count as valid? The design says yes, and never offers them.
 4. The target "`\al` no longer ranks `\begin{aligned}` above `\alpha`" is a ranking behaviour. M2 tests only that `\al` resolves to a command; the ranking test belongs to M4.
 
+## Changes found during implementation
+
+Wave 1 (T1, T2, T4) measured these against KaTeX and they override the
+sections above:
+
+- **Expansion budget (section 2).** `\set`, `\Set` and `\Braket` expand their
+  argument token by token, so a macro inside them costs its `walked_cost`
+  (for example `\ne` 42), paid once per enclosing walker, instead of its
+  `expansion_cost`. Commands with `walked_cost` above 1000 (`\Bra`, `\tag`,
+  `\def`, `\verb`, ...) cannot appear inside a walked argument. Text inside a
+  walked argument rejects every command that costs an expansion.
+- **`\set` is not delimited.** Only `\Bra \Ket \Set \Braket` put their body
+  inside `\left...\right`.
+- **Operands.** Integrals are script operands (`x^\int` renders) while `\sum`
+  and `\prod` are not; the same split holds for the characters (∫ versus ∑).
+- **Combining marks.** 59 math characters (`≠`, `∑`, `⟦`, ...) and `~ © ® ⋮` in
+  text take no combining mark; the catalog exposes `takes_math_marks` and
+  `takes_text_marks`.
+- **`\tag` in `equation`.** `\end{equation}` consumes the pending tag:
+  `\begin{equation}a\tag{1}\end{equation}\tag{2}` renders, the same with
+  `aligned` gives "Multiple \tag".
+- **Unreachable names.** 13 catalog names that user input cannot produce
+  (`\\cdleft`, `\\globallet`, ...) were dropped; the catalog has 1,031 commands.
+- **Over-strict lexer case (section 13).** An unterminated `\verb` that KaTeX
+  only collects and never executes (`\url{\verb}`, `\def\a{\verb|}x`) is
+  rejected, because the whole-verb token takes the closing brace.
+
 ## Appendix A: Design review scores
 
 | Criterion (1–10)                            | faithful | decoder | editor |
