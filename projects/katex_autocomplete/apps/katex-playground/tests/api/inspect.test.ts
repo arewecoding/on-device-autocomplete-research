@@ -43,6 +43,20 @@ describe("POST /api/inspect", () => {
     expect(response.status).toBe(400);
   });
 
+  it("rejects malformed JSON bodies with 400", async () => {
+    const response = await POST({
+      request: new Request("http://localhost/api/inspect", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: "{not-valid-json"
+      })
+    });
+
+    expect(response.status).toBe(400);
+  });
+
   it("forwards macros and custom scope data through the inspect route", async () => {
     const response = await POST({
       request: new Request("http://localhost/api/inspect", {

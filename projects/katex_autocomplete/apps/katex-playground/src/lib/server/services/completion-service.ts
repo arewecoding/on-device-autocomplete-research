@@ -80,6 +80,14 @@ export type RenderPreviewService = {
   };
 };
 
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 export const createRenderPreviewService = (): RenderPreviewService => ({
   render(source, macros) {
     try {
@@ -100,7 +108,7 @@ export const createRenderPreviewService = (): RenderPreviewService => ({
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       return {
-        html: `<pre>${message}</pre>`,
+        html: `<pre>${escapeHtml(message)}</pre>`,
         error: message
       };
     }

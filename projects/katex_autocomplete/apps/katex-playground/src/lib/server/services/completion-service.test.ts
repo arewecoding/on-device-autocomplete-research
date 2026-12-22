@@ -35,4 +35,17 @@ describe("createCompletionService", () => {
       )
     ).toBe(true);
   });
+
+  it("escapes HTML in preview error output to prevent XSS", async () => {
+    const service = createCompletionService();
+
+    const result = await service.inspect({
+      text: "\\frac{<script>alert(1)</script>",
+      cursor: 5
+    });
+
+    expect(result.preview.error).toBeDefined();
+    expect(result.preview.html).not.toContain("<script>");
+    expect(result.preview.html).toContain("&lt;");
+  });
 });

@@ -6,12 +6,22 @@ import { createCompletionService } from "$lib/server/services/completion-service
 const service = createCompletionService();
 
 export const POST = async ({ request }: { request: Request }) => {
-  const payload = (await request.json()) as PlaygroundInspectRequest;
+  let payload: unknown;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ error: "invalid JSON body" }, { status: 400 });
+  }
 
-  if (typeof payload.text !== "string") {
+  if (
+    payload === null ||
+    typeof payload !== "object" ||
+    Array.isArray(payload) ||
+    typeof (payload as PlaygroundInspectRequest).text !== "string"
+  ) {
     return json({ error: "text must be a string" }, { status: 400 });
   }
 
-  const result = await service.inspect(payload);
+  const result = await service.inspect(payload as PlaygroundInspectRequest);
   return json(result);
 };
