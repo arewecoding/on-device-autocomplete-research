@@ -575,6 +575,886 @@
           "displayMode": true
         }
       ]
+    },
+    {
+      "name": "pmatrix",
+      "kind": "environment",
+      "category": "environments",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\begin{pmatrix}  \\end{pmatrix}",
+      "snippetTemplate": "\\begin{pmatrix} ${1} \\end{pmatrix}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "a & b"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}",
+          "displayMode": true
+        }
+      ]
+    },
+    {
+      "name": "bmatrix",
+      "kind": "environment",
+      "category": "environments",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\begin{bmatrix}  \\end{bmatrix}",
+      "snippetTemplate": "\\begin{bmatrix} ${1} \\end{bmatrix}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "a & b"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}",
+          "displayMode": true
+        }
+      ]
+    },
+    {
+      "name": "\\Delta",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Delta",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\Delta x"
+        }
+      ]
+    },
+    {
+      "name": "\\Gamma",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Gamma",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\Gamma(z)"
+        }
+      ]
+    },
+    {
+      "name": "\\Lambda",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Lambda",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\Lambda = \\mathrm{diag}(\\lambda)"
+        }
+      ]
+    },
+    {
+      "name": "\\Omega",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Omega",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "x \\in \\Omega"
+        }
+      ]
+    },
+    {
+      "name": "\\Phi",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Phi",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\Phi(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\Pi",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Pi",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\Pi_i"
+        }
+      ]
+    },
+    {
+      "name": "\\Psi",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Psi",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\Psi(x, t)"
+        }
+      ]
+    },
+    {
+      "name": "\\Sigma",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Sigma",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\Sigma^{-1}"
+        }
+      ]
+    },
+    {
+      "name": "\\Theta",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Theta",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\Theta(n \\log n)"
+        }
+      ]
+    },
+    {
+      "name": "\\approx",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\approx",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "x \\approx y"
+        }
+      ]
+    },
+    {
+      "name": "\\arg",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\arg",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\arg\\min_{x} f(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\binom",
+      "kind": "command",
+      "category": "fractions",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\binom{}{}",
+      "snippetTemplate": "\\binom{${1}}{${2}}",
+      "argumentSlots": [
+        {
+          "name": "n",
+          "kind": "required",
+          "placeholder": "n"
+        },
+        {
+          "name": "k",
+          "kind": "required",
+          "placeholder": "k"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\binom{n}{k}"
+        }
+      ]
+    },
+    {
+      "name": "\\cap",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\cap",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "A \\cap B"
+        }
+      ]
+    },
+    {
+      "name": "\\cdot",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\cdot",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "a \\cdot b"
+        }
+      ]
+    },
+    {
+      "name": "\\cos",
+      "kind": "command",
+      "category": "functions",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\cos",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\cos(\\theta)"
+        }
+      ]
+    },
+    {
+      "name": "\\cup",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\cup",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "A \\cup B"
+        }
+      ]
+    },
+    {
+      "name": "\\forall",
+      "kind": "command",
+      "category": "logic",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\forall",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\forall x \\in X"
+        }
+      ]
+    },
+    {
+      "name": "\\geq",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\geq",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "x \\geq 0"
+        }
+      ]
+    },
+    {
+      "name": "\\hat",
+      "kind": "command",
+      "category": "styling",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\hat{}",
+      "snippetTemplate": "\\hat{${1}}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "y"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\hat{y}"
+        }
+      ]
+    },
+    {
+      "name": "\\in",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\in",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "x \\in A"
+        }
+      ]
+    },
+    {
+      "name": "\\kappa",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\kappa",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\kappa(x, x')"
+        }
+      ]
+    },
+    {
+      "name": "\\left",
+      "kind": "command",
+      "category": "delimiters",
+      "completionEligible": false,
+      "safety": "safe",
+      "insertText": "\\left",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\left( x \\right)"
+        }
+      ]
+    },
+    {
+      "name": "\\leftrightarrow",
+      "kind": "command",
+      "category": "arrows",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\leftrightarrow",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "P \\leftrightarrow Q"
+        }
+      ]
+    },
+    {
+      "name": "\\leq",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\leq",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "x \\leq y"
+        }
+      ]
+    },
+    {
+      "name": "\\lim",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\lim_{}",
+      "snippetTemplate": "\\lim_{${1}}",
+      "argumentSlots": [
+        {
+          "name": "subscript",
+          "kind": "required",
+          "placeholder": "n \\to \\infty"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\lim_{n \\to \\infty} a_n"
+        }
+      ]
+    },
+    {
+      "name": "\\ln",
+      "kind": "command",
+      "category": "functions",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\ln",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\ln(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\log",
+      "kind": "command",
+      "category": "functions",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\log",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\log(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\mapsto",
+      "kind": "command",
+      "category": "arrows",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\mapsto",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "x \\mapsto f(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\max",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\max",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\max_{i} x_i"
+        }
+      ]
+    },
+    {
+      "name": "\\mid",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\mid",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "P(A \\mid B)"
+        }
+      ]
+    },
+    {
+      "name": "\\min",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\min",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\min_{x} f(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\nabla",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\nabla",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\nabla f(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\neq",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\neq",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "x \\neq y"
+        }
+      ]
+    },
+    {
+      "name": "\\notin",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\notin",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "x \\notin A"
+        }
+      ]
+    },
+    {
+      "name": "\\nu",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\nu",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\nu t"
+        }
+      ]
+    },
+    {
+      "name": "\\partial",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\partial",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\frac{\\partial L}{\\partial w}"
+        }
+      ]
+    },
+    {
+      "name": "\\pm",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\pm",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "x \\pm \\delta"
+        }
+      ]
+    },
+    {
+      "name": "\\prod",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\prod_{}^{}",
+      "snippetTemplate": "\\prod_{${1}}^{${2}}",
+      "argumentSlots": [
+        {
+          "name": "lowerBound",
+          "kind": "required",
+          "placeholder": "i=1"
+        },
+        {
+          "name": "upperBound",
+          "kind": "required",
+          "placeholder": "n"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\prod_{i=1}^{n} p_i"
+        }
+      ]
+    },
+    {
+      "name": "\\propto",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\propto",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "p(z) \\propto \\exp(-E(z))"
+        }
+      ]
+    },
+    {
+      "name": "\\psi",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\psi",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\psi(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\Rightarrow",
+      "kind": "command",
+      "category": "arrows",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Rightarrow",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "A \\Rightarrow B"
+        }
+      ]
+    },
+    {
+      "name": "\\Leftarrow",
+      "kind": "command",
+      "category": "arrows",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Leftarrow",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "A \\Leftarrow B"
+        }
+      ]
+    },
+    {
+      "name": "\\Leftrightarrow",
+      "kind": "command",
+      "category": "arrows",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\Leftrightarrow",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "A \\Leftrightarrow B"
+        }
+      ]
+    },
+    {
+      "name": "\\rho",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\rho",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\rho(x, y)"
+        }
+      ]
+    },
+    {
+      "name": "\\right",
+      "kind": "command",
+      "category": "delimiters",
+      "completionEligible": false,
+      "safety": "safe",
+      "insertText": "\\right",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\left[ x \\right]"
+        }
+      ]
+    },
+    {
+      "name": "\\sin",
+      "kind": "command",
+      "category": "functions",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\sin",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\sin(x)"
+        }
+      ]
+    },
+    {
+      "name": "\\subset",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\subset",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "A \\subset B"
+        }
+      ]
+    },
+    {
+      "name": "\\subseteq",
+      "kind": "command",
+      "category": "relations",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\subseteq",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "A \\subseteq B"
+        }
+      ]
+    },
+    {
+      "name": "\\tan",
+      "kind": "command",
+      "category": "functions",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\tan",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\tan(\\theta)"
+        }
+      ]
+    },
+    {
+      "name": "\\tau",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\tau",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\tau_0"
+        }
+      ]
+    },
+    {
+      "name": "\\tilde",
+      "kind": "command",
+      "category": "styling",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\tilde{}",
+      "snippetTemplate": "\\tilde{${1}}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "x"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\tilde{x}"
+        }
+      ]
+    },
+    {
+      "name": "\\times",
+      "kind": "command",
+      "category": "operators",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\times",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "m \\times n"
+        }
+      ]
+    },
+    {
+      "name": "\\to",
+      "kind": "command",
+      "category": "arrows",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\to",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "f: X \\to Y"
+        }
+      ]
+    },
+    {
+      "name": "\\vec",
+      "kind": "command",
+      "category": "styling",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\vec{}",
+      "snippetTemplate": "\\vec{${1}}",
+      "argumentSlots": [
+        {
+          "name": "body",
+          "kind": "required",
+          "placeholder": "v"
+        }
+      ],
+      "examples": [
+        {
+          "input": "\\vec{v}"
+        }
+      ]
+    },
+    {
+      "name": "\\xi",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\xi",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\xi_i"
+        }
+      ]
+    },
+    {
+      "name": "\\zeta",
+      "kind": "command",
+      "category": "symbols",
+      "completionEligible": true,
+      "safety": "safe",
+      "insertText": "\\zeta",
+      "argumentSlots": [],
+      "examples": [
+        {
+          "input": "\\zeta(s)"
+        }
+      ]
     }
   ],
   "blockedEntries": [

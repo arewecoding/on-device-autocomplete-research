@@ -4,7 +4,7 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
   manifest: {
     schemaVersion: 1,
     katexVersion: "0.17.0",
-    sourceChecksumSha256: "24dab900a41df7849f0654c457fdf58eed64b117d7e91698a00be287272da17f",
+    sourceChecksumSha256: "944c5564cd91b34c5679ec899bfd9b45d4905419bfcb9a9cfa04d074d2dccb1c",
     generatedFrom: [
       {
         description: "Public KaTeX rendering API and error handling reference.",
@@ -33,7 +33,7 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       "Commands requiring trust-enabled HTML behavior are blocked and recorded with reasons."
     ],
     entryCounts: {
-      enabled: 31,
+      enabled: 89,
       blocked: 3
     }
   },
@@ -63,6 +63,34 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
     },
     {
       argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "x \\approx y"
+        }
+      ],
+      insertText: "\\approx",
+      kind: "command",
+      name: "\\approx",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\arg\\min_{x} f(x)"
+        }
+      ],
+      insertText: "\\arg",
+      kind: "command",
+      name: "\\arg",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
       category: "symbols",
       completionEligible: true,
       examples: [
@@ -73,6 +101,88 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       insertText: "\\beta",
       kind: "command",
       name: "\\beta",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "n",
+          placeholder: "n"
+        },
+        {
+          kind: "required",
+          name: "k",
+          placeholder: "k"
+        }
+      ],
+      category: "fractions",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\binom{n}{k}"
+        }
+      ],
+      insertText: "\\binom{}{}",
+      kind: "command",
+      name: "\\binom",
+      safety: "safe",
+      snippetTemplate: "\\binom{${1}}{${2}}"
+    },
+    {
+      argumentSlots: [],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "A \\cap B"
+        }
+      ],
+      insertText: "\\cap",
+      kind: "command",
+      name: "\\cap",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "a \\cdot b"
+        }
+      ],
+      insertText: "\\cdot",
+      kind: "command",
+      name: "\\cdot",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "functions",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\cos(\\theta)"
+        }
+      ],
+      insertText: "\\cos",
+      kind: "command",
+      name: "\\cos",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "A \\cup B"
+        }
+      ],
+      insertText: "\\cup",
+      kind: "command",
+      name: "\\cup",
       safety: "safe"
     },
     {
@@ -87,6 +197,20 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       insertText: "\\delta",
       kind: "command",
       name: "\\delta",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\Delta x"
+        }
+      ],
+      insertText: "\\Delta",
+      kind: "command",
+      name: "\\Delta",
       safety: "safe"
     },
     {
@@ -181,6 +305,20 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       snippetTemplate: "\\exp(${1})"
     },
     {
+      argumentSlots: [],
+      category: "logic",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\forall x \\in X"
+        }
+      ],
+      insertText: "\\forall",
+      kind: "command",
+      name: "\\forall",
+      safety: "safe"
+    },
+    {
       argumentSlots: [
         {
           kind: "required",
@@ -218,6 +356,69 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       insertText: "\\gamma",
       kind: "command",
       name: "\\gamma",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\Gamma(z)"
+        }
+      ],
+      insertText: "\\Gamma",
+      kind: "command",
+      name: "\\Gamma",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "x \\geq 0"
+        }
+      ],
+      insertText: "\\geq",
+      kind: "command",
+      name: "\\geq",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "body",
+          placeholder: "y"
+        }
+      ],
+      category: "styling",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\hat{y}"
+        }
+      ],
+      insertText: "\\hat{}",
+      kind: "command",
+      name: "\\hat",
+      safety: "safe",
+      snippetTemplate: "\\hat{${1}}"
+    },
+    {
+      argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "x \\in A"
+        }
+      ],
+      insertText: "\\in",
+      kind: "command",
+      name: "\\in",
       safety: "safe"
     },
     {
@@ -266,12 +467,173 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       completionEligible: true,
       examples: [
         {
+          input: "\\kappa(x, x')"
+        }
+      ],
+      insertText: "\\kappa",
+      kind: "command",
+      name: "\\kappa",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
           input: "\\lambda x"
         }
       ],
       insertText: "\\lambda",
       kind: "command",
       name: "\\lambda",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\Lambda = \\mathrm{diag}(\\lambda)"
+        }
+      ],
+      insertText: "\\Lambda",
+      kind: "command",
+      name: "\\Lambda",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "delimiters",
+      completionEligible: false,
+      examples: [
+        {
+          input: "\\left( x \\right)"
+        }
+      ],
+      insertText: "\\left",
+      kind: "command",
+      name: "\\left",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "arrows",
+      completionEligible: true,
+      examples: [
+        {
+          input: "A \\Leftarrow B"
+        }
+      ],
+      insertText: "\\Leftarrow",
+      kind: "command",
+      name: "\\Leftarrow",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "arrows",
+      completionEligible: true,
+      examples: [
+        {
+          input: "P \\leftrightarrow Q"
+        }
+      ],
+      insertText: "\\leftrightarrow",
+      kind: "command",
+      name: "\\leftrightarrow",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "arrows",
+      completionEligible: true,
+      examples: [
+        {
+          input: "A \\Leftrightarrow B"
+        }
+      ],
+      insertText: "\\Leftrightarrow",
+      kind: "command",
+      name: "\\Leftrightarrow",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "x \\leq y"
+        }
+      ],
+      insertText: "\\leq",
+      kind: "command",
+      name: "\\leq",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "subscript",
+          placeholder: "n \\to \\infty"
+        }
+      ],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\lim_{n \\to \\infty} a_n"
+        }
+      ],
+      insertText: "\\lim_{}",
+      kind: "command",
+      name: "\\lim",
+      safety: "safe",
+      snippetTemplate: "\\lim_{${1}}"
+    },
+    {
+      argumentSlots: [],
+      category: "functions",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\ln(x)"
+        }
+      ],
+      insertText: "\\ln",
+      kind: "command",
+      name: "\\ln",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "functions",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\log(x)"
+        }
+      ],
+      insertText: "\\log",
+      kind: "command",
+      name: "\\log",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "arrows",
+      completionEligible: true,
+      examples: [
+        {
+          input: "x \\mapsto f(x)"
+        }
+      ],
+      insertText: "\\mapsto",
+      kind: "command",
+      name: "\\mapsto",
       safety: "safe"
     },
     {
@@ -360,6 +722,48 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
     },
     {
       argumentSlots: [],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\max_{i} x_i"
+        }
+      ],
+      insertText: "\\max",
+      kind: "command",
+      name: "\\max",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "P(A \\mid B)"
+        }
+      ],
+      insertText: "\\mid",
+      kind: "command",
+      name: "\\mid",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\min_{x} f(x)"
+        }
+      ],
+      insertText: "\\min",
+      kind: "command",
+      name: "\\min",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
       category: "symbols",
       completionEligible: true,
       examples: [
@@ -370,6 +774,62 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       insertText: "\\mu",
       kind: "command",
       name: "\\mu",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\nabla f(x)"
+        }
+      ],
+      insertText: "\\nabla",
+      kind: "command",
+      name: "\\nabla",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "x \\neq y"
+        }
+      ],
+      insertText: "\\neq",
+      kind: "command",
+      name: "\\neq",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "x \\notin A"
+        }
+      ],
+      insertText: "\\notin",
+      kind: "command",
+      name: "\\notin",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\nu t"
+        }
+      ],
+      insertText: "\\nu",
+      kind: "command",
+      name: "\\nu",
       safety: "safe"
     },
     {
@@ -392,12 +852,54 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       completionEligible: true,
       examples: [
         {
+          input: "x \\in \\Omega"
+        }
+      ],
+      insertText: "\\Omega",
+      kind: "command",
+      name: "\\Omega",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\frac{\\partial L}{\\partial w}"
+        }
+      ],
+      insertText: "\\partial",
+      kind: "command",
+      name: "\\partial",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
           input: "\\phi(x)"
         }
       ],
       insertText: "\\phi",
       kind: "command",
       name: "\\phi",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\Phi(x)"
+        }
+      ],
+      insertText: "\\Phi",
+      kind: "command",
+      name: "\\Phi",
       safety: "safe"
     },
     {
@@ -420,12 +922,178 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       completionEligible: true,
       examples: [
         {
+          input: "\\Pi_i"
+        }
+      ],
+      insertText: "\\Pi",
+      kind: "command",
+      name: "\\Pi",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "x \\pm \\delta"
+        }
+      ],
+      insertText: "\\pm",
+      kind: "command",
+      name: "\\pm",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "lowerBound",
+          placeholder: "i=1"
+        },
+        {
+          kind: "required",
+          name: "upperBound",
+          placeholder: "n"
+        }
+      ],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\prod_{i=1}^{n} p_i"
+        }
+      ],
+      insertText: "\\prod_{}^{}",
+      kind: "command",
+      name: "\\prod",
+      safety: "safe",
+      snippetTemplate: "\\prod_{${1}}^{${2}}"
+    },
+    {
+      argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "p(z) \\propto \\exp(-E(z))"
+        }
+      ],
+      insertText: "\\propto",
+      kind: "command",
+      name: "\\propto",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\psi(x)"
+        }
+      ],
+      insertText: "\\psi",
+      kind: "command",
+      name: "\\psi",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\Psi(x, t)"
+        }
+      ],
+      insertText: "\\Psi",
+      kind: "command",
+      name: "\\Psi",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\rho(x, y)"
+        }
+      ],
+      insertText: "\\rho",
+      kind: "command",
+      name: "\\rho",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "delimiters",
+      completionEligible: false,
+      examples: [
+        {
+          input: "\\left[ x \\right]"
+        }
+      ],
+      insertText: "\\right",
+      kind: "command",
+      name: "\\right",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "arrows",
+      completionEligible: true,
+      examples: [
+        {
+          input: "A \\Rightarrow B"
+        }
+      ],
+      insertText: "\\Rightarrow",
+      kind: "command",
+      name: "\\Rightarrow",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
           input: "\\sigma^2"
         }
       ],
       insertText: "\\sigma",
       kind: "command",
       name: "\\sigma",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\Sigma^{-1}"
+        }
+      ],
+      insertText: "\\Sigma",
+      kind: "command",
+      name: "\\Sigma",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "functions",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\sin(x)"
+        }
+      ],
+      insertText: "\\sin",
+      kind: "command",
+      name: "\\sin",
       safety: "safe"
     },
     {
@@ -448,6 +1116,34 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       name: "\\sqrt",
       safety: "safe",
       snippetTemplate: "\\sqrt{${1}}"
+    },
+    {
+      argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "A \\subset B"
+        }
+      ],
+      insertText: "\\subset",
+      kind: "command",
+      name: "\\subset",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "relations",
+      completionEligible: true,
+      examples: [
+        {
+          input: "A \\subseteq B"
+        }
+      ],
+      insertText: "\\subseteq",
+      kind: "command",
+      name: "\\subseteq",
+      safety: "safe"
     },
     {
       argumentSlots: [
@@ -474,6 +1170,34 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       name: "\\sum",
       safety: "safe",
       snippetTemplate: "\\sum_{${1}}^{${2}}"
+    },
+    {
+      argumentSlots: [],
+      category: "functions",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\tan(\\theta)"
+        }
+      ],
+      insertText: "\\tan",
+      kind: "command",
+      name: "\\tan",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\tau_0"
+        }
+      ],
+      insertText: "\\tau",
+      kind: "command",
+      name: "\\tau",
+      safety: "safe"
     },
     {
       argumentSlots: [
@@ -516,12 +1240,124 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       completionEligible: true,
       examples: [
         {
+          input: "\\Theta(n \\log n)"
+        }
+      ],
+      insertText: "\\Theta",
+      kind: "command",
+      name: "\\Theta",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "body",
+          placeholder: "x"
+        }
+      ],
+      category: "styling",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\tilde{x}"
+        }
+      ],
+      insertText: "\\tilde{}",
+      kind: "command",
+      name: "\\tilde",
+      safety: "safe",
+      snippetTemplate: "\\tilde{${1}}"
+    },
+    {
+      argumentSlots: [],
+      category: "operators",
+      completionEligible: true,
+      examples: [
+        {
+          input: "m \\times n"
+        }
+      ],
+      insertText: "\\times",
+      kind: "command",
+      name: "\\times",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "arrows",
+      completionEligible: true,
+      examples: [
+        {
+          input: "f: X \\to Y"
+        }
+      ],
+      insertText: "\\to",
+      kind: "command",
+      name: "\\to",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
           input: "\\varphi = \\frac{1+\\sqrt{5}}{2}"
         }
       ],
       insertText: "\\varphi",
       kind: "command",
       name: "\\varphi",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "body",
+          placeholder: "v"
+        }
+      ],
+      category: "styling",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\vec{v}"
+        }
+      ],
+      insertText: "\\vec{}",
+      kind: "command",
+      name: "\\vec",
+      safety: "safe",
+      snippetTemplate: "\\vec{${1}}"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\xi_i"
+        }
+      ],
+      insertText: "\\xi",
+      kind: "command",
+      name: "\\xi",
+      safety: "safe"
+    },
+    {
+      argumentSlots: [],
+      category: "symbols",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\zeta(s)"
+        }
+      ],
+      insertText: "\\zeta",
+      kind: "command",
+      name: "\\zeta",
       safety: "safe"
     },
     {
@@ -545,6 +1381,28 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       name: "aligned",
       safety: "safe",
       snippetTemplate: "\\begin{aligned} ${1} \\end{aligned}"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "body",
+          placeholder: "a & b"
+        }
+      ],
+      category: "environments",
+      completionEligible: true,
+      examples: [
+        {
+          displayMode: true,
+          input: "\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}"
+        }
+      ],
+      insertText: "\\begin{bmatrix}  \\end{bmatrix}",
+      kind: "environment",
+      name: "bmatrix",
+      safety: "safe",
+      snippetTemplate: "\\begin{bmatrix} ${1} \\end{bmatrix}"
     },
     {
       argumentSlots: [
@@ -589,6 +1447,28 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       name: "matrix",
       safety: "safe",
       snippetTemplate: "\\begin{matrix} ${1} \\end{matrix}"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "body",
+          placeholder: "a & b"
+        }
+      ],
+      category: "environments",
+      completionEligible: true,
+      examples: [
+        {
+          displayMode: true,
+          input: "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}"
+        }
+      ],
+      insertText: "\\begin{pmatrix}  \\end{pmatrix}",
+      kind: "environment",
+      name: "pmatrix",
+      safety: "safe",
+      snippetTemplate: "\\begin{pmatrix} ${1} \\end{pmatrix}"
     }
   ],
   blockedEntries: [

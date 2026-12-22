@@ -72,7 +72,13 @@ describe("KaTeX language profile", () => {
       .map((entry) => entry.name)
       .sort();
 
-    expect(environmentNames).toEqual(["aligned", "cases", "matrix"]);
+    expect(environmentNames).toEqual([
+      "aligned",
+      "bmatrix",
+      "cases",
+      "matrix",
+      "pmatrix"
+    ]);
   });
 
   it("includes enough common e-prefixed commands for dropdown-style prefix completion", () => {
