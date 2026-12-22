@@ -152,7 +152,7 @@ const inferStructuralPatterns = (
     patterns.push("fraction");
   }
 
-  if (/[A-Za-z0-9]}][_^]/.test(expression)) {
+  if (/[A-Za-z0-9}\])][_^]/.test(expression)) {
     patterns.push("scripted-symbol");
   }
 

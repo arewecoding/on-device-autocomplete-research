@@ -83,6 +83,35 @@ describe("Phase 2D source ingestion", () => {
     });
   });
 
+  it("tags subscripted and superscripted formulas with the scripted-symbol structural pattern", () => {
+    const result = ingestFormulaSourceManifest(
+      {
+        version: "phase-2d-test/v1",
+        defaults: {
+          split: "evaluation-only",
+          collectedAt: "2026-09-06T00:00:00.000Z"
+        },
+        sources: [
+          {
+            id: "source-scripted",
+            sourceName: "Tiny public markdown fixture",
+            sourceUrl: "https://example.test/scripted.md",
+            sourceLicense: "CC-BY-4.0",
+            sourceKind: "public-real-formulas",
+            adapterKind: "markdown-latex",
+            content: "Indexed sequence: $x_1 + (a+b)^2$.",
+            defaultDomains: ["algebra"]
+          }
+        ]
+      },
+      { validatedAt: "2026-09-06T00:00:00.000Z" }
+    );
+
+    expect(result.normalizedRecords[0]?.structuralPatterns).toContain(
+      "scripted-symbol"
+    );
+  });
+
   it("keeps duplicate detection manifest-wide across source entries", () => {
     const result = ingestFormulaSourceManifest(
       {

@@ -29,11 +29,13 @@ export type DatasetValidationPipeline = {
 
 export type DatasetValidationOptions = {
   readonly validatedAt?: string;
+  readonly maxPerStructuralFamily?: number;
 };
 
 type SeenRecord = {
   readonly id: string;
   readonly split: NormalizedFormulaRecord["split"];
+  readonly count: number;
 };
 
 const PROFILE_COMMANDS = new Set(
@@ -62,8 +64,14 @@ const PROFILE_CONTROL_SYMBOLS = new Set([
   "\\}"
 ]);
 
-const PERSONAL_SIGNAL_PATTERN =
-  /\b(email|gmail|phone|address|salary|password|secret|private|john|jane)\b/i;
+const EMAIL_OR_PHONE_PATTERN =
+  /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|(?:\b|\+)(?:\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/;
+
+const PERSONAL_FORMULA_SIGNAL_PATTERN =
+  /(?<![A-Za-z0-9])(email|gmail|phone|address|salary|password|secret|private|ssn|john|jane)(?![A-Za-z0-9])/i;
+
+const PERSONAL_CONTEXT_SIGNAL_PATTERN =
+  /(?<![A-Za-z0-9])(email|gmail|phone|address|salary|password|ssn)(?![A-Za-z0-9])|(?<![A-Za-z0-9])(?:private|secret|personal)\s+(?:note|notes|salary|journal|diary|account|email|address|phone|data)(?![A-Za-z0-9])/i;
 
 const COMMAND_PATTERN = /\\[A-Za-z]+|\\[^A-Za-z\s]/g;
 
@@ -173,10 +181,13 @@ const validateRawShape = (
     pushReason(rejectionReasons, "source-license-unknown");
   }
 
+  const formulaText = asString(raw.rawFormula);
+  const contextText = `${asString(raw.surroundingText)} ${asString(raw.provenanceNotes)}`;
   if (
-    PERSONAL_SIGNAL_PATTERN.test(asString(raw.rawFormula)) ||
-    PERSONAL_SIGNAL_PATTERN.test(asString(raw.surroundingText)) ||
-    PERSONAL_SIGNAL_PATTERN.test(asString(raw.provenanceNotes))
+    EMAIL_OR_PHONE_PATTERN.test(formulaText) ||
+    EMAIL_OR_PHONE_PATTERN.test(contextText) ||
+    PERSONAL_FORMULA_SIGNAL_PATTERN.test(formulaText) ||
+    PERSONAL_CONTEXT_SIGNAL_PATTERN.test(contextText)
   ) {
     diagnostics.push(
       makeDiagnostic(
@@ -410,6 +421,10 @@ export const createDatasetValidationPipeline = (
   const seenByExpression = new Map<string, SeenRecord>();
   const seenByStructuralFamily = new Map<string, SeenRecord>();
   const validatedAt = options.validatedAt ?? new Date().toISOString();
+  const maxPerStructuralFamily = Math.max(
+    1,
+    options.maxPerStructuralFamily ?? 1
+  );
 
   return {
     validate(pair) {
@@ -441,7 +456,6 @@ export const createDatasetValidationPipeline = (
         seenByExpression.get(normalizedExpression)?.id ?? null;
       const structuralDuplicate =
         seenByStructuralFamily.get(pair.normalized.structuralFamilyId) ?? null;
-      const structuralDuplicateOf = structuralDuplicate?.id ?? null;
 
       if (exactDuplicateOf !== null) {
         diagnostics.push(
@@ -453,24 +467,38 @@ export const createDatasetValidationPipeline = (
         pushReason(rejectionReasons, "duplicate-exact");
       }
 
-      if (structuralDuplicate !== null) {
-        diagnostics.push(
-          makeDiagnostic(
-            "dataset-structural-duplicate",
-            `Formula belongs to an already-seen structural family from '${structuralDuplicate.id}'.`
-          )
-        );
-        pushReason(rejectionReasons, "duplicate-structural");
+      let hasSplitLeakage = false;
+      let exceedsFamilyCap = false;
 
-        if (structuralDuplicate.split !== pair.normalized.split) {
+      if (structuralDuplicate !== null) {
+        hasSplitLeakage =
+          structuralDuplicate.split !== pair.normalized.split;
+        exceedsFamilyCap =
+          structuralDuplicate.count >= maxPerStructuralFamily;
+
+        if (hasSplitLeakage) {
           diagnostics.push(
             makeDiagnostic(
               "dataset-structural-split-leakage",
               `Structural family '${pair.normalized.structuralFamilyId}' appears in both '${structuralDuplicate.split}' and '${pair.normalized.split}'.`
             )
           );
+          pushReason(rejectionReasons, "duplicate-structural");
+        } else if (exceedsFamilyCap) {
+          diagnostics.push(
+            makeDiagnostic(
+              "dataset-structural-duplicate",
+              `Formula belongs to an already-seen structural family from '${structuralDuplicate.id}'.`
+            )
+          );
+          pushReason(rejectionReasons, "duplicate-structural");
         }
       }
+
+      const structuralDuplicateOf =
+        hasSplitLeakage || exceedsFamilyCap
+          ? structuralDuplicate?.id ?? null
+          : null;
 
       const supportedByProfile = validateProfileSupport(
         normalizedExpression,
@@ -507,11 +535,13 @@ export const createDatasetValidationPipeline = (
       ) {
         seenByExpression.set(normalizedExpression, {
           id: pair.normalized.id,
-          split: pair.normalized.split
+          split: pair.normalized.split,
+          count: 1
         });
         seenByStructuralFamily.set(pair.normalized.structuralFamilyId, {
-          id: pair.normalized.id,
-          split: pair.normalized.split
+          id: structuralDuplicate?.id ?? pair.normalized.id,
+          split: structuralDuplicate?.split ?? pair.normalized.split,
+          count: (structuralDuplicate?.count ?? 0) + 1
         });
       }
 
