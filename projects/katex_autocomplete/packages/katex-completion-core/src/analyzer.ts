@@ -99,17 +99,26 @@ const computeReplacementRange = (
   }
 
   if (tokenStart > 0 && source[tokenStart - 1] === "\\") {
-    return {
-      range: {
-        start: tokenStart,
-        end: tokenEnd
-      },
-      activeCommand: `\\${source.slice(tokenStart, tokenEnd)}`,
-      activeCommandRange: {
-        start: tokenStart,
-        end: tokenEnd
-      }
-    };
+    let backslashCount = 0;
+    let lookbehind = tokenStart - 1;
+    while (lookbehind >= 0 && source[lookbehind] === "\\") {
+      backslashCount += 1;
+      lookbehind -= 1;
+    }
+
+    if (backslashCount % 2 === 1) {
+      return {
+        range: {
+          start: tokenStart,
+          end: tokenEnd
+        },
+        activeCommand: `\\${source.slice(tokenStart, tokenEnd)}`,
+        activeCommandRange: {
+          start: tokenStart,
+          end: tokenEnd
+        }
+      };
+    }
   }
 
   tokenStart = caret;

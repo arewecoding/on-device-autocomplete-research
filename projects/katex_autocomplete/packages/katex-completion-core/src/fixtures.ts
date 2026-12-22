@@ -163,7 +163,7 @@ export const CONTRACT_FIXTURES: readonly ContractFixture[] = [
           },
           snippet: {
             template: "\\frac{${1}}{${2}}",
-            tabStops: [6, 11]
+            tabStops: [6, 8]
           },
           detail: "Insert a fraction template"
         })

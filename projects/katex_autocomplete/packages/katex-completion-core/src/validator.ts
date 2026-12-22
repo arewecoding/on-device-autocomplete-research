@@ -29,7 +29,10 @@ const makeDiagnostic = (
 });
 
 const containsBlockedCommand = (source: string): string | undefined =>
-  BLOCKED_ENTRY_NAMES.find((name) => source.includes(name));
+  BLOCKED_ENTRY_NAMES.find((name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`${escaped}(?![A-Za-z])`).test(source);
+  });
 
 const validateMacros = (macros: readonly HostMacro[] | undefined): CompletionDiagnostic[] => {
   if (macros === undefined || macros.length === 0) {

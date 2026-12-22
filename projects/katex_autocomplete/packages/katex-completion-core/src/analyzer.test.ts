@@ -20,6 +20,20 @@ describe("analyzeFormula", () => {
     });
   });
 
+  it("does not treat a row break \\\\ before letters as a command prefix", () => {
+    const source = "\\begin{matrix} a \\\\b";
+    const analysis = analyzeFormula(source, {
+      start: source.length,
+      end: source.length
+    });
+
+    expect(analysis.activeCommand).toBeUndefined();
+    expect(analysis.replacementRange).toEqual({
+      start: source.length - 1,
+      end: source.length
+    });
+  });
+
   it("tracks nested arguments and the next expected argument position", () => {
     const source = "\\frac{\\sqrt{x}}{";
     const analysis = analyzeFormula(source, {

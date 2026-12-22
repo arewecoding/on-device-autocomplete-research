@@ -21,6 +21,19 @@ describe("validateFormula", () => {
     expect(result.diagnostics[0]?.code).toBe("blocked-command");
   });
 
+  it("does not misclassify macros with a blocked command prefix as blocked-command", () => {
+    const result = validateFormula("\\hrefx", {
+      macros: [
+        {
+          name: "\\hrefx",
+          expansion: "x"
+        }
+      ]
+    });
+
+    expect(result.valid).toBe(true);
+  });
+
   it("rejects parse-invalid formulas", () => {
     const result = validateFormula("\\frac{");
 
