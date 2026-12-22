@@ -18,9 +18,9 @@ Decisions taken when adopting it:
   `commentAtEnd`, `textEnv` (more cells than array columns),
   `newLineInDisplayMode` and `htmlExtension`), so `Grammar` takes a
   `Strictness` option: `Default` (KaTeX's default, the library default) and
-  `Error` (`strict: "error"`). Wave 1 builds and probes the `Error` model,
-  which is the stricter base; a follow-up task adds the `Default` deltas, and
-  the oracle checks every fixture under both settings.
+  `Error` (`strict: "error"`). The sections below describe the `Error` model;
+  [what `Default` changes](#default-strictness) is listed near the end, and the
+  oracle checks every fixture under both settings.
 - **`\href`, `\url`, `\includegraphics`** count as valid input but are never offered
   as completions, and the decoder deny set excludes them.
 - **Ranking** (`\al` offering `\alpha` before `\begin{aligned}`) is an M4 engine test;
@@ -171,7 +171,7 @@ Optional arguments come first. Three slot kinds:
 | Color                     | `#` + 3, 4, 6 or 8 hex, or 6 hex, or `[a-z]+` (case-insensitive). No spaces. Unbraced is one token                                              |
 | Size, unbraced            | anchored `^[-+]? *(?:$\|\d+\|\d+\.\d*\|\.\d*) *[a-z]{0,2} *$` over tokens; the first non-extending token ends it and is reprocessed             |
 | Size, braced or bracketed | unanchored first match of number plus two letters, braces allowed; the unit must be valid                                                       |
-| Size units                | `\mkern \mskip`: only `mu`, math only. `\kern \hskip \hspace`: no `mu`. Others: any                                                             |
+| Size units                | `\mkern \mskip`: only `mu`, math only. `\kern \hskip \hspace`: no `mu`. `\tmspace`: see below. Others: any                                      |
 | Size blank                | mandatory `{}` is 0pt; `[]` is invalid; `\mkern{}` and `\hspace{}` fail                                                                         |
 | `\char`                   | decimal, `'` octal, `"` hex, or backtick plus one token; below 0x10FFFF; no braces                                                              |
 | url, raw                  | brace-counted verbatim, or one token                                                                                                            |
@@ -462,6 +462,65 @@ sections above:
 - **Over-strict lexer case (section 13).** An unterminated `\verb` that KaTeX
   only collects and never executes (`\url{\verb}`, `\def\a{\verb|}x`) is
   rejected, because the whole-verb token takes the closing brace.
+
+Wave 2 (T3, T5) found these:
+
+- **Spaces before delimiters (section 4).** In math, a delimiter or primitive
+  slot does not skip spaces: `\big %⏎ (`, `\mathop %⏎ x` and
+  `\mathchoice a b c d` fail.
+- **Optional arguments lose outer braces.** KaTeX strips the braces of an
+  optional argument that starts with `{` and ends with `}`, so
+  `\sqrt[{a}{b}]x` fails while `\sqrt[{a}{b} ]x` renders.
+- **`\mod`, `\pod`, `\pmod`** splice their argument unbraced (`\mod{x^1}^2`
+  fails); `\pod` and `\pmod` leave an atom even when the argument is empty.
+- **Missing fonts.** KaTeX throws "Font metrics not found" for text with no
+  font: typewriter with bold or italic, sans with bold and italic, in either
+  nesting order (`\textbf{\texttt{a}}`), and the AMS letters `ℂ ℍ ℕ ℙ ℚ ℝ ℤ`
+  and `¥` in bold or italic text. `\textmd` and `\textup` reset weight and
+  shape, `\emph` toggles italic. The machine carries the font in its context
+  and refuses glyphs that have no font.
+- **Sizes.** A braced size takes the first match of number plus unit, so a
+  number ending in `.` starts a new candidate (`\kern{1.2.em}` renders,
+  `\kern{1.2.zz1em}` fails).
+- **`\htmlData`** needs `key=value` in every comma-separated part, split at
+  any brace depth.
+- **`\char`** stops below U+10FFFF, and U+D835 and U+1D6A4 never render.
+  `\char` is not a script operand.
+- **Spacing macros ending in `\relax`** (`\hspace` among them) leave no atom,
+  so a following Unicode script has no base.
+
+## Default strictness
+
+What `Strictness::Default` accepts beyond the `Error` model. It accepts a
+superset: nothing valid under `Error` is invalid under `Default`. The catalog
+carries the facts (`Command::facts_for`, `Environment::max_columns_for`,
+`CharacterMacro::for_strictness` and the methods of `Strictness`), and
+`rust/fixtures/grammar/default-strictness.jsonl` has the cases.
+
+| Behaviour               | Under `Default`                                                                                                                                        | Where                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| `unknownSymbol`         | Every code point from U+0080 is a character in both modes, except U+2028/9, U+E000–F8FF, U+1D6A4 and surrogates; the new ones take marks, are operands | code point tables        |
+| `unicodeTextInMathMode` | `é`, `中` and `®` work in math (`\textregistered`, `\textcopyright`, `\aa`, `\AA`, `®` gain math mode)                                                 | code point tables, facts |
+| `mathVsTextUnits`       | `\mkern \mskip` take any unit and work in text; `\kern \hskip \hspace` take `mu`, as do both sizes of `\tmspace`; `\>` works in text                   | `units_of_size`, `modes` |
+| `mathVsTextAccents`     | `\" \' \. \= \H \^ \` \c \r \u \v \~ \textcircled` work in math (still never operands)                                                                 | `modes`                  |
+| `mathVsSout`            | `\sout` works in math                                                                                                                                  | `modes`                  |
+| `commentAtEnd`          | A `Comment { terminated: false }` is accepted and hides the rest, so `{a%}` is still unclosed; closers still need the `\n`                             | grammar                  |
+| `textEnv`               | `array` and `darray` rows are unlimited; `subarray`, `split`, `equation` and `alignat` keep their limits                                               | `max_columns_for`        |
+| `newLineInDisplayMode`  | No difference in validity: under `Error` KaTeX only ignores the line break                                                                             | none                     |
+| `htmlExtension`         | `\htmlClass \htmlData \htmlId \htmlStyle` are valid in both modes (still blocked); `\htmlData` needs `key=value` in every comma-separated part         | `modes`, grammar (raw)   |
+
+Consequences for the grammar:
+
+- `\tmspace{sign}{a}{b}` is the one command whose units depend on the mode per
+  argument (`GrammarFacts::units_of_size`): under `Error`, math passes `a` to
+  `\mskip` (`mu` only) and drops `b`; text drops `a` and passes `b` to `\kern`
+  (no `mu`).
+- `\mkern{}` renders under `Default` (section 4 says it fails); `\hspace{}`
+  still fails. The closers `{0mu}` and `{0em}` stay valid.
+- A Unicode script with no base (`²`, `₁`) renders, as an ordinary character;
+  after a base it is still a script, so `x²^2` fails under both settings.
+- `%` is not a character: the code point tables exclude it, and the lexer's
+  comment token handles it.
 
 ## Appendix A: Design review scores
 
