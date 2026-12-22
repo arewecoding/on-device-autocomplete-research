@@ -132,3 +132,9 @@ The RNN, LSTM, and hybrid prose-autocomplete projects in this repository are not
 dead ends. They are the reason this project is scoped the way it is. They showed
 where a small local model helps, where it does not, and why retrieval,
 validation, and narrow product boundaries matter.
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE)
+and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution, including
+KaTeX (MIT).
