@@ -5,7 +5,8 @@
     "Argument types are KaTeX's own: math, text, original (the surrounding mode), primitive (one token), color, size, url, raw, hbox. Optional arguments come first.",
     "Environment placement and the columns/rows flags come from render probes under the strict policy; everything else comes from KaTeX's parser tables.",
     "Macro modes come from probes. Computed macros take their argument count from katex-catalog.json.",
-    "Names containing @ are omitted: user input cannot reach them."
+    "Names containing @ are omitted: user input cannot reach them.",
+    "characterMacros are macros named by a literal character, with probed modes; those names are also listed in characters. An empty mode list means the strict policy rejects it."
   ],
   "commands": [
     {
@@ -5391,6 +5392,7 @@
         "text"
       ],
       "primitive": true,
+      "parserNote": "Macro definition with TeX parameter text (\\def\\name#1{body}); parsed specially, not by argument count.",
       "category": "macro-definition",
       "completion": null
     },
@@ -5973,6 +5975,7 @@
         "text"
       ],
       "primitive": true,
+      "parserNote": "Macro definition with TeX parameter text (\\def\\name#1{body}); parsed specially, not by argument count.",
       "category": "macro-definition",
       "completion": null
     },
@@ -6573,6 +6576,7 @@
         "text"
       ],
       "primitive": true,
+      "parserNote": "Macro definition with TeX parameter text (\\def\\name#1{body}); parsed specially, not by argument count.",
       "category": "macro-definition",
       "completion": null
     },
@@ -6619,6 +6623,7 @@
         "text"
       ],
       "primitive": true,
+      "parserNote": "Macro definition with TeX parameter text (\\def\\name#1{body}); parsed specially, not by argument count.",
       "category": "macro-definition",
       "completion": null
     },
@@ -9001,6 +9006,7 @@
         "text"
       ],
       "primitive": true,
+      "parserNote": "Macro definition with TeX parameter text (\\def\\name#1{body}); parsed specially, not by argument count.",
       "category": "macro-definition",
       "completion": null
     },
@@ -10982,7 +10988,10 @@
     {
       "name": "\\newcommand",
       "source": "macro",
-      "args": [],
+      "args": [
+        "raw",
+        "raw"
+      ],
       "optionalArgs": 0,
       "modes": [
         "math",
@@ -10991,6 +11000,7 @@
       "macro": {
         "computed": true
       },
+      "parserNote": "Macro definition: name, then an optional [n] parameter count between the name and the body; the parser handles the optional argument specially.",
       "category": "macro-definition",
       "completion": null
     },
@@ -12794,8 +12804,8 @@
       "name": "\\providecommand",
       "source": "macro",
       "args": [
-        "original",
-        "original"
+        "raw",
+        "raw"
       ],
       "optionalArgs": 0,
       "modes": [
@@ -12805,6 +12815,7 @@
       "macro": {
         "computed": true
       },
+      "parserNote": "Macro definition: name, then an optional [n] parameter count between the name and the body; the parser handles the optional argument specially.",
       "category": "macro-definition",
       "completion": null
     },
@@ -13378,8 +13389,8 @@
       "name": "\\renewcommand",
       "source": "macro",
       "args": [
-        "original",
-        "original"
+        "raw",
+        "raw"
       ],
       "optionalArgs": 0,
       "modes": [
@@ -13389,6 +13400,7 @@
       "macro": {
         "computed": true
       },
+      "parserNote": "Macro definition: name, then an optional [n] parameter count between the name and the body; the parser handles the optional argument specially.",
       "category": "macro-definition",
       "completion": null
     },
@@ -16123,11 +16135,14 @@
       "source": "macro",
       "args": [
         "original",
-        "original",
-        "original"
+        "size",
+        "size"
       ],
       "optionalArgs": 0,
-      "modes": [],
+      "modes": [
+        "math",
+        "text"
+      ],
       "macro": {
         "expansion": "\\TextOrMath{\\kern#1#3}{\\mskip#1#2}\\relax"
       },
@@ -17767,6 +17782,7 @@
         "text"
       ],
       "primitive": true,
+      "parserNote": "Macro definition with TeX parameter text (\\def\\name#1{body}); parsed specially, not by argument count.",
       "category": "macro-definition",
       "completion": null
     },
@@ -18784,6 +18800,380 @@
       }
     }
   ],
+  "characterMacros": [
+    {
+      "name": "~",
+      "modes": [
+        "math",
+        "text"
+      ],
+      "macro": {
+        "expansion": "\\nobreakspace"
+      }
+    },
+    {
+      "name": "©",
+      "modes": [
+        "math",
+        "text"
+      ],
+      "macro": {
+        "expansion": "\\copyright"
+      }
+    },
+    {
+      "name": "®",
+      "modes": [
+        "text"
+      ],
+      "macro": {
+        "expansion": "\\textregistered"
+      }
+    },
+    {
+      "name": "‼",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathclose{!\\mkern-0.8mu!}"
+      }
+    },
+    {
+      "name": "ℋ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathscr{H}"
+      }
+    },
+    {
+      "name": "ℌ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathfrak{H}"
+      }
+    },
+    {
+      "name": "ℐ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathscr{I}"
+      }
+    },
+    {
+      "name": "ℒ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathscr{L}"
+      }
+    },
+    {
+      "name": "ℛ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathscr{R}"
+      }
+    },
+    {
+      "name": "ℨ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathfrak{Z}"
+      }
+    },
+    {
+      "name": "ℬ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathscr{B}"
+      }
+    },
+    {
+      "name": "ℭ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathfrak{C}"
+      }
+    },
+    {
+      "name": "ℰ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathscr{E}"
+      }
+    },
+    {
+      "name": "ℱ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathscr{F}"
+      }
+    },
+    {
+      "name": "ℳ",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\mathscr{M}"
+      }
+    },
+    {
+      "name": "∉",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\notin"
+      }
+    },
+    {
+      "name": "∌",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\notni"
+      }
+    },
+    {
+      "name": "∷",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\dblcolon"
+      }
+    },
+    {
+      "name": "∹",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\eqcolon"
+      }
+    },
+    {
+      "name": "≔",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\coloneqq"
+      }
+    },
+    {
+      "name": "≕",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\eqqcolon"
+      }
+    },
+    {
+      "name": "≘",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\html@mathml{\\mathrel{=\\kern{-1em}\\raisebox{0.4em}{$\\scriptsize\\frown$}}}{\\mathrel{\\char`≘}}"
+      }
+    },
+    {
+      "name": "≙",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\html@mathml{\\stackrel{\\tiny\\wedge}{=}}{\\mathrel{\\char`≘}}"
+      }
+    },
+    {
+      "name": "≚",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\html@mathml{\\stackrel{\\tiny\\vee}{=}}{\\mathrel{\\char`≚}}"
+      }
+    },
+    {
+      "name": "≛",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\html@mathml{\\stackrel{\\scriptsize\\star}{=}}{\\mathrel{\\char`≛}}"
+      }
+    },
+    {
+      "name": "≝",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\html@mathml{\\stackrel{\\tiny\\mathrm{def}}{=}}{\\mathrel{\\char`≝}}"
+      }
+    },
+    {
+      "name": "≞",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\html@mathml{\\stackrel{\\tiny\\mathrm{m}}{=}}{\\mathrel{\\char`≞}}"
+      }
+    },
+    {
+      "name": "≟",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\html@mathml{\\stackrel{\\tiny?}{=}}{\\mathrel{\\char`≟}}"
+      }
+    },
+    {
+      "name": "≠",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\neq"
+      }
+    },
+    {
+      "name": "⋮",
+      "modes": [
+        "math",
+        "text"
+      ],
+      "macro": {
+        "expansion": "\\vdots"
+      }
+    },
+    {
+      "name": "⌜",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\ulcorner"
+      }
+    },
+    {
+      "name": "⌝",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\urcorner"
+      }
+    },
+    {
+      "name": "⌞",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\llcorner"
+      }
+    },
+    {
+      "name": "⌟",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\lrcorner"
+      }
+    },
+    {
+      "name": "⟂",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\perp"
+      }
+    },
+    {
+      "name": "⟦",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\llbracket"
+      }
+    },
+    {
+      "name": "⟧",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\rrbracket"
+      }
+    },
+    {
+      "name": "⦃",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\lBrace"
+      }
+    },
+    {
+      "name": "⦄",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\rBrace"
+      }
+    },
+    {
+      "name": "⦵",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\minuso"
+      }
+    },
+    {
+      "name": "⩴",
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\Coloneqq"
+      }
+    }
+  ],
   "delimiters": [
     "(",
     ")",
@@ -18924,9 +19314,11 @@
       "y",
       "z",
       "|",
+      "~",
       "£",
       "¥",
       "§",
+      "©",
       "¬",
       "°",
       "±",
@@ -18996,20 +19388,32 @@
       "ϱ",
       "ϵ",
       "…",
+      "‼",
       "ℂ",
+      "ℋ",
+      "ℌ",
       "ℍ",
       "ℎ",
       "ℏ",
+      "ℐ",
       "ℑ",
+      "ℒ",
       "ℓ",
       "ℕ",
       "℘",
       "ℙ",
       "ℚ",
+      "ℛ",
       "ℜ",
       "ℝ",
       "ℤ",
+      "ℨ",
+      "ℬ",
+      "ℭ",
+      "ℰ",
+      "ℱ",
       "Ⅎ",
+      "ℳ",
       "ℵ",
       "ℶ",
       "ℷ",
@@ -19080,7 +19484,9 @@
       "∃",
       "∇",
       "∈",
+      "∉",
       "∋",
+      "∌",
       "−",
       "∓",
       "∔",
@@ -19102,6 +19508,8 @@
       "∪",
       "∴",
       "∵",
+      "∷",
+      "∹",
       "∼",
       "∽",
       "≀",
@@ -19119,9 +19527,19 @@
       "≑",
       "≒",
       "≓",
+      "≔",
+      "≕",
       "≖",
       "≗",
+      "≘",
+      "≙",
+      "≚",
+      "≛",
       "≜",
+      "≝",
+      "≞",
+      "≟",
+      "≠",
       "≡",
       "≤",
       "≥",
@@ -19219,12 +19637,17 @@
       "⋩",
       "⋬",
       "⋭",
+      "⋮",
       "⋯",
       "⋱",
       "⌈",
       "⌉",
       "⌊",
       "⌋",
+      "⌜",
+      "⌝",
+      "⌞",
+      "⌟",
       "⌢",
       "⌣",
       "⎰",
@@ -19242,6 +19665,9 @@
       "♮",
       "♯",
       "✓",
+      "⟂",
+      "⟦",
+      "⟧",
       "⟨",
       "⟩",
       "⟮",
@@ -19253,7 +19679,11 @@
       "⟹",
       "⟺",
       "⟼",
+      "⦃",
+      "⦄",
+      "⦵",
       "⩞",
+      "⩴",
       "⩽",
       "⩾",
       "⪅",
@@ -19930,8 +20360,11 @@
       "y",
       "z",
       "|",
+      "~",
       "£",
       "¥",
+      "©",
+      "®",
       "°",
       "·",
       "Æ",
@@ -19962,6 +20395,7 @@
       "ℚ",
       "ℝ",
       "ℤ",
+      "⋮",
       "𝐀",
       "𝐁",
       "𝐂",

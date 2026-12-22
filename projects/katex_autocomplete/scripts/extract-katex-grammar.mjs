@@ -218,8 +218,19 @@ const macroParams = (expansion) => {
 };
 
 // Macros whose arguments hide behind helpers and that the probe catalog does
-// not cover (it excludes display-only commands).
-const MACRO_PROBES = new Map([["\\tag", { params: 1, calls: ["x \\tag{1}"] }]]);
+// not cover (it excludes display-only commands). `argTypes` is for arguments
+// that the default `x` filler cannot satisfy.
+const MACRO_PROBES = new Map([
+  ["\\tag", { params: 1, calls: ["x \\tag{1}"] }],
+  [
+    "\\tmspace",
+    {
+      params: 3,
+      argTypes: ["original", "size", "size"],
+      calls: ["\\tmspace{+}{3mu}{.1667em}"],
+    },
+  ],
+]);
 
 const symbolGroupsOf = (name) => {
   const math = symbols.math[name];
@@ -253,12 +264,37 @@ const unwrapText = (source) =>
     ? source.slice(6, -1)
     : source;
 
+// Macro definition commands read their input in ways an argument list cannot
+// describe, so their shape is stated here.
+const NEWCOMMAND_OVERRIDE = {
+  // Name and body. The optional [n] sits between them, which "optional
+  // arguments first" cannot express.
+  args: ["raw", "raw"],
+  optionalArgs: 0,
+  parserNote:
+    "Macro definition: name, then an optional [n] parameter count between the name and the body; the parser handles the optional argument specially.",
+};
+const DEF_OVERRIDE = {
+  parserNote:
+    "Macro definition with TeX parameter text (\\def\\name#1{body}); parsed specially, not by argument count.",
+};
+const COMMAND_OVERRIDES = new Map([
+  ...["\\newcommand", "\\renewcommand", "\\providecommand"].map((name) => [
+    name,
+    NEWCOMMAND_OVERRIDE,
+  ]),
+  ...["\\def", "\\gdef", "\\edef", "\\xdef", "\\let", "\\futurelet"].map(
+    (name) => [name, DEF_OVERRIDE],
+  ),
+]);
+
 const commands = new Map();
 const add = (name, entry) => {
   if (!isReachable(name) || commands.has(name)) return;
   commands.set(name, {
     name,
     ...entry,
+    ...COMMAND_OVERRIDES.get(name),
     category: categoryFor("command", name),
     ...(blocked.has(name) ? { blocked: blocked.get(name) } : {}),
     completion: blocked.has(name) ? null : completionFor("command", name),
@@ -314,8 +350,11 @@ for (const [name, expansion] of Object.entries(macros)) {
     slots.length,
     extra?.params ?? 0,
   );
-  const args = Array.from({ length: params }, (_, index) =>
-    /^\d/.test(slots[index]?.placeholder ?? "") ? "size" : "original",
+  const args = Array.from(
+    { length: params },
+    (_, index) =>
+      extra?.argTypes?.[index] ??
+      (/^\d/.test(slots[index]?.placeholder ?? "") ? "size" : "original"),
   );
   const filler = args
     .map((type) => (type === "size" ? "{1em}" : "{x}"))
@@ -378,6 +417,15 @@ for (const entry of catalog.entries) {
   }
 }
 
+const commandsWithoutModes = [...commands.values()]
+  .filter((entry) => entry.modes.length === 0)
+  .map((entry) => entry.name);
+if (commandsWithoutModes.length > 0) {
+  throw new Error(
+    `No mode found for: ${commandsWithoutModes.join(", ")}. Add a MACRO_PROBES entry.`,
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Environments
 // ---------------------------------------------------------------------------
@@ -416,10 +464,26 @@ const byCodePoint = (left, right) => {
     if (a[i] !== b[i]) return a[i] - b[i];
   return a.length - b.length;
 };
+// Macros named by a literal character, such as `~` or `≠`. One that fails the
+// strict probe in both modes (®) keeps an empty mode list.
+const characterMacros = Object.entries(macros)
+  .filter(([name]) => !name.startsWith("\\") && !name.includes("@"))
+  .map(([name, expansion]) => ({
+    name,
+    modes: probeModes([`a${name}b`]).modes,
+    macro: typeof expansion === "string" ? { expansion } : { computed: true },
+  }))
+  .sort((a, b) => byCodePoint(a.name, b.name));
+
 const characterNames = (mode) =>
-  Object.keys(symbols[mode])
-    .filter((name) => !name.startsWith("\\"))
-    .sort(byCodePoint);
+  [
+    ...new Set([
+      ...Object.keys(symbols[mode]).filter((name) => !name.startsWith("\\")),
+      ...characterMacros
+        .filter((entry) => entry.modes.includes(mode))
+        .map((entry) => entry.name),
+    ]),
+  ].sort(byCodePoint);
 const nonCommandFunctions = Object.keys(functions)
   .filter((name) => !name.startsWith("\\"))
   .sort(byCodePoint);
@@ -432,9 +496,11 @@ const grammar = {
     "Environment placement and the columns/rows flags come from render probes under the strict policy; everything else comes from KaTeX's parser tables.",
     "Macro modes come from probes. Computed macros take their argument count from katex-catalog.json.",
     "Names containing @ are omitted: user input cannot reach them.",
+    "characterMacros are macros named by a literal character, with probed modes; those names are also listed in characters. An empty mode list means the strict policy rejects it.",
   ],
   commands: [...commands.values()].sort((a, b) => byCodePoint(a.name, b.name)),
   environments: environmentTable.sort((a, b) => byCodePoint(a.name, b.name)),
+  characterMacros,
   delimiters: [...delimiterSet].sort(byCodePoint),
   characters: {
     math: characterNames("math"),
