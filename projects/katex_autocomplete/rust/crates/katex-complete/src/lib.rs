@@ -2,9 +2,17 @@
 //!
 //! The crate grows milestone by milestone (see `docs/rust-engine-plan.md`):
 //! a tolerant lexer and grammar state (M2), a checker tested against real
-//! KaTeX (M3) and the completion engine (M4).
+//! KaTeX (M3) and the completion engine (M4). The M2 design is in
+//! `docs/rust-grammar-design.md`.
+
+mod lexer;
+mod position;
+mod token;
 
 pub use katex_catalog::KATEX_VERSION;
+pub use lexer::next_token;
+pub use position::PositionEncoding;
+pub use token::{CmdId, Span, Terminal, Token, TokenKind};
 
 /// Whether the source is inline math (`$...$`) or a display block.
 ///
@@ -17,17 +25,4 @@ pub enum MathMode {
     Inline,
     /// A standalone math block.
     Display,
-}
-
-/// How positions in requests and responses are counted.
-///
-/// The core works in UTF-8 bytes. Browsers, CodeMirror and the Language
-/// Server Protocol count UTF-16 code units, so their adapters use `Utf16`.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum PositionEncoding {
-    /// Byte offsets into the UTF-8 source.
-    #[default]
-    Utf8,
-    /// UTF-16 code unit offsets.
-    Utf16,
 }
