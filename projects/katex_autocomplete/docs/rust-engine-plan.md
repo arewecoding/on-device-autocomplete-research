@@ -59,7 +59,8 @@ API can change freely until v1.
 
 - **`lexer`**: produces control words, control symbols, characters, `{ }`,
   `[ ]`, `^ _`, `&`, `\\`, comments and whitespace, with byte spans. Never fails.
-- **`grammar`**: a tolerant pushdown state machine fed one token at a time.
+- **`grammar`** (detailed in [the M2 design](rust-grammar-design.md)): a
+  tolerant pushdown state machine fed one token at a time.
   `GrammarState` is a small, cheaply clonable stack of frames:
   - `Group { kind: Brace | Bracket }`
   - `Argument { command, index, arg_type }`, with argument types taken from KaTeX:

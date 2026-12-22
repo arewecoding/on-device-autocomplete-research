@@ -1,0 +1,469 @@
+# M2 design: lexer and grammar state
+
+Status: accepted for M2 (2026-12-23). Part of the [Rust engine plan](rust-engine-plan.md).
+
+This design came out of a review round: three independent designs (one mirroring
+KaTeX's parser, one shaped as a decoder automaton for the transformer track, one
+optimised for editor robustness), each required to back its claims by running
+KaTeX 0.17.0. A judge spot-checked several hundred claims, scored the designs
+(appendix A) and merged them, using the decoder design as the base. A further 26 claims were re-run against KaTeX when the design was
+adopted, with no mismatch.
+
+Decisions taken when adopting it:
+
+- **Strictness.** M2 models KaTeX with `strict: "error"` and `trust: false`, the
+  policy the existing validator uses. Lattice's own setting is still unknown; a
+  lenient mode would accept a superset (for example `é` in math), so it can be
+  added later as a `Grammar` option without changing the state machine.
+- **`\href`, `\url`, `\includegraphics`** count as valid input but are never offered
+  as completions, and the decoder deny set excludes them.
+- **Ranking** (`\al` offering `\alpha` before `\begin{aligned}`) is an M4 engine test;
+  M2 only tests that `\al` resolves to a command.
+- **Scope.** In-formula definitions (`\def`, `\newcommand`, `\let`) stay in M2,
+  because catalog examples use them and the prefix gate covers every example.
+
+All claims below were run against KaTeX 0.17.0 (`strict:"error"`, `trust:false`) or cite its source.
+
+**Principles**
+
+- One pure function `check(state, token) -> Result<Action, Reject>` and one `apply(Action)`. `feed` is check then apply. `permits` is check alone. This gives atomicity and mask equivalence without cloning.
+- **Invariant:** every reachable state has a completion. A token leading to a dead state is rejected when it arrives.
+- Where modelling KaTeX exactly is too costly, reject (never accept), and list the case in section 13. Exception: the user-macro cases listed there.
+
+**Resolved conflicts**
+
+| Topic                                  | Chosen                                                            | Why                                                              |
+| -------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Atomicity                              | `check`/`apply` (faithful's idea, decoder's contract)             | No clone or allocation per `permits`                             |
+| Errors                                 | Outside the state (decoder, faithful)                             | Cheap clones; equal positions compare equal                      |
+| Stack                                  | `Vec<Frame>` with `Copy` frames                                   | Simpler than inline array plus spill                             |
+| Whitespace after a control word        | Part of the token (KaTeX)                                         | Matches `Lexer.ts`; editor's separate token needs a special case |
+| Mask                                   | Evaluate `check` once per command "shape" (faithful), then expand | Equivalent by construction; no hand-kept predicate tables        |
+| Catalog macros                         | Not expanded; probed facts plus cost                              | Expansions use internal commands                                 |
+| Parameterised user macros              | Argument mode recorded at definition, no replay                   | Replay moves to M3                                               |
+| Infix in isolated slot (`\frac\over2`) | Accept                                                            | KaTeX does; editor's rejection is unnecessary                    |
+| Command prefix at cursor               | Handled by the analyzer, not the lexer                            | All agree                                                        |
+
+## 1. Token model and lexer (`Lexer.ts`)
+
+```rust
+pub struct Span { pub start: u32, pub end: u32 }   // UTF-8 bytes
+pub enum TokenKind {
+    ControlWord,                 // \[a-zA-Z@]+ ; span includes swallowed [ \r\n\t]*
+    ControlSymbol,               // \ + one BMP scalar, including \\
+    ControlSpace,                // \\(\n|[ \r\t]+\n?)[ \r\t]*
+    Char,                        // one scalar plus trailing U+0300..U+036F
+    BeginGroup, EndGroup, Sup, Sub, Amp, Hash,
+    Space,                       // run of [ \r\n\t]
+    Comment { terminated: bool },
+    Verb { terminated: bool },   // whole \verb|..| is one token
+    LoneBackslash, Invalid,
+}
+pub struct Token<'s> { pub kind: TokenKind, pub span: Span, pub text: &'s str }
+pub fn next_token(src: &str, at: usize, percent_is_literal: bool) -> Option<Token<'_>>; // never fails
+```
+
+- `[` and `]` are `Char`. Their meaning is decided by the grammar.
+- `\verb*`: the delimiter is **any** character, including letters and `*`. `\verb`: any character except ASCII letters and `*`. The body cannot contain `\n`, `\r`, U+2028 or U+2029. A space can be a delimiter (`\verb y `, present in the catalog corpus).
+- `%` runs through `\n`. Unterminated is an error under strict.
+- Invalid: other C0 controls, U+2028/9, U+E000–F8FF, and `\` before an astral character.
+- Only space, CR, LF and tab are whitespace.
+- **`percent_is_literal`** comes from `state.lex_mode()`. It is true only while a `url` literal is pending **and** no enclosing frame is a scanned function argument or option (context bit `SCANNED`).
+- A control word ending at the cursor that names nothing is provisional. The analyzer holds it back as `Partial`.
+
+The grammar consumes resolved terminals, so a decoder never lexes:
+
+```rust
+pub enum Terminal<'a> {
+    Command(CmdId), Name(&'a str),            // Name: user, host or unknown
+    Char { c: char, marks: &'a str },
+    BeginGroup, EndGroup, Sup, Sub, Amp, Hash, Space, ControlSpace,
+    Comment { terminated: bool }, Verb { terminated: bool }, LoneBackslash, Invalid,
+}
+```
+
+## 2. Macro handling (`MacroExpander.ts`, `macros.ts`, `functions/def.ts`)
+
+**Catalog macros** are treated by probed signature and never expanded:
+
+- Text-mode argument: `\clap \llap \rlap \underbar \tag`.
+- `\substack`: rows but no `&`. `\Bra \Ket \Set \Braket`: the body sits inside `\left…\right`.
+- `\hspace`: a size. `\char`: its own number automaton.
+- `\bgroup`, `\egroup`: group open and close wherever KaTeX expands (list and operand positions), never for argument scanning. A `}` may close a `\bgroup` plain group and `\egroup` may close a `{` plain group. Neither closes or opens a scanned argument.
+
+**Expansion budget.** Each macro command has a probed `expansion_cost`. The state sums it and rejects above 1000 (`maxExpand`).
+
+**Host macros** (`\RR` → `\mathbb{R}`) are compiled once into `Grammar`.
+
+- Zero parameters: the replacement terminals are fed through the machine, so `\def\a{\left(}\a x\right)` style fragments work. In an unbraced argument slot the whole expansion must be a complete expression (`\def\a{bc}\frac\a d` renders). In a script slot only the first operand is the script.
+- With parameters: each `#n` gets a mode (math, text, raw) by walking the body. Calls are then checked like a function.
+- Recursion is bounded by the budget.
+
+**Definitions in the formula.** This is required in M2: nine catalog examples use `\def`, `\let` or `\futurelet`.
+
+- `\def \gdef \edef \xdef`: name (not `\ { } $ & # ^ _`; `\def[x]{x}` is valid), parameter text, brace-counted body. The body is not checked.
+- `\newcommand` rejects an existing name and `\renewcommand` a missing one, at the name token. `\providecommand` accepts both. Then `[n]` and the body.
+- `\let name [=] token`; `\futurelet name tok tok`; `\global` and `\long` must precede a definition.
+- Scope: groups, argument groups and cells end a definition. `\left…\right` does not.
+- Zero-parameter uses are spliced like host macros. Parameterised uses follow the host rule, and the name token is accepted only if a trial expansion with `{}` arguments succeeds on a clone (`\def\a#1{x^}\a{}` fails).
+- Delimited parameters are stored and matched literally.
+
+## 3. Grammar state
+
+```rust
+#[derive(Clone, PartialEq, Eq, Hash)]
+pub struct GrammarState {
+    stack: Vec<Frame>,                 // stack[0] = root; reserve 16, cap 256
+    literal_text: SmallText,           // used only by the top Literal
+    leftright_depth: u16,
+    expansions: u16,
+    flags: StateFlags,                 // TAG_SET, OPEN_COMMENT
+    defs: Option<Arc<Defs>>,           // persistent list; None almost always
+    saved_defs: Vec<(u16, Option<Arc<Defs>>)>,
+    grammar: Arc<Grammar>,             // excluded from Eq/Hash
+}
+#[derive(Clone, Copy)]
+enum Frame { Expr(Expr), Call(Call), Script(ScriptKind), Literal(Literal), Def(DefStage) }
+struct Expr { end: End, mode: Mode, atom: AtomFlags /*OP SUP SUB PRIME INFIX_JUST*/, infix_seen: bool, ctx: Ctx }
+enum End {
+    Eof, Group { bgroup: bool }, Argument, Bracket, SemiSimple,
+    LeftRight { open: DelimId }, Cell(Cell), Dollar, Paren, CdLabel { arrow: u8, second: bool },
+}
+struct Cell { env: EnvId, col: u16, max_cols: u16, row_start: bool, relax_seen: bool }
+struct Call { callee: CmdRef, next_arg: u8, star_pending: bool, as_operand: bool }
+bitflags-like Ctx { SCANNED, IN_BRACKET, HAS_CR }   // hand-written u8
+```
+
+- `ctx` is inherited when a frame is pushed, so no stack walk is needed. `IN_BRACKET` clears inside a `{…}` group. `SCANNED` never clears.
+- **Delivery rule:** a finished frame pops and delivers one atom. `Call` advances and may deliver again. `Script` pops and marks `SUP`/`SUB`. `Expr` gets a fresh atom with `OP` from the command. Delivery never fails.
+
+## 4. Argument consumption (`Parser.parseArguments`, `parseGroupOfType`, `scanArgument`)
+
+Optional arguments come first. Three slot kinds:
+
+1. **Scanned** (`math`, `text`, `original`, `hbox`, non-primitive). `{` pushes `Expr(Argument)` in the slot's mode. Otherwise one raw token, which must be a complete expression by itself.
+   - Valid: `\frac\sum1`, `\frac'1`, `\frac\bf x`, `\frac\over x`, `\frac\,x`.
+   - Invalid: `\frac\sqrt2 3`, `\frac\text x`, `\frac\mathbf x`, `\hat\hat a`, `\frac x^2`.
+2. **Operand** (`primitive`, `^`/`_`, and `\sqrt` body without an index). `{`, `\begingroup`, `\bgroup`, a symbol, or a command with the `operand` fact, which then reads its own arguments.
+   - Valid: `x^\frac12`, `x^\mathbf{a}`, `\sqrt\frac12`.
+   - Invalid: `x^\sum`, `x^\sqrt2`, `x^\left(`, `x^\color{red}`, `\sqrt[3]\frac12`, `a^\\`.
+   - `\relax` is skipped in a script slot (`x^\relax2`) and rejected in other operand slots.
+3. **Delimiter** (`\left \middle \right \big…`): `is_delimiter`, spaces allowed. `\big{(}`, `\left\mid` and `\left\llbracket` fail.
+
+**Optional `[…]`** opens only when a `Call` sits at an optional index and the next non-space, non-comment raw token is `[`. Otherwise skip the slot and reprocess the token (`\frac[1]2` and `\alpha[` are symbols). The first `]` at brace depth 0 ends it.
+
+**Bracket dead ends.** While `IN_BRACKET`, reject:
+
+- `]` in any role other than closing the option, including as a delimiter.
+- `[` that would open a nested option or size: after an optional-taking command, after `\\`, or for `matrix*`.
+- Any other use of `[` stays legal (`\sqrt[[]{}` renders).
+
+**Literals** (pure automata, each with `push`, `accepting`, `closing`):
+
+| Literal                   | Rule                                                                                                                                            |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color                     | `#` + 3, 4, 6 or 8 hex, or 6 hex, or `[a-z]+` (case-insensitive). No spaces. Unbraced is one token                                              |
+| Size, unbraced            | anchored `^[-+]? *(?:$\|\d+\|\d+\.\d*\|\.\d*) *[a-z]{0,2} *$` over tokens; the first non-extending token ends it and is reprocessed             |
+| Size, braced or bracketed | unanchored first match of number plus two letters, braces allowed; the unit must be valid                                                       |
+| Size units                | `\mkern \mskip`: only `mu`, math only. `\kern \hskip \hspace`: no `mu`. Others: any                                                             |
+| Size blank                | mandatory `{}` is 0pt; `[]` is invalid; `\mkern{}` and `\hspace{}` fail                                                                         |
+| `\char`                   | decimal, `'` octal, `"` hex, or backtick plus one token; below 0x10FFFF; no braces                                                              |
+| url, raw                  | brace-counted verbatim, or one token                                                                                                            |
+| Env name                  | range over the sorted environment table, filtered by display mode                                                                               |
+| Preamble                  | `array`/`darray`: `l c r \| :` and spaces. `subarray`: at most one `l` or `c`. `matrix*`: optional `[l\|c\|r]`. `alignat`: digits, may be empty |
+
+- **Unbraced size before a scanned argument** (`\raisebox`, `\genfrac` size, `\rule` later slots): KaTeX's buffered lookahead loses a token, so `\raisebox1em{x}` and `\rule1em{2em}` fail. For `\raisebox` and `\genfrac` require braces. For `\rule`, allow unbraced but then require the later slots to be unbraced (`\rule1em2em` renders).
+- `\genfrac`: math, math, size, text, math, math.
+- `\href`, `\url`, `\includegraphics` are valid (and blocked for completion). `\html*` commands are rejected.
+- One optional `*` for `\operatorname`, `\hspace`, `\tag`; spaces allowed before it.
+
+## 5. Special constructs
+
+**`\left \middle \right`** (`delimsizing.ts`)
+
+- `\right` only when `LeftRight` is on top. `\middle` when `leftright_depth > 0` in math mode, at any nesting.
+- `&`, `}`, `\end` are rejected directly inside. `\\` is a plain newline.
+- The closed pair does not accept `\limits`.
+
+**Infix** (`\over \choose \atop \brace \brack \above`)
+
+- One per expression; math only; empty operands are fine.
+- `^ _ '` immediately after it are rejected (`a\over_2`, `a\over'` fail).
+- `\above` takes a size.
+
+**Declarations**
+
+- No frame: they end where the enclosing expression ends. They reset the atom flags.
+- The sizing commands (`\large` …) also reset `infix_seen` (`a\over\large b\over c` renders).
+- `\color`, the style commands and old font commands do not (`a\over\displaystyle b\over c` fails).
+- Not usable as operands.
+
+**Scripts** (math only)
+
+- Double `^` or `_` is an error. `'` counts as superscript. A run of primes may be followed by `^`.
+- A space breaks the run (`x' ^2`, `x' '` fail). A comment does not.
+- Unicode scripts set the flag without checking: `x^2²`, `x'²`, `x²²` pass; `x²^2`, `x²'` fail. `²` with no base fails; `{}²` passes.
+- Empty base is legal.
+
+**`\limits`, `\nolimits`** need `OP`, which survives scripts and primes. They fail after `{\sum}`, `\sum\relax`, `\sum\bf`, `\overset{a}{b}`, `\mathrel{x}`.
+
+**Environments** (`environment.ts`, `array.ts`, `cd.ts`)
+
+- Name: no spaces inside the braces. `\end{name}` only when a `Cell` is on top, with the matching name.
+- Display only: `equation align alignat gather split CD` (and stars).
+- `&` only when a `Cell` is on top and under the limit:
+
+| Environment            | Cells per row                                                            |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `array`, `darray`      | preamble entries **including** `\|` and `:`; empty preamble is unlimited |
+| `alignat`, `alignedat` | 2n; blank or 0 is unlimited                                              |
+| `split`                | 2                                                                        |
+| `equation`, `subarray` | 1                                                                        |
+| others                 | unlimited                                                                |
+
+- `\\` starts a row. An immediately adjacent `[` opens a size (`a\\ [x]` is content). `\newline` takes no size.
+- `\cr` needs `HAS_CR`: set by every environment except `equation`/`equation*`, and inherited. It takes no size from the adjacency rule above (test `\cr[1em]` in T6).
+- `\hline`, `\hdashline`: only at row start, after spaces and at most one `\relax`.
+- `\tag`: display only, one pending at a time. The flag clears at row end only in `align align* alignat alignat* gather gather*`. Not in `equation`, `split` or `aligned`.
+- `CD`: `@` then one of `<>AV=|.`. The first four need two more copies in the same segment at top level. No second `@` inside a label.
+
+**Text mode** (from `text`/`hbox` slots)
+
+- No `^ _ &`, no infix. Commands need effective text mode.
+- `$` and `\(` push a math expression; only the partner closes it. Both are errors in math.
+- Characters need the probed code-point ranges, separately per mode: `\text{中é}` passes, `\text{α}` fails, `é` in math fails, `α` passes.
+
+## 6. Error tolerance
+
+```rust
+pub struct Diagnostic { pub span: Span, pub kind: ErrorKind }
+#[non_exhaustive]
+pub enum ErrorKind {
+    UnknownCommand, WrongMode, DisplayOnly, BlockedByStrict, NotAllowedAsArgument,
+    MissingArgument, UnmatchedCloser, DoubleSuperscript, DoubleSubscript,
+    LimitsWithoutOperator, DoubleInfix, InvalidDelimiter, MiddleWithoutLeft,
+    UnknownEnvironment, EnvironmentMismatch, AmpersandOutsideAlignment, TooManyColumns,
+    MisplacedHline, MultipleTag, InvalidSize, InvalidColor, InvalidNumber, InvalidCharacter,
+    UnterminatedVerb, UnterminatedComment, ExpansionLimit, AlreadyDefined, NotDefined,
+    UnreachableClose, TooDeep,
+}
+```
+
+`check` never panics and never mutates. Recovery lives in the analyzer:
+
+| Rejected token                                                 | Action                                          |
+| -------------------------------------------------------------- | ----------------------------------------------- |
+| `}`, `\end`, `\right` with a matching frame deeper             | pop to it, one diagnostic per abandoned frame   |
+| closer with no match                                           | skip                                            |
+| any token while `Call`, `Script`, `Literal` or `Def` is on top | drop that frame (`MissingArgument`), retry once |
+| anything else                                                  | record and skip                                 |
+
+"Completable" means no diagnostics and `closers().complete`. Each `Expr` frame's opener offset is kept in a side vector for M3 and M4.
+
+## 7. `allowed_next()` and the decoder mask
+
+```rust
+pub struct ClassSet(u64);
+pub enum TokenClass {
+    OpenBrace, CloseBrace, OpenOption, CloseOption, Symbol, Function, Operand,
+    BareArgument, Delimiter, Sup, Sub, Prime, UnicodeScript, Limits, Infix, Declaration,
+    Ampersand, RowSeparator, Hline, Tag, Begin, End, Right, Middle, MathOpen, MathClose,
+    EnvNameChar, ColorChar, SizeChar, Digit, Verbatim, DefName, Space, EndOfInput,
+}
+pub struct Allowed { pub classes: ClassSet, pub mode: Mode }
+
+pub struct Vocabulary { /* terminals per id, shape per id, deny set */ }
+pub struct TokenMask { words: Vec<u64> }
+impl Vocabulary {
+    pub fn new(grammar: &Arc<Grammar>, tokens: &[&str]) -> Result<Self, VocabError>;
+    pub fn mask(&self, state: &GrammarState, out: &mut TokenMask);
+}
+```
+
+- `Allowed` is informative (for the engine). `permits` and `mask` are exact.
+- **Shape** = everything `check` reads about a command (modes, operand, needs-args, limits, delimiter, infix, declaration kind, special handler, cost). `mask` runs `check` once per shape (expected under 150) and expands the result to token ids.
+- Per-id evaluation is used for definition-name slots, user macros, and character or literal tokens.
+- Multi-character vocabulary tokens are stepped on a clone.
+- Detokenizing inserts a space between a control word and a following letter or `@`.
+- The deny set lets a model never emit definitions, `\href`, `\url`, `\includegraphics`, `\verb` or blocked entries. Closer fillers are never denied.
+
+## 8. `closers()`
+
+```rust
+pub struct Closers {
+    pub suffix: String,
+    pub complete: bool,
+    pub replace_partial: Option<Span>,
+    pub steps: Vec<CloserPiece>,      // "\\right)", "\\end{aligned}" for M4
+}
+```
+
+Loop: finish the partial lexeme; add `\n` if a comment is open; then, until complete, take the canonical token for the top frame, `check` and `apply` it, and append it (with a space between a control word and a letter). A rejected canonical token is a `debug_assert` failure and returns `complete: false`. It never panics in release.
+
+| Top frame                          | Canonical                                                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Group, Argument                    | `}` (`\egroup` if opened by `\bgroup`)                                                                                                      |
+| SemiSimple, Bracket, Dollar, Paren | `\endgroup`, `]`, `$`, `\)`                                                                                                                 |
+| LeftRight                          | `\right` + mate; use `.` if there is no mate or the mate is `]` while `IN_BRACKET`                                                          |
+| Cell                               | `\end{name}`                                                                                                                                |
+| CdLabel                            | the remaining arrow characters; after a lone `@`, `.`                                                                                       |
+| Script, operand, scanned argument  | `{`                                                                                                                                         |
+| Delimiter                          | `.`                                                                                                                                         |
+| Optional index                     | skip                                                                                                                                        |
+| Size                               | `{}` when nothing is typed (`{0mu}` for mu-only, `{0em}` for `\hspace`); otherwise the shortest DFA path (`em`, `1em`, partner unit letter) |
+| Size after `\\[`                   | `0em]`                                                                                                                                      |
+| Color                              | `{red}`; partial hex padded to the next legal length                                                                                        |
+| `\char`                            | `0`; after a backtick, `a`                                                                                                                  |
+| Env name                           | shortest legal name with the prefix, then `}`                                                                                               |
+| Preamble, url, raw                 | `{}` or the missing `}`                                                                                                                     |
+| Unterminated `\verb`               | its delimiter; bare `\verb` gets `\|\|`                                                                                                     |
+| Def stages                         | name `\x`; body `{}`; after a parameter `#`, the next digit; `\let` and `\futurelet` get `\x` then `\relax`                                 |
+
+**Partial word.** Keep it if it is already an acceptable command (`\in` stays). Otherwise take accepted, unblocked commands with that prefix, ordered by shortest name plus closers. A lone `\` tries space, `{`, `|`, `}` in that order. `\begin{al` gives `igned}\end{aligned}` inline.
+
+**Why it terminates and renders:** each step pops a frame, advances an argument or shortens an automaton's distance to acceptance. Each token passed `check`. The fillers were probed: `\frac{}{}`, `\sqrt[]{}`, `x^{}`, `x^\relax{}`, `\left.\middle.\right.`, `\big.`, `\kern{}`, `\mkern{0mu}`, `\hspace{0em}`, `\rule{}{}`, `\genfrac{}{}{}{}{}{}`, `\char"0`, `\verb||`, `\def\x#1{}`, `\let\a\relax`, `a\\[0em]`, empty environments, and `\begin{CD}@.\end{CD}` in display. "Shortest" means greedy-minimal, not proven minimal.
+
+## 9. Public API
+
+```rust
+pub struct Macro { pub name: String, pub expansion: String }
+pub struct Grammar { /* mode, host macros, shape table */ }
+impl Grammar {
+    pub fn new(mode: MathMode, macros: &[Macro]) -> Result<Arc<Self>, MacroError>;
+    pub fn start(self: &Arc<Self>) -> GrammarState;
+}
+impl GrammarState {
+    pub fn feed(&mut self, t: Terminal<'_>) -> Result<(), ErrorKind>;
+    pub fn permits(&self, t: Terminal<'_>) -> bool;
+    pub fn allowed_next(&self) -> Allowed;
+    pub fn closers(&self) -> Closers;
+    pub fn is_complete(&self) -> bool;
+    pub fn lex_mode(&self) -> bool;                    // '%' is literal
+    pub fn mode(&self) -> Mode;                        // Math | Text
+    pub fn open_constructs(&self) -> impl Iterator<Item = OpenConstruct>; // innermost first; row, column, command, arg index
+}
+pub struct Analysis { pub state: GrammarState, pub diagnostics: Vec<Diagnostic>, pub partial: Option<Span> }
+impl Analysis { pub fn closers(&self) -> Closers; }
+pub fn analyze(source: &str, cursor: usize, encoding: PositionEncoding, grammar: &Arc<Grammar>) -> Analysis;
+impl PositionEncoding {
+    pub fn to_byte(self, source: &str, offset: usize) -> usize;   // clamps, rounds down
+    pub fn from_byte(self, source: &str, byte: usize) -> usize;
+}
+```
+
+- `state_at(cursor)` is `analyze`, which lexes only `source[..cursor]`. The plan's `Engine::analyze` wraps it in M4.
+- Core spans are bytes. `Diagnostic.span` and `partial` are converted to the caller's encoding.
+- No checkpoint cache (`Session`) in M2. Add it if the benchmarks require it.
+
+## 10. Performance
+
+- Hand-written byte scanner; no regex, no allocation.
+- Command lookup is a binary search; decoder terminals carry `CmdId`.
+- `check`/`apply` are O(1): context bits and depth counters avoid stack walks. No steady-state allocation.
+- Trial expansion (user macros) and splicing are the only non-constant paths, bounded by the budget. Benchmark them separately from the 10 µs target.
+- `mask`: about 150 checks plus bit expansion.
+- No runtime dependency beyond `katex-catalog`. `criterion` is a dev-dependency (verify the pinned version builds on 1.85).
+
+## 11. Test plan
+
+1. **Targets** (`tests/targets.rs`), one test each:
+   - `\sum \int \lim` push no `Call`.
+   - `\frac12{` and `\alpha{` open plain groups.
+   - `\left(` closes with `\right)`; `\middle` outside `\left` is rejected.
+   - `&` and column per environment.
+   - `[` is optional only directly after a command that takes one.
+   - `\begin{` expects an environment name; `\al` resolves to a command, never `\begin`.
+   - `\textbf`, `\hbox`, `\colorbox`, `\raisebox` give text mode.
+2. **Conformance** (`rust/fixtures/grammar/*.jsonl`, `{source, display, valid}`): every example in this document and in the judge probe scripts, re-verified against KaTeX by `rust/oracle/check-fixtures.mjs` so upgrades show drift.
+3. **Prefix gate (100%).** Corpus: the 1,030 catalog examples (all render in both modes), KaTeX-valid strings from `fixtures.ts`, `analyzer.test.ts` and `engine.test.ts`, and a hand-written nested file. `examples/prefixes.rs` emits `{prefix, display, accepted, completed}` for every token boundary; `rust/oracle/check-prefixes.mjs` requires `accepted` and renders `completed`. Runs in CI.
+4. **Mask equivalence:** `mask == {t | permits(t)}` on all corpus states.
+5. **Random walk:** seeded, biased to structural classes, both modes, at least 100k steps; every step renders `prefix + closers()`.
+6. **Reverse check** (report only): masked-out tokens that KaTeX would accept.
+7. **Robustness:** random bytes and truncations never panic.
+8. **Benches** (`benches/grammar.rs`): per-token feed, deep nesting, `mask`, `closers` on a lone `\`, `analyze` at 200 and 4,000 characters.
+
+The owner's formulas are an optional local run through an environment variable, never committed.
+
+## 12. Work breakdown
+
+Core paths are under `rust/crates/katex-complete/src/`. Commit in small topic commits on `rust-engine`.
+
+| #   | Task                                       | Files and types                                                                                                                                                                                                                                                                                                                                                                             | Acceptance                                                                                                                                    | After                     |
+| --- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| T1  | Catalog grammar facts                      | `scripts/extract-katex-grammar.mjs`, `generate-rust-catalog.mjs`, grammar JSON, `katex-catalog/src/{lib,generated}.rs`. `GrammarFacts` on `Command` (strict-effective modes, `operand`, `limits`, `declaration`, argument-mode overrides, `body_kind`, `star`, `expansion_cost`, `renderable`); `max_columns`, `collects_tags`, `has_cr` on `Environment`; code-point ranges; delimiter fix | `--check` passes; tests: `\rlap` is text, `x^\sum` not operand, `\darr` is a delimiter, `\ne` cost > 1; facts probed in more than one context | none                      |
+| T2  | Lexer, terminals, positions, type skeleton | `lexer.rs`, `token.rs`, `position.rs`, `grammar/types.rs` (every `Frame`, `End`, `ErrorKind`, `check`/`apply` signatures with stubs)                                                                                                                                                                                                                                                        | token texts match KaTeX's `Lexer` over the corpus (Node diff); all section 1 cases; fuzz never panics; UTF-16 round-trips                     | none                      |
+| T3  | Literal automata                           | `grammar/literal/{size,color,number,envname,preamble,verbatim}.rs`                                                                                                                                                                                                                                                                                                                          | every accepted state up to length 6 has a `closing` that KaTeX renders                                                                        | T2 types                  |
+| T4  | Harness and corpus                         | `rust/oracle/{check-fixtures,check-prefixes,build-corpus}.mjs`, `rust/fixtures/`, `examples/prefixes.rs` stub                                                                                                                                                                                                                                                                               | corpus contains only KaTeX-valid strings; fixtures agree with KaTeX                                                                           | none                      |
+| T5  | Core machine                               | `grammar/{state,check,apply,expr,args,script,infix,leftright}.rs`                                                                                                                                                                                                                                                                                                                           | targets 1, 2, 3, 5; bracket dead-end cases rejected; section 4 fixtures                                                                       | T1–T3                     |
+| T6  | Environments, CD, tags, text mode          | `grammar/{env,cd,text}.rs`                                                                                                                                                                                                                                                                                                                                                                  | targets 4, 6, 7; section 5 fixtures, including `\cr[1em]`                                                                                     | T5                        |
+| T7  | Macros and definitions                     | `grammar/{macros,defs,budget}.rs`                                                                                                                                                                                                                                                                                                                                                           | section 2 fixtures; all nine def-family catalog examples; 300 `\ne` rejected, 999 `\R` accepted                                               | T5 (parallel with T6)     |
+| T8  | Closers, partial words, analyze, recovery  | `closers.rs`, `recover.rs`, `analyze.rs`                                                                                                                                                                                                                                                                                                                                                    | a closer test per frame kind; `\sqrt[\left[` gives `\right.`                                                                                  | T6, T7                    |
+| T9  | `allowed_next` and vocabulary mask         | `allowed.rs`, `vocab.rs`                                                                                                                                                                                                                                                                                                                                                                    | equivalence test passes                                                                                                                       | T6, T7 (parallel with T8) |
+| T10 | Gate, random walk, benches, CI             | `tests/`, `benches/grammar.rs`, `.github/workflows/katex-rust.yml`                                                                                                                                                                                                                                                                                                                          | 100% prefix completability; random walk clean; under 10 µs per token; clippy pedantic and docs clean                                          | T8, T9                    |
+
+T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs alone. T6 and T7 must edit only their own modules plus one dispatch line each in `check.rs`.
+
+## 13. Risks and open questions
+
+**Risks**
+
+1. **Schedule.** This is likely at the top of or beyond the plan's 4–7 days, mainly from T1 probing and random-walk fix rounds.
+2. **Probed facts may miss context effects.** The random walk is the safeguard.
+3. **The catalog corpus is flat.** 100% on it proves little without the nested corpus and the walk.
+
+**Known differences (hand to M3)**
+
+- Over-strict:
+  - `\raisebox1em xy` (lookahead quirk).
+  - `\hspace{1emx}` and other trailing content in `\hspace`.
+  - Catalog macros that depend on their expansion's lookahead (such as `\pmod\frac12`, which renders).
+  - `\noexpand` and `\expandafter` tricks, and macros inside literal arguments (`\color{\c}`).
+- Over-permissive, user macros only:
+  - A parameterised body that changes its argument's context.
+  - `\edef` bodies are not expanded.
+  - `\Set{x\middle|y}` fails in KaTeX; handle it in T7 if cheap.
+
+**Open questions for the owner**
+
+1. Which KaTeX `strict` setting does Lattice render with? Under a lenient one, `é` in math, a trailing `%` and `mu` mismatches would be wrongly flagged. A policy option is cheap if decided now.
+2. Will Lattice expose user macros? The design supports either choice. T7 is still needed for `\def` in the corpus.
+3. Should `\href`, `\url` and `\includegraphics` count as valid? The design says yes, and never offers them.
+4. The target "`\al` no longer ranks `\begin{aligned}` above `\alpha`" is a ranking behaviour. M2 tests only that `\al` resolves to a command; the ranking test belongs to M4.
+
+## Appendix A: Design review scores
+
+| Criterion (1–10)                            | faithful | decoder | editor |
+| ------------------------------------------- | -------- | ------- | ------ |
+| a. Agreement with real KaTeX                | 9        | 8       | 6      |
+| b. Correctness targets and 100% prefix goal | 8        | 8       | 7      |
+| c. `allowed_next()` / `closers()`           | 7        | 9       | 6      |
+| d. Implementability and maintainability     | 8        | 8       | 8      |
+| e. Performance plan                         | 8        | 8       | 8      |
+| **Total**                                   | **40**   | **41**  | **35** |
+
+The decoder design is the base: one transition function, a no-dead-state invariant, an expansion budget, mask equivalence and a random walk. Faithful's KaTeX modelling is grafted onto it.
+
+I ran several hundred probes on KaTeX 0.17.0 (scripts in `C:\Users\ADMIN\AppData\Local\Temp\claude\s\543357034880\scratchpad\m2-design\judge\`). No repository file was changed. Most claims held, including the catalog delimiter bug (`\darr \Darr \uarr \Uarr \dArr \uArr \lang \rang` are missing).
+
+### Wrong claims in the candidate designs
+
+| Design                           | Claim                                                             | What KaTeX does                                         |
+| -------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------- |
+| faithful                         | `\verb*` delimiter excludes letters and `*`                       | `\verb*ab a` and `\verb**a*` render                     |
+| faithful                         | Primitive slots take only `{` or `\begingroup` groups             | `x^\bgroup a\egroup` renders                            |
+| decoder                          | `\tag` flag clears at row end in `equation`                       | Two tags across `\\` give "Multiple \tag"               |
+| decoder                          | `\cr` is legal whenever an environment is open                    | Fails in `equation`, including `{a\cr b}`               |
+| decoder (declared approximation) | Nested braces rejected in sizes; `\includegraphics` keys need `=` | `\kern{{1em}}` and `\includegraphics[width]{a}` render  |
+| editor                           | `array` column limit counts only `l c r`                          | `{c\|c}` accepts `a&b&c`                                |
+| editor                           | `{}` size is allowed only for `\genfrac` and `\above`             | `\kern{}` and `\rule{}{}` render                        |
+| editor                           | `tagged` resets in `equation` and `split`                         | Both give "Multiple \tag"                               |
+| editor                           | `\bgroup` is a group only in list position                        | `x^\bgroup a\egroup` and `\sqrt\bgroup a\egroup` render |
+| editor                           | Unbraced size then a scanned argument is always fatal             | `\raisebox1em xy` renders (lookahead quirk)             |
+| faithful, editor                 | Catalog macros need no expansion accounting                       | 300 `\ne` or 200 `\iff` give "Too many expansions"      |
+
+### Cases all three candidates missed
+
+1. **Function arguments are lexed before they are parsed** (`scanArgument`, then `parseExpression`). `%` in `\url` or `\href` is literal only when no enclosing function argument exists. `{\url{a%b}}` renders, but `\frac{\url{a%b}}{}` and `\mathrm{\href{a%b}{x}}` fail.
+2. **Dead ends inside `[...]`.** The first `]` at brace depth 0 ends the option, so these can never be completed: `\sqrt[\sqrt[`, `\sqrt[a\\[`, `\sqrt[\left]`, `\sqrt[\big]`, `\sqrt[\begin{matrix*}[`. Their closers would loop or panic.
+3. **The mate closer can be invalid.** `\sqrt[\left[` closed with `\right]` fails; it needs `\right.`.
+4. **`\egroup` cannot close a braced function argument.** `\frac{a\egroup{}` fails, while `{x\egroup` renders.
