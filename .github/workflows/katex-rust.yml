@@ -8,11 +8,13 @@ on:
     paths:
       - "projects/katex_autocomplete/rust/**"
       - "projects/katex_autocomplete/packages/katex-language-profile/data/katex-catalog.json"
+      - "projects/katex_autocomplete/packages/katex-language-profile/data/katex-grammar.json"
       - ".github/workflows/katex-rust.yml"
   pull_request:
     paths:
       - "projects/katex_autocomplete/rust/**"
       - "projects/katex_autocomplete/packages/katex-language-profile/data/katex-catalog.json"
+      - "projects/katex_autocomplete/packages/katex-language-profile/data/katex-grammar.json"
       - ".github/workflows/katex-rust.yml"
 
 jobs:
