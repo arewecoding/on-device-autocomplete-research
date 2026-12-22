@@ -1,0 +1,241 @@
+//! Scripts, primes, limit switches and the operand they take.
+
+use katex_catalog::character_macro;
+
+use super::args::{self, Carried};
+use super::check::Flow;
+use super::expr;
+use super::state::Tx;
+use super::types::{AtomFlags, Ctx, End, Expr, Frame, Reject, ScriptKind};
+use super::{ErrorKind, Mode};
+use crate::{CmdId, Terminal};
+
+fn double(kind: ScriptKind) -> ErrorKind {
+    match kind {
+        ScriptKind::Sup => ErrorKind::DoubleSuperscript,
+        ScriptKind::Sub => ErrorKind::DoubleSubscript,
+    }
+}
+
+/// The checks that `^`, `_` and `'` share.
+fn scriptable(expression: Expr, kind: ScriptKind) -> Result<(), Reject> {
+    if expression.mode != Mode::Math {
+        return Err(ErrorKind::WrongMode);
+    }
+    if expression.atom.has(AtomFlags::INFIX_JUST) {
+        return Err(double(kind));
+    }
+    Ok(())
+}
+
+/// `^` or `_` in list position. The script is marked at once; its operand
+/// only ends the frame.
+pub(super) fn open(tx: &mut Tx<'_>, mut expression: Expr, kind: ScriptKind) -> Result<(), Reject> {
+    scriptable(expression, kind)?;
+    let used = match kind {
+        // A run of primes may be followed by a superscript.
+        ScriptKind::Sup => {
+            expression.atom.has(AtomFlags::SUP) && !expression.atom.has(AtomFlags::PRIME)
+        }
+        ScriptKind::Sub => expression.atom.has(AtomFlags::SUB),
+    };
+    if used {
+        return Err(double(kind));
+    }
+    let flag = match kind {
+        ScriptKind::Sup => AtomFlags::SUP,
+        ScriptKind::Sub => AtomFlags::SUB,
+    };
+    expression.atom.0 = (expression.atom.0 & !AtomFlags::PRIME) | flag | AtomFlags::ATOM;
+    tx.set_top(Frame::Expr(expression));
+    tx.push(Frame::Script(kind))
+}
+
+/// `'` in math.
+pub(super) fn prime(tx: &mut Tx<'_>, mut expression: Expr) -> Result<(), Reject> {
+    scriptable(expression, ScriptKind::Sup)?;
+    if expression.atom.has(AtomFlags::SUP) && !expression.atom.has(AtomFlags::PRIME) {
+        return Err(ErrorKind::DoubleSuperscript);
+    }
+    expression.atom.0 |= AtomFlags::SUP | AtomFlags::PRIME | AtomFlags::ATOM;
+    tx.set_top(Frame::Expr(expression));
+    Ok(())
+}
+
+/// Whether `c` is one of the Unicode scripts `KaTeX` reads as `^` or `_`.
+pub(super) fn unicode(c: char) -> Option<ScriptKind> {
+    match c {
+        '\u{2080}'..='\u{208E}'
+        | '\u{2090}'..='\u{2093}'
+        | '\u{2095}'..='\u{209C}'
+        | '\u{1D62}'..='\u{1D6A}'
+        | '\u{2C7C}' => Some(ScriptKind::Sub),
+        '\u{B2}'
+        | '\u{B3}'
+        | '\u{B9}'
+        | '\u{2B0}'
+        | '\u{2B2}'
+        | '\u{2B3}'
+        | '\u{2B7}'
+        | '\u{2B8}'
+        | '\u{2E1}'..='\u{2E3}'
+        | '\u{1D2C}'
+        | '\u{1D2E}'
+        | '\u{1D30}'
+        | '\u{1D31}'
+        | '\u{1D33}'..='\u{1D3A}'
+        | '\u{1D3C}'
+        | '\u{1D3E}'..='\u{1D43}'
+        | '\u{1D47}'..='\u{1D49}'
+        | '\u{1D4D}'
+        | '\u{1D4F}'
+        | '\u{1D50}'
+        | '\u{1D52}'
+        | '\u{1D56}'..='\u{1D58}'
+        | '\u{1D5B}'
+        | '\u{1D5D}'..='\u{1D61}'
+        | '\u{1D9C}'
+        | '\u{1DA0}'
+        | '\u{1DBB}'
+        | '\u{1DBF}'
+        | '\u{2070}'
+        | '\u{2071}'
+        | '\u{2074}'..='\u{207F}'
+        | '\u{2C7D}' => Some(ScriptKind::Sup),
+        _ => None,
+    }
+}
+
+/// A Unicode script after an atom. `KaTeX` sets the script without looking for
+/// an earlier one.
+pub(super) fn attach_unicode(
+    tx: &mut Tx<'_>,
+    mut expression: Expr,
+    kind: ScriptKind,
+) -> Result<(), Reject> {
+    scriptable(expression, kind)?;
+    let flag = match kind {
+        ScriptKind::Sup => AtomFlags::SUP,
+        ScriptKind::Sub => AtomFlags::SUB,
+    };
+    expression.atom.0 = (expression.atom.0 & !AtomFlags::PRIME) | flag;
+    tx.set_top(Frame::Expr(expression));
+    Ok(())
+}
+
+/// `\limits` and `\nolimits`.
+pub(super) fn limits(tx: &mut Tx<'_>, mut expression: Expr) -> Result<(), Reject> {
+    if expression.mode != Mode::Math || !expression.atom.has(AtomFlags::OP) {
+        return Err(ErrorKind::LimitsWithoutOperator);
+    }
+    expression.atom.0 &= !AtomFlags::PRIME;
+    tx.set_top(Frame::Expr(expression));
+    Ok(())
+}
+
+/// The operand is complete.
+fn deliver(tx: &mut Tx<'_>) {
+    match tx.top() {
+        Frame::Script(_) => tx.pop(),
+        Frame::Call(call) => args::advance(tx, call, Carried::default()),
+        _ => debug_assert!(false, "only scripts and commands take operands"),
+    }
+}
+
+/// What a script (`script`) or a primitive takes: a group, a symbol, or a
+/// command that may stand unbraced.
+pub(super) fn operand(
+    tx: &mut Tx<'_>,
+    terminal: Terminal<'_>,
+    script: bool,
+) -> Result<Flow, Reject> {
+    let refused = ErrorKind::NotAllowedAsArgument;
+    let mode = tx.mode();
+    match terminal {
+        // A primitive in math does not skip a space: `\big %\n (` fails.
+        Terminal::Space if script => {}
+        Terminal::Space if mode == Mode::Text => deliver(tx),
+        Terminal::BeginGroup => expr::open_group(tx, End::Group { bgroup: false }, true)?,
+        Terminal::Char { c, marks } => {
+            if c == ']' && marks.is_empty() && tx.ctx().has(Ctx::IN_BRACKET) {
+                return Err(ErrorKind::UnreachableClose);
+            }
+            character(tx, c, marks)?;
+            deliver(tx);
+        }
+        Terminal::Command(id) => command(tx, id, script)?,
+        Terminal::ControlSpace => command(tx, expr::control_space()?, script)?,
+        Terminal::Verb { .. } => deliver(tx),
+        Terminal::Name("\\begingroup") => expr::open_group(tx, End::SemiSimple, true)?,
+        Terminal::Name(_) => return Err(ErrorKind::UnknownCommand),
+        _ => return Err(refused),
+    }
+    Ok(Flow::Done)
+}
+
+fn character(tx: &mut Tx<'_>, c: char, marks: &str) -> Result<(), Reject> {
+    let refused = ErrorKind::NotAllowedAsArgument;
+    if c == '$' {
+        return Err(refused);
+    }
+    let strictness = tx.strictness();
+    let math = tx.mode() == Mode::Math;
+    if !expr::draws_character(tx.ctx(), tx.mode(), c) {
+        return Err(ErrorKind::InvalidCharacter);
+    }
+    let mut utf8 = [0; 4];
+    if let Some(entry) = character_macro(c.encode_utf8(&mut utf8)) {
+        let entry = entry.for_strictness(strictness);
+        let operand = if math {
+            entry.operand.math
+        } else {
+            entry.operand.text
+        };
+        if !operand || (!marks.is_empty() && !expr::is_symbol(tx, c, marks)) {
+            return Err(refused);
+        }
+        return tx.expand(entry.expansion_cost);
+    }
+    let operand = if math {
+        strictness.is_math_operand_char(c)
+    } else {
+        strictness.is_text_operand_char(c)
+    };
+    if operand && expr::is_symbol(tx, c, marks) {
+        Ok(())
+    } else {
+        Err(refused)
+    }
+}
+
+fn command(tx: &mut Tx<'_>, id: CmdId, script: bool) -> Result<(), Reject> {
+    let command = id.command();
+    let refused = ErrorKind::NotAllowedAsArgument;
+    match command.name {
+        // `KaTeX` passes over it in a script, and nowhere else.
+        "\\relax" if script => return Ok(()),
+        "\\bgroup" => {
+            expr::admit(tx, command)?;
+            return expr::open_group(tx, End::Group { bgroup: true }, true);
+        }
+        _ => {}
+    }
+    let facts = command.facts_for(tx.strictness());
+    let operand = match tx.mode() {
+        Mode::Math => facts.operand.math,
+        Mode::Text => facts.operand.text,
+    };
+    // `\dots` looks ahead: before an integral it starts with a space, which
+    // cannot be an operand.
+    let looks_ahead = command.name == "\\dots";
+    if !operand || looks_ahead || command.infix || facts.declaration.is_some() {
+        return Err(refused);
+    }
+    expr::admit(tx, command)?;
+    if args::count(command) == 0 {
+        deliver(tx);
+        Ok(())
+    } else {
+        tx.push(Frame::Call(expr::new_call(id)))
+    }
+}

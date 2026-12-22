@@ -1,34 +1,56 @@
 //! The grammar state: what may follow the tokens read so far.
 //!
-//! The types are in place and the behaviour is not: until tasks T5 and T8 of
-//! `docs/rust-grammar-design.md` land, the state rejects every terminal and
-//! reports that it cannot be completed.
+//! `check` decides what a terminal does and `apply` writes it, so a refused
+//! terminal leaves no trace and `permits` needs no copy of the state.
+//! Environments, math shifts in text and tags (task T6), definitions and user
+//! macros (T7), closers (T8) and `allowed_next` (T9) of
+//! `docs/rust-grammar-design.md` are still missing; what needs them is refused.
 
-// The skeleton declares the frames that later tasks build and read.
+mod apply;
+mod args;
+mod check;
+mod drive;
+mod expr;
+mod infix;
+mod leftright;
+mod literal;
+mod script;
+mod state;
+// Some frames are declared here for later tasks to build.
 #[allow(dead_code)]
 mod types;
 
 use std::sync::Arc;
 
-use types::{Action, Reject};
+use apply::apply;
+use check::check;
+pub use drive::{Rejection, feed_source};
 pub use types::{
     Allowed, ClassSet, CloserPiece, Closers, Diagnostic, ErrorKind, Grammar, GrammarState, Macro,
-    MacroError, Mode, OpenConstruct, TokenClass,
+    MacroError, Mode, OpenConstruct, Strictness, TokenClass,
 };
+use types::{End, Frame, Literal};
 
 use crate::MathMode;
 use crate::token::Terminal;
 
 impl Grammar {
-    /// Compiles the grammar for one math mode and a set of host macros.
+    /// Compiles the grammar for one math mode, one of `KaTeX`'s `strict`
+    /// settings ([`Strictness::default`] is `KaTeX`'s own) and a set of host
+    /// macros.
     ///
     /// # Errors
     ///
-    /// Stub until T5/T8 (host macros: T7): never fails, and the macros are
-    /// stored without being checked.
-    pub fn new(mode: MathMode, macros: &[Macro]) -> Result<Arc<Self>, MacroError> {
+    /// Stub until T7: never fails, and the macros are stored without being
+    /// used, so their names are refused.
+    pub fn new(
+        mode: MathMode,
+        strictness: Strictness,
+        macros: &[Macro],
+    ) -> Result<Arc<Self>, MacroError> {
         Ok(Arc::new(Self {
             mode,
+            strictness,
             macros: macros.to_vec(),
         }))
     }
@@ -40,23 +62,8 @@ impl Grammar {
     }
 }
 
-/// Decides what `terminal` would do, without changing the state.
-///
-/// Stub until T5/T8: rejects everything.
-#[allow(clippy::unnecessary_wraps)] // T5 returns `Ok`.
-fn check(_state: &GrammarState, _terminal: Terminal<'_>) -> Result<Action, Reject> {
-    Err(ErrorKind::UnknownCommand)
-}
-
-/// Performs an action that [`check`] returned for this state.
-///
-/// Stub until T5/T8: there are no actions yet.
-fn apply(_state: &mut GrammarState, _action: Action) {}
-
 impl GrammarState {
     /// Reads one terminal. A rejected terminal leaves the state unchanged.
-    ///
-    /// Stub until T5/T8: rejects everything.
     ///
     /// # Errors
     ///
@@ -68,11 +75,90 @@ impl GrammarState {
     }
 
     /// Whether [`feed`](Self::feed) would accept `terminal`.
-    ///
-    /// Stub until T5/T8: always `false`.
     #[must_use]
     pub fn permits(&self, terminal: Terminal<'_>) -> bool {
         check(self, terminal).is_ok()
+    }
+
+    /// Whether the input is complete as it is.
+    #[must_use]
+    pub fn is_complete(&self) -> bool {
+        check::is_complete(self)
+    }
+
+    /// Whether `%` is a literal character in the next token; pass it to
+    /// [`next_token`](crate::next_token).
+    #[must_use]
+    pub fn lex_mode(&self) -> bool {
+        // Only a URL, outside every scanned argument.
+        let url = match self.stack.as_slice() {
+            [.., Frame::Call(call), Frame::Literal(Literal::Verbatim(_))]
+            | [.., Frame::Call(call)] => {
+                matches!(
+                    args::slot(*call, self.mode()),
+                    Some((args::Slot::Url, false))
+                )
+            }
+            _ => false,
+        };
+        url && self
+            .stack
+            .iter()
+            .rev()
+            .find_map(|frame| match frame {
+                Frame::Expr(e) => Some(!e.ctx.has(types::Ctx::SCANNED)),
+                _ => None,
+            })
+            .unwrap_or(false)
+    }
+
+    /// The mode the next token is read in.
+    #[must_use]
+    pub fn mode(&self) -> Mode {
+        let mode = self
+            .stack
+            .iter()
+            .rev()
+            .find_map(|frame| match frame {
+                Frame::Expr(e) => Some(e.mode),
+                _ => None,
+            })
+            .unwrap_or_default();
+        match self.stack.last() {
+            Some(&Frame::Call(call)) => match args::slot(call, mode) {
+                Some((args::Slot::Scanned(inner), _)) => inner,
+                _ => mode,
+            },
+            _ => mode,
+        }
+    }
+
+    /// The unfinished constructs, innermost first. An argument counts as part
+    /// of its command.
+    pub fn open_constructs(&self) -> impl Iterator<Item = OpenConstruct> {
+        self.stack.iter().rev().filter_map(|frame| {
+            let (command, argument) = match *frame {
+                Frame::Call(call) => (
+                    args::callee(call).map(|id| id.command().name),
+                    Some(call.next_arg),
+                ),
+                Frame::Script(types::ScriptKind::Sup) => (Some("^"), None),
+                Frame::Script(types::ScriptKind::Sub) => (Some("_"), None),
+                Frame::Expr(e) => match e.end {
+                    End::Group { .. } => (None, None),
+                    End::SemiSimple => (Some("\\begingroup"), None),
+                    End::LeftRight { .. } => (Some("\\left"), None),
+                    _ => return None,
+                },
+                Frame::Literal(_) | Frame::Def(_) => return None,
+            };
+            Some(OpenConstruct {
+                command: command.map(str::to_owned),
+                argument,
+                row: None,
+                column: None,
+            })
+        })
     }
 }
 
@@ -81,7 +167,7 @@ impl GrammarState {
 impl GrammarState {
     /// The classes of token that may follow, for the engine.
     ///
-    /// Stub until T5/T8 (T9): none.
+    /// Stub until T9: none.
     #[must_use]
     pub fn allowed_next(&self) -> Allowed {
         Allowed {
@@ -92,60 +178,28 @@ impl GrammarState {
 
     /// Text that completes the input.
     ///
-    /// Stub until T5/T8: empty and marked incomplete.
+    /// Stub until T8: empty and marked incomplete.
     #[must_use]
     pub fn closers(&self) -> Closers {
         Closers::default()
-    }
-
-    /// Whether the input is complete as it is.
-    ///
-    /// Stub until T5/T8: always `false`.
-    #[must_use]
-    pub fn is_complete(&self) -> bool {
-        false
-    }
-
-    /// Whether `%` is a literal character in the next token; pass it to
-    /// [`next_token`](crate::next_token).
-    ///
-    /// Stub until T5/T8: always `false`.
-    #[must_use]
-    pub fn lex_mode(&self) -> bool {
-        false
-    }
-
-    /// The mode the next token is read in.
-    ///
-    /// Stub until T5/T8: always [`Mode::Math`].
-    #[must_use]
-    pub fn mode(&self) -> Mode {
-        Mode::Math
-    }
-
-    /// The unfinished constructs, innermost first.
-    ///
-    /// Stub until T5/T8: none.
-    pub fn open_constructs(&self) -> impl Iterator<Item = OpenConstruct> {
-        std::iter::empty()
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{ClassSet, Grammar, Mode, TokenClass};
+    use super::{ClassSet, Grammar, Mode, Strictness, TokenClass};
     use crate::{MathMode, Terminal};
 
     #[test]
-    fn the_stub_accepts_nothing() {
-        let grammar = Grammar::new(MathMode::Inline, &[]).unwrap_or_else(|e| panic!("{e:?}"));
+    fn a_refused_terminal_changes_nothing() {
+        let grammar = Grammar::new(MathMode::Inline, Strictness::Default, &[])
+            .unwrap_or_else(|e| panic!("{e:?}"));
         let start = grammar.start();
         let mut state = start.clone();
-        assert!(!state.permits(Terminal::Space));
-        assert!(state.feed(Terminal::Space).is_err());
+        assert!(!state.permits(Terminal::EndGroup));
+        assert!(state.feed(Terminal::EndGroup).is_err());
         assert_eq!(state, start);
-        assert!(!state.is_complete());
-        assert!(!state.closers().complete);
+        assert!(state.is_complete());
         assert_eq!(state.mode(), Mode::Math);
     }
 

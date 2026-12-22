@@ -3,8 +3,15 @@
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
+use super::literal::color::Color;
+use super::literal::number::CharNumber;
+use super::literal::size::Size;
+use super::literal::verbatim::{HtmlData, IncludeOptions, Verbatim};
 use crate::MathMode;
 use crate::token::{CmdId, Span};
+/// Which of `KaTeX`'s `strict` settings the grammar follows. The default is
+/// `strict: "warn"`; the other setting is `strict: "error"`.
+pub use katex_catalog::Strictness;
 
 /// A macro that the host defines, such as `\RR` as `\mathbb{R}`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -27,6 +34,7 @@ pub enum MacroError {
 #[derive(Debug)]
 pub struct Grammar {
     pub(super) mode: MathMode,
+    pub(super) strictness: Strictness,
     pub(super) macros: Vec<Macro>,
 }
 
@@ -45,8 +53,6 @@ pub enum Mode {
 pub struct GrammarState {
     /// `stack[0]` is the root.
     pub(super) stack: Vec<Frame>,
-    /// Used only by a literal on top of the stack.
-    pub(super) literal_text: SmallText,
     pub(super) leftright_depth: u16,
     pub(super) expansions: u16,
     pub(super) flags: StateFlags,
@@ -69,7 +75,6 @@ impl GrammarState {
         }));
         Self {
             stack,
-            literal_text: SmallText::new(),
             leftright_depth: 0,
             expansions: 0,
             flags: StateFlags::default(),
@@ -83,7 +88,6 @@ impl GrammarState {
 impl PartialEq for GrammarState {
     fn eq(&self, other: &Self) -> bool {
         self.stack == other.stack
-            && self.literal_text == other.literal_text
             && self.leftright_depth == other.leftright_depth
             && self.expansions == other.expansions
             && self.flags == other.flags
@@ -97,7 +101,6 @@ impl Eq for GrammarState {}
 impl Hash for GrammarState {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.stack.hash(state);
-        self.literal_text.hash(state);
         self.leftright_depth.hash(state);
         self.expansions.hash(state);
         self.flags.hash(state);
@@ -105,9 +108,6 @@ impl Hash for GrammarState {
         self.saved_defs.hash(state);
     }
 }
-
-/// The text a literal has read.
-pub(super) type SmallText = String;
 
 /// A definition made in the formula, as a persistent list. T7 adds the body
 /// and the argument modes.
@@ -124,6 +124,14 @@ pub(super) struct StateFlags(pub(super) u8);
 impl StateFlags {
     pub(super) const TAG_SET: u8 = 1;
     pub(super) const OPEN_COMMENT: u8 = 1 << 1;
+    /// The last terminal was `\\`, so an adjacent `[` opens its size.
+    pub(super) const AFTER_CR: u8 = 1 << 2;
+    /// The last terminal was `}`.
+    pub(super) const AFTER_CLOSE_BRACE: u8 = 1 << 3;
+
+    pub(super) fn has(self, flag: u8) -> bool {
+        self.0 & flag != 0
+    }
 }
 
 /// Flags of the last atom of an expression.
@@ -136,19 +144,71 @@ impl AtomFlags {
     pub(super) const SUB: u8 = 1 << 2;
     pub(super) const PRIME: u8 = 1 << 3;
     pub(super) const INFIX_JUST: u8 = 1 << 4;
+    /// There is an atom that scripts attach to.
+    pub(super) const ATOM: u8 = 1 << 5;
+
+    pub(super) fn has(self, flag: u8) -> bool {
+        self.0 & flag != 0
+    }
 }
 
 /// Facts inherited from the enclosing frames.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub(super) struct Ctx(pub(super) u8);
+pub(super) struct Ctx(pub(super) u16);
 
 impl Ctx {
     /// Inside a scanned argument or option. Never clears.
-    pub(super) const SCANNED: u8 = 1;
+    pub(super) const SCANNED: u16 = 1;
     /// Inside `[...]`. Clears inside a group.
-    pub(super) const IN_BRACKET: u8 = 1 << 1;
+    pub(super) const IN_BRACKET: u16 = 1 << 1;
     /// `\cr` is defined.
-    pub(super) const HAS_CR: u8 = 1 << 2;
+    pub(super) const HAS_CR: u16 = 1 << 2;
+    /// An argument that is spliced into the outer expression (`\pod`), so an
+    /// infix command in it could be a second one there.
+    pub(super) const NO_INFIX: u16 = 1 << 3;
+    /// The math style of `\genfrac` or the option of `\smash`: letters and
+    /// digits only.
+    pub(super) const STYLE: u16 = 1 << 4;
+    /// The text weight is bold.
+    pub(super) const BOLD: u16 = 1 << 5;
+    /// The text shape is italic.
+    pub(super) const ITALIC: u16 = 1 << 6;
+    /// The text family is sans serif.
+    pub(super) const SANS: u16 = 1 << 7;
+    /// The text family is typewriter.
+    pub(super) const MONO: u16 = 1 << 8;
+    /// The text family was set to roman.
+    pub(super) const ROMAN: u16 = 1 << 9;
+    /// The bits of the family; none is set until a command names one.
+    pub(super) const FAMILY: u16 = Self::ROMAN | Self::SANS | Self::MONO;
+
+    pub(super) fn has(self, flag: u16) -> bool {
+        self.0 & flag != 0
+    }
+
+    pub(super) fn with(self, flag: u16) -> Self {
+        Self(self.0 | flag)
+    }
+
+    pub(super) fn without(self, flag: u16) -> Self {
+        Self(self.0 & !flag)
+    }
+
+    pub(super) fn toggled(self, flag: u16) -> Self {
+        Self(self.0 ^ flag)
+    }
+
+    /// Bold or italic, where the AMS font does not exist.
+    pub(super) fn heavy(self) -> bool {
+        self.has(Self::BOLD | Self::ITALIC)
+    }
+
+    /// Whether `KaTeX` has no font for this family, weight and shape: there is
+    /// no bold or italic typewriter and no bold italic sans serif.
+    pub(super) fn lacks_font(self) -> bool {
+        self.has(Self::MONO) && self.heavy()
+            || self.has(Self::SANS) && self.has(Self::BOLD) && self.has(Self::ITALIC)
+    }
 }
 
 /// One level of the stack.
@@ -177,18 +237,38 @@ pub(super) enum End {
     Eof,
     Group { bgroup: bool },
     Argument,
-    Bracket,
+    Bracket(Brace),
     SemiSimple,
-    LeftRight { open: DelimId },
+    LeftRight { open: Delim },
     Cell(Cell),
     Dollar,
     Paren,
     CdLabel { arrow: u8, second: bool },
 }
 
-/// A delimiter, identified in T5.
+/// How an optional `[...]` began. `KaTeX` strips the outer braces of an option
+/// whose first token is `{` and whose last is `}`, even if they do not match,
+/// so `[{a}{b}]` fails.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub(super) struct DelimId(pub(super) u16);
+pub(super) enum Brace {
+    /// Nothing read.
+    Fresh,
+    /// It does not start with `{`.
+    Plain,
+    /// Inside the group that it started with.
+    First,
+    /// That group has just closed.
+    Closed,
+    /// Something follows that group.
+    More,
+}
+
+/// A delimiter, as closers need it to find its mate.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) enum Delim {
+    Char(char),
+    Command(CmdId),
+}
 
 /// An environment, as an index into the catalog's environments.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -218,7 +298,10 @@ pub(super) struct Call {
     pub(super) callee: CmdRef,
     pub(super) next_arg: u8,
     pub(super) star_pending: bool,
-    pub(super) as_operand: bool,
+    /// An optional argument was left out.
+    pub(super) skipped: bool,
+    /// A size of `\rule` had no braces, so the later ones take none.
+    pub(super) unbraced: bool,
 }
 
 /// A `^` or `_` that waits for its operand.
@@ -228,16 +311,16 @@ pub(super) enum ScriptKind {
     Sub,
 }
 
-/// An argument that is not parsed as math. T3 adds the state of each
-/// automaton.
+/// An argument that is not parsed as math, with the state of its automaton.
+/// T6 adds the environment name and the preamble.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) enum Literal {
-    Color,
-    Size,
-    Number,
-    EnvName,
-    Preamble,
-    Verbatim,
+    Color(Color),
+    Size(Size),
+    Number(CharNumber),
+    Verbatim(Verbatim),
+    HtmlData(HtmlData),
+    Include(IncludeOptions),
 }
 
 /// How far a definition has been read.
@@ -254,9 +337,20 @@ pub(super) enum DefStage {
     FutureletSecond,
 }
 
-/// What `check` decided to do. T5 adds the variants.
+/// The most frames one terminal can push.
+pub(super) const MAX_PUSH: usize = 4;
+
+/// What `check` decided to do: keep the lowest `keep` frames, put
+/// `added[..len]` on them and take over the counters. `apply` only writes it.
 #[derive(Clone, Copy, Debug)]
-pub(super) enum Action {}
+pub(super) struct Action {
+    pub(super) keep: usize,
+    pub(super) added: [Frame; MAX_PUSH],
+    pub(super) len: usize,
+    pub(super) leftright_depth: u16,
+    pub(super) expansions: u16,
+    pub(super) flags: StateFlags,
+}
 
 /// Why `check` refused a terminal.
 pub(super) type Reject = ErrorKind;

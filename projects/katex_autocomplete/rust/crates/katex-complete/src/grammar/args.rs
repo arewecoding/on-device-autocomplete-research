@@ -1,0 +1,336 @@
+//! The arguments of a command (design section 4).
+
+use katex_catalog::{ArgType, BodyKind, Command};
+
+use super::check::{Flow, is_char};
+use super::literal::color::Color;
+use super::literal::number::CharNumber;
+use super::literal::size::{Form, Size, Units};
+use super::literal::verbatim::{HtmlData, IncludeOptions, Verbatim};
+use super::state::Tx;
+use super::types::{AtomFlags, Brace, Call, CmdRef, Ctx, End, Expr, Frame, Literal, Reject};
+use super::{ErrorKind, Mode, expr, leftright, script};
+use crate::{CmdId, Terminal};
+
+/// What an argument hands on to the atom its command becomes.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct Carried {
+    pub(super) atom: u8,
+}
+
+/// How one argument is read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Slot {
+    /// Braces, or one token that is a whole expression.
+    Scanned(Mode),
+    /// What a `TeX` primitive or a script takes.
+    Operand,
+    Delimiter,
+    Color,
+    Size(Form),
+    Url,
+    Raw,
+    HtmlData,
+    IncludeOptions,
+    Number,
+    /// The math style of `\genfrac`.
+    Style,
+}
+
+/// How many arguments the grammar reads for the command.
+pub(super) fn count(command: &Command) -> usize {
+    if command.name == "\\char" {
+        1
+    } else {
+        command.args.len()
+    }
+}
+
+/// The catalog entry a frame stands for. User macros are T7.
+pub(super) fn callee(call: Call) -> Option<CmdId> {
+    match call.callee {
+        CmdRef::Catalog(id) => Some(id),
+        CmdRef::User(_) => None,
+    }
+}
+
+/// The argument the call reads next, and whether it is optional.
+pub(super) fn slot(call: Call, mode: Mode) -> Option<(Slot, bool)> {
+    let command = callee(call)?.command();
+    let index = usize::from(call.next_arg);
+    if command.name == "\\char" {
+        return Some((Slot::Number, false));
+    }
+    let kind = *command.args.get(index)?;
+    let optional = index < usize::from(command.optional_args);
+    let slot = match (command.name, index, kind) {
+        ("\\genfrac", 3, _) => Slot::Style,
+        ("\\genfrac" | "\\raisebox", _, ArgType::Size) => Slot::Size(Form::Braced),
+        ("\\hspace", _, ArgType::Size) => Slot::Size(Form::Hspace),
+        ("\\rule", _, ArgType::Size) if optional => Slot::Size(Form::Bracket),
+        ("\\rule", _, ArgType::Size) if call.unbraced => Slot::Size(Form::Bare),
+        ("\\htmlData", 0, _) => Slot::HtmlData,
+        ("\\includegraphics", 0, _) => Slot::IncludeOptions,
+        // Without its index `\sqrt` takes its body as a primitive does.
+        ("\\sqrt", 1, _) if call.skipped => Slot::Operand,
+        (_, _, ArgType::Math) => Slot::Scanned(Mode::Math),
+        (_, _, ArgType::Text | ArgType::Hbox) => Slot::Scanned(Mode::Text),
+        (_, _, ArgType::Original) => Slot::Scanned(mode),
+        (_, _, ArgType::Primitive) if is_delimiter_command(command) => Slot::Delimiter,
+        (_, _, ArgType::Primitive) => Slot::Operand,
+        (_, _, ArgType::Color) => Slot::Color,
+        (_, _, ArgType::Size) => Slot::Size(Form::Mandatory),
+        (_, _, ArgType::Url) => Slot::Url,
+        (_, _, ArgType::Raw) => Slot::Raw,
+    };
+    Some((slot, optional))
+}
+
+fn is_delimiter_command(command: &Command) -> bool {
+    matches!(
+        command.katex_type,
+        Some("delimsizing" | "leftright" | "leftright-right" | "middle")
+    )
+}
+
+/// Which of a command's size arguments is the one at `index`.
+fn size_index(command: &Command, index: usize) -> usize {
+    command
+        .args
+        .iter()
+        .take(index)
+        .filter(|&&kind| kind == ArgType::Size)
+        .count()
+}
+
+/// The automaton of a literal slot.
+fn literal(tx: &Tx<'_>, call: Call, slot: Slot) -> Option<Literal> {
+    Some(match slot {
+        Slot::Color => Literal::Color(Color::default()),
+        Slot::Size(form) => {
+            let command = callee(call)?.command();
+            let index = size_index(command, usize::from(call.next_arg));
+            let units = command.facts_for(tx.strictness()).units_of_size(index);
+            let units = match tx.mode() {
+                Mode::Math => units.math,
+                Mode::Text => units.text,
+            };
+            Literal::Size(Size::new(form, Units::from(units)))
+        }
+        Slot::Url | Slot::Raw => Literal::Verbatim(Verbatim::default()),
+        Slot::HtmlData => Literal::HtmlData(HtmlData::default()),
+        Slot::IncludeOptions => Literal::Include(IncludeOptions::default()),
+        Slot::Number => Literal::Number(CharNumber::default()),
+        _ => return None,
+    })
+}
+
+/// One argument of the call on top is complete.
+pub(super) fn advance(tx: &mut Tx<'_>, mut call: Call, carried: Carried) {
+    let Some(id) = callee(call) else {
+        debug_assert!(false, "user macros are not called yet");
+        return;
+    };
+    call.next_arg = call.next_arg.saturating_add(1);
+    if usize::from(call.next_arg) < count(id.command()) {
+        tx.set_top(Frame::Call(call));
+        return;
+    }
+    tx.pop();
+    match tx.top() {
+        Frame::Expr(expression) => expr::deliver(tx, expression, Some(id), carried),
+        // The command was the operand of a script or of a primitive.
+        Frame::Script(_) => tx.pop(),
+        Frame::Call(outer) => advance(tx, outer, Carried::default()),
+        Frame::Literal(_) | Frame::Def(_) => debug_assert!(false, "no call is inside these"),
+    }
+}
+
+/// The braces of an argument have closed.
+pub(super) fn close_argument(tx: &mut Tx<'_>, call: Call, carried: Carried) {
+    if is_delimited(call) {
+        tx.leftright_depth = tx.leftright_depth.saturating_sub(1);
+    }
+    advance(tx, call, carried);
+}
+
+/// Whether the arguments of the call stand inside `\left ... \right`.
+fn is_delimited(call: Call) -> bool {
+    callee(call).is_some_and(|id| {
+        let facts = id.command().facts;
+        facts.body == BodyKind::Delimited
+    })
+}
+
+/// The expression of an argument of the call on top.
+fn argument(tx: &Tx<'_>, call: Call, mode: Mode, end: End) -> Expr {
+    let mut ctx = tx.ctx().without(Ctx::STYLE).with(Ctx::SCANNED);
+    ctx = if matches!(end, End::Bracket(_)) {
+        ctx.with(Ctx::IN_BRACKET)
+    } else {
+        ctx.without(Ctx::IN_BRACKET).without(Ctx::NO_INFIX)
+    };
+    let name = callee(call).map(|id| id.command().name);
+    if let Some(name) = name {
+        ctx = expr::font_inside(ctx, name);
+    }
+    // Their argument is spliced into the expression around them.
+    if matches!(name, Some("\\mod" | "\\pod" | "\\pmod")) {
+        ctx = ctx.with(Ctx::NO_INFIX);
+    }
+    // `\pod` and `\pmod` put it after `(` or a space, which takes scripts.
+    let atom = if matches!(name, Some("\\pod" | "\\pmod")) {
+        AtomFlags(AtomFlags::ATOM)
+    } else {
+        AtomFlags::default()
+    };
+    Expr {
+        end,
+        mode,
+        atom,
+        infix_seen: false,
+        ctx,
+    }
+}
+
+/// Handles a terminal when a command waits for an argument.
+pub(super) fn step(
+    tx: &mut Tx<'_>,
+    mut call: Call,
+    terminal: Terminal<'_>,
+) -> Result<Flow, Reject> {
+    if call.star_pending {
+        if terminal == Terminal::Space {
+            return Ok(Flow::Done);
+        }
+        call.star_pending = false;
+        tx.set_top(Frame::Call(call));
+        return Ok(if is_char(terminal, '*') {
+            Flow::Done
+        } else {
+            Flow::Again
+        });
+    }
+    let mode = tx.mode();
+    let (slot, optional) = slot(call, mode).ok_or(ErrorKind::UnknownCommand)?;
+    if optional {
+        return option(tx, call, slot, terminal);
+    }
+    match slot {
+        Slot::Scanned(mode) => scanned(tx, call, mode, terminal),
+        Slot::Style => style(tx, call, terminal),
+        Slot::Operand => script::operand(tx, terminal, false),
+        Slot::Delimiter => leftright::delimiter(tx, call, terminal),
+        // `\char` reads through macros, which drop spaces.
+        Slot::Number if terminal == Terminal::Space => Ok(Flow::Done),
+        _ => {
+            let literal = literal(tx, call, slot).ok_or(ErrorKind::UnknownCommand)?;
+            tx.push_argument(Frame::Literal(literal))?;
+            Ok(Flow::Again)
+        }
+    }
+}
+
+/// An optional argument: taken only if the next character is `[`.
+fn option(
+    tx: &mut Tx<'_>,
+    mut call: Call,
+    slot: Slot,
+    terminal: Terminal<'_>,
+) -> Result<Flow, Reject> {
+    if terminal == Terminal::Space {
+        return Ok(Flow::Done);
+    }
+    if !is_char(terminal, '[') {
+        call.next_arg = call.next_arg.saturating_add(1);
+        call.skipped = true;
+        tx.set_top(Frame::Call(call));
+        return Ok(Flow::Again);
+    }
+    // The first `]` would end the outer option.
+    if tx.ctx().has(Ctx::IN_BRACKET) {
+        return Err(ErrorKind::UnreachableClose);
+    }
+    if let Slot::Scanned(mode) = slot {
+        let mut frame = argument(tx, call, mode, End::Bracket(Brace::Fresh));
+        // `KaTeX` wants a symbol in each place up to the first one that is
+        // neither `t` nor `b`.
+        if callee(call).is_some_and(|id| id.command().name == "\\smash") {
+            frame.ctx = frame.ctx.with(Ctx::STYLE);
+        }
+        tx.push_argument(Frame::Expr(frame))?;
+        Ok(Flow::Done)
+    } else {
+        let literal = literal(tx, call, slot).ok_or(ErrorKind::UnknownCommand)?;
+        tx.push_argument(Frame::Literal(literal))?;
+        Ok(Flow::Again)
+    }
+}
+
+/// Braces, or one token that is a whole expression by itself.
+fn scanned(
+    tx: &mut Tx<'_>,
+    call: Call,
+    mode: Mode,
+    terminal: Terminal<'_>,
+) -> Result<Flow, Reject> {
+    let refused = ErrorKind::NotAllowedAsArgument;
+    match terminal {
+        Terminal::Space => return Ok(Flow::Done),
+        Terminal::EndGroup => return Err(ErrorKind::MissingArgument),
+        Terminal::BeginGroup => {
+            let frame = argument(tx, call, mode, End::Argument);
+            tx.push_argument(Frame::Expr(frame))?;
+            if is_delimited(call) {
+                tx.leftright_depth = tx.leftright_depth.saturating_add(1);
+            }
+            return Ok(Flow::Done);
+        }
+        // The token would end the option around the command.
+        Terminal::Char { c: ']', marks: "" } if tx.ctx().has(Ctx::IN_BRACKET) => {
+            return Err(ErrorKind::UnreachableClose);
+        }
+        Terminal::Name("\\endgroup") => return Err(refused),
+        Terminal::Command(id) if id.command().name == "\\egroup" => {
+            return Err(refused);
+        }
+        _ => {}
+    }
+    // Read the token as the contents of braces that close right after it.
+    let frame = argument(tx, call, mode, End::Argument);
+    tx.push_argument(Frame::Expr(frame))?;
+    let depth = tx.depth();
+    if is_delimited(call) {
+        tx.leftright_depth = tx.leftright_depth.saturating_add(1);
+    }
+    expr::step(tx, frame, terminal)?;
+    let Frame::Expr(read) = tx.top() else {
+        return Err(refused);
+    };
+    if tx.depth() != depth || read.end != End::Argument {
+        return Err(refused);
+    }
+    // Nothing follows the token, so `\\` cannot take a size.
+    tx.flags.0 &= !super::types::StateFlags::AFTER_CR;
+    tx.pop();
+    let carried = Carried { atom: read.atom.0 };
+    close_argument(tx, call, carried);
+    Ok(Flow::Done)
+}
+
+/// The math style of `\genfrac`: nothing, or a word of letters and digits.
+fn style(tx: &mut Tx<'_>, call: Call, terminal: Terminal<'_>) -> Result<Flow, Reject> {
+    match terminal {
+        Terminal::Space => {}
+        Terminal::BeginGroup => {
+            let mut frame = argument(tx, call, Mode::Text, End::Argument);
+            frame.ctx = frame.ctx.with(Ctx::STYLE);
+            tx.push_argument(Frame::Expr(frame))?;
+        }
+        Terminal::Char { c, marks: "" } if c.is_ascii_alphanumeric() => {
+            advance(tx, call, Carried::default());
+        }
+        _ => return Err(ErrorKind::NotAllowedAsArgument),
+    }
+    Ok(Flow::Done)
+}
