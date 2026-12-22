@@ -6,8 +6,9 @@ members = ["crates/*"]
 version = "0.0.0"
 edition = "2024"
 rust-version = "1.85"
-# The license and public crate names are still open (ADR 0009, plan D7).
-# Nothing is publishable until they are decided.
+license = "Apache-2.0"
+# Public crate names are still open (ADR 0009, plan D7), so nothing is
+# publishable yet.
 publish = false
 
 [workspace.dependencies]
