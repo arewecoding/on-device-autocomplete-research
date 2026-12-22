@@ -86,6 +86,11 @@ current proof surface for that decision.
 
 ## Data planning track
 
+Execution policy: [Cloud execution plan](docs/data/cloud-execution-plan.md).
+Develop code and small tests locally; run corpus collection, processing, and
+transformer training in Google Colab with durable cloud storage. This is the
+default for future data and training work.
+
 The data track starts with Phase 2A, which defines the formula taxonomy and
 coverage matrix before any large corpus is collected or generated. Personal
 notes remain out of scope for this stage. The checked-in artifacts are:

@@ -102,6 +102,11 @@ license failures, that source is not usable.
 
 ## Future use
 
+All following data phases follow the [cloud execution plan](cloud-execution-plan.md).
+Validators and adapters are developed locally using small fixtures; full corpus
+jobs run in Colab and persist results to cloud storage. Phase 2C also establishes
+the thin Colab bootstrap and resumable fixture-run path needed by ingestion.
+
 Phase 2C should build validators around these contracts:
 
 - schema validation;

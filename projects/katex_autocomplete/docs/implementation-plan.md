@@ -2,6 +2,10 @@
 
 Status: active implementation plan
 
+This plan describes the engine foundation. Subsequent data collection and
+transformer work follow the [cloud execution plan](data/cloud-execution-plan.md):
+local development, Google Colab compute, and persistent cloud artifact storage.
+
 ## Summary
 
 Build a complete non-neural KaTeX autocomplete engine as an independent

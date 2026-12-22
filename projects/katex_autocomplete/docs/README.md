@@ -6,6 +6,10 @@ phase notes with the project that they describe.
 
 ## Reading order
 
+For current data and transformer work, first read the
+[cloud execution plan](data/cloud-execution-plan.md), which maps Phase 2A–2G
+to local development and Colab execution responsibilities.
+
 1. [Implementation plan](implementation-plan.md)
 2. [Phase 0 foundation note](phases/phase-0-foundation.md)
 3. [Phase 1 language profile note](phases/phase-1-language-profile.md)
