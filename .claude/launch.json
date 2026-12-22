@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "katex-playground",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "projects/katex_autocomplete", "run", "playground:dev"],
+      "port": 5173
+    }
+  ]
+}
