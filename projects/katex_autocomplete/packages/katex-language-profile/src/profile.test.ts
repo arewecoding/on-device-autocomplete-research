@@ -66,13 +66,13 @@ describe("KaTeX language profile", () => {
     }
   });
 
-  it("includes the supported safe single-line environments in the checked-in catalog", () => {
-    const environmentNames = KATEX_LANGUAGE_PROFILE.entries
-      .filter((entry) => entry.kind === "environment")
+  it("keeps the curated single-line environments in the core tier", () => {
+    const coreEnvironments = KATEX_LANGUAGE_PROFILE.entries
+      .filter((entry) => entry.kind === "environment" && entry.tier === "core")
       .map((entry) => entry.name)
       .sort();
 
-    expect(environmentNames).toEqual([
+    expect(coreEnvironments).toEqual([
       "aligned",
       "bmatrix",
       "cases",
@@ -81,14 +81,14 @@ describe("KaTeX language profile", () => {
     ]);
   });
 
-  it("includes enough common e-prefixed commands for dropdown-style prefix completion", () => {
-    const eCommands = KATEX_LANGUAGE_PROFILE.entries
-      .filter((entry) => entry.kind === "command")
+  it("keeps the curated e-prefixed commands in the core tier", () => {
+    const coreECommands = KATEX_LANGUAGE_PROFILE.entries
+      .filter((entry) => entry.kind === "command" && entry.tier === "core")
       .map((entry) => entry.name)
       .filter((name) => name.startsWith("\\e"))
       .sort();
 
-    expect(eCommands).toEqual([
+    expect(coreECommands).toEqual([
       "\\emptyset",
       "\\epsilon",
       "\\equiv",
@@ -96,5 +96,81 @@ describe("KaTeX language profile", () => {
       "\\exists",
       "\\exp"
     ]);
+  });
+
+  it("extends the curated core with the full KaTeX catalog", () => {
+    const byName = new Map(
+      KATEX_LANGUAGE_PROFILE.entries.map((entry) => [entry.name, entry])
+    );
+
+    // Commonly used commands that the curated core does not list.
+    for (const name of [
+      "\\dfrac",
+      "\\tfrac",
+      "\\le",
+      "\\ge",
+      "\\ne",
+      "\\ldots",
+      "\\cdots",
+      "\\quad",
+      "\\rightarrow",
+      "\\overline",
+      "\\operatorname",
+      "\\langle",
+      "\\varepsilon",
+      "\\boxed",
+      "array",
+      "vmatrix",
+      "gathered"
+    ]) {
+      expect(byName.get(name)?.tier, name).toBe("extended");
+    }
+
+    expect(byName.get("\\dfrac")?.argumentSlots).toHaveLength(2);
+    expect(KATEX_LANGUAGE_PROFILE.manifest.entryCounts.extended).toBeGreaterThan(800);
+  });
+
+  it("never lets a blocked command back in through the generated catalog", () => {
+    const enabledNames = new Set(KATEX_LANGUAGE_PROFILE.entries.map((entry) => entry.name));
+
+    for (const entry of KATEX_LANGUAGE_PROFILE.blockedEntries) {
+      expect(enabledNames.has(entry.name), entry.name).toBe(false);
+    }
+  });
+
+  it("gives every generated completion entry insert text that KaTeX renders", () => {
+    const rendersInlineOrAsText = (source: string): boolean =>
+      [source, `\\text{${source}}`].some((candidate) => {
+        try {
+          katex.renderToString(candidate, {
+            throwOnError: true,
+            trust: false,
+            strict: "error",
+            maxExpand: KATEX_LANGUAGE_PROFILE.validationPolicy.maxExpand,
+            maxSize: KATEX_LANGUAGE_PROFILE.validationPolicy.maxSize
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      });
+
+    // Infix, delimiter and modifier commands only render next to an operand,
+    // so they are checked through their examples above instead.
+    const standaloneEntries = KATEX_LANGUAGE_PROFILE.entries.filter(
+      (entry) =>
+        entry.completionEligible &&
+        entry.tier === "extended" &&
+        entry.examples.some(
+          (example) =>
+            example.input === entry.name || example.input.startsWith(`${entry.name}{`)
+        )
+    );
+
+    const failing = standaloneEntries
+      .filter((entry) => !rendersInlineOrAsText(entry.insertText))
+      .map((entry) => entry.name);
+
+    expect(failing).toEqual([]);
   });
 });

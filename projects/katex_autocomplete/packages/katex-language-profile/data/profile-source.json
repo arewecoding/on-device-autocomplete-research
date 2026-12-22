@@ -1490,11 +1490,56 @@
           "input": "\\includegraphics{plot.png}"
         }
       ]
+    },
+    {
+      "name": "\\url",
+      "kind": "command",
+      "category": "html",
+      "blockedReason": "Requires trust-enabled link output, which is disabled in the standalone engine policy.",
+      "examples": [
+        {
+          "input": "\\url{https://example.com}"
+        }
+      ]
+    },
+    {
+      "name": "\\htmlId",
+      "kind": "command",
+      "category": "html",
+      "blockedReason": "Injects HTML-specific behavior that depends on trust-enabled rendering.",
+      "examples": [
+        {
+          "input": "\\htmlId{target}{x}"
+        }
+      ]
+    },
+    {
+      "name": "\\htmlStyle",
+      "kind": "command",
+      "category": "html",
+      "blockedReason": "Injects HTML-specific behavior that depends on trust-enabled rendering.",
+      "examples": [
+        {
+          "input": "\\htmlStyle{color: red;}{x}"
+        }
+      ]
+    },
+    {
+      "name": "\\htmlData",
+      "kind": "command",
+      "category": "html",
+      "blockedReason": "Injects HTML-specific behavior that depends on trust-enabled rendering.",
+      "examples": [
+        {
+          "input": "\\htmlData{key=value}{x}"
+        }
+      ]
     }
   ],
   "notes": [
     "The phase 1 profile is curated but broad enough to support IDE-style prefix completion across common Greek letters, operators, styling commands, and core environments.",
     "Safe one-line matrix, cases, and aligned environments are explicitly allowed in v1.",
-    "Commands requiring trust-enabled HTML behavior are blocked and recorded with reasons."
+    "Commands requiring trust-enabled HTML behavior are blocked and recorded with reasons.",
+    "Every other command and environment the pinned KaTeX accepts inline is generated into katex-catalog.json by scripts/extract-katex-catalog.mjs and merged as the extended tier; curated entries here form the core tier and win on name collisions."
   ]
 }

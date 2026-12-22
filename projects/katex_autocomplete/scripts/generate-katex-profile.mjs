@@ -35,18 +35,46 @@ const canonicalize = (value) => {
   return value;
 };
 
+const catalogPath = join(
+  workspaceDirectory,
+  "packages",
+  "katex-language-profile",
+  "data",
+  "katex-catalog.json"
+);
+
 const sourceDocument = JSON.parse(readFileSync(sourcePath, "utf8"));
+const catalogDocument = JSON.parse(readFileSync(catalogPath, "utf8"));
 const normalizedSource = canonicalize(sourceDocument);
+const normalizedCatalog = canonicalize(catalogDocument);
+
+if (normalizedCatalog.katexVersion !== normalizedSource.katexVersion) {
+  throw new Error(
+    `katex-catalog.json was generated for KaTeX ${normalizedCatalog.katexVersion}, but the profile pins ${normalizedSource.katexVersion}. Run npm run profile:catalog.`
+  );
+}
+
 const sourceChecksumSha256 = createHash("sha256")
-  .update(JSON.stringify(normalizedSource))
+  .update(JSON.stringify({ curated: normalizedSource, catalog: normalizedCatalog }))
   .digest("hex");
 
-const entries = [...normalizedSource.entries].sort((left, right) =>
-  left.name.localeCompare(right.name)
+const byName = (left, right) => left.name.localeCompare(right.name);
+const entryKey = (entry) => `${entry.kind}:${entry.name}`;
+
+// Curated entries are the core tier and win on name collisions. Generated
+// catalog entries fill in every other command KaTeX accepts as the extended
+// tier. Blocked names never come back through the catalog.
+const blockedNames = new Set(normalizedSource.blockedEntries.map((entry) => entry.name));
+const coreEntries = normalizedSource.entries.map((entry) =>
+  canonicalize({ ...entry, tier: "core" })
 );
-const blockedEntries = [...normalizedSource.blockedEntries].sort((left, right) =>
-  left.name.localeCompare(right.name)
-);
+const coreKeys = new Set(coreEntries.map(entryKey));
+const extendedEntries = normalizedCatalog.entries
+  .filter((entry) => !coreKeys.has(entryKey(entry)) && !blockedNames.has(entry.name))
+  .map((entry) => canonicalize({ ...entry, tier: "extended" }));
+
+const entries = [...coreEntries, ...extendedEntries].sort(byName);
+const blockedEntries = [...normalizedSource.blockedEntries].sort(byName);
 
 const generatedProfile = {
   manifest: {
@@ -54,9 +82,11 @@ const generatedProfile = {
     katexVersion: normalizedSource.katexVersion,
     sourceChecksumSha256,
     generatedFrom: normalizedSource.provenance,
-    notes: normalizedSource.notes,
+    notes: [...normalizedSource.notes, ...normalizedCatalog.notes],
     entryCounts: {
       enabled: entries.length,
+      core: coreEntries.length,
+      extended: extendedEntries.length,
       blocked: blockedEntries.length
     }
   },

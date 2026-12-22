@@ -11,8 +11,9 @@
     "apps/*"
   ],
   "scripts": {
+    "profile:catalog": "node ./scripts/extract-katex-catalog.mjs",
     "profile:generate": "node ./scripts/generate-katex-profile.mjs",
-    "profile:check": "node ./scripts/generate-katex-profile.mjs --check",
+    "profile:check": "node ./scripts/extract-katex-catalog.mjs --check && node ./scripts/generate-katex-profile.mjs --check",
     "eval:report": "node ./scripts/generate-phase5-report.mjs",
     "eval:check": "node ./scripts/generate-phase5-report.mjs --check",
     "smoke:adapters": "node ./scripts/smoke-adapters.mjs",

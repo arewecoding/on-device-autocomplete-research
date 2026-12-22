@@ -18,5 +18,6 @@ export type {
   ProfileProvenanceSource,
   ProfileSafety,
   ProfileSchemaVersion,
+  ProfileTier,
   ValidationPolicy
 } from "./types.js";

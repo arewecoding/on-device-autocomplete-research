@@ -50,6 +50,15 @@ type OpenElement =
 
 const MAX_CANDIDATES = 5;
 
+// Curated (core) profile entries always outrank generated (extended) ones, so
+// the full KaTeX catalog adds reach without burying the common commands.
+const profileScore = (isCore: boolean, usesSnippet: boolean): number => {
+  if (isCore) {
+    return usesSnippet ? 0.95 : 0.88;
+  }
+  return usesSnippet ? 0.86 : 0.85;
+};
+
 const isAsciiLetter = (value: string): boolean => /^[A-Za-z]$/.test(value);
 
 const SPECIAL_COMMAND_ARGUMENT_COUNTS = new Map<string, number>([
@@ -301,7 +310,6 @@ const makeProfileCandidates = (
     request,
     analysis
   );
-  const maxCandidates = request.maxCandidates ?? MAX_CANDIDATES;
 
   if (activeCommandPrefix === undefined || activeCommandPrefix.length < 2) {
     return [];
@@ -343,15 +351,17 @@ const makeProfileCandidates = (
               })
             };
 
+      const isCore = entry.tier === "core";
       let draft: CandidateDraft = {
         id: `profile-${entry.kind}-${entry.name}`,
         label: usesSnippet ? entry.insertText : label,
         kind: usesSnippet ? "snippet" : "command",
-        score: usesSnippet ? 0.95 : 0.88,
+        score: profileScore(isCore, usesSnippet),
         scoreEvidence: {
           prefixMatch: 1,
           snippetBoost: usesSnippet ? 1 : 0,
-          kindWeight: entry.kind === "environment" ? 0.6 : 0.8
+          kindWeight: entry.kind === "environment" ? 0.6 : 0.8,
+          coreTier: isCore ? 1 : 0
         },
         textEdit: {
           range,
@@ -366,8 +376,7 @@ const makeProfileCandidates = (
 
       return makeCandidate(draft);
     })
-    .sort(compareCandidates)
-    .slice(0, maxCandidates);
+    .sort(compareCandidates);
 };
 
 type TrackedCommand = {
@@ -642,20 +651,31 @@ const makeRetrievalCandidates = async (
   );
 };
 
-const filterValidCandidates = (
+// Validates in rank order and stops once `limit` candidates pass, so a large
+// prefix match (\s matches ~100 commands) costs only as many KaTeX renders as
+// it takes to fill the list, and valid lower-ranked candidates are never cut
+// before validation.
+const takeValidCandidates = (
   request: CompletionRequest,
-  candidates: readonly CompletionCandidate[]
-): readonly CompletionCandidate[] =>
-  candidates.filter((candidate) =>
-    isHypotheticallyValid(
-      applyTextEdit(
-        request.source,
-        candidate.textEdit.range,
-        candidate.textEdit.newText
-      ),
-      request
-    )
-  );
+  candidates: readonly CompletionCandidate[],
+  limit: number
+): readonly CompletionCandidate[] => {
+  const valid: CompletionCandidate[] = [];
+  for (const candidate of candidates) {
+    if (valid.length >= limit) {
+      break;
+    }
+    if (
+      isHypotheticallyValid(
+        applyTextEdit(request.source, candidate.textEdit.range, candidate.textEdit.newText),
+        request
+      )
+    ) {
+      valid.push(candidate);
+    }
+  }
+  return valid;
+};
 
 export const createCompletionEngine = (
   engineOptions: CompletionEngineOptions = {}
@@ -686,9 +706,11 @@ export const createCompletionEngine = (
       ...(await makeRetrievalCandidates(request, engineOptions.retriever))
     );
 
-    const validCandidates = filterValidCandidates(request, [
-      ...dedupeCandidates(initialCandidates)
-    ].sort(compareCandidates)).slice(0, request.maxCandidates ?? MAX_CANDIDATES);
+    const validCandidates = takeValidCandidates(
+      request,
+      [...dedupeCandidates(initialCandidates)].sort(compareCandidates),
+      request.maxCandidates ?? MAX_CANDIDATES
+    );
 
     return {
       requestId: request.requestId,

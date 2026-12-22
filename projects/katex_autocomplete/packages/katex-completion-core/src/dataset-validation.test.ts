@@ -95,15 +95,32 @@ describe("Phase 2C dataset validation pipeline", () => {
     );
   });
 
-  it("rejects commands not present in the pinned autocomplete profile", () => {
+  it("accepts built-in KaTeX commands outside the curated core", () => {
     const result = validateDatasetRecord({
-      raw: rawRecord({ id: "raw-unsupported", rawFormula: "\\overline{x}" }),
+      raw: rawRecord({ id: "raw-extended", rawFormula: "\\overline{x} \\le \\dfrac{a}{b}" }),
+      normalized: normalizedRecord({
+        id: "norm-extended",
+        rawRecordId: "raw-extended",
+        expression: "\\overline{x} \\le \\dfrac{a}{b}",
+        normalizedExpression: "\\overline{x} \\le \\dfrac{a}{b}",
+        structuralFamilyId: "accent:overline:le:dfrac"
+      })
+    });
+
+    expect(result.status).toBe("accepted");
+    expect(result.supportedByProfile).toBe(true);
+  });
+
+  it("rejects user-defined macros that are not part of the pinned profile", () => {
+    const formula = "\\def\\RR{\\mathbb{R}} x \\in \\RR";
+    const result = validateDatasetRecord({
+      raw: rawRecord({ id: "raw-unsupported", rawFormula: formula }),
       normalized: normalizedRecord({
         id: "norm-unsupported",
         rawRecordId: "raw-unsupported",
-        expression: "\\overline{x}",
-        normalizedExpression: "\\overline{x}",
-        structuralFamilyId: "accent:overline"
+        expression: formula,
+        normalizedExpression: formula,
+        structuralFamilyId: "macro:user-defined"
       })
     });
 

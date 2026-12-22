@@ -33,9 +33,16 @@ export type ValidationPolicy = {
   readonly singleLineOnly: true;
 };
 
+/**
+ * core: hand-curated in profile-source.json, ranked first.
+ * extended: generated from the pinned KaTeX source by extract-katex-catalog.mjs.
+ */
+export type ProfileTier = "core" | "extended";
+
 export type ProfileEntry = {
   readonly name: string;
   readonly kind: ProfileEntryKind;
+  readonly tier: ProfileTier;
   readonly category: string;
   readonly completionEligible: boolean;
   readonly safety: ProfileSafety;
@@ -61,6 +68,8 @@ export type ProfileManifest = {
   readonly notes: readonly string[];
   readonly entryCounts: {
     readonly enabled: number;
+    readonly core: number;
+    readonly extended: number;
     readonly blocked: number;
   };
 };

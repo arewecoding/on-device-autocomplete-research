@@ -45,6 +45,47 @@ describe("deterministic completion engine", () => {
     });
   });
 
+  const completeAtEnd = (source: string, maxCandidates?: number) =>
+    engine.complete({
+      requestId: `req-${source}`,
+      documentVersion: 1,
+      source,
+      selection: { start: source.length, end: source.length },
+      scope: { kind: "document", scopeId: "note-1" },
+      ...(maxCandidates === undefined ? {} : { maxCandidates })
+    });
+
+  it("suggests KaTeX commands from the generated catalog, such as \\dfrac", async () => {
+    const response = await completeAtEnd("\\df");
+
+    expect(response.candidates[0]?.textEdit.newText).toBe("\\dfrac{}{}");
+    expect(response.candidates[0]?.snippet?.tabStops).toEqual([7, 9]);
+  });
+
+  it("ranks curated commands above generated ones for the same prefix", async () => {
+    const response = await completeAtEnd("\\s");
+
+    expect(response.candidates.map((candidate) => candidate.textEdit.newText)).toEqual([
+      "\\sqrt{}",
+      "\\sum_{}^{}",
+      "\\sin",
+      "\\sigma",
+      "\\Sigma"
+    ]);
+    expect(response.candidates.every((c) => c.scoreEvidence.coreTier === 1)).toBe(true);
+  });
+
+  it("keeps valid lower-ranked candidates when higher-ranked ones fail validation", async () => {
+    // Inside \text{} the top-ranked math commands are invalid; the engine
+    // must keep looking instead of returning an empty list.
+    const response = await completeAtEnd("\\text{\\a", 2);
+
+    expect(response.candidates.map((candidate) => candidate.textEdit.newText)).toEqual([
+      "\\aa",
+      "\\AA"
+    ]);
+  });
+
   it("emits a structural snippet for fraction commands with insertText-relative tabStops", async () => {
     const fixture = CONTRACT_FIXTURES.find((entry) => entry.id === "structural-snippet");
     expect(fixture).toBeDefined();
