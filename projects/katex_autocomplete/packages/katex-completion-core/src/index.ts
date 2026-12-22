@@ -1,5 +1,6 @@
 export { analyzeFormula } from "./analyzer.js";
 export { createCompletionEngine } from "./engine.js";
+export type { CompletionEngineOptions } from "./engine.js";
 export {
   evaluateCompletionFixtures,
   evaluateRetrievalFixtures,
