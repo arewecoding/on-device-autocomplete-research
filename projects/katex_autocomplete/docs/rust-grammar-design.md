@@ -11,10 +11,16 @@ adopted, with no mismatch.
 
 Decisions taken when adopting it:
 
-- **Strictness.** M2 models KaTeX with `strict: "error"` and `trust: false`, the
-  policy the existing validator uses. Lattice's own setting is still unknown; a
-  lenient mode would accept a superset (for example `é` in math), so it can be
-  added later as a `Grammar` option without changing the state machine.
+- **Strictness.** Lattice renders with KaTeX's default settings (`strict:
+"warn"`), so the library must accept what KaTeX's default accepts. KaTeX's
+  `strict` option only gates nine non-LaTeX behaviours (`unknownSymbol`,
+  `unicodeTextInMathMode`, `mathVsTextUnits`, `mathVsTextAccents`, `mathVsSout`,
+  `commentAtEnd`, `textEnv` (more cells than array columns),
+  `newLineInDisplayMode` and `htmlExtension`), so `Grammar` takes a
+  `Strictness` option: `Default` (KaTeX's default, the library default) and
+  `Error` (`strict: "error"`). Wave 1 builds and probes the `Error` model,
+  which is the stricter base; a follow-up task adds the `Default` deltas, and
+  the oracle checks every fixture under both settings.
 - **`\href`, `\url`, `\includegraphics`** count as valid input but are never offered
   as completions, and the decoder deny set excludes them.
 - **Ranking** (`\al` offering `\alpha` before `\begin{aligned}`) is an M4 engine test;
