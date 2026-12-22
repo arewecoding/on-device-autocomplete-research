@@ -1,6 +1,6 @@
 # ADR 0009: Rebuild the deterministic engine as a Rust library
 
-Status: accepted (license and public names still open)
+Status: accepted (public names still open)
 
 ## Context
 
@@ -37,8 +37,10 @@ The non-neural boundary of ADR 0008 still holds for this rebuild: no model is
 part of the deterministic milestones. The provider interface and grammar state
 are designed so a model can be added later without changing the core.
 
-Still open: the license and the public crate and npm names (D7). Until they are
-decided, every crate has `publish = false`.
+The project is licensed under Apache-2.0 (decided 2026-12-23), with a NOTICE
+crediting KaTeX, whose source the catalog is generated from. Still open: the
+public crate and npm names (D7). Until they are decided, every crate has
+`publish = false`.
 
 ## Consequences
 
