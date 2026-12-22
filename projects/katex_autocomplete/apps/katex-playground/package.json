@@ -2,6 +2,7 @@
   "name": "@arewecoding/katex-playground",
   "version": "0.0.0-playground-phase-0",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "dev": "vite dev",

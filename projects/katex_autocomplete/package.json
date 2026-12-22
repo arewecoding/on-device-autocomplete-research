@@ -1,6 +1,7 @@
 {
   "name": "@arewecoding/katex-autocomplete-workspace",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "packageManager": "npm@11.6.1",
   "engines": {
