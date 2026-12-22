@@ -75,6 +75,13 @@ describe("deterministic completion engine", () => {
     expect(response.candidates.every((c) => c.scoreEvidence.coreTier === 1)).toBe(true);
   });
 
+  it("ranks a command typed out in full above longer commands sharing its prefix", async () => {
+    const response = await completeAtEnd("x \\in \\R");
+
+    expect(response.candidates[0]?.textEdit.newText).toBe("\\R");
+    expect((await completeAtEnd("\\le")).candidates[0]?.textEdit.newText).toBe("\\le");
+  });
+
   it("keeps valid lower-ranked candidates when higher-ranked ones fail validation", async () => {
     // Inside \text{} the top-ranked math commands are invalid; the engine
     // must keep looking instead of returning an empty list.

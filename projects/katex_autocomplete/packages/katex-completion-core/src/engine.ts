@@ -50,6 +50,10 @@ type OpenElement =
 
 const MAX_CANDIDATES = 5;
 
+// A command typed out in full (\le, \R) is what the user meant, even when
+// longer commands share its prefix.
+const EXACT_MATCH_SCORE = 0.97;
+
 // Curated (core) profile entries always outrank generated (extended) ones, so
 // the full KaTeX catalog adds reach without burying the common commands.
 const profileScore = (isCore: boolean, usesSnippet: boolean): number => {
@@ -352,16 +356,18 @@ const makeProfileCandidates = (
             };
 
       const isCore = entry.tier === "core";
+      const isExactMatch = entry.kind === "command" && entry.name === activeCommandPrefix;
       let draft: CandidateDraft = {
         id: `profile-${entry.kind}-${entry.name}`,
         label: usesSnippet ? entry.insertText : label,
         kind: usesSnippet ? "snippet" : "command",
-        score: profileScore(isCore, usesSnippet),
+        score: isExactMatch ? EXACT_MATCH_SCORE : profileScore(isCore, usesSnippet),
         scoreEvidence: {
           prefixMatch: 1,
           snippetBoost: usesSnippet ? 1 : 0,
           kindWeight: entry.kind === "environment" ? 0.6 : 0.8,
-          coreTier: isCore ? 1 : 0
+          coreTier: isCore ? 1 : 0,
+          exactMatch: isExactMatch ? 1 : 0
         },
         textEdit: {
           range,
