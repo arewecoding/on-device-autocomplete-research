@@ -5,6 +5,7 @@
 //! KaTeX (M3) and the completion engine (M4). The M2 design is in
 //! `docs/rust-grammar-design.md`.
 
+pub mod grammar;
 mod lexer;
 mod position;
 mod token;
