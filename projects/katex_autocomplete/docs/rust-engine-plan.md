@@ -1,0 +1,240 @@
+# Rust deterministic engine plan
+
+Status: draft, 2026-12-22. Supersedes the "non-neural v1 in TypeScript" boundary
+of ADR 0008 once ADR 0009 (milestone M0) is accepted.
+
+## Goal
+
+Rebuild the deterministic KaTeX completion engine as a Rust library that:
+
+1. **other people can use on their own**: a crate, an npm package (WASM), a real
+   language server, and a Tauri plugin, all from one core;
+2. **plugs into Lattice**, the owner's Tauri notes app;
+3. **becomes the grammar layer of the transformer track later**: the same parser
+   state that drives deterministic completion must be able to say which next
+   tokens are legal, so it can mask a model's output.
+
+Training stays in Python/PyTorch on Colab. Everything that runs while the user
+types (parser, checker, engine, later model inference) is Rust.
+
+### Out of scope for this plan
+
+- Any neural model, tokenizer or training code (transformer track).
+- The Phase 2 data pipeline (2D ingestion onward). It stays in TypeScript/Node
+  until the transformer track decides where corpus tooling lives.
+- Full KaTeX rendering. We check structure; we never produce HTML.
+
+## Decisions
+
+| #   | Decision                    | Choice                                                                                                                                                                                                                                                                                                   | Why                                                                                                                                                                                                |
+| --- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | How suggestions are checked | **Our own KaTeX grammar checker in Rust**, built from KaTeX's own command tables. The real KaTeX is used only in tests, as an oracle.                                                                                                                                                                    | Keeps the library independent (no embedded JS engine), fast enough to run per token, and gives the transformer track its legal-next-token mask.                                                    |
+| D2  | Newlines and display math   | **Allowed.** Requests carry `mode: Inline \| Display`. Newlines are whitespace, as in KaTeX. Display-only environments (`align`, `equation`, `gather`, `split`) are legal in display mode.                                                                                                               | The single-line rule was a policy choice, not a KaTeX limit, and it blocks the multi-line goal. Lattice needs both: it has delimited inline math and separate LaTeX blocks (confirmed 2026-12-22). |
+| D3  | Text positions              | Byte offsets inside the core; the public API takes a `PositionEncoding` (`Utf8` or `Utf16`). JS, WASM, Tauri and LSP adapters default to `Utf16`.                                                                                                                                                        | Rust users expect bytes; browsers, CodeMirror and LSP count UTF-16 code units.                                                                                                                     |
+| D4  | Sync or async               | **Sync.** One call is microseconds. Debouncing and cancellation belong to the host.                                                                                                                                                                                                                      | Simpler API for every host; no runtime dependency.                                                                                                                                                 |
+| D5  | Extension point             | A public `CandidateProvider` trait. Profile completion, memory and later the model are all providers.                                                                                                                                                                                                    | The TypeScript engine only accepted a retriever, so a model had no clean place to plug in.                                                                                                         |
+| D6  | Layout                      | **Decided:** Cargo workspace at `projects/katex_autocomplete/rust/`, in this repository, with small atomic commits. crates.io and npm publish from a subdirectory, so no move is needed to release.                                                                                                      | Keeps history, fixtures and the TypeScript reference side by side.                                                                                                                                 |
+| D7  | License and names           | **Open.** The owner wants it open source with no legal complications; candidates are MIT OR Apache-2.0 (Rust norm), Apache-2.0 alone, or MPL-2.0 (keeps changes to the library's own files open). Crate and npm names are also open. Until decided, crates carry `publish = false` and no license field. | Must be settled before anything is published.                                                                                                                                                      |
+
+## Architecture
+
+```text
+rust/
+  crates/
+    katex-catalog/        generated command, symbol, macro and environment tables
+    katex-complete/       the core: lexer, grammar state, checker, engine
+    katex-complete-memory/  optional: remembered formulas (rusqlite + FTS5)
+    katex-lsp/            language server binary (tower-lsp)
+    katex-complete-cli/   debugging CLI (analyze / check / complete, JSON out)
+    katex-complete-wasm/  wasm-bindgen bindings, published to npm
+    tauri-plugin-katex/   Tauri v2 plugin with JS guest bindings
+  oracle/                 Node scripts that run real KaTeX to produce test expectations
+  fixtures/               shared golden cases (ported from the TypeScript tests)
+```
+
+The core is one crate with modules rather than many small crates, so the public
+API can change freely until v1.
+
+### Core modules
+
+- **`lexer`**: produces control words, control symbols, characters, `{ }`,
+  `[ ]`, `^ _`, `&`, `\\`, comments and whitespace, with byte spans. Never fails.
+- **`grammar`**: a tolerant pushdown state machine fed one token at a time.
+  `GrammarState` is a small, cheaply clonable stack of frames:
+  - `Group { kind: Brace | Bracket }`
+  - `Argument { command, index, arg_type }`, with argument types taken from KaTeX:
+    `math`, `text`, `color`, `size`, `raw`, `primitive`, `hbox`, `url`;
+  - `Environment { name, row, column, alignment: bool }`;
+  - `LeftRight { open_delimiter }`, plus text versus math mode and pending scripts.
+
+  It exposes:
+  - `state_at(cursor)`: what is open at the cursor (used for completion);
+  - `allowed_next()`: classes of tokens that keep the formula completable. This is
+    the future decoder mask, and the engine uses it to decide what to offer;
+  - `closers()`: the shortest suffix that would make the formula complete
+    (`}`, `\right.`, `\end{aligned}`), used both to check prefixes and to offer
+    "close this" suggestions.
+
+- **`check`**: whole-formula checking with error spans (unknown command, wrong
+  argument count, `&` outside an alignment environment, unbalanced
+  `\left`/`\right`, double superscript, display-only environment in inline mode,
+  `\hline` not at row start). It returns positions, which the TypeScript version
+  threw away.
+- **`engine`**: triggers, candidate providers, ranking, deduplication, snippets.
+
+### Public API (sketch)
+
+```rust
+pub struct Engine { /* catalog, config, providers */ }
+
+impl Engine {
+    pub fn new(config: EngineConfig) -> Self;
+    pub fn with_provider(self, provider: Box<dyn CandidateProvider>) -> Self;
+
+    pub fn complete(&self, request: &CompletionRequest) -> CompletionResponse;
+    pub fn analyze(&self, source: &str, cursor: usize, mode: MathMode) -> GrammarState;
+    pub fn check(&self, source: &str, options: &CheckOptions) -> CheckResult;
+}
+
+pub struct CompletionRequest<'a> {
+    pub source: &'a str,
+    pub selection: Range,            // in `encoding` units
+    pub encoding: PositionEncoding,  // Utf8 | Utf16
+    pub mode: MathMode,              // Inline | Display
+    pub max_candidates: usize,
+    pub macros: &'a [Macro],         // host-defined macros, e.g. \RR -> \mathbb{R}
+}
+
+pub struct Candidate {
+    pub label: String,
+    pub kind: CandidateKind,         // Command | Snippet | Environment | Closer | Formula
+    pub edit: TextEdit,              // range + new_text
+    pub snippet: Option<Snippet>,    // template with ${n} tab stops
+    pub score: f32,
+    pub source: CandidateSource,     // Profile | Memory | Model | ...
+    pub detail: String,
+}
+
+pub trait CandidateProvider: Send + Sync {
+    fn candidates(&self, ctx: &CompletionContext<'_>) -> Vec<Candidate>;
+}
+```
+
+## Catalog v2
+
+The probe-based catalog built on 2026-12-22 (`scripts/extract-katex-catalog.mjs`)
+knows names and argument counts only. KaTeX exports its internal tables
+(`_functions` in `defineFunction.ts`, plus environments, symbols and macros), so
+v2 reads them directly:
+
+1. Bundle `node_modules/katex/src` with esbuild (already installed) into a
+   throwaway module and dump, for every name: `numArgs`, `numOptionalArgs`,
+   `argTypes`, `allowedInText`, `allowedInMath`, `infix`, `primitive`; for
+   symbols, mode and group; for environments, display-only and alignment
+   flags; for string macros, the argument count from `#n` in the expansion.
+2. Keep the render probes as a cross-check: every entry's example must render.
+3. Keep the curated 89 as the `core` tier for ranking.
+4. Generate `katex-catalog/src/generated.rs` (perfect-hash maps), committed, with
+   a `--check` mode in CI, the same pattern as the TypeScript profile.
+
+The handful of function-style macros (`\TextOrMath`, `\@ifnextchar` users)
+get a small hand-written table.
+
+## Correctness targets
+
+The TypeScript engine had known grammar defects. The Rust version must get these
+right, and each one gets a test:
+
+- `\sum`, `\int`, `\lim` take **no** brace arguments (TypeScript used snippet slots as arity).
+- A command waiting for arguments does not claim an unrelated `{` later on.
+- `\left( ... \right)` and `\middle` are tracked; closing suggests `\right)`.
+- `&` and the column index are tracked inside alignment environments only.
+- `[` opens an optional argument only directly after a command that takes one.
+- `\begin{` offers environment names; `\al` no longer ranks `\begin{aligned}` above `\alpha`.
+- Text mode follows KaTeX's `text` argument type, not just `\text`.
+
+How we verify:
+
+- **Differential tests against real KaTeX.** `oracle/` runs katex.js over a
+  corpus and writes `{source, mode, valid, error_position}`. A Rust test requires
+  agreement. Corpus: the 1,030 catalog examples, the existing fixtures, the
+  owner's ~4,500 note formulas (kept local, never committed), and generated
+  cases (random valid formulas built from the catalog, plus single-edit
+  mutations of them). Target: **at least 99.5% agreement**, with every remaining
+  difference listed and explained.
+- **Prefix completability.** For every valid formula in the corpus, every token
+  prefix must be judged completable, and `prefix + closers()` must pass real
+  KaTeX. Target: **100%** (the TypeScript check managed about 65%).
+- **Ported behaviour tests.** The 135 TypeScript tests become golden cases where
+  their behaviour is still intended.
+- **Speed** (criterion benchmarks): under 10 µs per token fed to the grammar;
+  under 1 ms for `complete` on a 200-character formula; under 5 ms at 4,000
+  characters.
+
+## Milestones
+
+Day counts are focused working days.
+
+### Minimal usable version (about 13–23 days)
+
+|     | Milestone                  | Days  | Done when                                                                                                                                                |
+| --- | -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0  | Decisions and skeleton     | 0.5–1 | ADR 0009 written (Rust library, D1–D7 decided); Cargo workspace builds; CI runs `cargo test`, `clippy`, `fmt`.                                           |
+| M1  | Catalog v2                 | 1–2   | Metadata JSON extracted from KaTeX's tables; `generated.rs` produced and checked; probe cross-check passes.                                              |
+| M2  | Lexer and grammar state    | 4–7   | Every correctness target above has a passing test; prefix completability is 100% on the catalog examples and fixtures; per-token benchmark meets target. |
+| M3  | Checker and oracle harness | 3–5   | `oracle/` generates expectations; differential test reaches at least 99.5% agreement on the committed corpus; error spans point at the right token.      |
+| M4  | Completion engine          | 2–4   | Prefix, `\begin{`, closer and script triggers work; core-before-extended and exact-match ranking; ported TypeScript tests pass; CLI prints JSON.         |
+| M5  | Tauri plugin and Lattice   | 2–4   | `tauri-plugin-katex` exposes `complete`, `analyze` and `check`; Lattice shows suggestions while typing math. Depends on Lattice's editor component.      |
+
+### After that (about 7–12 days)
+
+|     | Milestone                 | Days | Done when                                                                                                               |
+| --- | ------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------- |
+| M6  | WASM and npm package      | 1–2  | `wasm-pack` build; npm package with typings; the Svelte playground runs on it instead of the TypeScript engine.         |
+| M7  | Language server           | 2–3  | `katex-lsp` handles completion and diagnostics in `.tex` and Markdown math; tried in VS Code and Neovim.                |
+| M8  | Memory                    | 1–2  | Optional `katex-complete-memory` provider; remembered formulas offered as candidates in Lattice.                        |
+| M9  | Evaluation, docs, release | 3–5  | Evaluation set of several hundred prefix cases cut from real formulas; README and API docs; crates.io and npm releases. |
+
+## Lattice integration
+
+- **Plugin:** a Tauri v2 plugin wraps one `Engine` in plugin state. The webview
+  calls it through `invoke`; a round trip is well under a millisecond, so calling
+  on each keystroke is fine (the editor should still drop stale responses).
+- **Editor adapter:** a small JS package turns candidates into the editor's
+  dropdown, and later ghost text. The shape depends on what Lattice's editor is
+  (CodeMirror 6, ProseMirror/Tiptap, Monaco or a plain textarea).
+- **Math regions:** Lattice decides where math starts and ends (`$…$`, `$$…$$`,
+  fenced blocks) and sends only that region plus the mode. The library stays
+  unaware of Markdown.
+- **Later:** the same plugin hosts the transformer (candle or ONNX in the Rust
+  backend) and, with consent, uses the user's own notes as memory.
+- **Fallback:** the WASM package (M6) can run inside the webview with no Rust
+  backend, for web builds of Lattice.
+
+## What happens to the TypeScript code
+
+- It stays as the reference until M4's ported tests pass, then the engine
+  packages are marked legacy.
+- The playground switches to the WASM build in M6.
+- The Phase 2 data tooling (validation and ingestion) stays in TypeScript for now.
+  Its acceptance rule can later call the Rust checker through the CLI or WASM, so
+  training data and completion agree on what valid KaTeX is.
+
+## Hooks for the transformer track
+
+- `CandidateProvider`: the model becomes one more provider, ranked against the
+  deterministic ones.
+- `GrammarState::allowed_next()`: the decoder mask for grammar-constrained
+  generation.
+- `closers()`: lets a model stop mid-structure and still produce valid output.
+- The catalog: the seed vocabulary for a KaTeX-aware tokenizer (one token per command).
+- The M9 evaluation set and oracle harness: the benchmark the model must beat.
+
+## Open questions for the owner
+
+1. License (see D7) and the public crate and npm names.
+2. Which editor component Lattice uses. (Answered in part: Lattice has
+   delimited inline math and separate LaTeX blocks, so both modes are needed.)
+3. Whether Lattice offers user-defined macros. Undecided; the API accepts
+   host-supplied macros either way, so this does not block M0 to M4.
+4. ~~Whether to start in this repository~~: yes, decided (D6).

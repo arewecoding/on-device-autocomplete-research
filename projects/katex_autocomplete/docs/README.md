@@ -6,6 +6,11 @@ phase notes with the project that they describe.
 
 ## Reading order
 
+For the current direction, start with the
+[Rust deterministic engine plan](rust-engine-plan.md): the engine is being
+rebuilt as a Rust library (crate, npm/WASM, LSP, Tauri plugin) that later
+becomes the grammar layer for the transformer track.
+
 For current data and transformer work, first read the
 [cloud execution plan](data/cloud-execution-plan.md), which maps Phase 2A–2G
 to local development and Colab execution responsibilities.
