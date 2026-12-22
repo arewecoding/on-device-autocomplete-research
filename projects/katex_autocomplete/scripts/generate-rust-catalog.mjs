@@ -182,6 +182,48 @@ const struct = (type, fields) =>
     .map(([field, value]) => `${field}: ${value}`)
     .join(", ")} },`;
 
+const sizeUnits = variant("SizeUnits", {
+  any: "Any",
+  mu: "MuOnly",
+  "no-mu": "NoMu",
+});
+
+const modeUnits = ({ math, text }) =>
+  `ModeUnits { math: ${sizeUnits(math)}, text: ${sizeUnits(text)} }`;
+
+// The entries of the JSON that hold under KaTeX's default only, by name.
+assertKeys("defaultStrictness", grammar.defaultStrictness, [
+  "commands",
+  "environments",
+  "characterMacros",
+  "characters",
+  "codePoints",
+]);
+const defaults = grammar.defaultStrictness;
+const byDefaultName = (label, entries, base) => {
+  const known = new Set(base.map((entry) => entry.name));
+  const result = new Map(entries.map((entry) => [entry.name, entry]));
+  for (const name of result.keys()) {
+    if (!known.has(name)) throw new Error(`default ${label}: unknown ${name}`);
+  }
+  return result;
+};
+const defaultCommands = byDefaultName(
+  "command",
+  defaults.commands,
+  grammar.commands,
+);
+const defaultEnvironments = byDefaultName(
+  "environment",
+  defaults.environments,
+  grammar.environments,
+);
+const defaultCharacterMacros = byDefaultName(
+  "character macro",
+  defaults.characterMacros,
+  grammar.characterMacros,
+);
+
 const grammarFacts = (name, facts) => {
   assertKeys(`${name} facts`, facts, [
     "modes",
@@ -190,6 +232,8 @@ const grammarFacts = (name, facts) => {
     "declaration",
     "body",
     "star",
+    "sizeUnits",
+    "sizeArgUnits",
     "expansionCost",
     "argTokenCost",
     "argBarCost",
@@ -203,6 +247,8 @@ const grammarFacts = (name, facts) => {
     declaration: option(facts.declaration, declaration),
     body: bodyKind(facts.body ?? "plain"),
     star: flag(facts.star),
+    size_units: sizeUnits(facts.sizeUnits ?? "any"),
+    size_arg_units: slice(facts.sizeArgUnits ?? [], modeUnits),
     expansion_cost: cost(facts.expansionCost ?? 0),
     arg_token_cost: count(facts.argTokenCost ?? 0),
     arg_bar_cost: count(facts.argBarCost ?? 0),
@@ -260,6 +306,10 @@ const command = (entry) => {
     blocked: option(entry.blocked),
     completion: completion(entry.completion),
     facts: grammarFacts(entry.name, entry.facts),
+    default_facts: option(defaultCommands.get(entry.name), (relaxed) => {
+      assertKeys(`default ${entry.name}`, relaxed, ["name", "facts"]);
+      return grammarFacts(entry.name, relaxed.facts);
+    }),
   });
 };
 
@@ -287,6 +337,13 @@ const environment = (entry) => {
     columns: bool(entry.columns),
     rows: bool(entry.rows),
     max_columns: maxColumns(entry.maxColumns),
+    default_max_columns: option(
+      defaultEnvironments.get(entry.name),
+      (relaxed) => {
+        assertKeys(`default ${entry.name}`, relaxed, ["name", "maxColumns"]);
+        return maxColumns(relaxed.maxColumns);
+      },
+    ),
     collects_tags: bool(entry.collectsTags),
     has_cr: bool(entry.hasCr),
     category: str(entry.category),
@@ -294,7 +351,7 @@ const environment = (entry) => {
   });
 };
 
-const characterMacro = (entry) => {
+const characterMacroLiteral = (entry, defaultVariant) => {
   assertKeys(entry.name, entry, [
     "name",
     "modes",
@@ -304,7 +361,7 @@ const characterMacro = (entry) => {
     "walkedCost",
     "macro",
   ]);
-  return struct("CharacterMacro", {
+  return `CharacterMacro { ${Object.entries({
     name: str(entry.name),
     modes: modes(entry.name, entry.modes),
     body: macroBody(entry.name, entry.macro),
@@ -312,7 +369,19 @@ const characterMacro = (entry) => {
     limits: flag(entry.limits),
     expansion_cost: cost(entry.expansionCost ?? 0),
     walked_cost: cost(entry.walkedCost ?? 0),
-  });
+    default_variant: defaultVariant,
+  })
+    .map(([field, value]) => `${field}: ${value}`)
+    .join(", ")} }`;
+};
+
+const characterMacro = (entry) => {
+  const relaxed = defaultCharacterMacros.get(entry.name);
+  const variantLiteral =
+    relaxed === undefined
+      ? "None"
+      : `Some(&${characterMacroLiteral(relaxed, "None")})`;
+  return `    ${characterMacroLiteral(entry, variantLiteral)},`;
 };
 
 // ---------------------------------------------------------------------------
@@ -339,6 +408,7 @@ assertKeys("katex-grammar.json", grammar, [
   "delimiters",
   "characters",
   "codePoints",
+  "defaultStrictness",
 ]);
 assertKeys("codePoints", grammar.codePoints, ["math", "text"]);
 
@@ -350,7 +420,13 @@ const rangeTable = (name, values) => {
       throw new Error(`${name}: bad range ${first}-${last}`);
     }
     previous = last;
-    const hex = (code) => `0x${code.toString(16).toUpperCase()}`;
+    // Clippy wants six-digit literals grouped.
+    const hex = (code) => {
+      const digits = code.toString(16).toUpperCase();
+      return digits.length < 6
+        ? `0x${digits}`
+        : `0x00${digits.slice(0, 2)}_${digits.slice(2)}`;
+    };
     return `    (${hex(first)}, ${hex(last)}),`;
   });
   return table(name, "(u32, u32)", rows);
@@ -365,13 +441,24 @@ const codePointTables = ["math", "text"].flatMap((mode) => {
     "unmarkable",
   ]);
   const prefix = mode.toUpperCase();
-  return [
-    rangeTable(`${prefix}_CODE_POINTS`, entry.characters),
-    rangeTable(`${prefix}_MARKS`, entry.marks),
-    rangeTable(`${prefix}_NON_OPERANDS`, entry.nonOperands),
-    rangeTable(`${prefix}_UNMARKABLE`, entry.unmarkable),
-  ];
+  const relaxed = defaults.codePoints[mode];
+  const names = {
+    characters: "CODE_POINTS",
+    marks: "MARKS",
+    nonOperands: "NON_OPERANDS",
+    unmarkable: "UNMARKABLE",
+  };
+  assertKeys(`default codePoints ${mode}`, relaxed, Object.keys(names));
+  return Object.entries(names).flatMap(([key, suffix]) => [
+    rangeTable(`${prefix}_${suffix}`, entry[key]),
+    // A table that KaTeX's default does not change is shared.
+    relaxed[key] === undefined
+      ? `pub(crate) static DEFAULT_${prefix}_${suffix}: &[(u32, u32)] = ${prefix}_${suffix};\n`
+      : rangeTable(`DEFAULT_${prefix}_${suffix}`, relaxed[key]),
+  ]);
 });
+assertKeys("default codePoints", defaults.codePoints, ["math", "text"]);
+assertKeys("default characters", defaults.characters, ["math", "text"]);
 assertKeys("characters", grammar.characters, ["math", "text", "functions"]);
 
 const byName = (entry) => entry.name;
@@ -381,7 +468,7 @@ const output = [
   "",
   "use super::{",
   "    ArgType, BodyKind, CharacterMacro, Command, Completion, Declaration, Environment, GrammarFacts,",
-  "    MacroBody, MaxColumns, Modes, Placement, Source, Tier,",
+  "    MacroBody, MaxColumns, ModeUnits, Modes, Placement, SizeUnits, Source, Tier,",
   "};",
   "",
   "// Only the tests read it, to check it against the public `KATEX_VERSION`.",
@@ -408,6 +495,17 @@ const output = [
   strings("DELIMITERS", "delimiter", grammar.delimiters),
   strings("MATH_CHARACTERS", "math character", grammar.characters.math),
   strings("TEXT_CHARACTERS", "text character", grammar.characters.text),
+  // Only those that KaTeX's default adds.
+  strings(
+    "DEFAULT_MATH_CHARACTERS",
+    "default math character",
+    defaults.characters.math,
+  ),
+  strings(
+    "DEFAULT_TEXT_CHARACTERS",
+    "default text character",
+    defaults.characters.text,
+  ),
   strings(
     "FUNCTION_CHARACTERS",
     "function character",

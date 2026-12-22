@@ -11,6 +11,10 @@
 // 3. The curated profile (core tier, blocked commands) and the probe catalog
 //    (insert text for completion), joined in as completion data.
 //
+// The facts are probed under both strict settings the Rust grammar models:
+// `policy.strict` ("error") fills the main tables, and `defaultStrictness`
+// records only what differs under KaTeX's default ("warn").
+//
 // The Rust crate katex-catalog is generated from the output
 // (scripts/generate-rust-catalog.mjs). Run with --check to fail when the
 // committed file is stale.
@@ -131,11 +135,22 @@ const quietly = (action) => {
     for (const [method, original] of silenced) console[method] = original;
   }
 };
+// KaTeX's own default, the second setting the facts are probed under.
+const DEFAULT_STRICT = "warn";
+let strictSetting = policy.strict;
+const underDefault = (action) => {
+  strictSetting = DEFAULT_STRICT;
+  try {
+    return action();
+  } finally {
+    strictSetting = policy.strict;
+  }
+};
 const settings = (displayMode, maxExpand = policy.maxExpand) => ({
   displayMode,
   throwOnError: policy.throwOnError,
   trust: policy.trust,
-  strict: policy.strict,
+  strict: strictSetting,
   maxExpand,
   maxSize: policy.maxSize,
 });
@@ -238,6 +253,8 @@ const MACRO_PROBES = new Map([
       params: 3,
       argTypes: ["original", "size", "size"],
       calls: ["\\tmspace{+}{3mu}{.1667em}"],
+      // The sign is pasted in front of a size, so the `x` filler fails.
+      filled: { 0: "{+}" },
     },
   ],
 ]);
@@ -483,6 +500,8 @@ const CALLS = new Map(
     "\\relax": ["x\\relax"],
     "\\verb": ["\\verb|x|"],
     "\\tmspace": MACRO_PROBES.get("\\tmspace").calls,
+    // The first argument is a list of key=value pairs.
+    "\\htmlData": ["\\htmlData{a=b}{x}"],
   }),
 );
 
@@ -705,17 +724,85 @@ const acceptsStar = (entry) =>
     ),
   );
 
-for (const [name, entry] of commands) {
-  let calls = callsOf(entry);
+// The units a command with one size argument takes: \mkern only mu and \kern
+// no mu, unless KaTeX's default lets both through with a warning.
+const sizeUnits = (entry, modes) => {
+  if (entry.args.join() !== "size" || entry.infix === true) return undefined;
+  if (modes.length === 0) return undefined;
+  const [mu, em] = ["{1mu}", "{1em}"].map((size) =>
+    modes.some((mode) =>
+      rendersAnywhere(inMode(mode, callOf(entry, { 0: size }))),
+    ),
+  );
+  if (mu && em) return undefined;
+  if (mu) return "mu";
+  if (em) return "no-mu";
+  throw new Error(`${entry.name}: takes neither mu nor em`);
+};
+
+// The units of each size argument, per mode, for the commands that have
+// several and restrict some: \tmspace hands one to \mskip and another to
+// \kern. A unit is allowed if the command renders with some units in the other
+// sizes; an argument a mode discards therefore takes any.
+const sizeArgUnits = (entry, modes) => {
+  const required = entry.args.slice(entry.optionalArgs);
+  const sizes = required.flatMap((type, index) =>
+    type === "size" ? [index] : [],
+  );
+  if (sizes.length < 2) return undefined;
+  const samples = ["{1mu}", "{1em}"];
+  const unitsOf = (mode, index) => {
+    if (!modes.includes(mode)) return "any";
+    const others = sizes
+      .filter((other) => other !== index)
+      .reduce(
+        (choices, other) =>
+          choices.flatMap((filled) =>
+            samples.map((size) => ({ ...filled, [other]: size })),
+          ),
+        [MACRO_PROBES.get(entry.name)?.filled ?? {}],
+      );
+    const [mu, em] = samples.map((size) =>
+      others.some((filled) =>
+        rendersAnywhere(
+          inMode(mode, callOf(entry, { ...filled, [index]: size })),
+        ),
+      ),
+    );
+    if (mu && em) return "any";
+    if (mu) return "mu";
+    if (em) return "no-mu";
+    throw new Error(`${entry.name}: size ${index} takes neither mu nor em`);
+  };
+  const units = sizes.map((index) => ({
+    math: unitsOf("math", index),
+    text: unitsOf("text", index),
+  }));
+  if (units.every(({ math, text }) => math === "any" && text === "any")) {
+    return undefined;
+  }
+  // The entries are by position among all size arguments.
+  if (entry.args.slice(0, entry.optionalArgs).includes("size")) {
+    throw new Error(`${entry.name}: restricted sizes after an optional size`);
+  }
+  return units;
+};
+
+// Probes the facts of one command under the current strict setting. `args` are
+// the argument types, which `entry` only gets refined under the main setting.
+const commandFacts = (name, entry, refineArgs) => {
+  const calls = callsOf(entry);
   const modes = strictModes(calls);
   let args = entry.args;
   let body;
   let argCost = { argTokenCost: 0, argBarCost: 0, argCopies: 1 };
   const plainMacro = entry.source === "macro" && entry.args.length > 0;
   if (plainMacro && !CALLS.has(name)) {
-    args = entry.args.map((type, index) =>
-      type === "original" ? argumentMode(entry, modes, index) : type,
-    );
+    if (refineArgs) {
+      args = entry.args.map((type, index) =>
+        type === "original" ? argumentMode(entry, modes, index) : type,
+      );
+    }
     if (args[0] !== "raw") body = bodyKind(entry);
   }
   const cost = expansionCost(modes, COST_CALLS.get(name) ?? calls);
@@ -723,8 +810,9 @@ for (const [name, entry] of commands) {
     argCost = argumentCosts(entry, modes);
   }
   const declaration = declarationKind(name, modes, calls);
-  commands.set(name, {
-    ...entry,
+  const units = sizeUnits(entry, modes);
+  const argUnits = sizeArgUnits(entry, modes);
+  return {
     args,
     facts: {
       modes,
@@ -733,6 +821,8 @@ for (const [name, entry] of commands) {
       ...(declaration === undefined ? {} : { declaration }),
       ...(body === undefined ? {} : { body }),
       ...(acceptsStar(entry) ? { star: true } : {}),
+      ...(units === undefined ? {} : { sizeUnits: units }),
+      ...(argUnits === undefined ? {} : { sizeArgUnits: argUnits }),
       ...(cost === 0 ? {} : { expansionCost: cost }),
       ...(argCost.argTokenCost === 0
         ? {}
@@ -740,8 +830,22 @@ for (const [name, entry] of commands) {
       ...(argCost.argBarCost === 0 ? {} : { argBarCost: argCost.argBarCost }),
       ...(argCost.argCopies === 1 ? {} : { argCopies: argCost.argCopies }),
     },
-  });
+  };
+};
+
+for (const [name, entry] of commands) {
+  commands.set(name, { ...entry, ...commandFacts(name, entry, true) });
 }
+
+const defaultCommandFacts = underDefault(
+  () =>
+    new Map(
+      [...commands].map(([name, entry]) => [
+        name,
+        commandFacts(name, entry, false).facts,
+      ]),
+    ),
+);
 
 // ---------------------------------------------------------------------------
 // Environments
@@ -784,6 +888,12 @@ const columnRule = (name, hasArgument) => {
       ["{0}", null],
       ["{}", null],
     ]) ||
+    // KaTeX's default only warns about cells past the preamble.
+    expect("unlimited", [
+      ["{c}", null],
+      ["{c|c}", null],
+      ["{:c}", null],
+    ]) ||
     expect(1, [
       ["{c}", 1],
       ["{l}", 1],
@@ -793,7 +903,7 @@ const columnRule = (name, hasArgument) => {
   return rule;
 };
 
-const environmentTable = Object.entries(environments).map(([name, spec]) => {
+const environmentEntry = ([name, spec]) => {
   const args = resolveArgTypes(spec);
   const preambles = args.length === 0 ? [""] : ["{c}", "{1}", "{cc}"];
   const sample = (body, display) =>
@@ -819,7 +929,25 @@ const environmentTable = Object.entries(environments).map(([name, spec]) => {
     category: categoryFor("environment", name),
     completion: completionFor("environment", name),
   };
-});
+};
+const environmentTable = Object.entries(environments).map(environmentEntry);
+
+// Only the cell limit may differ under KaTeX's default.
+const defaultEnvironments = underDefault(() =>
+  Object.entries(environments)
+    .map(environmentEntry)
+    .flatMap((relaxed, index) => {
+      const strict = environmentTable[index];
+      const { maxColumns, ...rest } = relaxed;
+      const same = JSON.stringify({ ...strict, maxColumns: undefined });
+      if (JSON.stringify({ ...rest, maxColumns: undefined }) !== same) {
+        throw new Error(`${strict.name}: more than maxColumns differs.`);
+      }
+      return maxColumns === strict.maxColumns
+        ? []
+        : [{ name: strict.name, maxColumns }];
+    }),
+);
 
 // ---------------------------------------------------------------------------
 // Characters and delimiters
@@ -834,21 +962,28 @@ const byCodePoint = (left, right) => {
 };
 // Macros named by a literal character, such as `~` or `≠`. One that fails the
 // strict probe in both modes (®) keeps an empty mode list.
+const characterFacts = (name) => {
+  const { modes } = probeModes([`a${name}b`]);
+  const cost = expansionCost(modes, [name]);
+  return {
+    modes,
+    operand: operandModes(name, [name]),
+    ...(takesLimits(name, [name]) ? { limits: true } : {}),
+    ...(cost === 0 ? {} : { expansionCost: cost }),
+  };
+};
 const characterMacros = Object.entries(macros)
   .filter(([name]) => !name.startsWith("\\") && !name.includes("@"))
-  .map(([name, expansion]) => {
-    const { modes } = probeModes([`a${name}b`]);
-    const cost = expansionCost(modes, [name]);
-    return {
-      name,
-      modes,
-      operand: operandModes(name, [name]),
-      ...(takesLimits(name, [name]) ? { limits: true } : {}),
-      ...(cost === 0 ? {} : { expansionCost: cost }),
-      macro: typeof expansion === "string" ? { expansion } : { computed: true },
-    };
-  })
+  .map(([name, expansion]) => ({
+    name,
+    ...characterFacts(name),
+    macro: typeof expansion === "string" ? { expansion } : { computed: true },
+  }))
   .sort((a, b) => byCodePoint(a.name, b.name));
+const defaultCharacterFacts = underDefault(
+  () =>
+    new Map(characterMacros.map(({ name }) => [name, characterFacts(name)])),
+);
 
 // ---------------------------------------------------------------------------
 // Walked arguments
@@ -948,6 +1083,34 @@ for (const entry of characterMacros) {
   );
 }
 
+// A walked cost is measured again only where another fact differs.
+const sameFacts = (strict, relaxed) =>
+  JSON.stringify({ ...strict, walkedCost: undefined }) ===
+  JSON.stringify({ ...relaxed, walkedCost: undefined });
+const withoutWalked = ({ walkedCost, ...rest }) => rest;
+underDefault(() => {
+  for (const [name, entry] of commands) {
+    const facts = defaultCommandFacts.get(name);
+    if (sameFacts(entry.facts, facts)) {
+      defaultCommandFacts.set(name, entry.facts);
+      continue;
+    }
+    const call = CALLS.has(name) ? CALLS.get(name).at(-1) : callOf(entry);
+    const expands = facts.expansionCost !== undefined;
+    Object.assign(facts, measureWalked(name, facts.modes, call, expands));
+  }
+  for (const entry of characterMacros) {
+    const facts = defaultCharacterFacts.get(entry.name);
+    const { name, macro, ...strict } = entry;
+    if (sameFacts(strict, facts)) {
+      defaultCharacterFacts.set(name, strict);
+      continue;
+    }
+    const expands = facts.expansionCost !== undefined;
+    Object.assign(facts, measureWalked(name, facts.modes, name, expands));
+  }
+});
+
 // As many copies as the walked costs allow must not exhaust maxExpand, alone or
 // in a nested walker, where every level pays again.
 const exhausts = (source) =>
@@ -980,11 +1143,11 @@ for (const walker of walkers) {
   }
 }
 
-const characterNames = (mode) =>
+const characterNames = (mode, entries = characterMacros) =>
   [
     ...new Set([
       ...Object.keys(symbols[mode]).filter((name) => !name.startsWith("\\")),
-      ...characterMacros
+      ...entries
         .filter((entry) => entry.modes.includes(mode))
         .map((entry) => entry.name),
     ]),
@@ -1014,6 +1177,18 @@ for (const name of [
 for (const name of delimiterSet) {
   if (!isDelimiter(name)) throw new Error(`${name} is not a delimiter.`);
 }
+// KaTeX's default does not change what can follow \left.
+underDefault(() => {
+  for (const name of [
+    ...commands.keys(),
+    ...Object.keys(symbols.math),
+    ...characterMacros.map((entry) => entry.name),
+  ]) {
+    if (isDelimiter(name) !== delimiters.has(name)) {
+      throw new Error(`${name}: delimiter status depends on strict.`);
+    }
+  }
+});
 
 // ---------------------------------------------------------------------------
 // Code points
@@ -1024,17 +1199,28 @@ const LAST_CODE_POINT = 0x1ffff;
 const COMBINING_FIRST = 0x300;
 const COMBINING_LAST = 0x36f;
 
+// Past plane 1 no symbol, block or font rule applies, so under KaTeX's default
+// every code point there is one kind of unknown symbol. They are sampled.
+const HIGHEST_CODE_POINT = 0x10ffff;
+const upperSamples = [];
+for (let code = LAST_CODE_POINT + 1; code < HIGHEST_CODE_POINT; code += 997) {
+  upperSamples.push(code);
+}
+upperSamples.push(HIGHEST_CODE_POINT);
+
 // The code points that render alone, outside the lexer's own punctuation.
-const renderedCodePoints = (mode) => {
+// Those in `known` are taken as accepted.
+const renderedCodePoints = (mode, known) => {
   const accepted = [];
+  const confirmed = [...known];
   for (let code = 0x21; code <= LAST_CODE_POINT; code += 1) {
     if (code >= 0xd800 && code <= 0xdfff) continue;
-    if (code === 0x5c) continue;
+    // `\` starts a command; `%` starts a comment, which renders as nothing.
+    if (code === 0x5c || code === 0x25 || known.has(code)) continue;
     const character = String.fromCodePoint(code);
     if (parseTree(inMode(mode, character)) !== null) accepted.push(code);
   }
   // Render in blocks, and one by one only where a block fails.
-  const confirmed = [];
   const confirm = (codes) => {
     const source = codes.map((code) => String.fromCodePoint(code)).join(" ");
     if (renders(inMode(mode, source))) confirmed.push(...codes);
@@ -1047,7 +1233,7 @@ const renderedCodePoints = (mode) => {
   for (let start = 0; start < accepted.length; start += 256) {
     confirm(accepted.slice(start, start + 256));
   }
-  return confirmed;
+  return confirmed.sort((a, b) => a - b);
 };
 
 const ranges = (codes) => {
@@ -1060,15 +1246,17 @@ const ranges = (codes) => {
   return result;
 };
 
-const codePoints = (mode) => {
-  const accepted = renderedCodePoints(mode);
+const combiningMarks = (mode) => {
   const marks = [];
   for (let code = COMBINING_FIRST; code <= COMBINING_LAST; code += 1) {
     if (renders(inMode(mode, `x${String.fromCodePoint(code)}`)))
       marks.push(code);
   }
-  // Characters that render in a list but not as an unbraced operand.
-  // Characters that take no combining mark, such as `~`.
+  return marks;
+};
+
+// The characters among `candidates` that take no combining mark, such as `~`.
+const unmarkableOf = (mode, marks, candidates) => {
   const unmarkable = [];
   const markedAll = (code) =>
     marks.map((mark) => String.fromCodePoint(code, mark)).join(" ");
@@ -1091,22 +1279,92 @@ const codePoints = (mode) => {
     }
     unmarkable.push(code);
   };
-  for (let start = 0; start < accepted.length; start += 64) {
-    sift(accepted.slice(start, start + 64));
+  for (let start = 0; start < candidates.length; start += 64) {
+    sift(candidates.slice(start, start + 64));
   }
-  const nonOperands = accepted.filter((code) => {
-    const character = String.fromCodePoint(code);
-    return mode === "math"
-      ? !renders(`x^${character}`) || !renders(`\\sum^${character}\\limits`)
-      : parseTree(`\\text{\\'${character}}`) === null;
-  });
+  return unmarkable;
+};
+
+// Characters that render in a list but not as an unbraced operand.
+const isNonOperand = (mode, code) => {
+  const character = String.fromCodePoint(code);
+  return mode === "math"
+    ? !renders(`x^${character}`) || !renders(`\\sum^${character}\\limits`)
+    : parseTree(`\\text{\\'${character}}`) === null;
+};
+
+const measureCodePoints = (mode) => {
+  const accepted = renderedCodePoints(mode, new Set());
+  const marks = combiningMarks(mode);
   return {
-    characters: ranges(accepted),
-    marks: ranges(marks),
-    nonOperands: ranges(nonOperands),
-    unmarkable: ranges(unmarkable),
+    accepted,
+    marks,
+    nonOperands: accepted.filter((code) => isNonOperand(mode, code)),
+    unmarkable: unmarkableOf(mode, marks, accepted),
   };
 };
+
+// Under KaTeX's default, which accepts a superset, so only the characters and
+// properties that the main setting rejects are probed again.
+const relaxCodePoints = (mode, strict) =>
+  underDefault(() => {
+    const known = new Set(strict.accepted);
+    const accepted = renderedCodePoints(mode, known);
+    const marks = combiningMarks(mode);
+    if (strict.marks.some((mark) => !marks.includes(mark))) {
+      throw new Error(`${mode}: the default rejects a combining mark.`);
+    }
+    const added = accepted.filter((code) => !known.has(code));
+    const sameMarks = marks.length === strict.marks.length;
+    const candidates = sameMarks
+      ? [...strict.unmarkable, ...added].sort((a, b) => a - b)
+      : accepted;
+    for (const code of upperSamples) {
+      const character = String.fromCodePoint(code);
+      if (
+        !renders(inMode(mode, character)) ||
+        isNonOperand(mode, code) ||
+        unmarkableOf(mode, marks, [code]).length > 0
+      ) {
+        throw new Error(
+          `${mode}: U+${code.toString(16)} is not an ordinary symbol.`,
+        );
+      }
+    }
+    return {
+      accepted,
+      marks,
+      nonOperands: [...strict.nonOperands, ...added]
+        .sort((a, b) => a - b)
+        .filter((code) => isNonOperand(mode, code)),
+      unmarkable: unmarkableOf(mode, marks, candidates),
+    };
+  });
+
+const codePointRanges = ({ accepted, marks, nonOperands, unmarkable }) => ({
+  characters: ranges(accepted),
+  marks: ranges(marks),
+  nonOperands: ranges(nonOperands),
+  unmarkable: ranges(unmarkable),
+});
+
+const codePoints = {};
+const defaultCodePoints = {};
+for (const mode of ["math", "text"]) {
+  const strict = measureCodePoints(mode);
+  codePoints[mode] = codePointRanges(strict);
+  const relaxed = codePointRanges(relaxCodePoints(mode, strict));
+  // The sampled planes, appended to the probed ones.
+  const last = relaxed.characters.at(-1);
+  if (last[1] === LAST_CODE_POINT) last[1] = HIGHEST_CODE_POINT;
+  else relaxed.characters.push([LAST_CODE_POINT + 1, HIGHEST_CODE_POINT]);
+  defaultCodePoints[mode] = Object.fromEntries(
+    Object.entries(relaxed).filter(
+      ([table, value]) =>
+        JSON.stringify(value) !== JSON.stringify(codePoints[mode][table]),
+    ),
+  );
+}
 
 // Characters parsed as big operators take \limits and are never operands.
 for (const name of nonCommandFunctions.filter((n) => n.codePointAt(0) > 0x7f)) {
@@ -1114,6 +1372,40 @@ for (const name of nonCommandFunctions.filter((n) => n.codePointAt(0) > 0x7f)) {
     throw new Error(`Function character ${name} does not take \\limits.`);
   }
 }
+
+const relaxedCharacterMacros = characterMacros.map((entry) => ({
+  name: entry.name,
+  ...defaultCharacterFacts.get(entry.name),
+  macro: entry.macro,
+}));
+const addedCharacters = (mode) => {
+  const strict = new Set(characterNames(mode));
+  return characterNames(mode, relaxedCharacterMacros).filter(
+    (name) => !strict.has(name),
+  );
+};
+// Compares regardless of the order in which the fields were set.
+const sorted = (value) =>
+  Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1));
+const differs = (a, b) =>
+  JSON.stringify(sorted(a)) !== JSON.stringify(sorted(b));
+const defaultStrictness = {
+  commands: [...commands.values()]
+    .filter((entry) =>
+      differs(entry.facts, defaultCommandFacts.get(entry.name)),
+    )
+    .map(({ name }) => ({ name, facts: defaultCommandFacts.get(name) }))
+    .sort((a, b) => byCodePoint(a.name, b.name)),
+  environments: defaultEnvironments.sort((a, b) => byCodePoint(a.name, b.name)),
+  characterMacros: relaxedCharacterMacros.filter((entry, index) =>
+    differs(entry, characterMacros[index]),
+  ),
+  characters: {
+    math: addedCharacters("math"),
+    text: addedCharacters("text"),
+  },
+  codePoints: defaultCodePoints,
+};
 
 const grammar = {
   katexVersion,
@@ -1126,6 +1418,7 @@ const grammar = {
     "facts and the operand, limits, expansion and code point data are render probes under the strict policy. modes in facts is where the command really works; operand is where it can be an unbraced script (math) or accent (text) operand.",
     "expansionCost is how much of KaTeX's maxExpand one use takes with x as each argument. Each further argument token adds argTokenCost and each | adds argBarCost. A macro inside an argument costs argCopies times its own, except where argTokenCost is set: that command walks its argument, and a command with a walkedCost then adds it instead of argTokenCost, once for each walker around it. walkedCost is for math: in text inside a walked argument, no command with an expansionCost or walkedCost is safe.",
     "Macro argument types math and text are probed.",
+    "defaultStrictness lists only what differs under KaTeX's default strict setting (warn): whole facts objects for commands and character macros, cell limits, added literal characters and the code point tables that differ. Everything else holds under both settings.",
     "characterMacros are macros named by a literal character, with probed modes; those names are also listed in characters. An empty mode list means the strict policy rejects it.",
   ],
   commands: [...commands.values()].sort((a, b) => byCodePoint(a.name, b.name)),
@@ -1137,7 +1430,8 @@ const grammar = {
     text: characterNames("text"),
     functions: nonCommandFunctions,
   },
-  codePoints: { math: codePoints("math"), text: codePoints("text") },
+  codePoints,
+  defaultStrictness,
 };
 
 const serialized = `${JSON.stringify(grammar, null, 2)}\n`;

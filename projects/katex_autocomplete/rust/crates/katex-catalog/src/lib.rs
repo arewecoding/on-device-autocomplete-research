@@ -9,9 +9,13 @@
 //!
 //! The facts a grammar needs that KaTeX's tables do not state, such as which
 //! commands can be an unbraced superscript, are probed against KaTeX itself
-//! under `strict: "error"` and `trust: false`: see [`GrammarFacts`], the
-//! column, tag and `\cr` fields of [`Environment`], and the code point lookups
-//! such as [`is_math_char`].
+//! with `trust: false`: see [`GrammarFacts`], the column, tag and `\cr` fields
+//! of [`Environment`], and the code point lookups such as [`is_math_char`].
+//!
+//! Plain fields and free functions describe `strict: "error"`. What KaTeX's
+//! default setting additionally accepts is asked for with a [`Strictness`]:
+//! [`Command::facts_for`], [`Environment::max_columns_for`],
+//! [`CharacterMacro::for_strictness`] and the methods of [`Strictness`].
 //!
 //! ```
 //! let frac = katex_catalog::command("\\frac").expect("KaTeX has \\frac");
@@ -25,6 +29,161 @@ mod generated;
 /// The KaTeX version the catalog is generated from. Every grammar decision in
 /// the engine is checked against this version.
 pub const KATEX_VERSION: &str = "0.17.0";
+
+/// Which of KaTeX's `strict` settings input is checked against.
+///
+/// The setting only gates a few behaviours that LaTeX lacks. Under
+/// [`Default`](Self::Default), and unlike [`Error`](Self::Error):
+///
+/// - most Unicode characters KaTeX has no symbol for render, in math and in
+///   text (not all: U+1D6A4 and the private use area stay rejected);
+/// - text accents (`\'`, `\textcircled`, ...), `\sout` and `\textregistered`
+///   work in math;
+/// - `\mkern` and `\mskip` take any unit and work in text, `\kern`,
+///   `\hskip` and `\hspace` take `mu`, and both sizes of `\tmspace` take any
+///   unit;
+/// - `array` and `darray` rows may have more cells than the preamble;
+/// - `\htmlClass`, `\htmlData`, `\htmlId` and `\htmlStyle` render (with
+///   `trust: false` as a red command name; `\htmlData` still needs
+///   `key=value`);
+/// - a `%` comment may end the input. No table states this: it is a rule of
+///   the grammar.
+///
+/// KaTeX's `newLineInDisplayMode` only changes the layout of `\\`, never
+/// whether input is accepted.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum Strictness {
+    /// KaTeX's default, `strict: "warn"`.
+    #[default]
+    Default,
+    /// `strict: "error"`.
+    Error,
+}
+
+impl Strictness {
+    fn pick<T>(self, default: T, error: T) -> T {
+        match self {
+            Self::Default => default,
+            Self::Error => error,
+        }
+    }
+
+    /// [`is_math_char`] under this setting.
+    #[must_use]
+    pub fn is_math_char(self, c: char) -> bool {
+        in_ranges(
+            self.pick(
+                generated::DEFAULT_MATH_CODE_POINTS,
+                generated::MATH_CODE_POINTS,
+            ),
+            c,
+        )
+    }
+
+    /// [`is_text_char`] under this setting.
+    #[must_use]
+    pub fn is_text_char(self, c: char) -> bool {
+        in_ranges(
+            self.pick(
+                generated::DEFAULT_TEXT_CODE_POINTS,
+                generated::TEXT_CODE_POINTS,
+            ),
+            c,
+        )
+    }
+
+    /// [`is_math_mark`] under this setting.
+    #[must_use]
+    pub fn is_math_mark(self, mark: char) -> bool {
+        in_ranges(
+            self.pick(generated::DEFAULT_MATH_MARKS, generated::MATH_MARKS),
+            mark,
+        )
+    }
+
+    /// [`is_text_mark`] under this setting.
+    #[must_use]
+    pub fn is_text_mark(self, mark: char) -> bool {
+        in_ranges(
+            self.pick(generated::DEFAULT_TEXT_MARKS, generated::TEXT_MARKS),
+            mark,
+        )
+    }
+
+    /// [`takes_math_marks`] under this setting.
+    #[must_use]
+    pub fn takes_math_marks(self, c: char) -> bool {
+        let unmarkable = self.pick(
+            generated::DEFAULT_MATH_UNMARKABLE,
+            generated::MATH_UNMARKABLE,
+        );
+        self.is_math_char(c) && !in_ranges(unmarkable, c)
+    }
+
+    /// [`takes_text_marks`] under this setting.
+    #[must_use]
+    pub fn takes_text_marks(self, c: char) -> bool {
+        let unmarkable = self.pick(
+            generated::DEFAULT_TEXT_UNMARKABLE,
+            generated::TEXT_UNMARKABLE,
+        );
+        self.is_text_char(c) && !in_ranges(unmarkable, c)
+    }
+
+    /// [`is_math_operand_char`] under this setting.
+    #[must_use]
+    pub fn is_math_operand_char(self, c: char) -> bool {
+        let non_operands = self.pick(
+            generated::DEFAULT_MATH_NON_OPERANDS,
+            generated::MATH_NON_OPERANDS,
+        );
+        self.is_math_char(c) && !in_ranges(non_operands, c)
+    }
+
+    /// [`is_text_operand_char`] under this setting.
+    #[must_use]
+    pub fn is_text_operand_char(self, c: char) -> bool {
+        let non_operands = self.pick(
+            generated::DEFAULT_TEXT_NON_OPERANDS,
+            generated::TEXT_NON_OPERANDS,
+        );
+        self.is_text_char(c) && !in_ranges(non_operands, c)
+    }
+
+    /// [`is_math_character`] under this setting.
+    #[must_use]
+    pub fn is_math_character(self, s: &str) -> bool {
+        is_math_character(s)
+            || self == Self::Default && contains(generated::DEFAULT_MATH_CHARACTERS, s)
+    }
+
+    /// [`is_text_character`] under this setting.
+    #[must_use]
+    pub fn is_text_character(self, s: &str) -> bool {
+        is_text_character(s)
+            || self == Self::Default && contains(generated::DEFAULT_TEXT_CHARACTERS, s)
+    }
+}
+
+/// The units a command that takes one size allows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SizeUnits {
+    /// Every unit KaTeX knows.
+    Any,
+    /// `mu` only (`\mkern` under `strict: "error"`).
+    MuOnly,
+    /// Every unit but `mu` (`\kern` under `strict: "error"`).
+    NoMu,
+}
+
+/// The units one size argument allows, by the mode the command is used in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ModeUnits {
+    /// In math mode.
+    pub math: SizeUnits,
+    /// In text mode.
+    pub text: SizeUnits,
+}
 
 /// How KaTeX parses one argument. The names are KaTeX's own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -106,7 +265,7 @@ pub enum MaxColumns {
     Fixed(u8),
 }
 
-/// Probed behaviour of a command under `strict: "error"` and `trust: false`.
+/// Probed behaviour of a command under one [`Strictness`] and `trust: false`.
 ///
 /// Where the behaviour depends on context, the fact is the conservative one:
 /// permissions hold in every probed context and costs are the highest seen.
@@ -114,8 +273,9 @@ pub enum MaxColumns {
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GrammarFacts {
-    /// Modes in which some use of the command renders. Narrower than
-    /// [`Command::modes`] where the strict policy rejects a mode.
+    /// Modes in which some use of the command renders. It differs from
+    /// [`Command::modes`] where the strict setting rejects a mode, or where
+    /// KaTeX's default lets one through that its tables do not allow.
     pub modes: Modes,
     /// Where the command, with its arguments, can stand unbraced as a script
     /// (`math`) or as the operand of a text accent (`text`).
@@ -128,6 +288,15 @@ pub struct GrammarFacts {
     pub body: BodyKind,
     /// One `*` may follow the name.
     pub star: bool,
+    /// The units of its size, for the commands that take exactly one;
+    /// [`SizeUnits::Any`] for all others. Ask
+    /// [`units_of_size`](Self::units_of_size), which covers both.
+    pub size_units: SizeUnits,
+    /// The units of each size argument, for the commands that take several and
+    /// restrict some (`\tmspace` under [`Strictness::Error`]). Empty otherwise.
+    /// A mode that discards an argument has [`SizeUnits::Any`] for it, though
+    /// KaTeX then accepts any text there.
+    pub size_arg_units: &'static [ModeUnits],
     /// How much of KaTeX's `maxExpand` (1000) one use costs when each argument
     /// is a single character. Zero for commands that are not macros.
     pub expansion_cost: u16,
@@ -155,10 +324,21 @@ pub struct GrammarFacts {
 }
 
 impl GrammarFacts {
-    /// Whether any use renders under the strict policy.
+    /// Whether any use renders under the setting these facts are for.
     #[must_use]
     pub fn renderable(&self) -> bool {
         self.modes.math || self.modes.text
+    }
+
+    /// The units of the command's size argument number `index`, counting only
+    /// size arguments, from 0.
+    #[must_use]
+    pub fn units_of_size(&self, index: usize) -> ModeUnits {
+        let uniform = ModeUnits {
+            math: self.size_units,
+            text: self.size_units,
+        };
+        self.size_arg_units.get(index).copied().unwrap_or(uniform)
     }
 }
 
@@ -260,11 +440,23 @@ pub struct Command {
     pub blocked: Option<&'static str>,
     /// Completion data, if the command can be offered.
     pub completion: Option<Completion>,
-    /// Probed behaviour.
+    /// Probed behaviour under [`Strictness::Error`].
     pub facts: GrammarFacts,
+    /// Probed behaviour under [`Strictness::Default`], where it differs; see
+    /// [`facts_for`](Self::facts_for).
+    pub default_facts: Option<GrammarFacts>,
 }
 
 impl Command {
+    /// The probed behaviour under `strictness`.
+    #[must_use]
+    pub fn facts_for(&self, strictness: Strictness) -> GrammarFacts {
+        match strictness {
+            Strictness::Default => self.default_facts.unwrap_or(self.facts),
+            Strictness::Error => self.facts,
+        }
+    }
+
     /// The types of the arguments that must be given.
     #[must_use]
     pub fn required_args(&self) -> &'static [ArgType] {
@@ -297,8 +489,10 @@ pub struct Environment {
     pub columns: bool,
     /// Accepts `\\`.
     pub rows: bool,
-    /// The most cells a row can have.
+    /// The most cells a row can have under [`Strictness::Error`].
     pub max_columns: MaxColumns,
+    /// The limit under [`Strictness::Default`], where it differs.
+    pub default_max_columns: Option<MaxColumns>,
     /// Each row may carry its own `\tag`. Elsewhere a second tag is an error
     /// even after `\\`.
     pub collects_tags: bool,
@@ -308,6 +502,17 @@ pub struct Environment {
     pub category: &'static str,
     /// Completion data, if the environment can be offered.
     pub completion: Option<Completion>,
+}
+
+impl Environment {
+    /// The most cells a row can have under `strictness`.
+    #[must_use]
+    pub fn max_columns_for(&self, strictness: Strictness) -> MaxColumns {
+        match strictness {
+            Strictness::Default => self.default_max_columns.unwrap_or(self.max_columns),
+            Strictness::Error => self.max_columns,
+        }
+    }
 }
 
 /// A macro named by a literal character rather than a control sequence, such as
@@ -329,6 +534,20 @@ pub struct CharacterMacro {
     /// What one use adds inside a walked argument, as
     /// [`GrammarFacts::walked_cost`].
     pub walked_cost: u16,
+    /// The entry that holds under [`Strictness::Default`], where it differs;
+    /// see [`for_strictness`](Self::for_strictness).
+    pub default_variant: Option<&'static CharacterMacro>,
+}
+
+impl CharacterMacro {
+    /// The entry as it holds under `strictness`.
+    #[must_use]
+    pub fn for_strictness(&self, strictness: Strictness) -> Self {
+        match (strictness, self.default_variant) {
+            (Strictness::Default, Some(variant)) => *variant,
+            _ => *self,
+        }
+    }
 }
 
 /// All commands, sorted by name.
@@ -730,6 +949,129 @@ mod tests {
         assert!(!facts("\\'").modes.math);
         assert!(facts("\\'").modes.text);
         assert!(command("\\\\cdleft").is_none());
+    }
+
+    const DEFAULT: Strictness = Strictness::Default;
+    const ERROR: Strictness = Strictness::Error;
+
+    fn modes_of(name: &str, strictness: Strictness) -> (bool, bool) {
+        let modes = known(name).facts_for(strictness).modes;
+        (modes.math, modes.text)
+    }
+
+    #[test]
+    fn katex_default_is_the_default_strictness() {
+        assert_eq!(Strictness::default(), DEFAULT);
+        assert_eq!(known("\\frac").default_facts, None);
+    }
+
+    #[test]
+    fn unknown_symbols_render_by_default() {
+        for c in ['\u{3B1}', '\u{85}', '\u{E01}', '\u{1F600}', '\u{10FFFF}'] {
+            assert!(DEFAULT.is_text_char(c), "{c:?}");
+            assert!(DEFAULT.is_math_char(c), "{c:?}");
+        }
+        assert!(!ERROR.is_text_char('\u{3B1}'));
+        // A hole in KaTeX's wide characters, unsupported under both settings.
+        assert!(!DEFAULT.is_math_char('\u{1D6A4}') && !DEFAULT.is_text_char('\u{1D6A4}'));
+        assert!(DEFAULT.is_math_char('\u{1D6A3}') && DEFAULT.is_math_char('\u{1D6A5}'));
+        // Still not input: comments, the private use area, line separators.
+        for c in ['%', '\\', '{', '\u{E000}', '\u{2028}', '\u{300}'] {
+            assert!(!DEFAULT.is_math_char(c), "{c:?}");
+            assert!(!DEFAULT.is_text_char(c), "{c:?}");
+        }
+    }
+
+    #[test]
+    fn unicode_text_renders_in_math_by_default() {
+        for c in ['\u{E9}', '\u{4E2D}'] {
+            assert!(DEFAULT.is_math_char(c) && !ERROR.is_math_char(c), "{c}");
+            assert!(DEFAULT.takes_math_marks(c) && DEFAULT.is_math_operand_char(c));
+            assert!(ERROR.is_text_char(c), "{c}");
+        }
+        assert!(!DEFAULT.takes_math_marks('~') && !DEFAULT.is_math_operand_char('\''));
+        assert!(DEFAULT.is_math_character("\u{AE}") && !ERROR.is_math_character("\u{AE}"));
+        let registered = known_character_macro("\u{AE}");
+        assert!(registered.for_strictness(DEFAULT).modes.math);
+        assert!(!registered.for_strictness(ERROR).modes.math);
+        assert_eq!(modes_of("\\textregistered", DEFAULT), (true, true));
+        assert_eq!(modes_of("\\textregistered", ERROR), (false, true));
+    }
+
+    #[test]
+    fn math_and_text_units_mix_by_default() {
+        let units = |name, strictness| known(name).facts_for(strictness).size_units;
+        for name in ["\\mkern", "\\mskip"] {
+            assert_eq!(units(name, ERROR), SizeUnits::MuOnly, "{name}");
+            assert_eq!(units(name, DEFAULT), SizeUnits::Any, "{name}");
+            assert_eq!(modes_of(name, ERROR), (true, false), "{name}");
+            assert_eq!(modes_of(name, DEFAULT), (true, true), "{name}");
+        }
+        for name in ["\\kern", "\\hskip", "\\hspace"] {
+            assert_eq!(units(name, ERROR), SizeUnits::NoMu, "{name}");
+            assert_eq!(units(name, DEFAULT), SizeUnits::Any, "{name}");
+        }
+        assert_eq!(units("\\above", ERROR), SizeUnits::Any);
+    }
+
+    #[test]
+    fn tmspace_units_depend_on_the_mode() {
+        let units = |strictness, index| {
+            let facts = known("\\tmspace").facts_for(strictness);
+            let units = facts.units_of_size(index);
+            (units.math, units.text)
+        };
+        // Math passes the first size to \mskip, text the second to \kern.
+        assert_eq!(units(ERROR, 0), (SizeUnits::MuOnly, SizeUnits::Any));
+        assert_eq!(units(ERROR, 1), (SizeUnits::Any, SizeUnits::NoMu));
+        for index in [0, 1] {
+            assert_eq!(units(DEFAULT, index), (SizeUnits::Any, SizeUnits::Any));
+        }
+        // Commands with one size answer the same way in both modes.
+        let mkern = known("\\mkern").facts_for(ERROR).units_of_size(0);
+        assert_eq!(
+            (mkern.math, mkern.text),
+            (SizeUnits::MuOnly, SizeUnits::MuOnly)
+        );
+    }
+
+    #[test]
+    fn text_accents_work_in_math_by_default() {
+        for name in ["\\'", "\\`", "\\\"", "\\~", "\\textcircled", "\\H"] {
+            assert_eq!(modes_of(name, ERROR), (false, true), "{name}");
+            assert_eq!(modes_of(name, DEFAULT), (true, true), "{name}");
+        }
+    }
+
+    #[test]
+    fn sout_works_in_math_by_default() {
+        assert_eq!(modes_of("\\sout", ERROR), (false, true));
+        assert_eq!(modes_of("\\sout", DEFAULT), (true, true));
+    }
+
+    #[test]
+    fn array_rows_are_unlimited_by_default() {
+        for name in ["array", "darray"] {
+            let environment = known_environment(name);
+            assert_eq!(environment.max_columns_for(ERROR), MaxColumns::Preamble);
+            assert_eq!(environment.max_columns_for(DEFAULT), MaxColumns::Unlimited);
+        }
+        for name in ["equation", "split", "subarray", "alignedat"] {
+            let environment = known_environment(name);
+            assert_eq!(
+                environment.max_columns_for(DEFAULT),
+                environment.max_columns
+            );
+        }
+    }
+
+    #[test]
+    fn html_extensions_render_by_default() {
+        for name in ["\\htmlClass", "\\htmlData", "\\htmlId", "\\htmlStyle"] {
+            assert!(!known(name).facts_for(ERROR).renderable(), "{name}");
+            assert_eq!(modes_of(name, DEFAULT), (true, true), "{name}");
+            assert!(known(name).completion.is_none(), "{name}");
+        }
     }
 
     #[test]

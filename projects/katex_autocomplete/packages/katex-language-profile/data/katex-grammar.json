@@ -9,6 +9,7 @@
     "facts and the operand, limits, expansion and code point data are render probes under the strict policy. modes in facts is where the command really works; operand is where it can be an unbraced script (math) or accent (text) operand.",
     "expansionCost is how much of KaTeX's maxExpand one use takes with x as each argument. Each further argument token adds argTokenCost and each | adds argBarCost. A macro inside an argument costs argCopies times its own, except where argTokenCost is set: that command walks its argument, and a command with a walkedCost then adds it instead of argTokenCost, once for each walker around it. walkedCost is for math: in text inside a walked argument, no command with an expansionCost or walkedCost is safe.",
     "Macro argument types math and text are probed.",
+    "defaultStrictness lists only what differs under KaTeX's default strict setting (warn): whole facts objects for commands and character macros, cell limits, added literal characters and the code point tables that differ. Everything else holds under both settings.",
     "characterMacros are macros named by a literal character, with probed modes; those names are also listed in characters. An empty mode list means the strict policy rejects it."
   ],
   "commands": [
@@ -11140,7 +11141,8 @@
           "math",
           "text"
         ],
-        "operand": []
+        "operand": [],
+        "sizeUnits": "no-mu"
       }
     },
     {
@@ -11195,6 +11197,7 @@
         ],
         "operand": [],
         "star": true,
+        "sizeUnits": "no-mu",
         "expansionCost": 4,
         "walkedCost": 11
       }
@@ -12027,7 +12030,8 @@
           "math",
           "text"
         ],
-        "operand": []
+        "operand": [],
+        "sizeUnits": "no-mu"
       }
     },
     {
@@ -15298,7 +15302,8 @@
         "modes": [
           "math"
         ],
-        "operand": []
+        "operand": [],
+        "sizeUnits": "mu"
       }
     },
     {
@@ -15401,7 +15406,8 @@
         "modes": [
           "math"
         ],
-        "operand": []
+        "operand": [],
+        "sizeUnits": "mu"
       }
     },
     {
@@ -23445,6 +23451,16 @@
           "text"
         ],
         "operand": [],
+        "sizeArgUnits": [
+          {
+            "math": "mu",
+            "text": "any"
+          },
+          {
+            "math": "any",
+            "text": "no-mu"
+          }
+        ],
         "expansionCost": 2,
         "walkedCost": 10
       }
@@ -30528,6 +30544,581 @@
           8942
         ]
       ]
+    }
+  },
+  "defaultStrictness": {
+    "commands": [
+      {
+        "name": "\\\"",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\'",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\.",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\=",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\>",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": [],
+          "expansionCost": 1,
+          "walkedCost": 9
+        }
+      },
+      {
+        "name": "\\AA",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": [],
+          "expansionCost": 1,
+          "walkedCost": 4
+        }
+      },
+      {
+        "name": "\\H",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\^",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\`",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\aa",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": [],
+          "expansionCost": 1,
+          "walkedCost": 4
+        }
+      },
+      {
+        "name": "\\c",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\hskip",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\hspace",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": [],
+          "star": true,
+          "expansionCost": 4,
+          "walkedCost": 11
+        }
+      },
+      {
+        "name": "\\htmlClass",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\htmlData",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\htmlId",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\htmlStyle",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\kern",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\mkern",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\mskip",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\r",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\sout",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\textcircled",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\textcopyright",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": [
+            "math",
+            "text"
+          ],
+          "expansionCost": 2,
+          "walkedCost": 18
+        }
+      },
+      {
+        "name": "\\textregistered",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": [
+            "math",
+            "text"
+          ],
+          "expansionCost": 2,
+          "walkedCost": 19
+        }
+      },
+      {
+        "name": "\\tmspace",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": [],
+          "expansionCost": 2,
+          "walkedCost": 10
+        }
+      },
+      {
+        "name": "\\u",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\v",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      },
+      {
+        "name": "\\~",
+        "facts": {
+          "modes": [
+            "math",
+            "text"
+          ],
+          "operand": []
+        }
+      }
+    ],
+    "environments": [
+      {
+        "name": "array",
+        "maxColumns": "unlimited"
+      },
+      {
+        "name": "darray",
+        "maxColumns": "unlimited"
+      }
+    ],
+    "characterMacros": [
+      {
+        "name": "®",
+        "modes": [
+          "math",
+          "text"
+        ],
+        "operand": [
+          "math",
+          "text"
+        ],
+        "expansionCost": 3,
+        "walkedCost": 21,
+        "macro": {
+          "expansion": "\\textregistered"
+        }
+      }
+    ],
+    "characters": {
+      "math": [
+        "®"
+      ],
+      "text": []
+    },
+    "codePoints": {
+      "math": {
+        "characters": [
+          [
+            33,
+            34
+          ],
+          [
+            39,
+            91
+          ],
+          [
+            93,
+            93
+          ],
+          [
+            96,
+            122
+          ],
+          [
+            124,
+            124
+          ],
+          [
+            126,
+            126
+          ],
+          [
+            128,
+            767
+          ],
+          [
+            880,
+            8231
+          ],
+          [
+            8234,
+            55295
+          ],
+          [
+            63744,
+            120483
+          ],
+          [
+            120485,
+            1114111
+          ]
+        ],
+        "unmarkable": [
+          [
+            39,
+            39
+          ],
+          [
+            126,
+            126
+          ]
+        ]
+      },
+      "text": {
+        "characters": [
+          [
+            33,
+            34
+          ],
+          [
+            39,
+            91
+          ],
+          [
+            93,
+            93
+          ],
+          [
+            96,
+            122
+          ],
+          [
+            124,
+            124
+          ],
+          [
+            126,
+            126
+          ],
+          [
+            128,
+            767
+          ],
+          [
+            880,
+            8231
+          ],
+          [
+            8234,
+            8251
+          ],
+          [
+            8253,
+            8458
+          ],
+          [
+            8461,
+            8463
+          ],
+          [
+            8465,
+            8465
+          ],
+          [
+            8467,
+            8474
+          ],
+          [
+            8476,
+            8487
+          ],
+          [
+            8489,
+            8491
+          ],
+          [
+            8494,
+            8495
+          ],
+          [
+            8498,
+            8498
+          ],
+          [
+            8500,
+            8712
+          ],
+          [
+            8714,
+            8715
+          ],
+          [
+            8717,
+            8718
+          ],
+          [
+            8722,
+            8746
+          ],
+          [
+            8753,
+            8758
+          ],
+          [
+            8760,
+            8760
+          ],
+          [
+            8762,
+            8787
+          ],
+          [
+            8790,
+            8791
+          ],
+          [
+            8796,
+            8796
+          ],
+          [
+            8801,
+            8895
+          ],
+          [
+            8900,
+            8987
+          ],
+          [
+            8992,
+            10177
+          ],
+          [
+            10179,
+            10213
+          ],
+          [
+            10216,
+            10626
+          ],
+          [
+            10629,
+            10676
+          ],
+          [
+            10678,
+            10751
+          ],
+          [
+            10755,
+            10755
+          ],
+          [
+            10757,
+            10757
+          ],
+          [
+            10759,
+            10867
+          ],
+          [
+            10869,
+            55295
+          ],
+          [
+            63744,
+            120483
+          ],
+          [
+            120485,
+            1114111
+          ]
+        ],
+        "unmarkable": [
+          [
+            126,
+            126
+          ]
+        ]
+      }
     }
   }
 }
