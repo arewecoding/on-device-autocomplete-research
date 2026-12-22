@@ -121,24 +121,32 @@ const silenced = ["log", "warn", "error"].map((method) => [
   method,
   console[method],
 ]);
-const renders = (source, displayMode = false) => {
+const quietly = (action) => {
   for (const [method] of silenced) console[method] = () => {};
   try {
-    katex.renderToString(source, {
-      displayMode,
-      throwOnError: policy.throwOnError,
-      trust: policy.trust,
-      strict: policy.strict,
-      maxExpand: policy.maxExpand,
-      maxSize: policy.maxSize,
-    });
-    return true;
+    return action();
   } catch {
-    return false;
+    return null;
   } finally {
     for (const [method, original] of silenced) console[method] = original;
   }
 };
+const settings = (displayMode, maxExpand = policy.maxExpand) => ({
+  displayMode,
+  throwOnError: policy.throwOnError,
+  trust: policy.trust,
+  strict: policy.strict,
+  maxExpand,
+  maxSize: policy.maxSize,
+});
+const renders = (source, displayMode = false, maxExpand) =>
+  quietly(() =>
+    katex.renderToString(source, settings(displayMode, maxExpand)),
+  ) !== null;
+// The parse tree, or null. Much faster than a render, but it misses the few
+// errors that only the builders raise.
+const parseTree = (source, displayMode = false) =>
+  quietly(() => katex.__parse(source, settings(displayMode)));
 
 // ---------------------------------------------------------------------------
 // 3. Curation and completion data
@@ -188,8 +196,10 @@ const categoryFor = (kind, name) =>
 // ---------------------------------------------------------------------------
 
 // `\@...` names are internal: KaTeX does not lex `@` as a letter in user input,
-// so no formula can reach them.
-const isReachable = (name) => name.startsWith("\\") && !name.includes("@");
+// so no formula can reach them. Nor can names like `\\cdleft`, which lex as
+// `\\` followed by letters.
+const isReachable = (name) =>
+  name.startsWith("\\") && !name.includes("@") && !/^\\\\./.test(name);
 
 // KaTeX's parser resolves a missing argument type to "primitive" for TeX
 // primitives and to the surrounding mode ("original") otherwise.
@@ -427,8 +437,361 @@ if (commandsWithoutModes.length > 0) {
 }
 
 // ---------------------------------------------------------------------------
+// Grammar facts
+// ---------------------------------------------------------------------------
+
+// How to use the commands whose syntax an argument list cannot express. A call
+// that does not start with the command cannot make it a script operand.
+const CALLS = new Map(
+  Object.entries({
+    "\\(": ["\\(x\\)"],
+    "\\)": ["\\(x\\)"],
+    "\\\\": ["a\\\\b"],
+    "\\above": ["a \\above{1pt} b"],
+    "\\begin": ["\\begin{matrix}x\\end{matrix}"],
+    "\\end": ["\\begin{matrix}x\\end{matrix}"],
+    "\\begingroup": ["\\begingroup x\\endgroup"],
+    "\\endgroup": ["\\begingroup x\\endgroup"],
+    "\\bgroup": ["\\bgroup x\\egroup"],
+    "\\egroup": ["{x\\egroup", "\\bgroup x\\egroup"],
+    "\\char": ['\\char"41'],
+    "\\cr": ["\\begin{matrix}a\\cr b\\end{matrix}"],
+    "\\def": ["\\def\\foo{x}"],
+    "\\edef": ["\\edef\\foo{x}"],
+    "\\gdef": ["\\gdef\\foo{x}"],
+    "\\xdef": ["\\xdef\\foo{x}"],
+    "\\let": ["\\let\\foo=x"],
+    "\\futurelet": ["\\futurelet\\foo\\relax x"],
+    "\\newcommand": ["\\newcommand\\foo{x}"],
+    "\\renewcommand": ["\\renewcommand\\frac{x}"],
+    "\\providecommand": ["\\providecommand\\foo{x}"],
+    "\\global": ["\\global\\def\\foo{x}"],
+    "\\long": ["\\long\\def\\foo{x}"],
+    "\\expandafter": ["\\expandafter x x"],
+    "\\noexpand": ["\\noexpand x"],
+    "\\genfrac": ["\\genfrac{(}{)}{1pt}{0}{a}{b}"],
+    "\\hline": ["\\begin{matrix}\\hline x\\end{matrix}"],
+    "\\hdashline": ["\\begin{matrix}\\hdashline x\\end{matrix}"],
+    "\\left": ["\\left( x\\right)"],
+    "\\right": ["\\left( x\\right)"],
+    "\\middle": ["\\left( x\\middle| x\\right)"],
+    "\\limits": ["\\sum\\limits"],
+    "\\nolimits": ["\\sum\\nolimits"],
+    "\\newline": ["a\\newline b"],
+    "\\nonumber": ["\\begin{align}x\\nonumber\\end{align}", "x\\nonumber"],
+    "\\notag": ["\\begin{align}x\\notag\\end{align}", "x\\notag"],
+    "\\relax": ["x\\relax"],
+    "\\verb": ["\\verb|x|"],
+    "\\tmspace": MACRO_PROBES.get("\\tmspace").calls,
+  }),
+);
+
+const FILLERS = {
+  math: "{x}",
+  text: "{x}",
+  original: "{x}",
+  primitive: "{x}",
+  hbox: "{x}",
+  raw: "{x}",
+  color: "{red}",
+  size: "{1em}",
+  url: "{u}",
+};
+
+// `filled[i]` replaces the filler of required argument `i`.
+const callOf = (entry, filled = {}) =>
+  entry.name +
+  entry.args
+    .slice(entry.optionalArgs)
+    .map((type, index) => filled[index] ?? FILLERS[type])
+    .join("");
+
+const callsOf = (entry) => {
+  if (CALLS.has(entry.name)) return CALLS.get(entry.name);
+  if (entry.infix === true) return [`a ${entry.name} b`];
+  const probed = catalogByKey.get(`command:${entry.name}`);
+  return [
+    callOf(entry),
+    ...(probed === undefined ? [] : [unwrapText(probed.examples[0].input)]),
+  ];
+};
+
+const inMode = (mode, source) =>
+  mode === "text" ? `\\text{${source}}` : source;
+const rendersAnywhere = (source) => renders(source) || renders(source, true);
+
+const strictModes = (calls) =>
+  ["math", "text"].filter((mode) =>
+    calls.some((call) => rendersAnywhere(inMode(mode, call))),
+  );
+
+// Half a pair costs less than the call that renders both halves.
+const COST_CALLS = new Map([
+  ["\\bgroup", ["\\bgroup x}"]],
+  ["\\egroup", ["{x\\egroup"]],
+]);
+
+// Usable as an unbraced script operand (math) or accent operand (text). The
+// whole command must stay in the operand: \limits still reaching the operator
+// shows that its expansion leaves nothing behind.
+const isOperand = (mode, calls) =>
+  calls.some((call) =>
+    mode === "math"
+      ? rendersAnywhere(`x^${call}`) &&
+        rendersAnywhere(`x_${call}`) &&
+        rendersAnywhere(`\\sum^${call}\\limits`)
+      : rendersAnywhere(`\\text{\\'${call}}`),
+  );
+// These render as `x^\noexpand x`, but only because of the token they act on.
+const NEVER_OPERANDS = new Set(["\\expandafter", "\\noexpand"]);
+const operandModes = (name, calls) => {
+  if (NEVER_OPERANDS.has(name)) return [];
+  const own = calls.filter((call) => call.startsWith(name));
+  return ["math", "text"].filter((mode) => isOperand(mode, own));
+};
+
+// \limits is accepted after an operator. The parse tree tells it apart from a
+// command such as \show, which swallows the next token.
+const takesLimits = (name, calls) =>
+  calls
+    .filter((call) => call.startsWith(name))
+    .some((call) =>
+      ["\\limits", "\\nolimits"].every(
+        (limits) =>
+          ["op", "operatorname"].includes(
+            (
+              parseTree(`${call}${limits}`) ??
+              parseTree(`${call}${limits}`, true)
+            )?.at(-1)?.type,
+          ) &&
+          rendersAnywhere(`${call}${limits} x`) &&
+          rendersAnywhere(`{${call}${limits}_1^2}`),
+      ),
+    );
+
+// The fewest expansions under which `source` renders, or null if it never does.
+const expansionsOf = (source) => {
+  const displayMode = !renders(source);
+  if (displayMode && !renders(source, true)) return null;
+  if (renders(source, displayMode, 0)) return 0;
+  let low = 0;
+  let high = policy.maxExpand;
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if (renders(source, displayMode, middle)) high = middle;
+    else low = middle;
+  }
+  return high;
+};
+
+// Macros such as \dots look ahead, so the cost is the highest over several
+// following tokens.
+const FOLLOWERS = ["", "+", ",", ")", "=", "\\int", "x", "|", "."];
+const expansionCost = (modes, calls) => {
+  const costs = modes.flatMap((mode) =>
+    calls.flatMap((call) =>
+      FOLLOWERS.map((next) =>
+        expansionsOf(inMode(mode, next === "" ? call : `${call} ${next}`)),
+      ),
+    ),
+  );
+  return Math.max(0, ...costs.filter((cost) => cost !== null));
+};
+
+const DECLARATIONS = {
+  sizing: "sizing",
+  styling: "style",
+  color: "color",
+  font: "font",
+};
+// A declaration takes the rest of the enclosing expression as its body.
+const declarationKind = (name, modes, calls) => {
+  if (modes.length === 0) return undefined;
+  const [mode] = modes;
+  const call = calls[0];
+  if (!call.startsWith(name)) return undefined;
+  let tree = parseTree(inMode(mode, `${call} x y`));
+  if (mode === "text") tree = tree?.[0]?.body;
+  if (tree?.length !== 1 || !Array.isArray([tree[0].body].flat())) {
+    return undefined;
+  }
+  if (!JSON.stringify(tree[0].body ?? null).includes('"text":"y"')) {
+    return undefined;
+  }
+  const kind = DECLARATIONS[tree[0].type];
+  if (kind === undefined) {
+    throw new Error(`${name}: unknown declaration type ${tree[0].type}`);
+  }
+  const resetsInfix = renders(inMode(mode, `a\\over ${call} b\\over c`));
+  if (resetsInfix !== (kind === "sizing")) {
+    throw new Error(`${name}: ${kind} declaration, infix reset ${resetsInfix}`);
+  }
+  return kind;
+};
+
+// The mode a macro parses one of its `original` arguments in, found by giving
+// it content that only one mode accepts.
+const argumentMode = (entry, modes, index) => {
+  const accepts = (mode, content) =>
+    rendersAnywhere(inMode(mode, callOf(entry, { [index]: `{${content}}` })));
+  // Content that is never parsed may name anything.
+  if (modes.every((mode) => accepts(mode, "\\undefinedcontrol"))) return "raw";
+  if (modes.includes("math")) {
+    const math = accepts("math", "x^2");
+    const text = accepts("math", "\u00e9");
+    if (text && !math) return "text";
+    if (math && !text && modes.includes("text") && accepts("text", "x^2")) {
+      return "math";
+    }
+  }
+  return "original";
+};
+
+// How the body of a one-argument macro differs from a plain group.
+const bodyKind = (entry) => {
+  if (entry.args.length !== 1 || entry.args[0] === "size") return undefined;
+  const call = (content) => callOf(entry, { 0: `{${content}}` });
+  if (JSON.stringify(parseTree(call("x")))?.includes('"type":"leftright"')) {
+    return "delimited";
+  }
+  // \cr ends a row only inside an environment, so the argument is one.
+  if (renders(call("a\\cr b"), true)) return "rows";
+  return undefined;
+};
+
+// What the argument adds to the cost of a use: macros such as \set walk it
+// token by token, and some expand it more than once. `cost` is the cost with
+// `x` for every argument. What a macro costs inside a walked argument depends
+// on the length of its expansion, not on a number of copies; see walkedCost.
+const COPY_MARKERS = ["\\,", "\\ne "];
+const argumentCosts = (entry, modes) => {
+  const result = { argTokenCost: 0, argBarCost: 0, argCopies: 1 };
+  for (let index = 0; index < entry.args.length; index += 1) {
+    if (!["math", "text", "original"].includes(entry.args[index])) continue;
+    for (const mode of modes) {
+      const cost = (content) =>
+        expansionsOf(inMode(mode, callOf(entry, { [index]: `{${content}}` })));
+      const one = cost("x");
+      const many = cost("x".repeat(10));
+      if (one === null || many === null) continue;
+      const perToken = Math.ceil((many - one) / 9);
+      const bar = cost("x|x");
+      result.argTokenCost = Math.max(result.argTokenCost, perToken);
+      if (bar !== null) {
+        result.argBarCost = Math.max(
+          result.argBarCost,
+          bar - one - 2 * perToken,
+        );
+      }
+      for (const marker of perToken > 0 ? [] : COPY_MARKERS) {
+        const marked = [cost(marker), cost(marker.repeat(2))];
+        if (!marked.includes(null)) {
+          result.argCopies = Math.max(
+            result.argCopies,
+            Math.ceil((marked[1] - marked[0]) / expansionsOf(marker)),
+          );
+        }
+      }
+    }
+  }
+  return result;
+};
+
+const acceptsStar = (entry) =>
+  entry.macro?.expansion?.includes("\\@ifstar") === true &&
+  ["math", "text"].some((mode) =>
+    rendersAnywhere(
+      inMode(mode, callOf(entry).replace(entry.name, `${entry.name} *`)),
+    ),
+  );
+
+for (const [name, entry] of commands) {
+  let calls = callsOf(entry);
+  const modes = strictModes(calls);
+  let args = entry.args;
+  let body;
+  let argCost = { argTokenCost: 0, argBarCost: 0, argCopies: 1 };
+  const plainMacro = entry.source === "macro" && entry.args.length > 0;
+  if (plainMacro && !CALLS.has(name)) {
+    args = entry.args.map((type, index) =>
+      type === "original" ? argumentMode(entry, modes, index) : type,
+    );
+    if (args[0] !== "raw") body = bodyKind(entry);
+  }
+  const cost = expansionCost(modes, COST_CALLS.get(name) ?? calls);
+  if (plainMacro && !CALLS.has(name)) {
+    argCost = argumentCosts(entry, modes);
+  }
+  const declaration = declarationKind(name, modes, calls);
+  commands.set(name, {
+    ...entry,
+    args,
+    facts: {
+      modes,
+      operand: operandModes(name, calls),
+      ...(takesLimits(name, calls) ? { limits: true } : {}),
+      ...(declaration === undefined ? {} : { declaration }),
+      ...(body === undefined ? {} : { body }),
+      ...(acceptsStar(entry) ? { star: true } : {}),
+      ...(cost === 0 ? {} : { expansionCost: cost }),
+      ...(argCost.argTokenCost === 0
+        ? {}
+        : { argTokenCost: argCost.argTokenCost }),
+      ...(argCost.argBarCost === 0 ? {} : { argBarCost: argCost.argBarCost }),
+      ...(argCost.argCopies === 1 ? {} : { argCopies: argCost.argCopies }),
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Environments
 // ---------------------------------------------------------------------------
+
+// The most cells a row can have; null if there is no limit.
+const MANY_CELLS = 24;
+const cellLimit = (name, preamble) => {
+  for (let cells = 1; cells <= MANY_CELLS; cells += 1) {
+    const row = Array(cells).fill("x").join("&");
+    const source = `\\begin{${name}}${preamble} ${row} \\end{${name}}`;
+    if (!rendersAnywhere(source)) {
+      // 0 when not even one cell renders (an invalid preamble).
+      return cells - 1;
+    }
+  }
+  return null;
+};
+
+const columnRule = (name, hasArgument) => {
+  const expect = (label, preambles) =>
+    preambles.every(
+      ([preamble, limit]) => cellLimit(name, preamble) === limit,
+    ) && label;
+  if (!hasArgument) {
+    const limit = cellLimit(name, "");
+    return limit ?? "unlimited";
+  }
+  const rule =
+    expect("preamble", [
+      ["{c}", 1],
+      ["{ccc}", 3],
+      ["{c|c}", 3],
+      ["{:c}", 2],
+      ["{}", null],
+    ]) ||
+    expect("twice-argument", [
+      ["{1}", 2],
+      ["{3}", 6],
+      ["{0}", null],
+      ["{}", null],
+    ]) ||
+    expect(1, [
+      ["{c}", 1],
+      ["{l}", 1],
+      ["{}", 1],
+    ]);
+  if (rule === false) throw new Error(`${name}: unknown column rule`);
+  return rule;
+};
 
 const environmentTable = Object.entries(environments).map(([name, spec]) => {
   const args = resolveArgTypes(spec);
@@ -440,14 +803,19 @@ const environmentTable = Object.entries(environments).map(([name, spec]) => {
   const inline = sample("x", false);
   const display = sample("x", true);
   const anyMode = (body) => sample(body, false) || sample(body, true);
+  const columns = anyMode("x & x");
   return {
     name,
     args,
     optionalArgs: spec.numOptionalArgs ?? 0,
     modes: spec.allowedInText === true ? ["math", "text"] : ["math"],
     placement: inline ? "inline" : display ? "display-only" : "unrenderable",
-    columns: anyMode("x & x"),
+    columns,
     rows: anyMode("x \\\\ x"),
+    maxColumns: columnRule(name, args.length > (spec.numOptionalArgs ?? 0)),
+    // Whether a row end closes a \tag, so that the next row may have its own.
+    collectsTags: sample("\\tag{1} x \\\\ \\tag{2} x", true),
+    hasCr: anyMode("x \\cr x"),
     category: categoryFor("environment", name),
     completion: completionFor("environment", name),
   };
@@ -468,12 +836,149 @@ const byCodePoint = (left, right) => {
 // strict probe in both modes (®) keeps an empty mode list.
 const characterMacros = Object.entries(macros)
   .filter(([name]) => !name.startsWith("\\") && !name.includes("@"))
-  .map(([name, expansion]) => ({
-    name,
-    modes: probeModes([`a${name}b`]).modes,
-    macro: typeof expansion === "string" ? { expansion } : { computed: true },
-  }))
+  .map(([name, expansion]) => {
+    const { modes } = probeModes([`a${name}b`]);
+    const cost = expansionCost(modes, [name]);
+    return {
+      name,
+      modes,
+      operand: operandModes(name, [name]),
+      ...(takesLimits(name, [name]) ? { limits: true } : {}),
+      ...(cost === 0 ? {} : { expansionCost: cost }),
+      macro: typeof expansion === "string" ? { expansion } : { computed: true },
+    };
+  })
   .sort((a, b) => byCodePoint(a.name, b.name));
+
+// ---------------------------------------------------------------------------
+// Walked arguments
+// ---------------------------------------------------------------------------
+
+// A walker such as \Set expands its argument itself and pays for every token of
+// the result, on top of the expansions. walkedCost is what one use of a command
+// adds there, in place of the one of a plain token. Only math is measured: a
+// walker expands text inside its argument with the math-mode definitions, so no
+// macro is safe there.
+
+// KaTeX's default, which the Rust grammar's budget uses. The policy's lower
+// limit would cut the measurement off.
+const MAX_EXPAND = 1000;
+
+// The fewest expansions under which `source` parses, or null if it never does.
+// The parse counts expansions as a render does, and is much faster.
+const parseCost = (source) => {
+  const parses = (displayMode, maxExpand) =>
+    quietly(() => {
+      katex.__parse(source, settings(displayMode, maxExpand));
+      return true;
+    }) === true;
+  const displayMode = !parses(false, MAX_EXPAND);
+  if (displayMode && !parses(true, MAX_EXPAND)) return null;
+  let low = -1;
+  let high = MAX_EXPAND;
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if (parses(displayMode, middle)) high = middle;
+    else low = middle;
+  }
+  return high;
+};
+
+const walkers = [...commands.values()].filter(
+  (entry) => entry.facts.argTokenCost !== undefined,
+);
+// Not macros, but a walker changes what they cost or whether they work: it
+// rewrites \|, and it rejects the rest before they can take effect.
+const WALKED_SYMBOLS = new Set([
+  "\\|",
+  "\\def",
+  "\\gdef",
+  "\\let",
+  "\\futurelet",
+  "\\verb",
+]);
+// Never fits: the command renders, but not inside a walked argument.
+const UNWALKABLE = MAX_EXPAND + 1;
+// `|` is charged by argBarCost, so it does not follow here.
+const WALK_FOLLOWERS = FOLLOWERS.filter((next) => next !== "|");
+
+const walkedCost = (call) => {
+  let result = 0;
+  let measured = false;
+  for (const walker of walkers) {
+    const walk = (content) => parseCost(callOf(walker, { 0: `{${content}}` }));
+    for (const next of WALK_FOLLOWERS) {
+      const unit = next === "" ? call : `${call} ${next}`;
+      const [empty, one, two] = [next, unit, `${unit} ${unit}`].map(walk);
+      if (empty === null || one === null) continue;
+      measured = true;
+      result = Math.max(result, one - empty);
+      if (two !== null) {
+        result = Math.max(result, two - one - (next === "" ? 0 : 1));
+      }
+    }
+  }
+  return measured ? result : UNWALKABLE;
+};
+
+// The calls with a walked cost, to check the bound they give.
+const walked = [];
+const measureWalked = (name, modes, call, expands) => {
+  if (!modes.includes("math")) return {};
+  if (!expands && !WALKED_SYMBOLS.has(name)) return {};
+  const cost = walkedCost(call);
+  if (cost <= 1) return {};
+  walked.push({ name, call, cost });
+  return { walkedCost: cost };
+};
+for (const [name, entry] of commands) {
+  const expands = entry.facts.expansionCost !== undefined;
+  // The last call of a pair is the one that is balanced on its own.
+  const call = CALLS.has(name) ? CALLS.get(name).at(-1) : callOf(entry);
+  Object.assign(
+    entry.facts,
+    measureWalked(name, entry.facts.modes, call, expands),
+  );
+}
+for (const entry of characterMacros) {
+  const expands = entry.expansionCost !== undefined;
+  Object.assign(
+    entry,
+    measureWalked(entry.name, entry.modes, entry.name, expands),
+  );
+}
+
+// As many copies as the walked costs allow must not exhaust maxExpand, alone or
+// in a nested walker, where every level pays again.
+const exhausts = (source) =>
+  quietly(() => {
+    try {
+      katex.__parse(source, {
+        ...settings(true, MAX_EXPAND),
+        strict: "ignore",
+      });
+      return false;
+    } catch (error) {
+      return error.message.includes("Too many expansions");
+    }
+  });
+for (const walker of walkers) {
+  const wrap = (content) => callOf(walker, { 0: `{${content}}` });
+  const own = walker.facts.expansionCost;
+  for (const { name, call, cost } of walked) {
+    const copies = (budget) =>
+      `${call} `.repeat(Math.max(0, Math.floor(budget / cost)));
+    const sources = [
+      wrap(copies(MAX_EXPAND - own)),
+      wrap(wrap(copies((MAX_EXPAND - own - walker.facts.walkedCost) / 2))),
+    ];
+    if (sources.some(exhausts)) {
+      throw new Error(
+        `${walker.name}: walkedCost ${cost} of ${name} is too low.`,
+      );
+    }
+  }
+}
 
 const characterNames = (mode) =>
   [
@@ -488,6 +993,128 @@ const nonCommandFunctions = Object.keys(functions)
   .filter((name) => !name.startsWith("\\"))
   .sort(byCodePoint);
 
+// ---------------------------------------------------------------------------
+// Delimiters
+// ---------------------------------------------------------------------------
+
+// KaTeX's set lists symbols; a macro that expands to exactly one of them
+// (\darr, \lang) works too.
+const isDelimiter = (token) =>
+  renders(`\\left${token} x\\right${token}`) &&
+  renders(`\\left.\\middle${token}\\right.`) &&
+  parseTree(`\\big${token}`)?.length === 1;
+const delimiters = new Set(delimiterSet);
+for (const name of [
+  ...commands.keys(),
+  ...Object.keys(symbols.math),
+  ...characterMacros.map((entry) => entry.name),
+]) {
+  if (isDelimiter(name)) delimiters.add(name);
+}
+for (const name of delimiterSet) {
+  if (!isDelimiter(name)) throw new Error(`${name} is not a delimiter.`);
+}
+
+// ---------------------------------------------------------------------------
+// Code points
+// ---------------------------------------------------------------------------
+
+// KaTeX's blocks and symbol tables end inside plane 1.
+const LAST_CODE_POINT = 0x1ffff;
+const COMBINING_FIRST = 0x300;
+const COMBINING_LAST = 0x36f;
+
+// The code points that render alone, outside the lexer's own punctuation.
+const renderedCodePoints = (mode) => {
+  const accepted = [];
+  for (let code = 0x21; code <= LAST_CODE_POINT; code += 1) {
+    if (code >= 0xd800 && code <= 0xdfff) continue;
+    if (code === 0x5c) continue;
+    const character = String.fromCodePoint(code);
+    if (parseTree(inMode(mode, character)) !== null) accepted.push(code);
+  }
+  // Render in blocks, and one by one only where a block fails.
+  const confirmed = [];
+  const confirm = (codes) => {
+    const source = codes.map((code) => String.fromCodePoint(code)).join(" ");
+    if (renders(inMode(mode, source))) confirmed.push(...codes);
+    else if (codes.length > 1) {
+      const half = codes.length >> 1;
+      confirm(codes.slice(0, half));
+      confirm(codes.slice(half));
+    }
+  };
+  for (let start = 0; start < accepted.length; start += 256) {
+    confirm(accepted.slice(start, start + 256));
+  }
+  return confirmed;
+};
+
+const ranges = (codes) => {
+  const result = [];
+  for (const code of codes) {
+    const last = result.at(-1);
+    if (last !== undefined && last[1] + 1 === code) last[1] = code;
+    else result.push([code, code]);
+  }
+  return result;
+};
+
+const codePoints = (mode) => {
+  const accepted = renderedCodePoints(mode);
+  const marks = [];
+  for (let code = COMBINING_FIRST; code <= COMBINING_LAST; code += 1) {
+    if (renders(inMode(mode, `x${String.fromCodePoint(code)}`)))
+      marks.push(code);
+  }
+  // Characters that render in a list but not as an unbraced operand.
+  // Characters that take no combining mark, such as `~`.
+  const unmarkable = [];
+  const markedAll = (code) =>
+    marks.map((mark) => String.fromCodePoint(code, mark)).join(" ");
+  const sift = (codes) => {
+    if (parseTree(inMode(mode, codes.map(markedAll).join(" "))) !== null)
+      return;
+    if (codes.length > 1) {
+      const half = codes.length >> 1;
+      sift(codes.slice(0, half));
+      sift(codes.slice(half));
+      return;
+    }
+    const [code] = codes;
+    const some = marks.some(
+      (mark) =>
+        parseTree(inMode(mode, String.fromCodePoint(code, mark))) !== null,
+    );
+    if (some) {
+      throw new Error(`U+${code.toString(16)} takes only some marks.`);
+    }
+    unmarkable.push(code);
+  };
+  for (let start = 0; start < accepted.length; start += 64) {
+    sift(accepted.slice(start, start + 64));
+  }
+  const nonOperands = accepted.filter((code) => {
+    const character = String.fromCodePoint(code);
+    return mode === "math"
+      ? !renders(`x^${character}`) || !renders(`\\sum^${character}\\limits`)
+      : parseTree(`\\text{\\'${character}}`) === null;
+  });
+  return {
+    characters: ranges(accepted),
+    marks: ranges(marks),
+    nonOperands: ranges(nonOperands),
+    unmarkable: ranges(unmarkable),
+  };
+};
+
+// Characters parsed as big operators take \limits and are never operands.
+for (const name of nonCommandFunctions.filter((n) => n.codePointAt(0) > 0x7f)) {
+  if (!takesLimits(name, [name])) {
+    throw new Error(`Function character ${name} does not take \\limits.`);
+  }
+}
+
 const grammar = {
   katexVersion,
   generatedBy: "scripts/extract-katex-grammar.mjs",
@@ -496,17 +1123,21 @@ const grammar = {
     "Environment placement and the columns/rows flags come from render probes under the strict policy; everything else comes from KaTeX's parser tables.",
     "Macro modes come from probes. Computed macros take their argument count from katex-catalog.json.",
     "Names containing @ are omitted: user input cannot reach them.",
+    "facts and the operand, limits, expansion and code point data are render probes under the strict policy. modes in facts is where the command really works; operand is where it can be an unbraced script (math) or accent (text) operand.",
+    "expansionCost is how much of KaTeX's maxExpand one use takes with x as each argument. Each further argument token adds argTokenCost and each | adds argBarCost. A macro inside an argument costs argCopies times its own, except where argTokenCost is set: that command walks its argument, and a command with a walkedCost then adds it instead of argTokenCost, once for each walker around it. walkedCost is for math: in text inside a walked argument, no command with an expansionCost or walkedCost is safe.",
+    "Macro argument types math and text are probed.",
     "characterMacros are macros named by a literal character, with probed modes; those names are also listed in characters. An empty mode list means the strict policy rejects it.",
   ],
   commands: [...commands.values()].sort((a, b) => byCodePoint(a.name, b.name)),
   environments: environmentTable.sort((a, b) => byCodePoint(a.name, b.name)),
   characterMacros,
-  delimiters: [...delimiterSet].sort(byCodePoint),
+  delimiters: [...delimiters].sort(byCodePoint),
   characters: {
     math: characterNames("math"),
     text: characterNames("text"),
     functions: nonCommandFunctions,
   },
+  codePoints: { math: codePoints("math"), text: codePoints("text") },
 };
 
 const serialized = `${JSON.stringify(grammar, null, 2)}\n`;

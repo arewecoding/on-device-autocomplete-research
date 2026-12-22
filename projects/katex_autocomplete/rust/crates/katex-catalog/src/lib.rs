@@ -7,9 +7,16 @@
 //! sorted by name, so lookups are binary searches and all commands sharing a
 //! prefix form one slice. Regenerate them with `npm run grammar:rust`.
 //!
+//! The facts a grammar needs that KaTeX's tables do not state, such as which
+//! commands can be an unbraced superscript, are probed against KaTeX itself
+//! under `strict: "error"` and `trust: false`: see [`GrammarFacts`], the
+//! column, tag and `\cr` fields of [`Environment`], and the code point lookups
+//! such as [`is_math_char`].
+//!
 //! ```
 //! let frac = katex_catalog::command("\\frac").expect("KaTeX has \\frac");
 //! assert_eq!(frac.required_args().len(), 2);
+//! assert!(frac.facts.operand.math);
 //! ```
 
 #[rustfmt::skip]
@@ -49,6 +56,110 @@ pub struct Modes {
     pub math: bool,
     /// Accepted in text mode.
     pub text: bool,
+}
+
+/// A command that takes the rest of the enclosing expression as its body.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Declaration {
+    /// A size such as `\large`. It also allows a second infix command:
+    /// `a\over\large b\over c` renders.
+    Sizing,
+    /// A math style such as `\displaystyle`.
+    Style,
+    /// `\color`.
+    Color,
+    /// An old font command such as `\bf`.
+    Font,
+}
+
+impl Declaration {
+    /// Whether an infix command may follow even if one came before.
+    #[must_use]
+    pub fn resets_infix(self) -> bool {
+        matches!(self, Self::Sizing)
+    }
+}
+
+/// How the braced argument of a command is structured.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BodyKind {
+    /// An ordinary group, or no argument.
+    Plain,
+    /// Rows separated by `\\`, without columns (`\substack`).
+    Rows,
+    /// The inside of `\left ... \right`, so `\middle` is allowed (`\Set`).
+    Delimited,
+}
+
+/// How many cells a row of an environment can have.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MaxColumns {
+    /// No limit.
+    Unlimited,
+    /// One per entry of the preamble, `|` and `:` included; an empty preamble
+    /// sets no limit.
+    Preamble,
+    /// Twice the number in the argument; a blank or zero argument sets no
+    /// limit.
+    TwiceArgument,
+    /// A fixed number.
+    Fixed(u8),
+}
+
+/// Probed behaviour of a command under `strict: "error"` and `trust: false`.
+///
+/// Where the behaviour depends on context, the fact is the conservative one:
+/// permissions hold in every probed context and costs are the highest seen.
+// Independent probe results; no combination of them forms a state.
+#[allow(clippy::struct_excessive_bools)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GrammarFacts {
+    /// Modes in which some use of the command renders. Narrower than
+    /// [`Command::modes`] where the strict policy rejects a mode.
+    pub modes: Modes,
+    /// Where the command, with its arguments, can stand unbraced as a script
+    /// (`math`) or as the operand of a text accent (`text`).
+    pub operand: Modes,
+    /// `\limits` and `\nolimits` may follow it.
+    pub limits: bool,
+    /// Set if the command takes the rest of the enclosing expression.
+    pub declaration: Option<Declaration>,
+    /// The structure of its argument.
+    pub body: BodyKind,
+    /// One `*` may follow the name.
+    pub star: bool,
+    /// How much of KaTeX's `maxExpand` (1000) one use costs when each argument
+    /// is a single character. Zero for commands that are not macros.
+    pub expansion_cost: u16,
+    /// Extra cost of each further token in an argument. Non-zero for the
+    /// commands that walk their argument: `\set`, `\Set` and `\Braket` expand
+    /// it themselves and pay for every token of the result.
+    pub arg_token_cost: u8,
+    /// Extra cost of each `|` in an argument, as `\Set` rewrites them.
+    pub arg_bar_cost: u8,
+    /// How often the cost of a macro inside an argument is paid; at least 1.
+    /// Not used by the commands that walk their argument, see
+    /// [`walked_cost`](Self::walked_cost).
+    pub arg_copies: u8,
+    /// What one use adds inside an argument that is walked
+    /// ([`arg_token_cost`](Self::arg_token_cost) is non-zero), in place of the
+    /// `arg_token_cost` of its token and of its `expansion_cost`. It is paid
+    /// once for each walking command around the use. Zero if the command counts
+    /// as a plain token; above 1000 if it cannot be used there at all.
+    ///
+    /// Measured in math only. Text inside a walked argument is expanded with the
+    /// math-mode definitions (`\Set{\text{\,}}` is rejected), so a grammar should
+    /// reject every command with an [`expansion_cost`](Self::expansion_cost) or
+    /// a walked cost there.
+    pub walked_cost: u16,
+}
+
+impl GrammarFacts {
+    /// Whether any use renders under the strict policy.
+    #[must_use]
+    pub fn renderable(&self) -> bool {
+        self.modes.math || self.modes.text
+    }
 }
 
 /// Where KaTeX defines a command.
@@ -116,11 +227,13 @@ pub struct Command {
     pub source: Source,
     /// KaTeX's parse node type, for functions.
     pub katex_type: Option<&'static str>,
-    /// All argument types, the optional ones first.
+    /// All argument types, the optional ones first. For macros, `Math` and
+    /// `Text` are probed, as in `\rlap`, whose argument is text.
     pub args: &'static [ArgType],
     /// How many of the leading entries of `args` are optional.
     pub optional_args: u8,
-    /// Modes it is accepted in.
+    /// Modes KaTeX's tables accept it in; [`GrammarFacts::modes`] is what the
+    /// strict policy lets through.
     pub modes: Modes,
     /// Renders in display math only.
     pub display_only: bool,
@@ -147,6 +260,8 @@ pub struct Command {
     pub blocked: Option<&'static str>,
     /// Completion data, if the command can be offered.
     pub completion: Option<Completion>,
+    /// Probed behaviour.
+    pub facts: GrammarFacts,
 }
 
 impl Command {
@@ -164,6 +279,8 @@ impl Command {
 }
 
 /// An environment usable with `\begin` and `\end`.
+// Independent facts copied from KaTeX and its behaviour.
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Environment {
     /// The name as written between the braces.
@@ -180,6 +297,13 @@ pub struct Environment {
     pub columns: bool,
     /// Accepts `\\`.
     pub rows: bool,
+    /// The most cells a row can have.
+    pub max_columns: MaxColumns,
+    /// Each row may carry its own `\tag`. Elsewhere a second tag is an error
+    /// even after `\\`.
+    pub collects_tags: bool,
+    /// `\cr` ends a row.
+    pub has_cr: bool,
     /// Catalog category.
     pub category: &'static str,
     /// Completion data, if the environment can be offered.
@@ -196,6 +320,15 @@ pub struct CharacterMacro {
     pub modes: Modes,
     /// The definition.
     pub body: MacroBody,
+    /// Where it can stand unbraced as a script or accent operand.
+    pub operand: Modes,
+    /// `\limits` and `\nolimits` may follow it.
+    pub limits: bool,
+    /// How much of `maxExpand` one use costs.
+    pub expansion_cost: u16,
+    /// What one use adds inside a walked argument, as
+    /// [`GrammarFacts::walked_cost`].
+    pub walked_cost: u16,
 }
 
 /// All commands, sorted by name.
@@ -273,6 +406,67 @@ pub fn is_text_character(s: &str) -> bool {
 #[must_use]
 pub fn is_function_character(s: &str) -> bool {
     contains(generated::FUNCTION_CHARACTERS, s)
+}
+
+/// Whether KaTeX renders the character `c` alone in math mode under the strict
+/// policy. Whitespace and `\` are never included.
+#[must_use]
+pub fn is_math_char(c: char) -> bool {
+    in_ranges(generated::MATH_CODE_POINTS, c)
+}
+
+/// Whether KaTeX renders the character `c` alone in text mode under the strict
+/// policy. Whitespace and `\` are never included.
+#[must_use]
+pub fn is_text_char(c: char) -> bool {
+    in_ranges(generated::TEXT_CODE_POINTS, c)
+}
+
+/// Whether `mark` is a combining accent accepted after a character in math,
+/// for the characters that pass [`takes_math_marks`].
+#[must_use]
+pub fn is_math_mark(mark: char) -> bool {
+    in_ranges(generated::MATH_MARKS, mark)
+}
+
+/// Whether `mark` is a combining accent accepted after a character in text,
+/// for the characters that pass [`takes_text_marks`].
+#[must_use]
+pub fn is_text_mark(mark: char) -> bool {
+    in_ranges(generated::TEXT_MARKS, mark)
+}
+
+/// Whether a combining accent may follow the character `c` in math. KaTeX
+/// rejects one after `~`, `'` and the other characters it does not parse as
+/// plain symbols.
+#[must_use]
+pub fn takes_math_marks(c: char) -> bool {
+    is_math_char(c) && !in_ranges(generated::MATH_UNMARKABLE, c)
+}
+
+/// Whether a combining accent may follow the character `c` in text.
+#[must_use]
+pub fn takes_text_marks(c: char) -> bool {
+    is_text_char(c) && !in_ranges(generated::TEXT_UNMARKABLE, c)
+}
+
+/// Whether the character `c` can be an unbraced script: `x^+` renders, a prime
+/// or `\u{2211}` after `^` does not.
+#[must_use]
+pub fn is_math_operand_char(c: char) -> bool {
+    is_math_char(c) && !in_ranges(generated::MATH_NON_OPERANDS, c)
+}
+
+/// Whether the character `c` can be the unbraced operand of a text accent.
+#[must_use]
+pub fn is_text_operand_char(c: char) -> bool {
+    is_text_char(c) && !in_ranges(generated::TEXT_NON_OPERANDS, c)
+}
+
+fn in_ranges(table: &[(u32, u32)], c: char) -> bool {
+    let code = u32::from(c);
+    let index = table.partition_point(|&(_, last)| last < code);
+    table.get(index).is_some_and(|&(first, _)| first <= code)
 }
 
 fn contains(table: &[&str], value: &str) -> bool {
@@ -442,6 +636,152 @@ mod tests {
             assert!(known(name).parser_note.is_some(), "{name}");
         }
         assert!(known("\\def").parser_note.is_some());
+    }
+
+    fn facts(name: &str) -> GrammarFacts {
+        known(name).facts
+    }
+
+    #[test]
+    fn argument_modes_and_bodies() {
+        assert_eq!(known("\\rlap").args, [ArgType::Text]);
+        assert_eq!(known("\\tag").args, [ArgType::Text]);
+        assert_eq!(known("\\boxed").args, [ArgType::Math]);
+        assert_eq!(known("\\hspace").args, [ArgType::Size]);
+        assert_eq!(facts("\\substack").body, BodyKind::Rows);
+        assert_eq!(facts("\\Set").body, BodyKind::Delimited);
+        assert_eq!(facts("\\set").body, BodyKind::Plain);
+        assert!(facts("\\operatorname").star);
+        assert!(!facts("\\frac").star);
+    }
+
+    #[test]
+    fn operands_and_limits() {
+        assert!(facts("\\frac").operand.math);
+        assert!(facts("\\alpha").operand.math);
+        assert!(facts("\\int").operand.math);
+        assert!(!facts("\\sum").operand.math);
+        assert!(!facts("\\sqrt").operand.math);
+        assert!(!facts("\\left").operand.math);
+        assert!(facts("\\sum").limits);
+        assert!(facts("\\lim").limits);
+        assert!(!facts("\\alpha").limits);
+        assert!(!facts("\\show").limits);
+        assert!(known_character_macro("\u{2260}").operand.math);
+    }
+
+    #[test]
+    fn declarations() {
+        assert_eq!(facts("\\large").declaration, Some(Declaration::Sizing));
+        assert_eq!(facts("\\color").declaration, Some(Declaration::Color));
+        assert_eq!(facts("\\bf").declaration, Some(Declaration::Font));
+        assert_eq!(
+            facts("\\displaystyle").declaration,
+            Some(Declaration::Style)
+        );
+        assert!(Declaration::Sizing.resets_infix());
+        assert!(!Declaration::Color.resets_infix());
+        assert_eq!(facts("\\mathbf").declaration, None);
+    }
+
+    #[test]
+    fn expansion_costs() {
+        assert!(facts("\\ne").expansion_cost > 1);
+        assert_eq!(facts("\\frac").expansion_cost, 0);
+        assert_eq!(facts("\\R").expansion_cost, 1);
+        assert!(facts("\\Set").arg_token_cost > 0);
+        assert_eq!(facts("\\Set").arg_copies, 1);
+        assert_eq!(facts("\\frac").walked_cost, 0);
+        assert!(known_character_macro("\u{2260}").expansion_cost > 1);
+    }
+
+    /// The most copies of a macro KaTeX 0.17.0 renders inside each walker.
+    #[test]
+    fn walked_arguments_never_allow_more_than_katex() {
+        let katex = [
+            ("\\set", "\\ne", 23),
+            ("\\set", "\\R", 195),
+            ("\\set", "\\iff", 44),
+            ("\\set", "\\coloneqq", 25),
+            ("\\Set", "\\ne", 23),
+            ("\\Set", "\\R", 195),
+            ("\\Set", "\\iff", 44),
+            ("\\Set", "\\coloneqq", 25),
+            ("\\Braket", "\\ne", 24),
+            ("\\Braket", "\\R", 198),
+            ("\\Braket", "\\iff", 45),
+            ("\\Braket", "\\coloneqq", 26),
+        ];
+        for name in ["\\Bra", "\\cr", "\\def", "\\tag", "\\verb"] {
+            assert!(facts(name).walked_cost > 1000, "{name}");
+        }
+        for (walker, name, most) in katex {
+            let base = facts(walker).expansion_cost;
+            let each = facts(name).walked_cost;
+            let allowed = (1000 - base) / each;
+            assert!(allowed <= most, "{walker} {name}: {allowed} > {most}");
+            assert!(allowed >= most / 2, "{walker} {name}: {allowed} is too low");
+        }
+    }
+
+    #[test]
+    fn strict_policy() {
+        assert!(!facts("\\htmlClass").renderable());
+        assert!(!facts("\\'").modes.math);
+        assert!(facts("\\'").modes.text);
+        assert!(command("\\\\cdleft").is_none());
+    }
+
+    #[test]
+    fn environment_grammar() {
+        let columns = |name| known_environment(name).max_columns;
+        assert_eq!(columns("alignat"), MaxColumns::TwiceArgument);
+        assert_eq!(columns("alignedat"), MaxColumns::TwiceArgument);
+        assert_eq!(columns("array"), MaxColumns::Preamble);
+        assert_eq!(columns("split"), MaxColumns::Fixed(2));
+        assert_eq!(columns("equation"), MaxColumns::Fixed(1));
+        assert_eq!(columns("subarray"), MaxColumns::Fixed(1));
+        assert_eq!(columns("matrix"), MaxColumns::Unlimited);
+        assert!(!known_environment("equation").has_cr);
+        assert!(known_environment("aligned").has_cr);
+        assert!(known_environment("gather").collects_tags);
+        assert!(!known_environment("aligned").collects_tags);
+        assert!(!known_environment("equation").collects_tags);
+    }
+
+    #[test]
+    fn characters() {
+        assert!(is_math_char('x') && is_math_char('\u{3B1}'));
+        assert!(!is_math_char('\u{E9}') && is_text_char('\u{E9}'));
+        assert!(!is_text_char('\u{3B1}'));
+        assert!(is_text_char('\u{4E2D}') && !is_math_char('\u{4E2D}'));
+        assert!(!is_math_char(' ') && !is_math_char('{') && !is_text_char('\\'));
+        assert!(is_math_mark('\u{301}') && !is_math_mark('x'));
+        assert!(takes_math_marks('x') && takes_text_marks('x'));
+        assert!(!takes_math_marks('~') && !takes_math_marks('\''));
+        assert!(!takes_text_marks('~') && takes_text_marks('\''));
+        assert!(is_math_operand_char('+'));
+        assert!(!is_math_operand_char('\'') && !is_math_operand_char('\u{2211}'));
+        for table in [
+            generated::MATH_CODE_POINTS,
+            generated::TEXT_CODE_POINTS,
+            generated::MATH_MARKS,
+            generated::TEXT_MARKS,
+            generated::MATH_UNMARKABLE,
+            generated::TEXT_UNMARKABLE,
+        ] {
+            assert!(table.windows(2).all(|pair| pair[0].1 + 1 < pair[1].0));
+        }
+    }
+
+    #[test]
+    fn macro_delimiters() {
+        for name in [
+            "\\darr", "\\Darr", "\\uarr", "\\Uarr", "\\dArr", "\\uArr", "\\lang", "\\rang",
+        ] {
+            assert!(is_delimiter(name), "{name}");
+        }
+        assert!(!is_delimiter("\\llbracket"));
     }
 
     #[test]

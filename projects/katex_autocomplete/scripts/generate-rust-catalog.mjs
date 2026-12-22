@@ -74,12 +74,15 @@ const bool = (value) => {
 // For flags the JSON omits when they are false.
 const flag = (value = false) => bool(value);
 
-const count = (value) => {
-  if (!Number.isInteger(value) || value < 0 || value > 255) {
-    throw new Error(`Not a u8: ${value}`);
+const integer = (max) => (value) => {
+  if (!Number.isInteger(value) || value < 0 || value > max) {
+    throw new Error(`Not an integer up to ${max}: ${value}`);
   }
   return String(value);
 };
+
+const count = integer(255);
+const cost = integer(65535);
 
 const option = (value, render = str) =>
   value === undefined || value === null ? "None" : `Some(${render(value)})`;
@@ -114,6 +117,27 @@ const placement = variant("Placement", {
   "display-only": "DisplayOnly",
   unrenderable: "Unrenderable",
 });
+
+const declaration = variant("Declaration", {
+  sizing: "Sizing",
+  style: "Style",
+  color: "Color",
+  font: "Font",
+});
+const bodyKind = variant("BodyKind", {
+  plain: "Plain",
+  rows: "Rows",
+  delimited: "Delimited",
+});
+
+const maxColumns = (value) => {
+  if (Number.isInteger(value)) return `MaxColumns::Fixed(${count(value)})`;
+  return variant("MaxColumns", {
+    unlimited: "Unlimited",
+    preamble: "Preamble",
+    "twice-argument": "TwiceArgument",
+  })(value);
+};
 
 const slice = (items, render) => `&[${items.map(render).join(", ")}]`;
 
@@ -158,6 +182,38 @@ const struct = (type, fields) =>
     .map(([field, value]) => `${field}: ${value}`)
     .join(", ")} },`;
 
+const grammarFacts = (name, facts) => {
+  assertKeys(`${name} facts`, facts, [
+    "modes",
+    "operand",
+    "limits",
+    "declaration",
+    "body",
+    "star",
+    "expansionCost",
+    "argTokenCost",
+    "argBarCost",
+    "argCopies",
+    "walkedCost",
+  ]);
+  const fields = {
+    modes: modes(name, facts.modes),
+    operand: modes(name, facts.operand),
+    limits: flag(facts.limits),
+    declaration: option(facts.declaration, declaration),
+    body: bodyKind(facts.body ?? "plain"),
+    star: flag(facts.star),
+    expansion_cost: cost(facts.expansionCost ?? 0),
+    arg_token_cost: count(facts.argTokenCost ?? 0),
+    arg_bar_cost: count(facts.argBarCost ?? 0),
+    arg_copies: count(facts.argCopies ?? 1),
+    walked_cost: cost(facts.walkedCost ?? 0),
+  };
+  return `GrammarFacts { ${Object.entries(fields)
+    .map(([field, value]) => `${field}: ${value}`)
+    .join(", ")} }`;
+};
+
 const command = (entry) => {
   assertKeys(entry.name, entry, [
     "name",
@@ -177,6 +233,7 @@ const command = (entry) => {
     "category",
     "blocked",
     "completion",
+    "facts",
   ]);
   const groups = entry.symbolGroups ?? {};
   assertKeys(`${entry.name} symbolGroups`, groups, ["math", "text"]);
@@ -202,6 +259,7 @@ const command = (entry) => {
     category: str(entry.category),
     blocked: option(entry.blocked),
     completion: completion(entry.completion),
+    facts: grammarFacts(entry.name, entry.facts),
   });
 };
 
@@ -214,6 +272,9 @@ const environment = (entry) => {
     "placement",
     "columns",
     "rows",
+    "maxColumns",
+    "collectsTags",
+    "hasCr",
     "category",
     "completion",
   ]);
@@ -225,17 +286,32 @@ const environment = (entry) => {
     placement: placement(entry.placement),
     columns: bool(entry.columns),
     rows: bool(entry.rows),
+    max_columns: maxColumns(entry.maxColumns),
+    collects_tags: bool(entry.collectsTags),
+    has_cr: bool(entry.hasCr),
     category: str(entry.category),
     completion: completion(entry.completion),
   });
 };
 
 const characterMacro = (entry) => {
-  assertKeys(entry.name, entry, ["name", "modes", "macro"]);
+  assertKeys(entry.name, entry, [
+    "name",
+    "modes",
+    "operand",
+    "limits",
+    "expansionCost",
+    "walkedCost",
+    "macro",
+  ]);
   return struct("CharacterMacro", {
     name: str(entry.name),
     modes: modes(entry.name, entry.modes),
     body: macroBody(entry.name, entry.macro),
+    operand: modes(entry.name, entry.operand),
+    limits: flag(entry.limits),
+    expansion_cost: cost(entry.expansionCost ?? 0),
+    walked_cost: cost(entry.walkedCost ?? 0),
   });
 };
 
@@ -262,7 +338,40 @@ assertKeys("katex-grammar.json", grammar, [
   "characterMacros",
   "delimiters",
   "characters",
+  "codePoints",
 ]);
+assertKeys("codePoints", grammar.codePoints, ["math", "text"]);
+
+// Sorted, disjoint, inclusive ranges of code points.
+const rangeTable = (name, values) => {
+  let previous = -2;
+  const rows = values.map(([first, last]) => {
+    if (!(first > previous + 1 && last >= first && last <= 0x10ffff)) {
+      throw new Error(`${name}: bad range ${first}-${last}`);
+    }
+    previous = last;
+    const hex = (code) => `0x${code.toString(16).toUpperCase()}`;
+    return `    (${hex(first)}, ${hex(last)}),`;
+  });
+  return table(name, "(u32, u32)", rows);
+};
+
+const codePointTables = ["math", "text"].flatMap((mode) => {
+  const entry = grammar.codePoints[mode];
+  assertKeys(`codePoints ${mode}`, entry, [
+    "characters",
+    "marks",
+    "nonOperands",
+    "unmarkable",
+  ]);
+  const prefix = mode.toUpperCase();
+  return [
+    rangeTable(`${prefix}_CODE_POINTS`, entry.characters),
+    rangeTable(`${prefix}_MARKS`, entry.marks),
+    rangeTable(`${prefix}_NON_OPERANDS`, entry.nonOperands),
+    rangeTable(`${prefix}_UNMARKABLE`, entry.unmarkable),
+  ];
+});
 assertKeys("characters", grammar.characters, ["math", "text", "functions"]);
 
 const byName = (entry) => entry.name;
@@ -271,8 +380,8 @@ const output = [
   "// @generated by scripts/generate-rust-catalog.mjs from katex-grammar.json. Do not edit.",
   "",
   "use super::{",
-  "    ArgType, CharacterMacro, Command, Completion, Environment, MacroBody, Modes, Placement, Source,",
-  "    Tier,",
+  "    ArgType, BodyKind, CharacterMacro, Command, Completion, Declaration, Environment, GrammarFacts,",
+  "    MacroBody, MaxColumns, Modes, Placement, Source, Tier,",
   "};",
   "",
   "// Only the tests read it, to check it against the public `KATEX_VERSION`.",
@@ -304,6 +413,7 @@ const output = [
     "function character",
     grammar.characters.functions,
   ),
+  ...codePointTables,
 ].join("\n");
 
 if (checkOnly) {
