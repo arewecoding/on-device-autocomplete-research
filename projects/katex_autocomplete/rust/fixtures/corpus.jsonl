@@ -1,0 +1,2431 @@
+{"source":"x \\_ y","display":false,"origin":"catalog"}
+{"source":"x \\_ y","display":true,"origin":"catalog"}
+{"source":"x \\, y","display":false,"origin":"catalog"}
+{"source":"x \\, y","display":true,"origin":"catalog"}
+{"source":"x \\; y","display":false,"origin":"catalog"}
+{"source":"x \\; y","display":true,"origin":"catalog"}
+{"source":"x \\: y","display":false,"origin":"catalog"}
+{"source":"x \\: y","display":true,"origin":"catalog"}
+{"source":"x \\! y","display":false,"origin":"catalog"}
+{"source":"x \\! y","display":true,"origin":"catalog"}
+{"source":"x \\{ y","display":false,"origin":"catalog"}
+{"source":"x \\{ y","display":true,"origin":"catalog"}
+{"source":"x \\} y","display":false,"origin":"catalog"}
+{"source":"x \\} y","display":true,"origin":"catalog"}
+{"source":"x \\\\ y","display":false,"origin":"catalog"}
+{"source":"x \\\\ y","display":true,"origin":"catalog"}
+{"source":"x \\& y","display":false,"origin":"catalog"}
+{"source":"x \\& y","display":true,"origin":"catalog"}
+{"source":"x \\# y","display":false,"origin":"catalog"}
+{"source":"x \\# y","display":true,"origin":"catalog"}
+{"source":"x \\% y","display":false,"origin":"catalog"}
+{"source":"x \\% y","display":true,"origin":"catalog"}
+{"source":"x \\> y","display":false,"origin":"catalog"}
+{"source":"x \\> y","display":true,"origin":"catalog"}
+{"source":"x \\| y","display":false,"origin":"catalog"}
+{"source":"x \\| y","display":true,"origin":"catalog"}
+{"source":"x \\$ y","display":false,"origin":"catalog"}
+{"source":"x \\$ y","display":true,"origin":"catalog"}
+{"source":"\\text{\\aa}","display":false,"origin":"catalog"}
+{"source":"\\text{\\aa}","display":true,"origin":"catalog"}
+{"source":"\\text{\\AA}","display":false,"origin":"catalog"}
+{"source":"\\text{\\AA}","display":true,"origin":"catalog"}
+{"source":"\\above{1em}","display":false,"origin":"catalog"}
+{"source":"\\above{1em}","display":true,"origin":"catalog"}
+{"source":"\\acute{x}","display":false,"origin":"catalog"}
+{"source":"\\acute{x}","display":true,"origin":"catalog"}
+{"source":"\\text{\\ae}","display":false,"origin":"catalog"}
+{"source":"\\text{\\ae}","display":true,"origin":"catalog"}
+{"source":"\\text{\\AE}","display":false,"origin":"catalog"}
+{"source":"\\text{\\AE}","display":true,"origin":"catalog"}
+{"source":"\\alef","display":false,"origin":"catalog"}
+{"source":"\\alef","display":true,"origin":"catalog"}
+{"source":"\\alefsym","display":false,"origin":"catalog"}
+{"source":"\\alefsym","display":true,"origin":"catalog"}
+{"source":"\\aleph","display":false,"origin":"catalog"}
+{"source":"\\aleph","display":true,"origin":"catalog"}
+{"source":"\\allowbreak","display":false,"origin":"catalog"}
+{"source":"\\allowbreak","display":true,"origin":"catalog"}
+{"source":"\\alpha","display":false,"origin":"catalog"}
+{"source":"\\alpha","display":true,"origin":"catalog"}
+{"source":"\\Alpha","display":false,"origin":"catalog"}
+{"source":"\\Alpha","display":true,"origin":"catalog"}
+{"source":"\\amalg","display":false,"origin":"catalog"}
+{"source":"\\amalg","display":true,"origin":"catalog"}
+{"source":"\\And","display":false,"origin":"catalog"}
+{"source":"\\And","display":true,"origin":"catalog"}
+{"source":"\\angl{x}","display":false,"origin":"catalog"}
+{"source":"\\angl{x}","display":true,"origin":"catalog"}
+{"source":"\\angle","display":false,"origin":"catalog"}
+{"source":"\\angle","display":true,"origin":"catalog"}
+{"source":"\\angln","display":false,"origin":"catalog"}
+{"source":"\\angln","display":true,"origin":"catalog"}
+{"source":"\\approx","display":false,"origin":"catalog"}
+{"source":"\\approx","display":true,"origin":"catalog"}
+{"source":"\\approxcolon","display":false,"origin":"catalog"}
+{"source":"\\approxcolon","display":true,"origin":"catalog"}
+{"source":"\\approxcoloncolon","display":false,"origin":"catalog"}
+{"source":"\\approxcoloncolon","display":true,"origin":"catalog"}
+{"source":"\\approxeq","display":false,"origin":"catalog"}
+{"source":"\\approxeq","display":true,"origin":"catalog"}
+{"source":"\\arccos","display":false,"origin":"catalog"}
+{"source":"\\arccos","display":true,"origin":"catalog"}
+{"source":"\\arcctg","display":false,"origin":"catalog"}
+{"source":"\\arcctg","display":true,"origin":"catalog"}
+{"source":"\\arcsin","display":false,"origin":"catalog"}
+{"source":"\\arcsin","display":true,"origin":"catalog"}
+{"source":"\\arctan","display":false,"origin":"catalog"}
+{"source":"\\arctan","display":true,"origin":"catalog"}
+{"source":"\\arctg","display":false,"origin":"catalog"}
+{"source":"\\arctg","display":true,"origin":"catalog"}
+{"source":"\\arg","display":false,"origin":"catalog"}
+{"source":"\\arg","display":true,"origin":"catalog"}
+{"source":"\\argmax","display":false,"origin":"catalog"}
+{"source":"\\argmax","display":true,"origin":"catalog"}
+{"source":"\\argmin","display":false,"origin":"catalog"}
+{"source":"\\argmin","display":true,"origin":"catalog"}
+{"source":"\\ast","display":false,"origin":"catalog"}
+{"source":"\\ast","display":true,"origin":"catalog"}
+{"source":"\\asymp","display":false,"origin":"catalog"}
+{"source":"\\asymp","display":true,"origin":"catalog"}
+{"source":"\\atop","display":false,"origin":"catalog"}
+{"source":"\\atop","display":true,"origin":"catalog"}
+{"source":"\\backepsilon","display":false,"origin":"catalog"}
+{"source":"\\backepsilon","display":true,"origin":"catalog"}
+{"source":"\\backprime","display":false,"origin":"catalog"}
+{"source":"\\backprime","display":true,"origin":"catalog"}
+{"source":"\\backsim","display":false,"origin":"catalog"}
+{"source":"\\backsim","display":true,"origin":"catalog"}
+{"source":"\\backsimeq","display":false,"origin":"catalog"}
+{"source":"\\backsimeq","display":true,"origin":"catalog"}
+{"source":"\\backslash","display":false,"origin":"catalog"}
+{"source":"\\backslash","display":true,"origin":"catalog"}
+{"source":"\\bar{x}","display":false,"origin":"catalog"}
+{"source":"\\bar{x}","display":true,"origin":"catalog"}
+{"source":"\\barwedge","display":false,"origin":"catalog"}
+{"source":"\\barwedge","display":true,"origin":"catalog"}
+{"source":"\\Bbb{x}","display":false,"origin":"catalog"}
+{"source":"\\Bbb{x}","display":true,"origin":"catalog"}
+{"source":"\\Bbbk","display":false,"origin":"catalog"}
+{"source":"\\Bbbk","display":true,"origin":"catalog"}
+{"source":"\\bcancel{x}","display":false,"origin":"catalog"}
+{"source":"\\bcancel{x}","display":true,"origin":"catalog"}
+{"source":"\\because","display":false,"origin":"catalog"}
+{"source":"\\because","display":true,"origin":"catalog"}
+{"source":"\\beta","display":false,"origin":"catalog"}
+{"source":"\\beta","display":true,"origin":"catalog"}
+{"source":"\\Beta","display":false,"origin":"catalog"}
+{"source":"\\Beta","display":true,"origin":"catalog"}
+{"source":"\\beth","display":false,"origin":"catalog"}
+{"source":"\\beth","display":true,"origin":"catalog"}
+{"source":"\\between","display":false,"origin":"catalog"}
+{"source":"\\between","display":true,"origin":"catalog"}
+{"source":"\\bf","display":false,"origin":"catalog"}
+{"source":"\\bf","display":true,"origin":"catalog"}
+{"source":"\\big(","display":false,"origin":"catalog"}
+{"source":"\\big(","display":true,"origin":"catalog"}
+{"source":"\\Big(","display":false,"origin":"catalog"}
+{"source":"\\Big(","display":true,"origin":"catalog"}
+{"source":"\\bigcap","display":false,"origin":"catalog"}
+{"source":"\\bigcap","display":true,"origin":"catalog"}
+{"source":"\\bigcirc","display":false,"origin":"catalog"}
+{"source":"\\bigcirc","display":true,"origin":"catalog"}
+{"source":"\\bigcup","display":false,"origin":"catalog"}
+{"source":"\\bigcup","display":true,"origin":"catalog"}
+{"source":"\\bigg(","display":false,"origin":"catalog"}
+{"source":"\\bigg(","display":true,"origin":"catalog"}
+{"source":"\\Bigg(","display":false,"origin":"catalog"}
+{"source":"\\Bigg(","display":true,"origin":"catalog"}
+{"source":"\\biggl(","display":false,"origin":"catalog"}
+{"source":"\\biggl(","display":true,"origin":"catalog"}
+{"source":"\\Biggl(","display":false,"origin":"catalog"}
+{"source":"\\Biggl(","display":true,"origin":"catalog"}
+{"source":"\\biggm(","display":false,"origin":"catalog"}
+{"source":"\\biggm(","display":true,"origin":"catalog"}
+{"source":"\\Biggm(","display":false,"origin":"catalog"}
+{"source":"\\Biggm(","display":true,"origin":"catalog"}
+{"source":"\\biggr(","display":false,"origin":"catalog"}
+{"source":"\\biggr(","display":true,"origin":"catalog"}
+{"source":"\\Biggr(","display":false,"origin":"catalog"}
+{"source":"\\Biggr(","display":true,"origin":"catalog"}
+{"source":"\\bigl(","display":false,"origin":"catalog"}
+{"source":"\\bigl(","display":true,"origin":"catalog"}
+{"source":"\\Bigl(","display":false,"origin":"catalog"}
+{"source":"\\Bigl(","display":true,"origin":"catalog"}
+{"source":"\\bigm(","display":false,"origin":"catalog"}
+{"source":"\\bigm(","display":true,"origin":"catalog"}
+{"source":"\\Bigm(","display":false,"origin":"catalog"}
+{"source":"\\Bigm(","display":true,"origin":"catalog"}
+{"source":"\\bigodot","display":false,"origin":"catalog"}
+{"source":"\\bigodot","display":true,"origin":"catalog"}
+{"source":"\\bigoplus","display":false,"origin":"catalog"}
+{"source":"\\bigoplus","display":true,"origin":"catalog"}
+{"source":"\\bigotimes","display":false,"origin":"catalog"}
+{"source":"\\bigotimes","display":true,"origin":"catalog"}
+{"source":"\\bigr(","display":false,"origin":"catalog"}
+{"source":"\\bigr(","display":true,"origin":"catalog"}
+{"source":"\\Bigr(","display":false,"origin":"catalog"}
+{"source":"\\Bigr(","display":true,"origin":"catalog"}
+{"source":"\\bigsqcup","display":false,"origin":"catalog"}
+{"source":"\\bigsqcup","display":true,"origin":"catalog"}
+{"source":"\\bigstar","display":false,"origin":"catalog"}
+{"source":"\\bigstar","display":true,"origin":"catalog"}
+{"source":"\\bigtriangledown","display":false,"origin":"catalog"}
+{"source":"\\bigtriangledown","display":true,"origin":"catalog"}
+{"source":"\\bigtriangleup","display":false,"origin":"catalog"}
+{"source":"\\bigtriangleup","display":true,"origin":"catalog"}
+{"source":"\\biguplus","display":false,"origin":"catalog"}
+{"source":"\\biguplus","display":true,"origin":"catalog"}
+{"source":"\\bigvee","display":false,"origin":"catalog"}
+{"source":"\\bigvee","display":true,"origin":"catalog"}
+{"source":"\\bigwedge","display":false,"origin":"catalog"}
+{"source":"\\bigwedge","display":true,"origin":"catalog"}
+{"source":"\\binom{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\binom{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\blacklozenge","display":false,"origin":"catalog"}
+{"source":"\\blacklozenge","display":true,"origin":"catalog"}
+{"source":"\\blacksquare","display":false,"origin":"catalog"}
+{"source":"\\blacksquare","display":true,"origin":"catalog"}
+{"source":"\\blacktriangle","display":false,"origin":"catalog"}
+{"source":"\\blacktriangle","display":true,"origin":"catalog"}
+{"source":"\\blacktriangledown","display":false,"origin":"catalog"}
+{"source":"\\blacktriangledown","display":true,"origin":"catalog"}
+{"source":"\\blacktriangleleft","display":false,"origin":"catalog"}
+{"source":"\\blacktriangleleft","display":true,"origin":"catalog"}
+{"source":"\\blacktriangleright","display":false,"origin":"catalog"}
+{"source":"\\blacktriangleright","display":true,"origin":"catalog"}
+{"source":"\\blue{x}","display":false,"origin":"catalog"}
+{"source":"\\blue{x}","display":true,"origin":"catalog"}
+{"source":"\\blueA{x}","display":false,"origin":"catalog"}
+{"source":"\\blueA{x}","display":true,"origin":"catalog"}
+{"source":"\\blueB{x}","display":false,"origin":"catalog"}
+{"source":"\\blueB{x}","display":true,"origin":"catalog"}
+{"source":"\\blueC{x}","display":false,"origin":"catalog"}
+{"source":"\\blueC{x}","display":true,"origin":"catalog"}
+{"source":"\\blueD{x}","display":false,"origin":"catalog"}
+{"source":"\\blueD{x}","display":true,"origin":"catalog"}
+{"source":"\\blueE{x}","display":false,"origin":"catalog"}
+{"source":"\\blueE{x}","display":true,"origin":"catalog"}
+{"source":"\\bm{x}","display":false,"origin":"catalog"}
+{"source":"\\bm{x}","display":true,"origin":"catalog"}
+{"source":"\\bmod","display":false,"origin":"catalog"}
+{"source":"\\bmod","display":true,"origin":"catalog"}
+{"source":"\\bold{x}","display":false,"origin":"catalog"}
+{"source":"\\bold{x}","display":true,"origin":"catalog"}
+{"source":"\\boldsymbol{x}","display":false,"origin":"catalog"}
+{"source":"\\boldsymbol{x}","display":true,"origin":"catalog"}
+{"source":"\\bot","display":false,"origin":"catalog"}
+{"source":"\\bot","display":true,"origin":"catalog"}
+{"source":"\\bowtie","display":false,"origin":"catalog"}
+{"source":"\\bowtie","display":true,"origin":"catalog"}
+{"source":"\\Box","display":false,"origin":"catalog"}
+{"source":"\\Box","display":true,"origin":"catalog"}
+{"source":"\\boxdot","display":false,"origin":"catalog"}
+{"source":"\\boxdot","display":true,"origin":"catalog"}
+{"source":"\\boxed{x}","display":false,"origin":"catalog"}
+{"source":"\\boxed{x}","display":true,"origin":"catalog"}
+{"source":"\\boxminus","display":false,"origin":"catalog"}
+{"source":"\\boxminus","display":true,"origin":"catalog"}
+{"source":"\\boxplus","display":false,"origin":"catalog"}
+{"source":"\\boxplus","display":true,"origin":"catalog"}
+{"source":"\\boxtimes","display":false,"origin":"catalog"}
+{"source":"\\boxtimes","display":true,"origin":"catalog"}
+{"source":"\\bra{x}","display":false,"origin":"catalog"}
+{"source":"\\bra{x}","display":true,"origin":"catalog"}
+{"source":"\\Bra{x}","display":false,"origin":"catalog"}
+{"source":"\\Bra{x}","display":true,"origin":"catalog"}
+{"source":"\\brace","display":false,"origin":"catalog"}
+{"source":"\\brace","display":true,"origin":"catalog"}
+{"source":"\\brack","display":false,"origin":"catalog"}
+{"source":"\\brack","display":true,"origin":"catalog"}
+{"source":"\\braket{x}","display":false,"origin":"catalog"}
+{"source":"\\braket{x}","display":true,"origin":"catalog"}
+{"source":"\\Braket{x}","display":false,"origin":"catalog"}
+{"source":"\\Braket{x}","display":true,"origin":"catalog"}
+{"source":"\\breve{x}","display":false,"origin":"catalog"}
+{"source":"\\breve{x}","display":true,"origin":"catalog"}
+{"source":"\\bull","display":false,"origin":"catalog"}
+{"source":"\\bull","display":true,"origin":"catalog"}
+{"source":"\\bullet","display":false,"origin":"catalog"}
+{"source":"\\bullet","display":true,"origin":"catalog"}
+{"source":"\\bumpeq","display":false,"origin":"catalog"}
+{"source":"\\bumpeq","display":true,"origin":"catalog"}
+{"source":"\\Bumpeq","display":false,"origin":"catalog"}
+{"source":"\\Bumpeq","display":true,"origin":"catalog"}
+{"source":"\\text{\\c{x}}","display":false,"origin":"catalog"}
+{"source":"\\text{\\c{x}}","display":true,"origin":"catalog"}
+{"source":"\\cal","display":false,"origin":"catalog"}
+{"source":"\\cal","display":true,"origin":"catalog"}
+{"source":"\\cancel{x}","display":false,"origin":"catalog"}
+{"source":"\\cancel{x}","display":true,"origin":"catalog"}
+{"source":"\\cap","display":false,"origin":"catalog"}
+{"source":"\\cap","display":true,"origin":"catalog"}
+{"source":"\\Cap","display":false,"origin":"catalog"}
+{"source":"\\Cap","display":true,"origin":"catalog"}
+{"source":"\\cdot","display":false,"origin":"catalog"}
+{"source":"\\cdot","display":true,"origin":"catalog"}
+{"source":"\\cdotp","display":false,"origin":"catalog"}
+{"source":"\\cdotp","display":true,"origin":"catalog"}
+{"source":"\\cdots","display":false,"origin":"catalog"}
+{"source":"\\cdots","display":true,"origin":"catalog"}
+{"source":"\\centerdot","display":false,"origin":"catalog"}
+{"source":"\\centerdot","display":true,"origin":"catalog"}
+{"source":"\\cfrac{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\cfrac{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\ch","display":false,"origin":"catalog"}
+{"source":"\\ch","display":true,"origin":"catalog"}
+{"source":"x \\char1em y","display":false,"origin":"catalog"}
+{"source":"x \\char1em y","display":true,"origin":"catalog"}
+{"source":"\\check{x}","display":false,"origin":"catalog"}
+{"source":"\\check{x}","display":true,"origin":"catalog"}
+{"source":"\\checkmark","display":false,"origin":"catalog"}
+{"source":"\\checkmark","display":true,"origin":"catalog"}
+{"source":"\\chi","display":false,"origin":"catalog"}
+{"source":"\\chi","display":true,"origin":"catalog"}
+{"source":"\\Chi","display":false,"origin":"catalog"}
+{"source":"\\Chi","display":true,"origin":"catalog"}
+{"source":"\\choose","display":false,"origin":"catalog"}
+{"source":"\\choose","display":true,"origin":"catalog"}
+{"source":"\\circ","display":false,"origin":"catalog"}
+{"source":"\\circ","display":true,"origin":"catalog"}
+{"source":"\\circeq","display":false,"origin":"catalog"}
+{"source":"\\circeq","display":true,"origin":"catalog"}
+{"source":"\\circlearrowleft","display":false,"origin":"catalog"}
+{"source":"\\circlearrowleft","display":true,"origin":"catalog"}
+{"source":"\\circlearrowright","display":false,"origin":"catalog"}
+{"source":"\\circlearrowright","display":true,"origin":"catalog"}
+{"source":"\\circledast","display":false,"origin":"catalog"}
+{"source":"\\circledast","display":true,"origin":"catalog"}
+{"source":"\\circledcirc","display":false,"origin":"catalog"}
+{"source":"\\circledcirc","display":true,"origin":"catalog"}
+{"source":"\\circleddash","display":false,"origin":"catalog"}
+{"source":"\\circleddash","display":true,"origin":"catalog"}
+{"source":"\\circledR","display":false,"origin":"catalog"}
+{"source":"\\circledR","display":true,"origin":"catalog"}
+{"source":"\\circledS","display":false,"origin":"catalog"}
+{"source":"\\circledS","display":true,"origin":"catalog"}
+{"source":"\\clap{x}","display":false,"origin":"catalog"}
+{"source":"\\clap{x}","display":true,"origin":"catalog"}
+{"source":"\\clubs","display":false,"origin":"catalog"}
+{"source":"\\clubs","display":true,"origin":"catalog"}
+{"source":"\\clubsuit","display":false,"origin":"catalog"}
+{"source":"\\clubsuit","display":true,"origin":"catalog"}
+{"source":"\\cnums","display":false,"origin":"catalog"}
+{"source":"\\cnums","display":true,"origin":"catalog"}
+{"source":"\\colon","display":false,"origin":"catalog"}
+{"source":"\\colon","display":true,"origin":"catalog"}
+{"source":"\\colonapprox","display":false,"origin":"catalog"}
+{"source":"\\colonapprox","display":true,"origin":"catalog"}
+{"source":"\\Colonapprox","display":false,"origin":"catalog"}
+{"source":"\\Colonapprox","display":true,"origin":"catalog"}
+{"source":"\\coloncolon","display":false,"origin":"catalog"}
+{"source":"\\coloncolon","display":true,"origin":"catalog"}
+{"source":"\\coloncolonapprox","display":false,"origin":"catalog"}
+{"source":"\\coloncolonapprox","display":true,"origin":"catalog"}
+{"source":"\\coloncolonequals","display":false,"origin":"catalog"}
+{"source":"\\coloncolonequals","display":true,"origin":"catalog"}
+{"source":"\\coloncolonminus","display":false,"origin":"catalog"}
+{"source":"\\coloncolonminus","display":true,"origin":"catalog"}
+{"source":"\\coloncolonsim","display":false,"origin":"catalog"}
+{"source":"\\coloncolonsim","display":true,"origin":"catalog"}
+{"source":"\\coloneq","display":false,"origin":"catalog"}
+{"source":"\\coloneq","display":true,"origin":"catalog"}
+{"source":"\\Coloneq","display":false,"origin":"catalog"}
+{"source":"\\Coloneq","display":true,"origin":"catalog"}
+{"source":"\\coloneqq","display":false,"origin":"catalog"}
+{"source":"\\coloneqq","display":true,"origin":"catalog"}
+{"source":"\\Coloneqq","display":false,"origin":"catalog"}
+{"source":"\\Coloneqq","display":true,"origin":"catalog"}
+{"source":"\\colonequals","display":false,"origin":"catalog"}
+{"source":"\\colonequals","display":true,"origin":"catalog"}
+{"source":"\\colonminus","display":false,"origin":"catalog"}
+{"source":"\\colonminus","display":true,"origin":"catalog"}
+{"source":"\\colonsim","display":false,"origin":"catalog"}
+{"source":"\\colonsim","display":true,"origin":"catalog"}
+{"source":"\\Colonsim","display":false,"origin":"catalog"}
+{"source":"\\Colonsim","display":true,"origin":"catalog"}
+{"source":"\\color{x}","display":false,"origin":"catalog"}
+{"source":"\\color{x}","display":true,"origin":"catalog"}
+{"source":"\\colorbox{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\colorbox{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\complement","display":false,"origin":"catalog"}
+{"source":"\\complement","display":true,"origin":"catalog"}
+{"source":"\\Complex","display":false,"origin":"catalog"}
+{"source":"\\Complex","display":true,"origin":"catalog"}
+{"source":"\\cong","display":false,"origin":"catalog"}
+{"source":"\\cong","display":true,"origin":"catalog"}
+{"source":"\\coprod","display":false,"origin":"catalog"}
+{"source":"\\coprod","display":true,"origin":"catalog"}
+{"source":"\\copyright","display":false,"origin":"catalog"}
+{"source":"\\copyright","display":true,"origin":"catalog"}
+{"source":"\\cos","display":false,"origin":"catalog"}
+{"source":"\\cos","display":true,"origin":"catalog"}
+{"source":"\\cosec","display":false,"origin":"catalog"}
+{"source":"\\cosec","display":true,"origin":"catalog"}
+{"source":"\\cosh","display":false,"origin":"catalog"}
+{"source":"\\cosh","display":true,"origin":"catalog"}
+{"source":"\\cot","display":false,"origin":"catalog"}
+{"source":"\\cot","display":true,"origin":"catalog"}
+{"source":"\\cotg","display":false,"origin":"catalog"}
+{"source":"\\cotg","display":true,"origin":"catalog"}
+{"source":"\\coth","display":false,"origin":"catalog"}
+{"source":"\\coth","display":true,"origin":"catalog"}
+{"source":"\\begin{array}{c} x \\cr y \\end{array}","display":false,"origin":"catalog"}
+{"source":"\\begin{array}{c} x \\cr y \\end{array}","display":true,"origin":"catalog"}
+{"source":"\\csc","display":false,"origin":"catalog"}
+{"source":"\\csc","display":true,"origin":"catalog"}
+{"source":"\\ctg","display":false,"origin":"catalog"}
+{"source":"\\ctg","display":true,"origin":"catalog"}
+{"source":"\\cth","display":false,"origin":"catalog"}
+{"source":"\\cth","display":true,"origin":"catalog"}
+{"source":"\\cup","display":false,"origin":"catalog"}
+{"source":"\\cup","display":true,"origin":"catalog"}
+{"source":"\\Cup","display":false,"origin":"catalog"}
+{"source":"\\Cup","display":true,"origin":"catalog"}
+{"source":"\\curlyeqprec","display":false,"origin":"catalog"}
+{"source":"\\curlyeqprec","display":true,"origin":"catalog"}
+{"source":"\\curlyeqsucc","display":false,"origin":"catalog"}
+{"source":"\\curlyeqsucc","display":true,"origin":"catalog"}
+{"source":"\\curlyvee","display":false,"origin":"catalog"}
+{"source":"\\curlyvee","display":true,"origin":"catalog"}
+{"source":"\\curlywedge","display":false,"origin":"catalog"}
+{"source":"\\curlywedge","display":true,"origin":"catalog"}
+{"source":"\\curvearrowleft","display":false,"origin":"catalog"}
+{"source":"\\curvearrowleft","display":true,"origin":"catalog"}
+{"source":"\\curvearrowright","display":false,"origin":"catalog"}
+{"source":"\\curvearrowright","display":true,"origin":"catalog"}
+{"source":"\\dag","display":false,"origin":"catalog"}
+{"source":"\\dag","display":true,"origin":"catalog"}
+{"source":"\\dagger","display":false,"origin":"catalog"}
+{"source":"\\dagger","display":true,"origin":"catalog"}
+{"source":"\\Dagger","display":false,"origin":"catalog"}
+{"source":"\\Dagger","display":true,"origin":"catalog"}
+{"source":"\\daleth","display":false,"origin":"catalog"}
+{"source":"\\daleth","display":true,"origin":"catalog"}
+{"source":"\\darr","display":false,"origin":"catalog"}
+{"source":"\\darr","display":true,"origin":"catalog"}
+{"source":"\\dArr","display":false,"origin":"catalog"}
+{"source":"\\dArr","display":true,"origin":"catalog"}
+{"source":"\\Darr","display":false,"origin":"catalog"}
+{"source":"\\Darr","display":true,"origin":"catalog"}
+{"source":"\\dashleftarrow","display":false,"origin":"catalog"}
+{"source":"\\dashleftarrow","display":true,"origin":"catalog"}
+{"source":"\\dashrightarrow","display":false,"origin":"catalog"}
+{"source":"\\dashrightarrow","display":true,"origin":"catalog"}
+{"source":"\\dashv","display":false,"origin":"catalog"}
+{"source":"\\dashv","display":true,"origin":"catalog"}
+{"source":"\\dbinom{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\dbinom{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\dblcolon","display":false,"origin":"catalog"}
+{"source":"\\dblcolon","display":true,"origin":"catalog"}
+{"source":"\\ddag","display":false,"origin":"catalog"}
+{"source":"\\ddag","display":true,"origin":"catalog"}
+{"source":"\\ddagger","display":false,"origin":"catalog"}
+{"source":"\\ddagger","display":true,"origin":"catalog"}
+{"source":"\\ddddot{x}","display":false,"origin":"catalog"}
+{"source":"\\ddddot{x}","display":true,"origin":"catalog"}
+{"source":"\\dddot{x}","display":false,"origin":"catalog"}
+{"source":"\\dddot{x}","display":true,"origin":"catalog"}
+{"source":"\\ddot{x}","display":false,"origin":"catalog"}
+{"source":"\\ddot{x}","display":true,"origin":"catalog"}
+{"source":"\\ddots","display":false,"origin":"catalog"}
+{"source":"\\ddots","display":true,"origin":"catalog"}
+{"source":"\\def[x]{x}","display":false,"origin":"catalog"}
+{"source":"\\def[x]{x}","display":true,"origin":"catalog"}
+{"source":"\\deg","display":false,"origin":"catalog"}
+{"source":"\\deg","display":true,"origin":"catalog"}
+{"source":"\\degree","display":false,"origin":"catalog"}
+{"source":"\\degree","display":true,"origin":"catalog"}
+{"source":"\\delta","display":false,"origin":"catalog"}
+{"source":"\\delta","display":true,"origin":"catalog"}
+{"source":"\\Delta","display":false,"origin":"catalog"}
+{"source":"\\Delta","display":true,"origin":"catalog"}
+{"source":"\\det","display":false,"origin":"catalog"}
+{"source":"\\det","display":true,"origin":"catalog"}
+{"source":"\\dfrac{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\dfrac{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\diagdown","display":false,"origin":"catalog"}
+{"source":"\\diagdown","display":true,"origin":"catalog"}
+{"source":"\\diagup","display":false,"origin":"catalog"}
+{"source":"\\diagup","display":true,"origin":"catalog"}
+{"source":"\\diamond","display":false,"origin":"catalog"}
+{"source":"\\diamond","display":true,"origin":"catalog"}
+{"source":"\\Diamond","display":false,"origin":"catalog"}
+{"source":"\\Diamond","display":true,"origin":"catalog"}
+{"source":"\\diamonds","display":false,"origin":"catalog"}
+{"source":"\\diamonds","display":true,"origin":"catalog"}
+{"source":"\\diamondsuit","display":false,"origin":"catalog"}
+{"source":"\\diamondsuit","display":true,"origin":"catalog"}
+{"source":"\\digamma","display":false,"origin":"catalog"}
+{"source":"\\digamma","display":true,"origin":"catalog"}
+{"source":"\\dim","display":false,"origin":"catalog"}
+{"source":"\\dim","display":true,"origin":"catalog"}
+{"source":"\\displaystyle","display":false,"origin":"catalog"}
+{"source":"\\displaystyle","display":true,"origin":"catalog"}
+{"source":"\\div","display":false,"origin":"catalog"}
+{"source":"\\div","display":true,"origin":"catalog"}
+{"source":"\\divideontimes","display":false,"origin":"catalog"}
+{"source":"\\divideontimes","display":true,"origin":"catalog"}
+{"source":"\\dot{x}","display":false,"origin":"catalog"}
+{"source":"\\dot{x}","display":true,"origin":"catalog"}
+{"source":"\\doteq","display":false,"origin":"catalog"}
+{"source":"\\doteq","display":true,"origin":"catalog"}
+{"source":"\\Doteq","display":false,"origin":"catalog"}
+{"source":"\\Doteq","display":true,"origin":"catalog"}
+{"source":"\\doteqdot","display":false,"origin":"catalog"}
+{"source":"\\doteqdot","display":true,"origin":"catalog"}
+{"source":"\\dotplus","display":false,"origin":"catalog"}
+{"source":"\\dotplus","display":true,"origin":"catalog"}
+{"source":"\\dots","display":false,"origin":"catalog"}
+{"source":"\\dots","display":true,"origin":"catalog"}
+{"source":"\\dotsb","display":false,"origin":"catalog"}
+{"source":"\\dotsb","display":true,"origin":"catalog"}
+{"source":"\\DOTSB","display":false,"origin":"catalog"}
+{"source":"\\DOTSB","display":true,"origin":"catalog"}
+{"source":"\\dotsc","display":false,"origin":"catalog"}
+{"source":"\\dotsc","display":true,"origin":"catalog"}
+{"source":"\\dotsi","display":false,"origin":"catalog"}
+{"source":"\\dotsi","display":true,"origin":"catalog"}
+{"source":"\\DOTSI","display":false,"origin":"catalog"}
+{"source":"\\DOTSI","display":true,"origin":"catalog"}
+{"source":"\\dotsm","display":false,"origin":"catalog"}
+{"source":"\\dotsm","display":true,"origin":"catalog"}
+{"source":"\\dotso","display":false,"origin":"catalog"}
+{"source":"\\dotso","display":true,"origin":"catalog"}
+{"source":"\\dotsx","display":false,"origin":"catalog"}
+{"source":"\\dotsx","display":true,"origin":"catalog"}
+{"source":"\\DOTSX","display":false,"origin":"catalog"}
+{"source":"\\DOTSX","display":true,"origin":"catalog"}
+{"source":"\\doublebarwedge","display":false,"origin":"catalog"}
+{"source":"\\doublebarwedge","display":true,"origin":"catalog"}
+{"source":"\\doublecap","display":false,"origin":"catalog"}
+{"source":"\\doublecap","display":true,"origin":"catalog"}
+{"source":"\\doublecup","display":false,"origin":"catalog"}
+{"source":"\\doublecup","display":true,"origin":"catalog"}
+{"source":"\\downarrow","display":false,"origin":"catalog"}
+{"source":"\\downarrow","display":true,"origin":"catalog"}
+{"source":"\\Downarrow","display":false,"origin":"catalog"}
+{"source":"\\Downarrow","display":true,"origin":"catalog"}
+{"source":"\\downdownarrows","display":false,"origin":"catalog"}
+{"source":"\\downdownarrows","display":true,"origin":"catalog"}
+{"source":"\\downharpoonleft","display":false,"origin":"catalog"}
+{"source":"\\downharpoonleft","display":true,"origin":"catalog"}
+{"source":"\\downharpoonright","display":false,"origin":"catalog"}
+{"source":"\\downharpoonright","display":true,"origin":"catalog"}
+{"source":"\\edef[x]{x}","display":false,"origin":"catalog"}
+{"source":"\\edef[x]{x}","display":true,"origin":"catalog"}
+{"source":"\\ell","display":false,"origin":"catalog"}
+{"source":"\\ell","display":true,"origin":"catalog"}
+{"source":"\\emph{x}","display":false,"origin":"catalog"}
+{"source":"\\emph{x}","display":true,"origin":"catalog"}
+{"source":"\\empty","display":false,"origin":"catalog"}
+{"source":"\\empty","display":true,"origin":"catalog"}
+{"source":"\\emptyset","display":false,"origin":"catalog"}
+{"source":"\\emptyset","display":true,"origin":"catalog"}
+{"source":"\\enskip","display":false,"origin":"catalog"}
+{"source":"\\enskip","display":true,"origin":"catalog"}
+{"source":"\\enspace","display":false,"origin":"catalog"}
+{"source":"\\enspace","display":true,"origin":"catalog"}
+{"source":"\\epsilon","display":false,"origin":"catalog"}
+{"source":"\\epsilon","display":true,"origin":"catalog"}
+{"source":"\\Epsilon","display":false,"origin":"catalog"}
+{"source":"\\Epsilon","display":true,"origin":"catalog"}
+{"source":"\\eqcirc","display":false,"origin":"catalog"}
+{"source":"\\eqcirc","display":true,"origin":"catalog"}
+{"source":"\\eqcolon","display":false,"origin":"catalog"}
+{"source":"\\eqcolon","display":true,"origin":"catalog"}
+{"source":"\\Eqcolon","display":false,"origin":"catalog"}
+{"source":"\\Eqcolon","display":true,"origin":"catalog"}
+{"source":"\\eqqcolon","display":false,"origin":"catalog"}
+{"source":"\\eqqcolon","display":true,"origin":"catalog"}
+{"source":"\\Eqqcolon","display":false,"origin":"catalog"}
+{"source":"\\Eqqcolon","display":true,"origin":"catalog"}
+{"source":"\\eqsim","display":false,"origin":"catalog"}
+{"source":"\\eqsim","display":true,"origin":"catalog"}
+{"source":"\\eqslantgtr","display":false,"origin":"catalog"}
+{"source":"\\eqslantgtr","display":true,"origin":"catalog"}
+{"source":"\\eqslantless","display":false,"origin":"catalog"}
+{"source":"\\eqslantless","display":true,"origin":"catalog"}
+{"source":"\\equalscolon","display":false,"origin":"catalog"}
+{"source":"\\equalscolon","display":true,"origin":"catalog"}
+{"source":"\\equalscoloncolon","display":false,"origin":"catalog"}
+{"source":"\\equalscoloncolon","display":true,"origin":"catalog"}
+{"source":"\\equiv","display":false,"origin":"catalog"}
+{"source":"\\equiv","display":true,"origin":"catalog"}
+{"source":"\\errmessage{x}","display":false,"origin":"catalog"}
+{"source":"\\errmessage{x}","display":true,"origin":"catalog"}
+{"source":"\\eta","display":false,"origin":"catalog"}
+{"source":"\\eta","display":true,"origin":"catalog"}
+{"source":"\\Eta","display":false,"origin":"catalog"}
+{"source":"\\Eta","display":true,"origin":"catalog"}
+{"source":"\\eth","display":false,"origin":"catalog"}
+{"source":"\\eth","display":true,"origin":"catalog"}
+{"source":"\\exist","display":false,"origin":"catalog"}
+{"source":"\\exist","display":true,"origin":"catalog"}
+{"source":"\\exists","display":false,"origin":"catalog"}
+{"source":"\\exists","display":true,"origin":"catalog"}
+{"source":"\\exp","display":false,"origin":"catalog"}
+{"source":"\\exp","display":true,"origin":"catalog"}
+{"source":"\\expandafter","display":false,"origin":"catalog"}
+{"source":"\\expandafter","display":true,"origin":"catalog"}
+{"source":"\\fallingdotseq","display":false,"origin":"catalog"}
+{"source":"\\fallingdotseq","display":true,"origin":"catalog"}
+{"source":"\\fbox{x}","display":false,"origin":"catalog"}
+{"source":"\\fbox{x}","display":true,"origin":"catalog"}
+{"source":"\\fcolorbox{x}{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\fcolorbox{x}{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\Finv","display":false,"origin":"catalog"}
+{"source":"\\Finv","display":true,"origin":"catalog"}
+{"source":"\\flat","display":false,"origin":"catalog"}
+{"source":"\\flat","display":true,"origin":"catalog"}
+{"source":"\\footnotesize","display":false,"origin":"catalog"}
+{"source":"\\footnotesize","display":true,"origin":"catalog"}
+{"source":"\\forall","display":false,"origin":"catalog"}
+{"source":"\\forall","display":true,"origin":"catalog"}
+{"source":"\\frac{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\frac{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\frak{x}","display":false,"origin":"catalog"}
+{"source":"\\frak{x}","display":true,"origin":"catalog"}
+{"source":"\\frown","display":false,"origin":"catalog"}
+{"source":"\\frown","display":true,"origin":"catalog"}
+{"source":"x \\futurelet y","display":false,"origin":"catalog"}
+{"source":"x \\futurelet y","display":true,"origin":"catalog"}
+{"source":"\\Game","display":false,"origin":"catalog"}
+{"source":"\\Game","display":true,"origin":"catalog"}
+{"source":"\\gamma","display":false,"origin":"catalog"}
+{"source":"\\gamma","display":true,"origin":"catalog"}
+{"source":"\\Gamma","display":false,"origin":"catalog"}
+{"source":"\\Gamma","display":true,"origin":"catalog"}
+{"source":"\\gcd","display":false,"origin":"catalog"}
+{"source":"\\gcd","display":true,"origin":"catalog"}
+{"source":"\\gdef[x]{x}","display":false,"origin":"catalog"}
+{"source":"\\gdef[x]{x}","display":true,"origin":"catalog"}
+{"source":"\\ge","display":false,"origin":"catalog"}
+{"source":"\\ge","display":true,"origin":"catalog"}
+{"source":"\\genfrac{1em}{1em}{1em}{1em}{1em}{1em}","display":false,"origin":"catalog"}
+{"source":"\\genfrac{1em}{1em}{1em}{1em}{1em}{1em}","display":true,"origin":"catalog"}
+{"source":"\\geq","display":false,"origin":"catalog"}
+{"source":"\\geq","display":true,"origin":"catalog"}
+{"source":"\\geqq","display":false,"origin":"catalog"}
+{"source":"\\geqq","display":true,"origin":"catalog"}
+{"source":"\\geqslant","display":false,"origin":"catalog"}
+{"source":"\\geqslant","display":true,"origin":"catalog"}
+{"source":"\\gets","display":false,"origin":"catalog"}
+{"source":"\\gets","display":true,"origin":"catalog"}
+{"source":"\\gg","display":false,"origin":"catalog"}
+{"source":"\\gg","display":true,"origin":"catalog"}
+{"source":"\\ggg","display":false,"origin":"catalog"}
+{"source":"\\ggg","display":true,"origin":"catalog"}
+{"source":"\\gggtr","display":false,"origin":"catalog"}
+{"source":"\\gggtr","display":true,"origin":"catalog"}
+{"source":"\\gimel","display":false,"origin":"catalog"}
+{"source":"\\gimel","display":true,"origin":"catalog"}
+{"source":"\\global\\def\\foo{x} \\foo","display":false,"origin":"catalog"}
+{"source":"\\global\\def\\foo{x} \\foo","display":true,"origin":"catalog"}
+{"source":"\\gnapprox","display":false,"origin":"catalog"}
+{"source":"\\gnapprox","display":true,"origin":"catalog"}
+{"source":"\\gneq","display":false,"origin":"catalog"}
+{"source":"\\gneq","display":true,"origin":"catalog"}
+{"source":"\\gneqq","display":false,"origin":"catalog"}
+{"source":"\\gneqq","display":true,"origin":"catalog"}
+{"source":"\\gnsim","display":false,"origin":"catalog"}
+{"source":"\\gnsim","display":true,"origin":"catalog"}
+{"source":"\\goldA{x}","display":false,"origin":"catalog"}
+{"source":"\\goldA{x}","display":true,"origin":"catalog"}
+{"source":"\\goldB{x}","display":false,"origin":"catalog"}
+{"source":"\\goldB{x}","display":true,"origin":"catalog"}
+{"source":"\\goldC{x}","display":false,"origin":"catalog"}
+{"source":"\\goldC{x}","display":true,"origin":"catalog"}
+{"source":"\\goldD{x}","display":false,"origin":"catalog"}
+{"source":"\\goldD{x}","display":true,"origin":"catalog"}
+{"source":"\\goldE{x}","display":false,"origin":"catalog"}
+{"source":"\\goldE{x}","display":true,"origin":"catalog"}
+{"source":"\\grave{x}","display":false,"origin":"catalog"}
+{"source":"\\grave{x}","display":true,"origin":"catalog"}
+{"source":"\\gray{x}","display":false,"origin":"catalog"}
+{"source":"\\gray{x}","display":true,"origin":"catalog"}
+{"source":"\\grayA{x}","display":false,"origin":"catalog"}
+{"source":"\\grayA{x}","display":true,"origin":"catalog"}
+{"source":"\\grayB{x}","display":false,"origin":"catalog"}
+{"source":"\\grayB{x}","display":true,"origin":"catalog"}
+{"source":"\\grayC{x}","display":false,"origin":"catalog"}
+{"source":"\\grayC{x}","display":true,"origin":"catalog"}
+{"source":"\\grayD{x}","display":false,"origin":"catalog"}
+{"source":"\\grayD{x}","display":true,"origin":"catalog"}
+{"source":"\\grayE{x}","display":false,"origin":"catalog"}
+{"source":"\\grayE{x}","display":true,"origin":"catalog"}
+{"source":"\\grayF{x}","display":false,"origin":"catalog"}
+{"source":"\\grayF{x}","display":true,"origin":"catalog"}
+{"source":"\\grayG{x}","display":false,"origin":"catalog"}
+{"source":"\\grayG{x}","display":true,"origin":"catalog"}
+{"source":"\\grayH{x}","display":false,"origin":"catalog"}
+{"source":"\\grayH{x}","display":true,"origin":"catalog"}
+{"source":"\\grayI{x}","display":false,"origin":"catalog"}
+{"source":"\\grayI{x}","display":true,"origin":"catalog"}
+{"source":"\\green{x}","display":false,"origin":"catalog"}
+{"source":"\\green{x}","display":true,"origin":"catalog"}
+{"source":"\\greenA{x}","display":false,"origin":"catalog"}
+{"source":"\\greenA{x}","display":true,"origin":"catalog"}
+{"source":"\\greenB{x}","display":false,"origin":"catalog"}
+{"source":"\\greenB{x}","display":true,"origin":"catalog"}
+{"source":"\\greenC{x}","display":false,"origin":"catalog"}
+{"source":"\\greenC{x}","display":true,"origin":"catalog"}
+{"source":"\\greenD{x}","display":false,"origin":"catalog"}
+{"source":"\\greenD{x}","display":true,"origin":"catalog"}
+{"source":"\\greenE{x}","display":false,"origin":"catalog"}
+{"source":"\\greenE{x}","display":true,"origin":"catalog"}
+{"source":"\\gt","display":false,"origin":"catalog"}
+{"source":"\\gt","display":true,"origin":"catalog"}
+{"source":"\\gtrapprox","display":false,"origin":"catalog"}
+{"source":"\\gtrapprox","display":true,"origin":"catalog"}
+{"source":"\\gtrdot","display":false,"origin":"catalog"}
+{"source":"\\gtrdot","display":true,"origin":"catalog"}
+{"source":"\\gtreqless","display":false,"origin":"catalog"}
+{"source":"\\gtreqless","display":true,"origin":"catalog"}
+{"source":"\\gtreqqless","display":false,"origin":"catalog"}
+{"source":"\\gtreqqless","display":true,"origin":"catalog"}
+{"source":"\\gtrless","display":false,"origin":"catalog"}
+{"source":"\\gtrless","display":true,"origin":"catalog"}
+{"source":"\\gtrsim","display":false,"origin":"catalog"}
+{"source":"\\gtrsim","display":true,"origin":"catalog"}
+{"source":"\\gvertneqq","display":false,"origin":"catalog"}
+{"source":"\\gvertneqq","display":true,"origin":"catalog"}
+{"source":"\\text{\\H{x}}","display":false,"origin":"catalog"}
+{"source":"\\text{\\H{x}}","display":true,"origin":"catalog"}
+{"source":"\\harr","display":false,"origin":"catalog"}
+{"source":"\\harr","display":true,"origin":"catalog"}
+{"source":"\\hArr","display":false,"origin":"catalog"}
+{"source":"\\hArr","display":true,"origin":"catalog"}
+{"source":"\\Harr","display":false,"origin":"catalog"}
+{"source":"\\Harr","display":true,"origin":"catalog"}
+{"source":"\\hat{x}","display":false,"origin":"catalog"}
+{"source":"\\hat{x}","display":true,"origin":"catalog"}
+{"source":"\\hbar","display":false,"origin":"catalog"}
+{"source":"\\hbar","display":true,"origin":"catalog"}
+{"source":"\\hbox{x}","display":false,"origin":"catalog"}
+{"source":"\\hbox{x}","display":true,"origin":"catalog"}
+{"source":"\\begin{array}{c} \\hdashline x \\end{array}","display":false,"origin":"catalog"}
+{"source":"\\begin{array}{c} \\hdashline x \\end{array}","display":true,"origin":"catalog"}
+{"source":"\\hearts","display":false,"origin":"catalog"}
+{"source":"\\hearts","display":true,"origin":"catalog"}
+{"source":"\\heartsuit","display":false,"origin":"catalog"}
+{"source":"\\heartsuit","display":true,"origin":"catalog"}
+{"source":"\\begin{array}{c} \\hline x \\end{array}","display":false,"origin":"catalog"}
+{"source":"\\begin{array}{c} \\hline x \\end{array}","display":true,"origin":"catalog"}
+{"source":"\\hom","display":false,"origin":"catalog"}
+{"source":"\\hom","display":true,"origin":"catalog"}
+{"source":"\\hookleftarrow","display":false,"origin":"catalog"}
+{"source":"\\hookleftarrow","display":true,"origin":"catalog"}
+{"source":"\\hookrightarrow","display":false,"origin":"catalog"}
+{"source":"\\hookrightarrow","display":true,"origin":"catalog"}
+{"source":"\\hphantom{x}","display":false,"origin":"catalog"}
+{"source":"\\hphantom{x}","display":true,"origin":"catalog"}
+{"source":"\\hskip{1em}","display":false,"origin":"catalog"}
+{"source":"\\hskip{1em}","display":true,"origin":"catalog"}
+{"source":"\\hslash","display":false,"origin":"catalog"}
+{"source":"\\hslash","display":true,"origin":"catalog"}
+{"source":"\\hspace{1em}","display":false,"origin":"catalog"}
+{"source":"\\hspace{1em}","display":true,"origin":"catalog"}
+{"source":"\\huge","display":false,"origin":"catalog"}
+{"source":"\\huge","display":true,"origin":"catalog"}
+{"source":"\\Huge","display":false,"origin":"catalog"}
+{"source":"\\Huge","display":true,"origin":"catalog"}
+{"source":"\\text{\\i}","display":false,"origin":"catalog"}
+{"source":"\\text{\\i}","display":true,"origin":"catalog"}
+{"source":"\\iff","display":false,"origin":"catalog"}
+{"source":"\\iff","display":true,"origin":"catalog"}
+{"source":"\\iiint","display":false,"origin":"catalog"}
+{"source":"\\iiint","display":true,"origin":"catalog"}
+{"source":"\\iint","display":false,"origin":"catalog"}
+{"source":"\\iint","display":true,"origin":"catalog"}
+{"source":"\\Im","display":false,"origin":"catalog"}
+{"source":"\\Im","display":true,"origin":"catalog"}
+{"source":"\\image","display":false,"origin":"catalog"}
+{"source":"\\image","display":true,"origin":"catalog"}
+{"source":"\\imageof","display":false,"origin":"catalog"}
+{"source":"\\imageof","display":true,"origin":"catalog"}
+{"source":"\\imath","display":false,"origin":"catalog"}
+{"source":"\\imath","display":true,"origin":"catalog"}
+{"source":"\\impliedby","display":false,"origin":"catalog"}
+{"source":"\\impliedby","display":true,"origin":"catalog"}
+{"source":"\\implies","display":false,"origin":"catalog"}
+{"source":"\\implies","display":true,"origin":"catalog"}
+{"source":"\\in","display":false,"origin":"catalog"}
+{"source":"\\in","display":true,"origin":"catalog"}
+{"source":"\\inf","display":false,"origin":"catalog"}
+{"source":"\\inf","display":true,"origin":"catalog"}
+{"source":"\\infin","display":false,"origin":"catalog"}
+{"source":"\\infin","display":true,"origin":"catalog"}
+{"source":"\\infty","display":false,"origin":"catalog"}
+{"source":"\\infty","display":true,"origin":"catalog"}
+{"source":"\\injlim","display":false,"origin":"catalog"}
+{"source":"\\injlim","display":true,"origin":"catalog"}
+{"source":"\\int","display":false,"origin":"catalog"}
+{"source":"\\int","display":true,"origin":"catalog"}
+{"source":"\\intercal","display":false,"origin":"catalog"}
+{"source":"\\intercal","display":true,"origin":"catalog"}
+{"source":"\\intop","display":false,"origin":"catalog"}
+{"source":"\\intop","display":true,"origin":"catalog"}
+{"source":"\\iota","display":false,"origin":"catalog"}
+{"source":"\\iota","display":true,"origin":"catalog"}
+{"source":"\\Iota","display":false,"origin":"catalog"}
+{"source":"\\Iota","display":true,"origin":"catalog"}
+{"source":"\\isin","display":false,"origin":"catalog"}
+{"source":"\\isin","display":true,"origin":"catalog"}
+{"source":"\\it","display":false,"origin":"catalog"}
+{"source":"\\it","display":true,"origin":"catalog"}
+{"source":"\\text{\\j}","display":false,"origin":"catalog"}
+{"source":"\\text{\\j}","display":true,"origin":"catalog"}
+{"source":"\\jmath","display":false,"origin":"catalog"}
+{"source":"\\jmath","display":true,"origin":"catalog"}
+{"source":"\\Join","display":false,"origin":"catalog"}
+{"source":"\\Join","display":true,"origin":"catalog"}
+{"source":"\\kaBlue{x}","display":false,"origin":"catalog"}
+{"source":"\\kaBlue{x}","display":true,"origin":"catalog"}
+{"source":"\\kaGreen{x}","display":false,"origin":"catalog"}
+{"source":"\\kaGreen{x}","display":true,"origin":"catalog"}
+{"source":"\\kappa","display":false,"origin":"catalog"}
+{"source":"\\kappa","display":true,"origin":"catalog"}
+{"source":"\\Kappa","display":false,"origin":"catalog"}
+{"source":"\\Kappa","display":true,"origin":"catalog"}
+{"source":"\\KaTeX","display":false,"origin":"catalog"}
+{"source":"\\KaTeX","display":true,"origin":"catalog"}
+{"source":"\\ker","display":false,"origin":"catalog"}
+{"source":"\\ker","display":true,"origin":"catalog"}
+{"source":"\\kern{1em}","display":false,"origin":"catalog"}
+{"source":"\\kern{1em}","display":true,"origin":"catalog"}
+{"source":"\\ket{x}","display":false,"origin":"catalog"}
+{"source":"\\ket{x}","display":true,"origin":"catalog"}
+{"source":"\\Ket{x}","display":false,"origin":"catalog"}
+{"source":"\\Ket{x}","display":true,"origin":"catalog"}
+{"source":"\\lambda","display":false,"origin":"catalog"}
+{"source":"\\lambda","display":true,"origin":"catalog"}
+{"source":"\\Lambda","display":false,"origin":"catalog"}
+{"source":"\\Lambda","display":true,"origin":"catalog"}
+{"source":"\\land","display":false,"origin":"catalog"}
+{"source":"\\land","display":true,"origin":"catalog"}
+{"source":"\\lang","display":false,"origin":"catalog"}
+{"source":"\\lang","display":true,"origin":"catalog"}
+{"source":"\\langle","display":false,"origin":"catalog"}
+{"source":"\\langle","display":true,"origin":"catalog"}
+{"source":"\\large","display":false,"origin":"catalog"}
+{"source":"\\large","display":true,"origin":"catalog"}
+{"source":"\\Large","display":false,"origin":"catalog"}
+{"source":"\\Large","display":true,"origin":"catalog"}
+{"source":"\\LARGE","display":false,"origin":"catalog"}
+{"source":"\\LARGE","display":true,"origin":"catalog"}
+{"source":"\\larr","display":false,"origin":"catalog"}
+{"source":"\\larr","display":true,"origin":"catalog"}
+{"source":"\\lArr","display":false,"origin":"catalog"}
+{"source":"\\lArr","display":true,"origin":"catalog"}
+{"source":"\\Larr","display":false,"origin":"catalog"}
+{"source":"\\Larr","display":true,"origin":"catalog"}
+{"source":"\\LaTeX","display":false,"origin":"catalog"}
+{"source":"\\LaTeX","display":true,"origin":"catalog"}
+{"source":"\\lbrace","display":false,"origin":"catalog"}
+{"source":"\\lbrace","display":true,"origin":"catalog"}
+{"source":"\\lBrace","display":false,"origin":"catalog"}
+{"source":"\\lBrace","display":true,"origin":"catalog"}
+{"source":"\\lbrack","display":false,"origin":"catalog"}
+{"source":"\\lbrack","display":true,"origin":"catalog"}
+{"source":"\\lceil","display":false,"origin":"catalog"}
+{"source":"\\lceil","display":true,"origin":"catalog"}
+{"source":"\\ldotp","display":false,"origin":"catalog"}
+{"source":"\\ldotp","display":true,"origin":"catalog"}
+{"source":"\\ldots","display":false,"origin":"catalog"}
+{"source":"\\ldots","display":true,"origin":"catalog"}
+{"source":"\\le","display":false,"origin":"catalog"}
+{"source":"\\le","display":true,"origin":"catalog"}
+{"source":"\\leadsto","display":false,"origin":"catalog"}
+{"source":"\\leadsto","display":true,"origin":"catalog"}
+{"source":"\\left( x \\right)","display":false,"origin":"catalog"}
+{"source":"\\left( x \\right)","display":true,"origin":"catalog"}
+{"source":"\\leftarrow","display":false,"origin":"catalog"}
+{"source":"\\leftarrow","display":true,"origin":"catalog"}
+{"source":"\\Leftarrow","display":false,"origin":"catalog"}
+{"source":"\\Leftarrow","display":true,"origin":"catalog"}
+{"source":"\\leftarrowtail","display":false,"origin":"catalog"}
+{"source":"\\leftarrowtail","display":true,"origin":"catalog"}
+{"source":"\\leftharpoondown","display":false,"origin":"catalog"}
+{"source":"\\leftharpoondown","display":true,"origin":"catalog"}
+{"source":"\\leftharpoonup","display":false,"origin":"catalog"}
+{"source":"\\leftharpoonup","display":true,"origin":"catalog"}
+{"source":"\\leftleftarrows","display":false,"origin":"catalog"}
+{"source":"\\leftleftarrows","display":true,"origin":"catalog"}
+{"source":"\\leftrightarrow","display":false,"origin":"catalog"}
+{"source":"\\leftrightarrow","display":true,"origin":"catalog"}
+{"source":"\\Leftrightarrow","display":false,"origin":"catalog"}
+{"source":"\\Leftrightarrow","display":true,"origin":"catalog"}
+{"source":"\\leftrightarrows","display":false,"origin":"catalog"}
+{"source":"\\leftrightarrows","display":true,"origin":"catalog"}
+{"source":"\\leftrightharpoons","display":false,"origin":"catalog"}
+{"source":"\\leftrightharpoons","display":true,"origin":"catalog"}
+{"source":"\\leftrightsquigarrow","display":false,"origin":"catalog"}
+{"source":"\\leftrightsquigarrow","display":true,"origin":"catalog"}
+{"source":"\\leftthreetimes","display":false,"origin":"catalog"}
+{"source":"\\leftthreetimes","display":true,"origin":"catalog"}
+{"source":"\\leq","display":false,"origin":"catalog"}
+{"source":"\\leq","display":true,"origin":"catalog"}
+{"source":"\\leqq","display":false,"origin":"catalog"}
+{"source":"\\leqq","display":true,"origin":"catalog"}
+{"source":"\\leqslant","display":false,"origin":"catalog"}
+{"source":"\\leqslant","display":true,"origin":"catalog"}
+{"source":"\\lessapprox","display":false,"origin":"catalog"}
+{"source":"\\lessapprox","display":true,"origin":"catalog"}
+{"source":"\\lessdot","display":false,"origin":"catalog"}
+{"source":"\\lessdot","display":true,"origin":"catalog"}
+{"source":"\\lesseqgtr","display":false,"origin":"catalog"}
+{"source":"\\lesseqgtr","display":true,"origin":"catalog"}
+{"source":"\\lesseqqgtr","display":false,"origin":"catalog"}
+{"source":"\\lesseqqgtr","display":true,"origin":"catalog"}
+{"source":"\\lessgtr","display":false,"origin":"catalog"}
+{"source":"\\lessgtr","display":true,"origin":"catalog"}
+{"source":"\\lesssim","display":false,"origin":"catalog"}
+{"source":"\\lesssim","display":true,"origin":"catalog"}
+{"source":"x \\let y","display":false,"origin":"catalog"}
+{"source":"x \\let y","display":true,"origin":"catalog"}
+{"source":"\\lfloor","display":false,"origin":"catalog"}
+{"source":"\\lfloor","display":true,"origin":"catalog"}
+{"source":"\\lg","display":false,"origin":"catalog"}
+{"source":"\\lg","display":true,"origin":"catalog"}
+{"source":"\\lgroup","display":false,"origin":"catalog"}
+{"source":"\\lgroup","display":true,"origin":"catalog"}
+{"source":"\\lhd","display":false,"origin":"catalog"}
+{"source":"\\lhd","display":true,"origin":"catalog"}
+{"source":"\\lim","display":false,"origin":"catalog"}
+{"source":"\\lim","display":true,"origin":"catalog"}
+{"source":"\\liminf","display":false,"origin":"catalog"}
+{"source":"\\liminf","display":true,"origin":"catalog"}
+{"source":"\\sum\\limits_{i}","display":false,"origin":"catalog"}
+{"source":"\\sum\\limits_{i}","display":true,"origin":"catalog"}
+{"source":"\\limsup","display":false,"origin":"catalog"}
+{"source":"\\limsup","display":true,"origin":"catalog"}
+{"source":"\\ll","display":false,"origin":"catalog"}
+{"source":"\\ll","display":true,"origin":"catalog"}
+{"source":"\\llap{x}","display":false,"origin":"catalog"}
+{"source":"\\llap{x}","display":true,"origin":"catalog"}
+{"source":"\\llbracket","display":false,"origin":"catalog"}
+{"source":"\\llbracket","display":true,"origin":"catalog"}
+{"source":"\\llcorner","display":false,"origin":"catalog"}
+{"source":"\\llcorner","display":true,"origin":"catalog"}
+{"source":"\\Lleftarrow","display":false,"origin":"catalog"}
+{"source":"\\Lleftarrow","display":true,"origin":"catalog"}
+{"source":"\\lll","display":false,"origin":"catalog"}
+{"source":"\\lll","display":true,"origin":"catalog"}
+{"source":"\\llless","display":false,"origin":"catalog"}
+{"source":"\\llless","display":true,"origin":"catalog"}
+{"source":"\\lmoustache","display":false,"origin":"catalog"}
+{"source":"\\lmoustache","display":true,"origin":"catalog"}
+{"source":"\\ln","display":false,"origin":"catalog"}
+{"source":"\\ln","display":true,"origin":"catalog"}
+{"source":"\\lnapprox","display":false,"origin":"catalog"}
+{"source":"\\lnapprox","display":true,"origin":"catalog"}
+{"source":"\\lneq","display":false,"origin":"catalog"}
+{"source":"\\lneq","display":true,"origin":"catalog"}
+{"source":"\\lneqq","display":false,"origin":"catalog"}
+{"source":"\\lneqq","display":true,"origin":"catalog"}
+{"source":"\\lnot","display":false,"origin":"catalog"}
+{"source":"\\lnot","display":true,"origin":"catalog"}
+{"source":"\\lnsim","display":false,"origin":"catalog"}
+{"source":"\\lnsim","display":true,"origin":"catalog"}
+{"source":"\\log","display":false,"origin":"catalog"}
+{"source":"\\log","display":true,"origin":"catalog"}
+{"source":"\\long\\def\\foo{x} \\foo","display":false,"origin":"catalog"}
+{"source":"\\long\\def\\foo{x} \\foo","display":true,"origin":"catalog"}
+{"source":"\\longleftarrow","display":false,"origin":"catalog"}
+{"source":"\\longleftarrow","display":true,"origin":"catalog"}
+{"source":"\\Longleftarrow","display":false,"origin":"catalog"}
+{"source":"\\Longleftarrow","display":true,"origin":"catalog"}
+{"source":"\\longleftrightarrow","display":false,"origin":"catalog"}
+{"source":"\\longleftrightarrow","display":true,"origin":"catalog"}
+{"source":"\\Longleftrightarrow","display":false,"origin":"catalog"}
+{"source":"\\Longleftrightarrow","display":true,"origin":"catalog"}
+{"source":"\\longmapsto","display":false,"origin":"catalog"}
+{"source":"\\longmapsto","display":true,"origin":"catalog"}
+{"source":"\\longrightarrow","display":false,"origin":"catalog"}
+{"source":"\\longrightarrow","display":true,"origin":"catalog"}
+{"source":"\\Longrightarrow","display":false,"origin":"catalog"}
+{"source":"\\Longrightarrow","display":true,"origin":"catalog"}
+{"source":"\\looparrowleft","display":false,"origin":"catalog"}
+{"source":"\\looparrowleft","display":true,"origin":"catalog"}
+{"source":"\\looparrowright","display":false,"origin":"catalog"}
+{"source":"\\looparrowright","display":true,"origin":"catalog"}
+{"source":"\\lor","display":false,"origin":"catalog"}
+{"source":"\\lor","display":true,"origin":"catalog"}
+{"source":"\\lozenge","display":false,"origin":"catalog"}
+{"source":"\\lozenge","display":true,"origin":"catalog"}
+{"source":"\\lparen","display":false,"origin":"catalog"}
+{"source":"\\lparen","display":true,"origin":"catalog"}
+{"source":"\\lq","display":false,"origin":"catalog"}
+{"source":"\\lq","display":true,"origin":"catalog"}
+{"source":"\\lrarr","display":false,"origin":"catalog"}
+{"source":"\\lrarr","display":true,"origin":"catalog"}
+{"source":"\\lrArr","display":false,"origin":"catalog"}
+{"source":"\\lrArr","display":true,"origin":"catalog"}
+{"source":"\\Lrarr","display":false,"origin":"catalog"}
+{"source":"\\Lrarr","display":true,"origin":"catalog"}
+{"source":"\\lrcorner","display":false,"origin":"catalog"}
+{"source":"\\lrcorner","display":true,"origin":"catalog"}
+{"source":"\\Lsh","display":false,"origin":"catalog"}
+{"source":"\\Lsh","display":true,"origin":"catalog"}
+{"source":"\\lt","display":false,"origin":"catalog"}
+{"source":"\\lt","display":true,"origin":"catalog"}
+{"source":"\\ltimes","display":false,"origin":"catalog"}
+{"source":"\\ltimes","display":true,"origin":"catalog"}
+{"source":"\\lvert","display":false,"origin":"catalog"}
+{"source":"\\lvert","display":true,"origin":"catalog"}
+{"source":"\\lVert","display":false,"origin":"catalog"}
+{"source":"\\lVert","display":true,"origin":"catalog"}
+{"source":"\\lvertneqq","display":false,"origin":"catalog"}
+{"source":"\\lvertneqq","display":true,"origin":"catalog"}
+{"source":"\\maltese","display":false,"origin":"catalog"}
+{"source":"\\maltese","display":true,"origin":"catalog"}
+{"source":"\\mapsto","display":false,"origin":"catalog"}
+{"source":"\\mapsto","display":true,"origin":"catalog"}
+{"source":"\\maroonA{x}","display":false,"origin":"catalog"}
+{"source":"\\maroonA{x}","display":true,"origin":"catalog"}
+{"source":"\\maroonB{x}","display":false,"origin":"catalog"}
+{"source":"\\maroonB{x}","display":true,"origin":"catalog"}
+{"source":"\\maroonC{x}","display":false,"origin":"catalog"}
+{"source":"\\maroonC{x}","display":true,"origin":"catalog"}
+{"source":"\\maroonD{x}","display":false,"origin":"catalog"}
+{"source":"\\maroonD{x}","display":true,"origin":"catalog"}
+{"source":"\\maroonE{x}","display":false,"origin":"catalog"}
+{"source":"\\maroonE{x}","display":true,"origin":"catalog"}
+{"source":"\\mathbb{x}","display":false,"origin":"catalog"}
+{"source":"\\mathbb{x}","display":true,"origin":"catalog"}
+{"source":"\\mathbf{x}","display":false,"origin":"catalog"}
+{"source":"\\mathbf{x}","display":true,"origin":"catalog"}
+{"source":"\\mathbin{x}","display":false,"origin":"catalog"}
+{"source":"\\mathbin{x}","display":true,"origin":"catalog"}
+{"source":"\\mathcal{x}","display":false,"origin":"catalog"}
+{"source":"\\mathcal{x}","display":true,"origin":"catalog"}
+{"source":"\\mathchoice{x}{x}{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\mathchoice{x}{x}{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\mathclap{x}","display":false,"origin":"catalog"}
+{"source":"\\mathclap{x}","display":true,"origin":"catalog"}
+{"source":"\\mathclose{x}","display":false,"origin":"catalog"}
+{"source":"\\mathclose{x}","display":true,"origin":"catalog"}
+{"source":"\\mathellipsis","display":false,"origin":"catalog"}
+{"source":"\\mathellipsis","display":true,"origin":"catalog"}
+{"source":"\\mathfrak{x}","display":false,"origin":"catalog"}
+{"source":"\\mathfrak{x}","display":true,"origin":"catalog"}
+{"source":"\\mathinner{x}","display":false,"origin":"catalog"}
+{"source":"\\mathinner{x}","display":true,"origin":"catalog"}
+{"source":"\\mathit{x}","display":false,"origin":"catalog"}
+{"source":"\\mathit{x}","display":true,"origin":"catalog"}
+{"source":"\\mathllap{x}","display":false,"origin":"catalog"}
+{"source":"\\mathllap{x}","display":true,"origin":"catalog"}
+{"source":"\\mathnormal{x}","display":false,"origin":"catalog"}
+{"source":"\\mathnormal{x}","display":true,"origin":"catalog"}
+{"source":"\\mathop{x}","display":false,"origin":"catalog"}
+{"source":"\\mathop{x}","display":true,"origin":"catalog"}
+{"source":"\\mathopen{x}","display":false,"origin":"catalog"}
+{"source":"\\mathopen{x}","display":true,"origin":"catalog"}
+{"source":"\\mathord{x}","display":false,"origin":"catalog"}
+{"source":"\\mathord{x}","display":true,"origin":"catalog"}
+{"source":"\\mathpunct{x}","display":false,"origin":"catalog"}
+{"source":"\\mathpunct{x}","display":true,"origin":"catalog"}
+{"source":"\\mathrel{x}","display":false,"origin":"catalog"}
+{"source":"\\mathrel{x}","display":true,"origin":"catalog"}
+{"source":"\\mathring{x}","display":false,"origin":"catalog"}
+{"source":"\\mathring{x}","display":true,"origin":"catalog"}
+{"source":"\\mathrlap{x}","display":false,"origin":"catalog"}
+{"source":"\\mathrlap{x}","display":true,"origin":"catalog"}
+{"source":"\\mathrm{x}","display":false,"origin":"catalog"}
+{"source":"\\mathrm{x}","display":true,"origin":"catalog"}
+{"source":"\\mathscr{x}","display":false,"origin":"catalog"}
+{"source":"\\mathscr{x}","display":true,"origin":"catalog"}
+{"source":"\\mathsf{x}","display":false,"origin":"catalog"}
+{"source":"\\mathsf{x}","display":true,"origin":"catalog"}
+{"source":"\\mathsfit{x}","display":false,"origin":"catalog"}
+{"source":"\\mathsfit{x}","display":true,"origin":"catalog"}
+{"source":"\\mathsterling","display":false,"origin":"catalog"}
+{"source":"\\mathsterling","display":true,"origin":"catalog"}
+{"source":"\\mathstrut","display":false,"origin":"catalog"}
+{"source":"\\mathstrut","display":true,"origin":"catalog"}
+{"source":"\\mathtt{x}","display":false,"origin":"catalog"}
+{"source":"\\mathtt{x}","display":true,"origin":"catalog"}
+{"source":"\\max","display":false,"origin":"catalog"}
+{"source":"\\max","display":true,"origin":"catalog"}
+{"source":"\\measuredangle","display":false,"origin":"catalog"}
+{"source":"\\measuredangle","display":true,"origin":"catalog"}
+{"source":"\\medspace","display":false,"origin":"catalog"}
+{"source":"\\medspace","display":true,"origin":"catalog"}
+{"source":"\\message{x}","display":false,"origin":"catalog"}
+{"source":"\\message{x}","display":true,"origin":"catalog"}
+{"source":"\\mho","display":false,"origin":"catalog"}
+{"source":"\\mho","display":true,"origin":"catalog"}
+{"source":"\\mid","display":false,"origin":"catalog"}
+{"source":"\\mid","display":true,"origin":"catalog"}
+{"source":"\\left( x \\middle| y \\right)","display":false,"origin":"catalog"}
+{"source":"\\left( x \\middle| y \\right)","display":true,"origin":"catalog"}
+{"source":"\\min","display":false,"origin":"catalog"}
+{"source":"\\min","display":true,"origin":"catalog"}
+{"source":"\\mintA{x}","display":false,"origin":"catalog"}
+{"source":"\\mintA{x}","display":true,"origin":"catalog"}
+{"source":"\\mintB{x}","display":false,"origin":"catalog"}
+{"source":"\\mintB{x}","display":true,"origin":"catalog"}
+{"source":"\\mintC{x}","display":false,"origin":"catalog"}
+{"source":"\\mintC{x}","display":true,"origin":"catalog"}
+{"source":"\\minuscolon","display":false,"origin":"catalog"}
+{"source":"\\minuscolon","display":true,"origin":"catalog"}
+{"source":"\\minuscoloncolon","display":false,"origin":"catalog"}
+{"source":"\\minuscoloncolon","display":true,"origin":"catalog"}
+{"source":"\\minuso","display":false,"origin":"catalog"}
+{"source":"\\minuso","display":true,"origin":"catalog"}
+{"source":"x \\mkern1mu y","display":false,"origin":"catalog"}
+{"source":"x \\mkern1mu y","display":true,"origin":"catalog"}
+{"source":"\\mod{x}","display":false,"origin":"catalog"}
+{"source":"\\mod{x}","display":true,"origin":"catalog"}
+{"source":"\\models","display":false,"origin":"catalog"}
+{"source":"\\models","display":true,"origin":"catalog"}
+{"source":"\\mp","display":false,"origin":"catalog"}
+{"source":"\\mp","display":true,"origin":"catalog"}
+{"source":"x \\mskip1mu y","display":false,"origin":"catalog"}
+{"source":"x \\mskip1mu y","display":true,"origin":"catalog"}
+{"source":"\\mu","display":false,"origin":"catalog"}
+{"source":"\\mu","display":true,"origin":"catalog"}
+{"source":"\\Mu","display":false,"origin":"catalog"}
+{"source":"\\Mu","display":true,"origin":"catalog"}
+{"source":"\\multimap","display":false,"origin":"catalog"}
+{"source":"\\multimap","display":true,"origin":"catalog"}
+{"source":"\\N","display":false,"origin":"catalog"}
+{"source":"\\N","display":true,"origin":"catalog"}
+{"source":"\\nabla","display":false,"origin":"catalog"}
+{"source":"\\nabla","display":true,"origin":"catalog"}
+{"source":"\\natnums","display":false,"origin":"catalog"}
+{"source":"\\natnums","display":true,"origin":"catalog"}
+{"source":"\\natural","display":false,"origin":"catalog"}
+{"source":"\\natural","display":true,"origin":"catalog"}
+{"source":"\\ncong","display":false,"origin":"catalog"}
+{"source":"\\ncong","display":true,"origin":"catalog"}
+{"source":"\\ne","display":false,"origin":"catalog"}
+{"source":"\\ne","display":true,"origin":"catalog"}
+{"source":"\\nearrow","display":false,"origin":"catalog"}
+{"source":"\\nearrow","display":true,"origin":"catalog"}
+{"source":"\\neg","display":false,"origin":"catalog"}
+{"source":"\\neg","display":true,"origin":"catalog"}
+{"source":"\\negmedspace","display":false,"origin":"catalog"}
+{"source":"\\negmedspace","display":true,"origin":"catalog"}
+{"source":"\\negthickspace","display":false,"origin":"catalog"}
+{"source":"\\negthickspace","display":true,"origin":"catalog"}
+{"source":"\\negthinspace","display":false,"origin":"catalog"}
+{"source":"\\negthinspace","display":true,"origin":"catalog"}
+{"source":"\\neq","display":false,"origin":"catalog"}
+{"source":"\\neq","display":true,"origin":"catalog"}
+{"source":"\\newcommand{\\foo}{x} \\foo","display":false,"origin":"catalog"}
+{"source":"\\newcommand{\\foo}{x} \\foo","display":true,"origin":"catalog"}
+{"source":"\\newline","display":false,"origin":"catalog"}
+{"source":"\\newline","display":true,"origin":"catalog"}
+{"source":"\\nexists","display":false,"origin":"catalog"}
+{"source":"\\nexists","display":true,"origin":"catalog"}
+{"source":"\\ngeq","display":false,"origin":"catalog"}
+{"source":"\\ngeq","display":true,"origin":"catalog"}
+{"source":"\\ngeqq","display":false,"origin":"catalog"}
+{"source":"\\ngeqq","display":true,"origin":"catalog"}
+{"source":"\\ngeqslant","display":false,"origin":"catalog"}
+{"source":"\\ngeqslant","display":true,"origin":"catalog"}
+{"source":"\\ngtr","display":false,"origin":"catalog"}
+{"source":"\\ngtr","display":true,"origin":"catalog"}
+{"source":"\\ni","display":false,"origin":"catalog"}
+{"source":"\\ni","display":true,"origin":"catalog"}
+{"source":"\\nleftarrow","display":false,"origin":"catalog"}
+{"source":"\\nleftarrow","display":true,"origin":"catalog"}
+{"source":"\\nLeftarrow","display":false,"origin":"catalog"}
+{"source":"\\nLeftarrow","display":true,"origin":"catalog"}
+{"source":"\\nleftrightarrow","display":false,"origin":"catalog"}
+{"source":"\\nleftrightarrow","display":true,"origin":"catalog"}
+{"source":"\\nLeftrightarrow","display":false,"origin":"catalog"}
+{"source":"\\nLeftrightarrow","display":true,"origin":"catalog"}
+{"source":"\\nleq","display":false,"origin":"catalog"}
+{"source":"\\nleq","display":true,"origin":"catalog"}
+{"source":"\\nleqq","display":false,"origin":"catalog"}
+{"source":"\\nleqq","display":true,"origin":"catalog"}
+{"source":"\\nleqslant","display":false,"origin":"catalog"}
+{"source":"\\nleqslant","display":true,"origin":"catalog"}
+{"source":"\\nless","display":false,"origin":"catalog"}
+{"source":"\\nless","display":true,"origin":"catalog"}
+{"source":"\\nmid","display":false,"origin":"catalog"}
+{"source":"\\nmid","display":true,"origin":"catalog"}
+{"source":"\\nobreak","display":false,"origin":"catalog"}
+{"source":"\\nobreak","display":true,"origin":"catalog"}
+{"source":"\\nobreakspace","display":false,"origin":"catalog"}
+{"source":"\\nobreakspace","display":true,"origin":"catalog"}
+{"source":"\\noexpand","display":false,"origin":"catalog"}
+{"source":"\\noexpand","display":true,"origin":"catalog"}
+{"source":"\\sum\\nolimits_{i}","display":false,"origin":"catalog"}
+{"source":"\\sum\\nolimits_{i}","display":true,"origin":"catalog"}
+{"source":"\\nonumber","display":false,"origin":"catalog"}
+{"source":"\\nonumber","display":true,"origin":"catalog"}
+{"source":"\\normalsize","display":false,"origin":"catalog"}
+{"source":"\\normalsize","display":true,"origin":"catalog"}
+{"source":"\\not","display":false,"origin":"catalog"}
+{"source":"\\not","display":true,"origin":"catalog"}
+{"source":"\\notag","display":false,"origin":"catalog"}
+{"source":"\\notag","display":true,"origin":"catalog"}
+{"source":"\\notin","display":false,"origin":"catalog"}
+{"source":"\\notin","display":true,"origin":"catalog"}
+{"source":"\\notni","display":false,"origin":"catalog"}
+{"source":"\\notni","display":true,"origin":"catalog"}
+{"source":"\\nparallel","display":false,"origin":"catalog"}
+{"source":"\\nparallel","display":true,"origin":"catalog"}
+{"source":"\\nprec","display":false,"origin":"catalog"}
+{"source":"\\nprec","display":true,"origin":"catalog"}
+{"source":"\\npreceq","display":false,"origin":"catalog"}
+{"source":"\\npreceq","display":true,"origin":"catalog"}
+{"source":"\\nrightarrow","display":false,"origin":"catalog"}
+{"source":"\\nrightarrow","display":true,"origin":"catalog"}
+{"source":"\\nRightarrow","display":false,"origin":"catalog"}
+{"source":"\\nRightarrow","display":true,"origin":"catalog"}
+{"source":"\\nshortmid","display":false,"origin":"catalog"}
+{"source":"\\nshortmid","display":true,"origin":"catalog"}
+{"source":"\\nshortparallel","display":false,"origin":"catalog"}
+{"source":"\\nshortparallel","display":true,"origin":"catalog"}
+{"source":"\\nsim","display":false,"origin":"catalog"}
+{"source":"\\nsim","display":true,"origin":"catalog"}
+{"source":"\\nsubseteq","display":false,"origin":"catalog"}
+{"source":"\\nsubseteq","display":true,"origin":"catalog"}
+{"source":"\\nsubseteqq","display":false,"origin":"catalog"}
+{"source":"\\nsubseteqq","display":true,"origin":"catalog"}
+{"source":"\\nsucc","display":false,"origin":"catalog"}
+{"source":"\\nsucc","display":true,"origin":"catalog"}
+{"source":"\\nsucceq","display":false,"origin":"catalog"}
+{"source":"\\nsucceq","display":true,"origin":"catalog"}
+{"source":"\\nsupseteq","display":false,"origin":"catalog"}
+{"source":"\\nsupseteq","display":true,"origin":"catalog"}
+{"source":"\\nsupseteqq","display":false,"origin":"catalog"}
+{"source":"\\nsupseteqq","display":true,"origin":"catalog"}
+{"source":"\\ntriangleleft","display":false,"origin":"catalog"}
+{"source":"\\ntriangleleft","display":true,"origin":"catalog"}
+{"source":"\\ntrianglelefteq","display":false,"origin":"catalog"}
+{"source":"\\ntrianglelefteq","display":true,"origin":"catalog"}
+{"source":"\\ntriangleright","display":false,"origin":"catalog"}
+{"source":"\\ntriangleright","display":true,"origin":"catalog"}
+{"source":"\\ntrianglerighteq","display":false,"origin":"catalog"}
+{"source":"\\ntrianglerighteq","display":true,"origin":"catalog"}
+{"source":"\\nu","display":false,"origin":"catalog"}
+{"source":"\\nu","display":true,"origin":"catalog"}
+{"source":"\\Nu","display":false,"origin":"catalog"}
+{"source":"\\Nu","display":true,"origin":"catalog"}
+{"source":"\\nvdash","display":false,"origin":"catalog"}
+{"source":"\\nvdash","display":true,"origin":"catalog"}
+{"source":"\\nvDash","display":false,"origin":"catalog"}
+{"source":"\\nvDash","display":true,"origin":"catalog"}
+{"source":"\\nVdash","display":false,"origin":"catalog"}
+{"source":"\\nVdash","display":true,"origin":"catalog"}
+{"source":"\\nVDash","display":false,"origin":"catalog"}
+{"source":"\\nVDash","display":true,"origin":"catalog"}
+{"source":"\\nwarrow","display":false,"origin":"catalog"}
+{"source":"\\nwarrow","display":true,"origin":"catalog"}
+{"source":"\\text{\\o}","display":false,"origin":"catalog"}
+{"source":"\\text{\\o}","display":true,"origin":"catalog"}
+{"source":"\\text{\\O}","display":false,"origin":"catalog"}
+{"source":"\\text{\\O}","display":true,"origin":"catalog"}
+{"source":"\\odot","display":false,"origin":"catalog"}
+{"source":"\\odot","display":true,"origin":"catalog"}
+{"source":"\\text{\\oe}","display":false,"origin":"catalog"}
+{"source":"\\text{\\oe}","display":true,"origin":"catalog"}
+{"source":"\\text{\\OE}","display":false,"origin":"catalog"}
+{"source":"\\text{\\OE}","display":true,"origin":"catalog"}
+{"source":"\\oiiint","display":false,"origin":"catalog"}
+{"source":"\\oiiint","display":true,"origin":"catalog"}
+{"source":"\\oiint","display":false,"origin":"catalog"}
+{"source":"\\oiint","display":true,"origin":"catalog"}
+{"source":"\\oint","display":false,"origin":"catalog"}
+{"source":"\\oint","display":true,"origin":"catalog"}
+{"source":"\\omega","display":false,"origin":"catalog"}
+{"source":"\\omega","display":true,"origin":"catalog"}
+{"source":"\\Omega","display":false,"origin":"catalog"}
+{"source":"\\Omega","display":true,"origin":"catalog"}
+{"source":"\\omicron","display":false,"origin":"catalog"}
+{"source":"\\omicron","display":true,"origin":"catalog"}
+{"source":"\\Omicron","display":false,"origin":"catalog"}
+{"source":"\\Omicron","display":true,"origin":"catalog"}
+{"source":"\\ominus","display":false,"origin":"catalog"}
+{"source":"\\ominus","display":true,"origin":"catalog"}
+{"source":"\\operatorname{x}","display":false,"origin":"catalog"}
+{"source":"\\operatorname{x}","display":true,"origin":"catalog"}
+{"source":"\\operatornamewithlimits{x}","display":false,"origin":"catalog"}
+{"source":"\\operatornamewithlimits{x}","display":true,"origin":"catalog"}
+{"source":"\\oplus","display":false,"origin":"catalog"}
+{"source":"\\oplus","display":true,"origin":"catalog"}
+{"source":"\\orange{x}","display":false,"origin":"catalog"}
+{"source":"\\orange{x}","display":true,"origin":"catalog"}
+{"source":"\\ordinarycolon","display":false,"origin":"catalog"}
+{"source":"\\ordinarycolon","display":true,"origin":"catalog"}
+{"source":"\\origof","display":false,"origin":"catalog"}
+{"source":"\\origof","display":true,"origin":"catalog"}
+{"source":"\\oslash","display":false,"origin":"catalog"}
+{"source":"\\oslash","display":true,"origin":"catalog"}
+{"source":"\\otimes","display":false,"origin":"catalog"}
+{"source":"\\otimes","display":true,"origin":"catalog"}
+{"source":"\\over","display":false,"origin":"catalog"}
+{"source":"\\over","display":true,"origin":"catalog"}
+{"source":"\\overbrace{x}","display":false,"origin":"catalog"}
+{"source":"\\overbrace{x}","display":true,"origin":"catalog"}
+{"source":"\\overbracket{x}","display":false,"origin":"catalog"}
+{"source":"\\overbracket{x}","display":true,"origin":"catalog"}
+{"source":"\\overgroup{x}","display":false,"origin":"catalog"}
+{"source":"\\overgroup{x}","display":true,"origin":"catalog"}
+{"source":"\\overleftarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\overleftarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\overleftharpoon{x}","display":false,"origin":"catalog"}
+{"source":"\\overleftharpoon{x}","display":true,"origin":"catalog"}
+{"source":"\\overleftrightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\overleftrightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\overline{x}","display":false,"origin":"catalog"}
+{"source":"\\overline{x}","display":true,"origin":"catalog"}
+{"source":"\\overlinesegment{x}","display":false,"origin":"catalog"}
+{"source":"\\overlinesegment{x}","display":true,"origin":"catalog"}
+{"source":"\\overrightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\overrightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\Overrightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\Overrightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\overrightharpoon{x}","display":false,"origin":"catalog"}
+{"source":"\\overrightharpoon{x}","display":true,"origin":"catalog"}
+{"source":"\\overset{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\overset{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\owns","display":false,"origin":"catalog"}
+{"source":"\\owns","display":true,"origin":"catalog"}
+{"source":"\\P","display":false,"origin":"catalog"}
+{"source":"\\P","display":true,"origin":"catalog"}
+{"source":"\\parallel","display":false,"origin":"catalog"}
+{"source":"\\parallel","display":true,"origin":"catalog"}
+{"source":"\\partial","display":false,"origin":"catalog"}
+{"source":"\\partial","display":true,"origin":"catalog"}
+{"source":"\\perp","display":false,"origin":"catalog"}
+{"source":"\\perp","display":true,"origin":"catalog"}
+{"source":"\\phantom{x}","display":false,"origin":"catalog"}
+{"source":"\\phantom{x}","display":true,"origin":"catalog"}
+{"source":"\\phase{x}","display":false,"origin":"catalog"}
+{"source":"\\phase{x}","display":true,"origin":"catalog"}
+{"source":"\\phi","display":false,"origin":"catalog"}
+{"source":"\\phi","display":true,"origin":"catalog"}
+{"source":"\\Phi","display":false,"origin":"catalog"}
+{"source":"\\Phi","display":true,"origin":"catalog"}
+{"source":"\\pi","display":false,"origin":"catalog"}
+{"source":"\\pi","display":true,"origin":"catalog"}
+{"source":"\\Pi","display":false,"origin":"catalog"}
+{"source":"\\Pi","display":true,"origin":"catalog"}
+{"source":"\\pink{x}","display":false,"origin":"catalog"}
+{"source":"\\pink{x}","display":true,"origin":"catalog"}
+{"source":"\\pitchfork","display":false,"origin":"catalog"}
+{"source":"\\pitchfork","display":true,"origin":"catalog"}
+{"source":"\\plim","display":false,"origin":"catalog"}
+{"source":"\\plim","display":true,"origin":"catalog"}
+{"source":"\\plusmn","display":false,"origin":"catalog"}
+{"source":"\\plusmn","display":true,"origin":"catalog"}
+{"source":"\\pm","display":false,"origin":"catalog"}
+{"source":"\\pm","display":true,"origin":"catalog"}
+{"source":"\\pmb{x}","display":false,"origin":"catalog"}
+{"source":"\\pmb{x}","display":true,"origin":"catalog"}
+{"source":"\\pmod{x}","display":false,"origin":"catalog"}
+{"source":"\\pmod{x}","display":true,"origin":"catalog"}
+{"source":"\\pod{x}","display":false,"origin":"catalog"}
+{"source":"\\pod{x}","display":true,"origin":"catalog"}
+{"source":"\\pounds","display":false,"origin":"catalog"}
+{"source":"\\pounds","display":true,"origin":"catalog"}
+{"source":"\\Pr","display":false,"origin":"catalog"}
+{"source":"\\Pr","display":true,"origin":"catalog"}
+{"source":"\\prec","display":false,"origin":"catalog"}
+{"source":"\\prec","display":true,"origin":"catalog"}
+{"source":"\\precapprox","display":false,"origin":"catalog"}
+{"source":"\\precapprox","display":true,"origin":"catalog"}
+{"source":"\\preccurlyeq","display":false,"origin":"catalog"}
+{"source":"\\preccurlyeq","display":true,"origin":"catalog"}
+{"source":"\\preceq","display":false,"origin":"catalog"}
+{"source":"\\preceq","display":true,"origin":"catalog"}
+{"source":"\\precnapprox","display":false,"origin":"catalog"}
+{"source":"\\precnapprox","display":true,"origin":"catalog"}
+{"source":"\\precneqq","display":false,"origin":"catalog"}
+{"source":"\\precneqq","display":true,"origin":"catalog"}
+{"source":"\\precnsim","display":false,"origin":"catalog"}
+{"source":"\\precnsim","display":true,"origin":"catalog"}
+{"source":"\\precsim","display":false,"origin":"catalog"}
+{"source":"\\precsim","display":true,"origin":"catalog"}
+{"source":"\\prime","display":false,"origin":"catalog"}
+{"source":"\\prime","display":true,"origin":"catalog"}
+{"source":"\\prod","display":false,"origin":"catalog"}
+{"source":"\\prod","display":true,"origin":"catalog"}
+{"source":"\\projlim","display":false,"origin":"catalog"}
+{"source":"\\projlim","display":true,"origin":"catalog"}
+{"source":"\\propto","display":false,"origin":"catalog"}
+{"source":"\\propto","display":true,"origin":"catalog"}
+{"source":"\\providecommand{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\providecommand{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\psi","display":false,"origin":"catalog"}
+{"source":"\\psi","display":true,"origin":"catalog"}
+{"source":"\\Psi","display":false,"origin":"catalog"}
+{"source":"\\Psi","display":true,"origin":"catalog"}
+{"source":"\\purple{x}","display":false,"origin":"catalog"}
+{"source":"\\purple{x}","display":true,"origin":"catalog"}
+{"source":"\\purpleA{x}","display":false,"origin":"catalog"}
+{"source":"\\purpleA{x}","display":true,"origin":"catalog"}
+{"source":"\\purpleB{x}","display":false,"origin":"catalog"}
+{"source":"\\purpleB{x}","display":true,"origin":"catalog"}
+{"source":"\\purpleC{x}","display":false,"origin":"catalog"}
+{"source":"\\purpleC{x}","display":true,"origin":"catalog"}
+{"source":"\\purpleD{x}","display":false,"origin":"catalog"}
+{"source":"\\purpleD{x}","display":true,"origin":"catalog"}
+{"source":"\\purpleE{x}","display":false,"origin":"catalog"}
+{"source":"\\purpleE{x}","display":true,"origin":"catalog"}
+{"source":"\\qquad","display":false,"origin":"catalog"}
+{"source":"\\qquad","display":true,"origin":"catalog"}
+{"source":"\\quad","display":false,"origin":"catalog"}
+{"source":"\\quad","display":true,"origin":"catalog"}
+{"source":"\\text{\\r{x}}","display":false,"origin":"catalog"}
+{"source":"\\text{\\r{x}}","display":true,"origin":"catalog"}
+{"source":"\\R","display":false,"origin":"catalog"}
+{"source":"\\R","display":true,"origin":"catalog"}
+{"source":"\\raisebox{1em}{1em}","display":false,"origin":"catalog"}
+{"source":"\\raisebox{1em}{1em}","display":true,"origin":"catalog"}
+{"source":"\\rang","display":false,"origin":"catalog"}
+{"source":"\\rang","display":true,"origin":"catalog"}
+{"source":"\\rangle","display":false,"origin":"catalog"}
+{"source":"\\rangle","display":true,"origin":"catalog"}
+{"source":"\\rarr","display":false,"origin":"catalog"}
+{"source":"\\rarr","display":true,"origin":"catalog"}
+{"source":"\\rArr","display":false,"origin":"catalog"}
+{"source":"\\rArr","display":true,"origin":"catalog"}
+{"source":"\\Rarr","display":false,"origin":"catalog"}
+{"source":"\\Rarr","display":true,"origin":"catalog"}
+{"source":"\\ratio","display":false,"origin":"catalog"}
+{"source":"\\ratio","display":true,"origin":"catalog"}
+{"source":"\\rbrace","display":false,"origin":"catalog"}
+{"source":"\\rbrace","display":true,"origin":"catalog"}
+{"source":"\\rBrace","display":false,"origin":"catalog"}
+{"source":"\\rBrace","display":true,"origin":"catalog"}
+{"source":"\\rbrack","display":false,"origin":"catalog"}
+{"source":"\\rbrack","display":true,"origin":"catalog"}
+{"source":"\\rceil","display":false,"origin":"catalog"}
+{"source":"\\rceil","display":true,"origin":"catalog"}
+{"source":"\\Re","display":false,"origin":"catalog"}
+{"source":"\\Re","display":true,"origin":"catalog"}
+{"source":"\\real","display":false,"origin":"catalog"}
+{"source":"\\real","display":true,"origin":"catalog"}
+{"source":"\\reals","display":false,"origin":"catalog"}
+{"source":"\\reals","display":true,"origin":"catalog"}
+{"source":"\\Reals","display":false,"origin":"catalog"}
+{"source":"\\Reals","display":true,"origin":"catalog"}
+{"source":"\\red{x}","display":false,"origin":"catalog"}
+{"source":"\\red{x}","display":true,"origin":"catalog"}
+{"source":"\\redA{x}","display":false,"origin":"catalog"}
+{"source":"\\redA{x}","display":true,"origin":"catalog"}
+{"source":"\\redB{x}","display":false,"origin":"catalog"}
+{"source":"\\redB{x}","display":true,"origin":"catalog"}
+{"source":"\\redC{x}","display":false,"origin":"catalog"}
+{"source":"\\redC{x}","display":true,"origin":"catalog"}
+{"source":"\\redD{x}","display":false,"origin":"catalog"}
+{"source":"\\redD{x}","display":true,"origin":"catalog"}
+{"source":"\\redE{x}","display":false,"origin":"catalog"}
+{"source":"\\redE{x}","display":true,"origin":"catalog"}
+{"source":"\\relax","display":false,"origin":"catalog"}
+{"source":"\\relax","display":true,"origin":"catalog"}
+{"source":"\\renewcommand{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\renewcommand{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\restriction","display":false,"origin":"catalog"}
+{"source":"\\restriction","display":true,"origin":"catalog"}
+{"source":"\\rfloor","display":false,"origin":"catalog"}
+{"source":"\\rfloor","display":true,"origin":"catalog"}
+{"source":"\\rgroup","display":false,"origin":"catalog"}
+{"source":"\\rgroup","display":true,"origin":"catalog"}
+{"source":"\\rhd","display":false,"origin":"catalog"}
+{"source":"\\rhd","display":true,"origin":"catalog"}
+{"source":"\\rho","display":false,"origin":"catalog"}
+{"source":"\\rho","display":true,"origin":"catalog"}
+{"source":"\\Rho","display":false,"origin":"catalog"}
+{"source":"\\Rho","display":true,"origin":"catalog"}
+{"source":"\\rightarrow","display":false,"origin":"catalog"}
+{"source":"\\rightarrow","display":true,"origin":"catalog"}
+{"source":"\\Rightarrow","display":false,"origin":"catalog"}
+{"source":"\\Rightarrow","display":true,"origin":"catalog"}
+{"source":"\\rightarrowtail","display":false,"origin":"catalog"}
+{"source":"\\rightarrowtail","display":true,"origin":"catalog"}
+{"source":"\\rightharpoondown","display":false,"origin":"catalog"}
+{"source":"\\rightharpoondown","display":true,"origin":"catalog"}
+{"source":"\\rightharpoonup","display":false,"origin":"catalog"}
+{"source":"\\rightharpoonup","display":true,"origin":"catalog"}
+{"source":"\\rightleftarrows","display":false,"origin":"catalog"}
+{"source":"\\rightleftarrows","display":true,"origin":"catalog"}
+{"source":"\\rightleftharpoons","display":false,"origin":"catalog"}
+{"source":"\\rightleftharpoons","display":true,"origin":"catalog"}
+{"source":"\\rightrightarrows","display":false,"origin":"catalog"}
+{"source":"\\rightrightarrows","display":true,"origin":"catalog"}
+{"source":"\\rightsquigarrow","display":false,"origin":"catalog"}
+{"source":"\\rightsquigarrow","display":true,"origin":"catalog"}
+{"source":"\\rightthreetimes","display":false,"origin":"catalog"}
+{"source":"\\rightthreetimes","display":true,"origin":"catalog"}
+{"source":"\\risingdotseq","display":false,"origin":"catalog"}
+{"source":"\\risingdotseq","display":true,"origin":"catalog"}
+{"source":"\\rlap{x}","display":false,"origin":"catalog"}
+{"source":"\\rlap{x}","display":true,"origin":"catalog"}
+{"source":"\\rm","display":false,"origin":"catalog"}
+{"source":"\\rm","display":true,"origin":"catalog"}
+{"source":"\\rmoustache","display":false,"origin":"catalog"}
+{"source":"\\rmoustache","display":true,"origin":"catalog"}
+{"source":"\\rparen","display":false,"origin":"catalog"}
+{"source":"\\rparen","display":true,"origin":"catalog"}
+{"source":"\\rq","display":false,"origin":"catalog"}
+{"source":"\\rq","display":true,"origin":"catalog"}
+{"source":"\\rrbracket","display":false,"origin":"catalog"}
+{"source":"\\rrbracket","display":true,"origin":"catalog"}
+{"source":"\\Rrightarrow","display":false,"origin":"catalog"}
+{"source":"\\Rrightarrow","display":true,"origin":"catalog"}
+{"source":"\\Rsh","display":false,"origin":"catalog"}
+{"source":"\\Rsh","display":true,"origin":"catalog"}
+{"source":"\\rtimes","display":false,"origin":"catalog"}
+{"source":"\\rtimes","display":true,"origin":"catalog"}
+{"source":"\\rule{1em}{1em}","display":false,"origin":"catalog"}
+{"source":"\\rule{1em}{1em}","display":true,"origin":"catalog"}
+{"source":"\\rvert","display":false,"origin":"catalog"}
+{"source":"\\rvert","display":true,"origin":"catalog"}
+{"source":"\\rVert","display":false,"origin":"catalog"}
+{"source":"\\rVert","display":true,"origin":"catalog"}
+{"source":"\\S","display":false,"origin":"catalog"}
+{"source":"\\S","display":true,"origin":"catalog"}
+{"source":"\\scriptscriptstyle","display":false,"origin":"catalog"}
+{"source":"\\scriptscriptstyle","display":true,"origin":"catalog"}
+{"source":"\\scriptsize","display":false,"origin":"catalog"}
+{"source":"\\scriptsize","display":true,"origin":"catalog"}
+{"source":"\\scriptstyle","display":false,"origin":"catalog"}
+{"source":"\\scriptstyle","display":true,"origin":"catalog"}
+{"source":"\\sdot","display":false,"origin":"catalog"}
+{"source":"\\sdot","display":true,"origin":"catalog"}
+{"source":"\\searrow","display":false,"origin":"catalog"}
+{"source":"\\searrow","display":true,"origin":"catalog"}
+{"source":"\\sec","display":false,"origin":"catalog"}
+{"source":"\\sec","display":true,"origin":"catalog"}
+{"source":"\\sect","display":false,"origin":"catalog"}
+{"source":"\\sect","display":true,"origin":"catalog"}
+{"source":"\\set{x}","display":false,"origin":"catalog"}
+{"source":"\\set{x}","display":true,"origin":"catalog"}
+{"source":"\\Set{x}","display":false,"origin":"catalog"}
+{"source":"\\Set{x}","display":true,"origin":"catalog"}
+{"source":"\\setminus","display":false,"origin":"catalog"}
+{"source":"\\setminus","display":true,"origin":"catalog"}
+{"source":"\\sf","display":false,"origin":"catalog"}
+{"source":"\\sf","display":true,"origin":"catalog"}
+{"source":"\\sh","display":false,"origin":"catalog"}
+{"source":"\\sh","display":true,"origin":"catalog"}
+{"source":"\\sharp","display":false,"origin":"catalog"}
+{"source":"\\sharp","display":true,"origin":"catalog"}
+{"source":"\\shortmid","display":false,"origin":"catalog"}
+{"source":"\\shortmid","display":true,"origin":"catalog"}
+{"source":"\\shortparallel","display":false,"origin":"catalog"}
+{"source":"\\shortparallel","display":true,"origin":"catalog"}
+{"source":"\\show","display":false,"origin":"catalog"}
+{"source":"\\show","display":true,"origin":"catalog"}
+{"source":"\\sigma","display":false,"origin":"catalog"}
+{"source":"\\sigma","display":true,"origin":"catalog"}
+{"source":"\\Sigma","display":false,"origin":"catalog"}
+{"source":"\\Sigma","display":true,"origin":"catalog"}
+{"source":"\\sim","display":false,"origin":"catalog"}
+{"source":"\\sim","display":true,"origin":"catalog"}
+{"source":"\\simcolon","display":false,"origin":"catalog"}
+{"source":"\\simcolon","display":true,"origin":"catalog"}
+{"source":"\\simcoloncolon","display":false,"origin":"catalog"}
+{"source":"\\simcoloncolon","display":true,"origin":"catalog"}
+{"source":"\\simeq","display":false,"origin":"catalog"}
+{"source":"\\simeq","display":true,"origin":"catalog"}
+{"source":"\\sin","display":false,"origin":"catalog"}
+{"source":"\\sin","display":true,"origin":"catalog"}
+{"source":"\\sinh","display":false,"origin":"catalog"}
+{"source":"\\sinh","display":true,"origin":"catalog"}
+{"source":"\\sixptsize","display":false,"origin":"catalog"}
+{"source":"\\sixptsize","display":true,"origin":"catalog"}
+{"source":"\\small","display":false,"origin":"catalog"}
+{"source":"\\small","display":true,"origin":"catalog"}
+{"source":"\\smallfrown","display":false,"origin":"catalog"}
+{"source":"\\smallfrown","display":true,"origin":"catalog"}
+{"source":"\\smallint","display":false,"origin":"catalog"}
+{"source":"\\smallint","display":true,"origin":"catalog"}
+{"source":"\\smallsetminus","display":false,"origin":"catalog"}
+{"source":"\\smallsetminus","display":true,"origin":"catalog"}
+{"source":"\\smallsmile","display":false,"origin":"catalog"}
+{"source":"\\smallsmile","display":true,"origin":"catalog"}
+{"source":"\\smash{x}","display":false,"origin":"catalog"}
+{"source":"\\smash{x}","display":true,"origin":"catalog"}
+{"source":"\\smile","display":false,"origin":"catalog"}
+{"source":"\\smile","display":true,"origin":"catalog"}
+{"source":"\\text{\\sout{x}}","display":false,"origin":"catalog"}
+{"source":"\\text{\\sout{x}}","display":true,"origin":"catalog"}
+{"source":"\\space","display":false,"origin":"catalog"}
+{"source":"\\space","display":true,"origin":"catalog"}
+{"source":"\\spades","display":false,"origin":"catalog"}
+{"source":"\\spades","display":true,"origin":"catalog"}
+{"source":"\\spadesuit","display":false,"origin":"catalog"}
+{"source":"\\spadesuit","display":true,"origin":"catalog"}
+{"source":"\\sphericalangle","display":false,"origin":"catalog"}
+{"source":"\\sphericalangle","display":true,"origin":"catalog"}
+{"source":"\\sqcap","display":false,"origin":"catalog"}
+{"source":"\\sqcap","display":true,"origin":"catalog"}
+{"source":"\\sqcup","display":false,"origin":"catalog"}
+{"source":"\\sqcup","display":true,"origin":"catalog"}
+{"source":"\\sqrt{x}","display":false,"origin":"catalog"}
+{"source":"\\sqrt{x}","display":true,"origin":"catalog"}
+{"source":"\\sqsubset","display":false,"origin":"catalog"}
+{"source":"\\sqsubset","display":true,"origin":"catalog"}
+{"source":"\\sqsubseteq","display":false,"origin":"catalog"}
+{"source":"\\sqsubseteq","display":true,"origin":"catalog"}
+{"source":"\\sqsupset","display":false,"origin":"catalog"}
+{"source":"\\sqsupset","display":true,"origin":"catalog"}
+{"source":"\\sqsupseteq","display":false,"origin":"catalog"}
+{"source":"\\sqsupseteq","display":true,"origin":"catalog"}
+{"source":"\\square","display":false,"origin":"catalog"}
+{"source":"\\square","display":true,"origin":"catalog"}
+{"source":"\\text{\\ss}","display":false,"origin":"catalog"}
+{"source":"\\text{\\ss}","display":true,"origin":"catalog"}
+{"source":"\\stackrel{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\stackrel{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\star","display":false,"origin":"catalog"}
+{"source":"\\star","display":true,"origin":"catalog"}
+{"source":"\\sub","display":false,"origin":"catalog"}
+{"source":"\\sub","display":true,"origin":"catalog"}
+{"source":"\\sube","display":false,"origin":"catalog"}
+{"source":"\\sube","display":true,"origin":"catalog"}
+{"source":"\\subset","display":false,"origin":"catalog"}
+{"source":"\\subset","display":true,"origin":"catalog"}
+{"source":"\\Subset","display":false,"origin":"catalog"}
+{"source":"\\Subset","display":true,"origin":"catalog"}
+{"source":"\\subseteq","display":false,"origin":"catalog"}
+{"source":"\\subseteq","display":true,"origin":"catalog"}
+{"source":"\\subseteqq","display":false,"origin":"catalog"}
+{"source":"\\subseteqq","display":true,"origin":"catalog"}
+{"source":"\\subsetneq","display":false,"origin":"catalog"}
+{"source":"\\subsetneq","display":true,"origin":"catalog"}
+{"source":"\\subsetneqq","display":false,"origin":"catalog"}
+{"source":"\\subsetneqq","display":true,"origin":"catalog"}
+{"source":"\\substack{x}","display":false,"origin":"catalog"}
+{"source":"\\substack{x}","display":true,"origin":"catalog"}
+{"source":"\\succ","display":false,"origin":"catalog"}
+{"source":"\\succ","display":true,"origin":"catalog"}
+{"source":"\\succapprox","display":false,"origin":"catalog"}
+{"source":"\\succapprox","display":true,"origin":"catalog"}
+{"source":"\\succcurlyeq","display":false,"origin":"catalog"}
+{"source":"\\succcurlyeq","display":true,"origin":"catalog"}
+{"source":"\\succeq","display":false,"origin":"catalog"}
+{"source":"\\succeq","display":true,"origin":"catalog"}
+{"source":"\\succnapprox","display":false,"origin":"catalog"}
+{"source":"\\succnapprox","display":true,"origin":"catalog"}
+{"source":"\\succneqq","display":false,"origin":"catalog"}
+{"source":"\\succneqq","display":true,"origin":"catalog"}
+{"source":"\\succnsim","display":false,"origin":"catalog"}
+{"source":"\\succnsim","display":true,"origin":"catalog"}
+{"source":"\\succsim","display":false,"origin":"catalog"}
+{"source":"\\succsim","display":true,"origin":"catalog"}
+{"source":"\\sum","display":false,"origin":"catalog"}
+{"source":"\\sum","display":true,"origin":"catalog"}
+{"source":"\\sup","display":false,"origin":"catalog"}
+{"source":"\\sup","display":true,"origin":"catalog"}
+{"source":"\\supe","display":false,"origin":"catalog"}
+{"source":"\\supe","display":true,"origin":"catalog"}
+{"source":"\\supset","display":false,"origin":"catalog"}
+{"source":"\\supset","display":true,"origin":"catalog"}
+{"source":"\\Supset","display":false,"origin":"catalog"}
+{"source":"\\Supset","display":true,"origin":"catalog"}
+{"source":"\\supseteq","display":false,"origin":"catalog"}
+{"source":"\\supseteq","display":true,"origin":"catalog"}
+{"source":"\\supseteqq","display":false,"origin":"catalog"}
+{"source":"\\supseteqq","display":true,"origin":"catalog"}
+{"source":"\\supsetneq","display":false,"origin":"catalog"}
+{"source":"\\supsetneq","display":true,"origin":"catalog"}
+{"source":"\\supsetneqq","display":false,"origin":"catalog"}
+{"source":"\\supsetneqq","display":true,"origin":"catalog"}
+{"source":"\\surd","display":false,"origin":"catalog"}
+{"source":"\\surd","display":true,"origin":"catalog"}
+{"source":"\\swarrow","display":false,"origin":"catalog"}
+{"source":"\\swarrow","display":true,"origin":"catalog"}
+{"source":"\\tan","display":false,"origin":"catalog"}
+{"source":"\\tan","display":true,"origin":"catalog"}
+{"source":"\\tanh","display":false,"origin":"catalog"}
+{"source":"\\tanh","display":true,"origin":"catalog"}
+{"source":"\\tau","display":false,"origin":"catalog"}
+{"source":"\\tau","display":true,"origin":"catalog"}
+{"source":"\\Tau","display":false,"origin":"catalog"}
+{"source":"\\Tau","display":true,"origin":"catalog"}
+{"source":"\\tbinom{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\tbinom{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\tealA{x}","display":false,"origin":"catalog"}
+{"source":"\\tealA{x}","display":true,"origin":"catalog"}
+{"source":"\\tealB{x}","display":false,"origin":"catalog"}
+{"source":"\\tealB{x}","display":true,"origin":"catalog"}
+{"source":"\\tealC{x}","display":false,"origin":"catalog"}
+{"source":"\\tealC{x}","display":true,"origin":"catalog"}
+{"source":"\\tealD{x}","display":false,"origin":"catalog"}
+{"source":"\\tealD{x}","display":true,"origin":"catalog"}
+{"source":"\\tealE{x}","display":false,"origin":"catalog"}
+{"source":"\\tealE{x}","display":true,"origin":"catalog"}
+{"source":"\\TeX","display":false,"origin":"catalog"}
+{"source":"\\TeX","display":true,"origin":"catalog"}
+{"source":"\\text{x}","display":false,"origin":"catalog"}
+{"source":"\\text{x}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textasciicircum}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textasciicircum}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textasciitilde}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textasciitilde}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textbackslash}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textbackslash}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textbar}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textbar}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textbardbl}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textbardbl}","display":true,"origin":"catalog"}
+{"source":"\\textbf{x}","display":false,"origin":"catalog"}
+{"source":"\\textbf{x}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textbraceleft}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textbraceleft}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textbraceright}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textbraceright}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textcircled{x}}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textcircled{x}}","display":true,"origin":"catalog"}
+{"source":"\\textcolor{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\textcolor{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textcopyright}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textcopyright}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textdagger}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textdagger}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textdaggerdbl}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textdaggerdbl}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textdegree}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textdegree}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textdollar}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textdollar}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textellipsis}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textellipsis}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textemdash}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textemdash}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textendash}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textendash}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textgreater}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textgreater}","display":true,"origin":"catalog"}
+{"source":"\\textit{x}","display":false,"origin":"catalog"}
+{"source":"\\textit{x}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textless}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textless}","display":true,"origin":"catalog"}
+{"source":"\\textmd{x}","display":false,"origin":"catalog"}
+{"source":"\\textmd{x}","display":true,"origin":"catalog"}
+{"source":"\\textnormal{x}","display":false,"origin":"catalog"}
+{"source":"\\textnormal{x}","display":true,"origin":"catalog"}
+{"source":"\\TextOrMath{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\TextOrMath{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textquotedblleft}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textquotedblleft}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textquotedblright}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textquotedblright}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textquoteleft}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textquoteleft}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textquoteright}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textquoteright}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textregistered}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textregistered}","display":true,"origin":"catalog"}
+{"source":"\\textrm{x}","display":false,"origin":"catalog"}
+{"source":"\\textrm{x}","display":true,"origin":"catalog"}
+{"source":"\\textsf{x}","display":false,"origin":"catalog"}
+{"source":"\\textsf{x}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textsterling}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textsterling}","display":true,"origin":"catalog"}
+{"source":"\\textstyle","display":false,"origin":"catalog"}
+{"source":"\\textstyle","display":true,"origin":"catalog"}
+{"source":"\\texttt{x}","display":false,"origin":"catalog"}
+{"source":"\\texttt{x}","display":true,"origin":"catalog"}
+{"source":"\\text{\\textunderscore}","display":false,"origin":"catalog"}
+{"source":"\\text{\\textunderscore}","display":true,"origin":"catalog"}
+{"source":"\\textup{x}","display":false,"origin":"catalog"}
+{"source":"\\textup{x}","display":true,"origin":"catalog"}
+{"source":"\\tfrac{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\tfrac{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\tg","display":false,"origin":"catalog"}
+{"source":"\\tg","display":true,"origin":"catalog"}
+{"source":"\\th","display":false,"origin":"catalog"}
+{"source":"\\th","display":true,"origin":"catalog"}
+{"source":"\\therefore","display":false,"origin":"catalog"}
+{"source":"\\therefore","display":true,"origin":"catalog"}
+{"source":"\\theta","display":false,"origin":"catalog"}
+{"source":"\\theta","display":true,"origin":"catalog"}
+{"source":"\\Theta","display":false,"origin":"catalog"}
+{"source":"\\Theta","display":true,"origin":"catalog"}
+{"source":"\\thetasym","display":false,"origin":"catalog"}
+{"source":"\\thetasym","display":true,"origin":"catalog"}
+{"source":"\\thickapprox","display":false,"origin":"catalog"}
+{"source":"\\thickapprox","display":true,"origin":"catalog"}
+{"source":"\\thicksim","display":false,"origin":"catalog"}
+{"source":"\\thicksim","display":true,"origin":"catalog"}
+{"source":"\\thickspace","display":false,"origin":"catalog"}
+{"source":"\\thickspace","display":true,"origin":"catalog"}
+{"source":"\\thinspace","display":false,"origin":"catalog"}
+{"source":"\\thinspace","display":true,"origin":"catalog"}
+{"source":"\\tilde{x}","display":false,"origin":"catalog"}
+{"source":"\\tilde{x}","display":true,"origin":"catalog"}
+{"source":"\\times","display":false,"origin":"catalog"}
+{"source":"\\times","display":true,"origin":"catalog"}
+{"source":"\\tiny","display":false,"origin":"catalog"}
+{"source":"\\tiny","display":true,"origin":"catalog"}
+{"source":"\\to","display":false,"origin":"catalog"}
+{"source":"\\to","display":true,"origin":"catalog"}
+{"source":"\\top","display":false,"origin":"catalog"}
+{"source":"\\top","display":true,"origin":"catalog"}
+{"source":"\\triangle","display":false,"origin":"catalog"}
+{"source":"\\triangle","display":true,"origin":"catalog"}
+{"source":"\\triangledown","display":false,"origin":"catalog"}
+{"source":"\\triangledown","display":true,"origin":"catalog"}
+{"source":"\\triangleleft","display":false,"origin":"catalog"}
+{"source":"\\triangleleft","display":true,"origin":"catalog"}
+{"source":"\\trianglelefteq","display":false,"origin":"catalog"}
+{"source":"\\trianglelefteq","display":true,"origin":"catalog"}
+{"source":"\\triangleq","display":false,"origin":"catalog"}
+{"source":"\\triangleq","display":true,"origin":"catalog"}
+{"source":"\\triangleright","display":false,"origin":"catalog"}
+{"source":"\\triangleright","display":true,"origin":"catalog"}
+{"source":"\\trianglerighteq","display":false,"origin":"catalog"}
+{"source":"\\trianglerighteq","display":true,"origin":"catalog"}
+{"source":"\\tt","display":false,"origin":"catalog"}
+{"source":"\\tt","display":true,"origin":"catalog"}
+{"source":"\\twoheadleftarrow","display":false,"origin":"catalog"}
+{"source":"\\twoheadleftarrow","display":true,"origin":"catalog"}
+{"source":"\\twoheadrightarrow","display":false,"origin":"catalog"}
+{"source":"\\twoheadrightarrow","display":true,"origin":"catalog"}
+{"source":"\\text{\\u{x}}","display":false,"origin":"catalog"}
+{"source":"\\text{\\u{x}}","display":true,"origin":"catalog"}
+{"source":"\\uarr","display":false,"origin":"catalog"}
+{"source":"\\uarr","display":true,"origin":"catalog"}
+{"source":"\\uArr","display":false,"origin":"catalog"}
+{"source":"\\uArr","display":true,"origin":"catalog"}
+{"source":"\\Uarr","display":false,"origin":"catalog"}
+{"source":"\\Uarr","display":true,"origin":"catalog"}
+{"source":"\\ulcorner","display":false,"origin":"catalog"}
+{"source":"\\ulcorner","display":true,"origin":"catalog"}
+{"source":"\\underbar{x}","display":false,"origin":"catalog"}
+{"source":"\\underbar{x}","display":true,"origin":"catalog"}
+{"source":"\\underbrace{x}","display":false,"origin":"catalog"}
+{"source":"\\underbrace{x}","display":true,"origin":"catalog"}
+{"source":"\\underbracket{x}","display":false,"origin":"catalog"}
+{"source":"\\underbracket{x}","display":true,"origin":"catalog"}
+{"source":"\\undergroup{x}","display":false,"origin":"catalog"}
+{"source":"\\undergroup{x}","display":true,"origin":"catalog"}
+{"source":"\\underleftarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\underleftarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\underleftrightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\underleftrightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\underline{x}","display":false,"origin":"catalog"}
+{"source":"\\underline{x}","display":true,"origin":"catalog"}
+{"source":"\\underlinesegment{x}","display":false,"origin":"catalog"}
+{"source":"\\underlinesegment{x}","display":true,"origin":"catalog"}
+{"source":"\\underrightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\underrightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\underset{x}{x}","display":false,"origin":"catalog"}
+{"source":"\\underset{x}{x}","display":true,"origin":"catalog"}
+{"source":"\\unlhd","display":false,"origin":"catalog"}
+{"source":"\\unlhd","display":true,"origin":"catalog"}
+{"source":"\\unrhd","display":false,"origin":"catalog"}
+{"source":"\\unrhd","display":true,"origin":"catalog"}
+{"source":"\\uparrow","display":false,"origin":"catalog"}
+{"source":"\\uparrow","display":true,"origin":"catalog"}
+{"source":"\\Uparrow","display":false,"origin":"catalog"}
+{"source":"\\Uparrow","display":true,"origin":"catalog"}
+{"source":"\\updownarrow","display":false,"origin":"catalog"}
+{"source":"\\updownarrow","display":true,"origin":"catalog"}
+{"source":"\\Updownarrow","display":false,"origin":"catalog"}
+{"source":"\\Updownarrow","display":true,"origin":"catalog"}
+{"source":"\\upharpoonleft","display":false,"origin":"catalog"}
+{"source":"\\upharpoonleft","display":true,"origin":"catalog"}
+{"source":"\\upharpoonright","display":false,"origin":"catalog"}
+{"source":"\\upharpoonright","display":true,"origin":"catalog"}
+{"source":"\\uplus","display":false,"origin":"catalog"}
+{"source":"\\uplus","display":true,"origin":"catalog"}
+{"source":"\\upsilon","display":false,"origin":"catalog"}
+{"source":"\\upsilon","display":true,"origin":"catalog"}
+{"source":"\\Upsilon","display":false,"origin":"catalog"}
+{"source":"\\Upsilon","display":true,"origin":"catalog"}
+{"source":"\\upuparrows","display":false,"origin":"catalog"}
+{"source":"\\upuparrows","display":true,"origin":"catalog"}
+{"source":"\\urcorner","display":false,"origin":"catalog"}
+{"source":"\\urcorner","display":true,"origin":"catalog"}
+{"source":"\\utilde{x}","display":false,"origin":"catalog"}
+{"source":"\\utilde{x}","display":true,"origin":"catalog"}
+{"source":"\\text{\\v{x}}","display":false,"origin":"catalog"}
+{"source":"\\text{\\v{x}}","display":true,"origin":"catalog"}
+{"source":"\\varDelta","display":false,"origin":"catalog"}
+{"source":"\\varDelta","display":true,"origin":"catalog"}
+{"source":"\\varepsilon","display":false,"origin":"catalog"}
+{"source":"\\varepsilon","display":true,"origin":"catalog"}
+{"source":"\\varGamma","display":false,"origin":"catalog"}
+{"source":"\\varGamma","display":true,"origin":"catalog"}
+{"source":"\\varinjlim","display":false,"origin":"catalog"}
+{"source":"\\varinjlim","display":true,"origin":"catalog"}
+{"source":"\\varkappa","display":false,"origin":"catalog"}
+{"source":"\\varkappa","display":true,"origin":"catalog"}
+{"source":"\\varLambda","display":false,"origin":"catalog"}
+{"source":"\\varLambda","display":true,"origin":"catalog"}
+{"source":"\\varliminf","display":false,"origin":"catalog"}
+{"source":"\\varliminf","display":true,"origin":"catalog"}
+{"source":"\\varlimsup","display":false,"origin":"catalog"}
+{"source":"\\varlimsup","display":true,"origin":"catalog"}
+{"source":"\\varnothing","display":false,"origin":"catalog"}
+{"source":"\\varnothing","display":true,"origin":"catalog"}
+{"source":"\\varOmega","display":false,"origin":"catalog"}
+{"source":"\\varOmega","display":true,"origin":"catalog"}
+{"source":"\\varphi","display":false,"origin":"catalog"}
+{"source":"\\varphi","display":true,"origin":"catalog"}
+{"source":"\\varPhi","display":false,"origin":"catalog"}
+{"source":"\\varPhi","display":true,"origin":"catalog"}
+{"source":"\\varpi","display":false,"origin":"catalog"}
+{"source":"\\varpi","display":true,"origin":"catalog"}
+{"source":"\\varPi","display":false,"origin":"catalog"}
+{"source":"\\varPi","display":true,"origin":"catalog"}
+{"source":"\\varprojlim","display":false,"origin":"catalog"}
+{"source":"\\varprojlim","display":true,"origin":"catalog"}
+{"source":"\\varpropto","display":false,"origin":"catalog"}
+{"source":"\\varpropto","display":true,"origin":"catalog"}
+{"source":"\\varPsi","display":false,"origin":"catalog"}
+{"source":"\\varPsi","display":true,"origin":"catalog"}
+{"source":"\\varrho","display":false,"origin":"catalog"}
+{"source":"\\varrho","display":true,"origin":"catalog"}
+{"source":"\\varsigma","display":false,"origin":"catalog"}
+{"source":"\\varsigma","display":true,"origin":"catalog"}
+{"source":"\\varSigma","display":false,"origin":"catalog"}
+{"source":"\\varSigma","display":true,"origin":"catalog"}
+{"source":"\\varsubsetneq","display":false,"origin":"catalog"}
+{"source":"\\varsubsetneq","display":true,"origin":"catalog"}
+{"source":"\\varsubsetneqq","display":false,"origin":"catalog"}
+{"source":"\\varsubsetneqq","display":true,"origin":"catalog"}
+{"source":"\\varsupsetneq","display":false,"origin":"catalog"}
+{"source":"\\varsupsetneq","display":true,"origin":"catalog"}
+{"source":"\\varsupsetneqq","display":false,"origin":"catalog"}
+{"source":"\\varsupsetneqq","display":true,"origin":"catalog"}
+{"source":"\\vartheta","display":false,"origin":"catalog"}
+{"source":"\\vartheta","display":true,"origin":"catalog"}
+{"source":"\\varTheta","display":false,"origin":"catalog"}
+{"source":"\\varTheta","display":true,"origin":"catalog"}
+{"source":"\\vartriangle","display":false,"origin":"catalog"}
+{"source":"\\vartriangle","display":true,"origin":"catalog"}
+{"source":"\\vartriangleleft","display":false,"origin":"catalog"}
+{"source":"\\vartriangleleft","display":true,"origin":"catalog"}
+{"source":"\\vartriangleright","display":false,"origin":"catalog"}
+{"source":"\\vartriangleright","display":true,"origin":"catalog"}
+{"source":"\\varUpsilon","display":false,"origin":"catalog"}
+{"source":"\\varUpsilon","display":true,"origin":"catalog"}
+{"source":"\\varvdots","display":false,"origin":"catalog"}
+{"source":"\\varvdots","display":true,"origin":"catalog"}
+{"source":"\\varXi","display":false,"origin":"catalog"}
+{"source":"\\varXi","display":true,"origin":"catalog"}
+{"source":"\\vcentcolon","display":false,"origin":"catalog"}
+{"source":"\\vcentcolon","display":true,"origin":"catalog"}
+{"source":"\\vcenter{x}","display":false,"origin":"catalog"}
+{"source":"\\vcenter{x}","display":true,"origin":"catalog"}
+{"source":"\\vdash","display":false,"origin":"catalog"}
+{"source":"\\vdash","display":true,"origin":"catalog"}
+{"source":"\\vDash","display":false,"origin":"catalog"}
+{"source":"\\vDash","display":true,"origin":"catalog"}
+{"source":"\\Vdash","display":false,"origin":"catalog"}
+{"source":"\\Vdash","display":true,"origin":"catalog"}
+{"source":"\\vdots","display":false,"origin":"catalog"}
+{"source":"\\vdots","display":true,"origin":"catalog"}
+{"source":"\\vec{x}","display":false,"origin":"catalog"}
+{"source":"\\vec{x}","display":true,"origin":"catalog"}
+{"source":"\\vee","display":false,"origin":"catalog"}
+{"source":"\\vee","display":true,"origin":"catalog"}
+{"source":"\\veebar","display":false,"origin":"catalog"}
+{"source":"\\veebar","display":true,"origin":"catalog"}
+{"source":"\\begin{array}{c} x \\verb y \\end{array}","display":false,"origin":"catalog"}
+{"source":"\\begin{array}{c} x \\verb y \\end{array}","display":true,"origin":"catalog"}
+{"source":"\\vert","display":false,"origin":"catalog"}
+{"source":"\\vert","display":true,"origin":"catalog"}
+{"source":"\\Vert","display":false,"origin":"catalog"}
+{"source":"\\Vert","display":true,"origin":"catalog"}
+{"source":"\\vphantom{x}","display":false,"origin":"catalog"}
+{"source":"\\vphantom{x}","display":true,"origin":"catalog"}
+{"source":"\\Vvdash","display":false,"origin":"catalog"}
+{"source":"\\Vvdash","display":true,"origin":"catalog"}
+{"source":"\\wedge","display":false,"origin":"catalog"}
+{"source":"\\wedge","display":true,"origin":"catalog"}
+{"source":"\\weierp","display":false,"origin":"catalog"}
+{"source":"\\weierp","display":true,"origin":"catalog"}
+{"source":"\\widecheck{x}","display":false,"origin":"catalog"}
+{"source":"\\widecheck{x}","display":true,"origin":"catalog"}
+{"source":"\\widehat{x}","display":false,"origin":"catalog"}
+{"source":"\\widehat{x}","display":true,"origin":"catalog"}
+{"source":"\\widetilde{x}","display":false,"origin":"catalog"}
+{"source":"\\widetilde{x}","display":true,"origin":"catalog"}
+{"source":"\\wp","display":false,"origin":"catalog"}
+{"source":"\\wp","display":true,"origin":"catalog"}
+{"source":"\\wr","display":false,"origin":"catalog"}
+{"source":"\\wr","display":true,"origin":"catalog"}
+{"source":"\\xcancel{x}","display":false,"origin":"catalog"}
+{"source":"\\xcancel{x}","display":true,"origin":"catalog"}
+{"source":"\\xdef[x]{x}","display":false,"origin":"catalog"}
+{"source":"\\xdef[x]{x}","display":true,"origin":"catalog"}
+{"source":"\\xhookleftarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\xhookleftarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\xhookrightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\xhookrightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\xi","display":false,"origin":"catalog"}
+{"source":"\\xi","display":true,"origin":"catalog"}
+{"source":"\\Xi","display":false,"origin":"catalog"}
+{"source":"\\Xi","display":true,"origin":"catalog"}
+{"source":"\\xleftarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\xleftarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\xLeftarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\xLeftarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\xleftequilibrium{x}","display":false,"origin":"catalog"}
+{"source":"\\xleftequilibrium{x}","display":true,"origin":"catalog"}
+{"source":"\\xleftharpoondown{x}","display":false,"origin":"catalog"}
+{"source":"\\xleftharpoondown{x}","display":true,"origin":"catalog"}
+{"source":"\\xleftharpoonup{x}","display":false,"origin":"catalog"}
+{"source":"\\xleftharpoonup{x}","display":true,"origin":"catalog"}
+{"source":"\\xleftrightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\xleftrightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\xLeftrightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\xLeftrightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\xleftrightharpoons{x}","display":false,"origin":"catalog"}
+{"source":"\\xleftrightharpoons{x}","display":true,"origin":"catalog"}
+{"source":"\\xlongequal{x}","display":false,"origin":"catalog"}
+{"source":"\\xlongequal{x}","display":true,"origin":"catalog"}
+{"source":"\\xmapsto{x}","display":false,"origin":"catalog"}
+{"source":"\\xmapsto{x}","display":true,"origin":"catalog"}
+{"source":"\\xrightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\xrightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\xRightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\xRightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\xrightequilibrium{x}","display":false,"origin":"catalog"}
+{"source":"\\xrightequilibrium{x}","display":true,"origin":"catalog"}
+{"source":"\\xrightharpoondown{x}","display":false,"origin":"catalog"}
+{"source":"\\xrightharpoondown{x}","display":true,"origin":"catalog"}
+{"source":"\\xrightharpoonup{x}","display":false,"origin":"catalog"}
+{"source":"\\xrightharpoonup{x}","display":true,"origin":"catalog"}
+{"source":"\\xrightleftarrows{x}","display":false,"origin":"catalog"}
+{"source":"\\xrightleftarrows{x}","display":true,"origin":"catalog"}
+{"source":"\\xrightleftharpoons{x}","display":false,"origin":"catalog"}
+{"source":"\\xrightleftharpoons{x}","display":true,"origin":"catalog"}
+{"source":"\\xtofrom{x}","display":false,"origin":"catalog"}
+{"source":"\\xtofrom{x}","display":true,"origin":"catalog"}
+{"source":"\\xtwoheadleftarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\xtwoheadleftarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\xtwoheadrightarrow{x}","display":false,"origin":"catalog"}
+{"source":"\\xtwoheadrightarrow{x}","display":true,"origin":"catalog"}
+{"source":"\\yen","display":false,"origin":"catalog"}
+{"source":"\\yen","display":true,"origin":"catalog"}
+{"source":"\\Z","display":false,"origin":"catalog"}
+{"source":"\\Z","display":true,"origin":"catalog"}
+{"source":"\\zeta","display":false,"origin":"catalog"}
+{"source":"\\zeta","display":true,"origin":"catalog"}
+{"source":"\\Zeta","display":false,"origin":"catalog"}
+{"source":"\\Zeta","display":true,"origin":"catalog"}
+{"source":"\\begin{aligned} x \\end{aligned}","display":false,"origin":"catalog"}
+{"source":"\\begin{aligned} x \\end{aligned}","display":true,"origin":"catalog"}
+{"source":"\\begin{alignedat}{1} x \\end{alignedat}","display":false,"origin":"catalog"}
+{"source":"\\begin{alignedat}{1} x \\end{alignedat}","display":true,"origin":"catalog"}
+{"source":"\\begin{array}{c} x \\end{array}","display":false,"origin":"catalog"}
+{"source":"\\begin{array}{c} x \\end{array}","display":true,"origin":"catalog"}
+{"source":"\\begin{bmatrix} x \\end{bmatrix}","display":false,"origin":"catalog"}
+{"source":"\\begin{bmatrix} x \\end{bmatrix}","display":true,"origin":"catalog"}
+{"source":"\\begin{Bmatrix} x \\end{Bmatrix}","display":false,"origin":"catalog"}
+{"source":"\\begin{Bmatrix} x \\end{Bmatrix}","display":true,"origin":"catalog"}
+{"source":"\\begin{bmatrix*} x \\end{bmatrix*}","display":false,"origin":"catalog"}
+{"source":"\\begin{bmatrix*} x \\end{bmatrix*}","display":true,"origin":"catalog"}
+{"source":"\\begin{Bmatrix*} x \\end{Bmatrix*}","display":false,"origin":"catalog"}
+{"source":"\\begin{Bmatrix*} x \\end{Bmatrix*}","display":true,"origin":"catalog"}
+{"source":"\\begin{cases} x \\end{cases}","display":false,"origin":"catalog"}
+{"source":"\\begin{cases} x \\end{cases}","display":true,"origin":"catalog"}
+{"source":"\\begin{darray}{c} x \\end{darray}","display":false,"origin":"catalog"}
+{"source":"\\begin{darray}{c} x \\end{darray}","display":true,"origin":"catalog"}
+{"source":"\\begin{dcases} x \\end{dcases}","display":false,"origin":"catalog"}
+{"source":"\\begin{dcases} x \\end{dcases}","display":true,"origin":"catalog"}
+{"source":"\\begin{drcases} x \\end{drcases}","display":false,"origin":"catalog"}
+{"source":"\\begin{drcases} x \\end{drcases}","display":true,"origin":"catalog"}
+{"source":"\\begin{gathered} x \\end{gathered}","display":false,"origin":"catalog"}
+{"source":"\\begin{gathered} x \\end{gathered}","display":true,"origin":"catalog"}
+{"source":"\\begin{matrix} x \\end{matrix}","display":false,"origin":"catalog"}
+{"source":"\\begin{matrix} x \\end{matrix}","display":true,"origin":"catalog"}
+{"source":"\\begin{matrix*} x \\end{matrix*}","display":false,"origin":"catalog"}
+{"source":"\\begin{matrix*} x \\end{matrix*}","display":true,"origin":"catalog"}
+{"source":"\\begin{pmatrix} x \\end{pmatrix}","display":false,"origin":"catalog"}
+{"source":"\\begin{pmatrix} x \\end{pmatrix}","display":true,"origin":"catalog"}
+{"source":"\\begin{pmatrix*} x \\end{pmatrix*}","display":false,"origin":"catalog"}
+{"source":"\\begin{pmatrix*} x \\end{pmatrix*}","display":true,"origin":"catalog"}
+{"source":"\\begin{rcases} x \\end{rcases}","display":false,"origin":"catalog"}
+{"source":"\\begin{rcases} x \\end{rcases}","display":true,"origin":"catalog"}
+{"source":"\\begin{smallmatrix} x \\end{smallmatrix}","display":false,"origin":"catalog"}
+{"source":"\\begin{smallmatrix} x \\end{smallmatrix}","display":true,"origin":"catalog"}
+{"source":"\\begin{subarray}{c} x \\end{subarray}","display":false,"origin":"catalog"}
+{"source":"\\begin{subarray}{c} x \\end{subarray}","display":true,"origin":"catalog"}
+{"source":"\\begin{vmatrix} x \\end{vmatrix}","display":false,"origin":"catalog"}
+{"source":"\\begin{vmatrix} x \\end{vmatrix}","display":true,"origin":"catalog"}
+{"source":"\\begin{Vmatrix} x \\end{Vmatrix}","display":false,"origin":"catalog"}
+{"source":"\\begin{Vmatrix} x \\end{Vmatrix}","display":true,"origin":"catalog"}
+{"source":"\\begin{vmatrix*} x \\end{vmatrix*}","display":false,"origin":"catalog"}
+{"source":"\\begin{vmatrix*} x \\end{vmatrix*}","display":true,"origin":"catalog"}
+{"source":"\\begin{Vmatrix*} x \\end{Vmatrix*}","display":false,"origin":"catalog"}
+{"source":"\\begin{Vmatrix*} x \\end{Vmatrix*}","display":true,"origin":"catalog"}
+{"source":"\\mathcal{L}=\\sum_{i=1}^{n} x_i","display":false,"origin":"fixtures.ts"}
+{"source":"\\mathcal{L}=\\sum_{i=1}^{n} x_i","display":true,"origin":"fixtures.ts"}
+{"source":"\\frac{}{}","display":false,"origin":"fixtures.ts"}
+{"source":"\\frac{}{}","display":true,"origin":"fixtures.ts"}
+{"source":"x+y","display":false,"origin":"fixtures.ts"}
+{"source":"x+y","display":true,"origin":"fixtures.ts"}
+{"source":"(x+y)","display":false,"origin":"fixtures.ts"}
+{"source":"(x+y)","display":true,"origin":"fixtures.ts"}
+{"source":"\\mathcal{L}","display":false,"origin":"fixtures.ts"}
+{"source":"\\mathcal{L}","display":true,"origin":"fixtures.ts"}
+{"source":"\\sqrt{}","display":false,"origin":"engine.test.ts"}
+{"source":"\\sqrt{}","display":true,"origin":"engine.test.ts"}
+{"source":"\\dfrac{}{}","display":false,"origin":"engine.test.ts"}
+{"source":"\\dfrac{}{}","display":true,"origin":"engine.test.ts"}
+{"source":"\\sum_{}^{}","display":false,"origin":"engine.test.ts"}
+{"source":"\\sum_{}^{}","display":true,"origin":"engine.test.ts"}
+{"source":"x \\in \\R","display":false,"origin":"engine.test.ts"}
+{"source":"x \\in \\R","display":true,"origin":"engine.test.ts"}
+{"source":"_{}","display":false,"origin":"engine.test.ts"}
+{"source":"_{}","display":true,"origin":"engine.test.ts"}
+{"source":"\\mathcal{L}_{total}","display":false,"origin":"engine.test.ts"}
+{"source":"\\mathcal{L}_{total}","display":true,"origin":"engine.test.ts"}
+{"source":"\\\\sq","display":false,"origin":"engine.test.ts"}
+{"source":"\\\\sq","display":true,"origin":"engine.test.ts"}
+{"source":"x^{\\frac{a}{b}}","display":false,"origin":"nested"}
+{"source":"x^{\\frac{a}{b}}","display":true,"origin":"nested"}
+{"source":"e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}","display":false,"origin":"nested"}
+{"source":"e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}","display":true,"origin":"nested"}
+{"source":"\\frac{1}{\\sqrt{2\\pi\\sigma^2}} \\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)","display":false,"origin":"nested"}
+{"source":"\\frac{1}{\\sqrt{2\\pi\\sigma^2}} \\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)","display":true,"origin":"nested"}
+{"source":"a_{i_{j_{k}}}^{b^{c^{d}}}","display":false,"origin":"nested"}
+{"source":"a_{i_{j_{k}}}^{b^{c^{d}}}","display":true,"origin":"nested"}
+{"source":"\\sum_{\\substack{0 \\le i \\le m \\\\ 0 < j < n}} P(i,j)","display":false,"origin":"nested"}
+{"source":"\\sum_{\\substack{0 \\le i \\le m \\\\ 0 < j < n}} P(i,j)","display":true,"origin":"nested"}
+{"source":"x_{\\frac12}^\\frac34","display":false,"origin":"nested"}
+{"source":"x_{\\frac12}^\\frac34","display":true,"origin":"nested"}
+{"source":"\\frac{\\frac{\\frac{a}{b}}{c}}{d}","display":false,"origin":"nested"}
+{"source":"\\frac{\\frac{\\frac{a}{b}}{c}}{d}","display":true,"origin":"nested"}
+{"source":"\\cfrac{1}{1+\\cfrac{1}{1+\\cfrac{1}{1+x}}}","display":false,"origin":"nested"}
+{"source":"\\cfrac{1}{1+\\cfrac{1}{1+\\cfrac{1}{1+x}}}","display":true,"origin":"nested"}
+{"source":"\\dfrac{\\partial^2 u}{\\partial x^2} + \\tfrac{1}{c^2}\\frac{\\partial^2 u}{\\partial t^2}","display":false,"origin":"nested"}
+{"source":"\\dfrac{\\partial^2 u}{\\partial x^2} + \\tfrac{1}{c^2}\\frac{\\partial^2 u}{\\partial t^2}","display":true,"origin":"nested"}
+{"source":"\\frac\\sum1 + \\frac'1 + \\frac\\bf x + \\frac\\over x + \\frac\\,x","display":false,"origin":"nested"}
+{"source":"\\frac\\sum1 + \\frac'1 + \\frac\\bf x + \\frac\\over x + \\frac\\,x","display":true,"origin":"nested"}
+{"source":"\\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!}","display":false,"origin":"nested"}
+{"source":"\\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!}","display":true,"origin":"nested"}
+{"source":"\\dbinom{a_{1}}{b^{2}} \\tbinom{\\binom{c}{d}}{e}","display":false,"origin":"nested"}
+{"source":"\\dbinom{a_{1}}{b^{2}} \\tbinom{\\binom{c}{d}}{e}","display":true,"origin":"nested"}
+{"source":"x^\\frac12 + x^\\mathbf{a} + x^{\\sqrt{2}} \\cdot 0","display":false,"origin":"nested"}
+{"source":"x^\\frac12 + x^\\mathbf{a} + x^{\\sqrt{2}} \\cdot 0","display":true,"origin":"nested"}
+{"source":"{}^{14}_{6}\\mathrm{C}","display":false,"origin":"nested"}
+{"source":"{}^{14}_{6}\\mathrm{C}","display":true,"origin":"nested"}
+{"source":"a^{\\text{if $x > 0$}}","display":false,"origin":"nested"}
+{"source":"a^{\\text{if $x > 0$}}","display":true,"origin":"nested"}
+{"source":"x^\\relax2 + y_\\relax{i}","display":false,"origin":"nested"}
+{"source":"x^\\relax2 + y_\\relax{i}","display":true,"origin":"nested"}
+{"source":"x^\\bgroup a\\egroup + \\sqrt\\bgroup b\\egroup","display":false,"origin":"nested"}
+{"source":"x^\\bgroup a\\egroup + \\sqrt\\bgroup b\\egroup","display":true,"origin":"nested"}
+{"source":"x_\\begingroup i \\endgroup","display":false,"origin":"nested"}
+{"source":"x_\\begingroup i \\endgroup","display":true,"origin":"nested"}
+{"source":"{}^{a}_{b}{c}","display":false,"origin":"nested"}
+{"source":"{}^{a}_{b}{c}","display":true,"origin":"nested"}
+{"source":"\\sqrt[n]{1 + x^n}","display":false,"origin":"nested"}
+{"source":"\\sqrt[n]{1 + x^n}","display":true,"origin":"nested"}
+{"source":"\\sqrt[3]{\\frac{a^3 + b^3}{\\sqrt[4]{c^4 - d^4}}}","display":false,"origin":"nested"}
+{"source":"\\sqrt[3]{\\frac{a^3 + b^3}{\\sqrt[4]{c^4 - d^4}}}","display":true,"origin":"nested"}
+{"source":"\\sqrt[\\frac{p}{q}]{\\sqrt[r]{s}}","display":false,"origin":"nested"}
+{"source":"\\sqrt[\\frac{p}{q}]{\\sqrt[r]{s}}","display":true,"origin":"nested"}
+{"source":"\\sqrt\\frac12 + \\sqrt\\pi + \\sqrt2","display":false,"origin":"nested"}
+{"source":"\\sqrt\\frac12 + \\sqrt\\pi + \\sqrt2","display":true,"origin":"nested"}
+{"source":"\\sqrt[{[a]}]{x}","display":false,"origin":"nested"}
+{"source":"\\sqrt[{[a]}]{x}","display":true,"origin":"nested"}
+{"source":"\\sqrt[[]{y} + \\sqrt[\\left[x\\right.]{z}","display":false,"origin":"nested"}
+{"source":"\\sqrt[[]{y} + \\sqrt[\\left[x\\right.]{z}","display":true,"origin":"nested"}
+{"source":"\\sqrt{\\sqrt{\\sqrt{\\sqrt{1+\\sqrt{x}}}}}","display":false,"origin":"nested"}
+{"source":"\\sqrt{\\sqrt{\\sqrt{\\sqrt{1+\\sqrt{x}}}}}","display":true,"origin":"nested"}
+{"source":"\\left( \\frac{a}{b} \\middle| \\frac{c}{d} \\right)","display":false,"origin":"nested"}
+{"source":"\\left( \\frac{a}{b} \\middle| \\frac{c}{d} \\right)","display":true,"origin":"nested"}
+{"source":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < \\left\\lceil \\frac{1}{\\varepsilon} \\right\\rceil \\right\\}","display":false,"origin":"nested"}
+{"source":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < \\left\\lceil \\frac{1}{\\varepsilon} \\right\\rceil \\right\\}","display":true,"origin":"nested"}
+{"source":"\\left[ \\left( \\left\\{ \\left\\langle \\psi \\middle| \\hat{H} \\middle| \\phi \\right\\rangle \\right\\} \\right) \\right]","display":false,"origin":"nested"}
+{"source":"\\left[ \\left( \\left\\{ \\left\\langle \\psi \\middle| \\hat{H} \\middle| \\phi \\right\\rangle \\right\\} \\right) \\right]","display":true,"origin":"nested"}
+{"source":"\\left. \\frac{d}{dx} f(x) \\right|_{x=0}^{x=1}","display":false,"origin":"nested"}
+{"source":"\\left. \\frac{d}{dx} f(x) \\right|_{x=0}^{x=1}","display":true,"origin":"nested"}
+{"source":"\\left\\lfloor \\frac{n}{2} \\right\\rfloor + \\left\\Vert {a \\middle\\vert b} \\right\\Vert","display":false,"origin":"nested"}
+{"source":"\\left\\lfloor \\frac{n}{2} \\right\\rfloor + \\left\\Vert {a \\middle\\vert b} \\right\\Vert","display":true,"origin":"nested"}
+{"source":"\\left\\uparrow \\begin{matrix} a \\\\ b \\end{matrix} \\right\\Downarrow","display":false,"origin":"nested"}
+{"source":"\\left\\uparrow \\begin{matrix} a \\\\ b \\end{matrix} \\right\\Downarrow","display":true,"origin":"nested"}
+{"source":"\\left\\lgroup \\left\\lmoustache x \\right\\rmoustache \\right\\rgroup","display":false,"origin":"nested"}
+{"source":"\\left\\lgroup \\left\\lmoustache x \\right\\rmoustache \\right\\rgroup","display":true,"origin":"nested"}
+{"source":"\\left < \\left [ \\left ( x \\right ) \\right ] \\right >","display":false,"origin":"nested"}
+{"source":"\\left < \\left [ \\left ( x \\right ) \\right ] \\right >","display":true,"origin":"nested"}
+{"source":"\\bigl( \\Bigl[ \\biggl\\{ \\Biggl\\langle x \\Biggr\\rangle \\biggr\\} \\Bigr] \\bigr)","display":false,"origin":"nested"}
+{"source":"\\bigl( \\Bigl[ \\biggl\\{ \\Biggl\\langle x \\Biggr\\rangle \\biggr\\} \\Bigr] \\bigr)","display":true,"origin":"nested"}
+{"source":"a \\big| b \\Big\\| c \\bigg/ d \\Bigg\\backslash e \\bigm| f","display":false,"origin":"nested"}
+{"source":"a \\big| b \\Big\\| c \\bigg/ d \\Bigg\\backslash e \\bigm| f","display":true,"origin":"nested"}
+{"source":"\\left( a \\\\ b \\right)","display":false,"origin":"nested"}
+{"source":"\\left( a \\\\ b \\right)","display":true,"origin":"nested"}
+{"source":"\\Braket{\\phi | \\frac{\\partial^2}{\\partial t^2} | \\psi} + \\Set{ x | x < \\tfrac12 }","display":false,"origin":"nested"}
+{"source":"\\Braket{\\phi | \\frac{\\partial^2}{\\partial t^2} | \\psi} + \\Set{ x | x < \\tfrac12 }","display":true,"origin":"nested"}
+{"source":"\\Bra{\\alpha} \\Ket{\\beta} \\bra{\\gamma} \\ket{\\delta} \\braket{a|b} \\set{y}","display":false,"origin":"nested"}
+{"source":"\\Bra{\\alpha} \\Ket{\\beta} \\bra{\\gamma} \\ket{\\delta} \\braket{a|b} \\set{y}","display":true,"origin":"nested"}
+{"source":"\\begin{aligned} f(x) &= (x+1)^2 \\\\ &= x^2 + 2x + 1 \\end{aligned}","display":false,"origin":"nested"}
+{"source":"\\begin{aligned} f(x) &= (x+1)^2 \\\\ &= x^2 + 2x + 1 \\end{aligned}","display":true,"origin":"nested"}
+{"source":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mathbf{B} &= 0 \\\\[2pt]\n  \\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\[1em]\n  \\nabla \\times \\mathbf{B} &= \\mu_0 \\mathbf{J}\n\\end{aligned}","display":false,"origin":"nested"}
+{"source":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mathbf{B} &= 0 \\\\[2pt]\n  \\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\[1em]\n  \\nabla \\times \\mathbf{B} &= \\mu_0 \\mathbf{J}\n\\end{aligned}","display":true,"origin":"nested"}
+{"source":"\\begin{array}{c|c:c} a & b & c \\\\ \\hline d & e & f \\\\ \\hdashline g & h & i \\end{array}","display":false,"origin":"nested"}
+{"source":"\\begin{array}{c|c:c} a & b & c \\\\ \\hline d & e & f \\\\ \\hdashline g & h & i \\end{array}","display":true,"origin":"nested"}
+{"source":"\\left[\\begin{array}{cc|c} 1 & 0 & \\frac12 \\\\[2pt] 0 & 1 & \\sqrt{2} \\end{array}\\right]","display":false,"origin":"nested"}
+{"source":"\\left[\\begin{array}{cc|c} 1 & 0 & \\frac12 \\\\[2pt] 0 & 1 & \\sqrt{2} \\end{array}\\right]","display":true,"origin":"nested"}
+{"source":"\\begin{darray}{l|r} \\sum_i x_i & \\int_0^1 f \\\\ \\hline \\prod_j y_j & \\lim_{n \\to \\infty} a_n \\end{darray}","display":false,"origin":"nested"}
+{"source":"\\begin{darray}{l|r} \\sum_i x_i & \\int_0^1 f \\\\ \\hline \\prod_j y_j & \\lim_{n \\to \\infty} a_n \\end{darray}","display":true,"origin":"nested"}
+{"source":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{cases}","display":false,"origin":"nested"}
+{"source":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{cases}","display":true,"origin":"nested"}
+{"source":"\\begin{dcases} \\int_0^\\infty e^{-x}\\,dx & x > 0 \\\\ \\begin{cases} 1 & y \\\\ 0 & z \\end{cases} & \\text{otherwise} \\end{dcases}","display":false,"origin":"nested"}
+{"source":"\\begin{dcases} \\int_0^\\infty e^{-x}\\,dx & x > 0 \\\\ \\begin{cases} 1 & y \\\\ 0 & z \\end{cases} & \\text{otherwise} \\end{dcases}","display":true,"origin":"nested"}
+{"source":"\\begin{rcases} a &= b \\\\ c &= d \\end{rcases} \\implies e","display":false,"origin":"nested"}
+{"source":"\\begin{rcases} a &= b \\\\ c &= d \\end{rcases} \\implies e","display":true,"origin":"nested"}
+{"source":"\\begin{drcases} x \\\\ y \\end{drcases} \\Rightarrow z","display":false,"origin":"nested"}
+{"source":"\\begin{drcases} x \\\\ y \\end{drcases} \\Rightarrow z","display":true,"origin":"nested"}
+{"source":"\\begin{matrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} & \\begin{bmatrix} e \\end{bmatrix} \\\\ \\begin{vmatrix} f \\end{vmatrix} & \\begin{Vmatrix} g \\end{Vmatrix} \\end{matrix}","display":false,"origin":"nested"}
+{"source":"\\begin{matrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} & \\begin{bmatrix} e \\end{bmatrix} \\\\ \\begin{vmatrix} f \\end{vmatrix} & \\begin{Vmatrix} g \\end{Vmatrix} \\end{matrix}","display":true,"origin":"nested"}
+{"source":"\\begin{Bmatrix} x & \\vdots & \\ddots \\\\ \\cdots & y & \\end{Bmatrix}","display":false,"origin":"nested"}
+{"source":"\\begin{Bmatrix} x & \\vdots & \\ddots \\\\ \\cdots & y & \\end{Bmatrix}","display":true,"origin":"nested"}
+{"source":"\\begin{pmatrix*}[r] -1 & 3 \\\\ 2 & -4 \\end{pmatrix*}","display":false,"origin":"nested"}
+{"source":"\\begin{pmatrix*}[r] -1 & 3 \\\\ 2 & -4 \\end{pmatrix*}","display":true,"origin":"nested"}
+{"source":"\\begin{bmatrix*}[l] \\begin{matrix*} a \\end{matrix*} \\\\ b \\end{bmatrix*}","display":false,"origin":"nested"}
+{"source":"\\begin{bmatrix*}[l] \\begin{matrix*} a \\end{matrix*} \\\\ b \\end{bmatrix*}","display":true,"origin":"nested"}
+{"source":"\\begin{smallmatrix} a & b \\\\ c & d \\end{smallmatrix}","display":false,"origin":"nested"}
+{"source":"\\begin{smallmatrix} a & b \\\\ c & d \\end{smallmatrix}","display":true,"origin":"nested"}
+{"source":"\\sum_{\\begin{subarray}{c} i < m \\\\ j < n \\end{subarray}} a_{ij}","display":false,"origin":"nested"}
+{"source":"\\sum_{\\begin{subarray}{c} i < m \\\\ j < n \\end{subarray}} a_{ij}","display":true,"origin":"nested"}
+{"source":"\\begin{alignedat}{2} 10x &+ 3 &y &= 2 \\\\ 3x &+ 13&y &= 4 \\end{alignedat}","display":false,"origin":"nested"}
+{"source":"\\begin{alignedat}{2} 10x &+ 3 &y &= 2 \\\\ 3x &+ 13&y &= 4 \\end{alignedat}","display":true,"origin":"nested"}
+{"source":"\\begin{gathered} a + b = c \\\\ d = \\frac{e}{f} \\end{gathered}","display":false,"origin":"nested"}
+{"source":"\\begin{gathered} a + b = c \\\\ d = \\frac{e}{f} \\end{gathered}","display":true,"origin":"nested"}
+{"source":"\\begin{matrix} a \\cr b \\cr[1em] c \\end{matrix}","display":false,"origin":"nested"}
+{"source":"\\begin{matrix} a \\cr b \\cr[1em] c \\end{matrix}","display":true,"origin":"nested"}
+{"source":"\\begin{matrix} a\\\\ [x] \\end{matrix}","display":false,"origin":"nested"}
+{"source":"\\begin{matrix} a\\\\ [x] \\end{matrix}","display":true,"origin":"nested"}
+{"source":"\\begin{matrix} \\relax \\hline \\hline a \\end{matrix}","display":false,"origin":"nested"}
+{"source":"\\begin{matrix} \\relax \\hline \\hline a \\end{matrix}","display":true,"origin":"nested"}
+{"source":"\\begin{matrix} a \\newline b \\end{matrix}","display":false,"origin":"nested"}
+{"source":"\\begin{matrix} a \\newline b \\end{matrix}","display":true,"origin":"nested"}
+{"source":"\\begin{array}{} a & b & c & d \\end{array}","display":false,"origin":"nested"}
+{"source":"\\begin{array}{} a & b & c & d \\end{array}","display":true,"origin":"nested"}
+{"source":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( \\begin{matrix} b \\end{matrix} \\right) \\end{aligned} \\end{cases} \\end{pmatrix}","display":false,"origin":"nested"}
+{"source":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( \\begin{matrix} b \\end{matrix} \\right) \\end{aligned} \\end{cases} \\end{pmatrix}","display":true,"origin":"nested"}
+{"source":"\\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array}","display":false,"origin":"nested"}
+{"source":"\\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array}","display":true,"origin":"nested"}
+{"source":"\\begin{equation} E = mc^2 \\end{equation}","display":true,"origin":"nested"}
+{"source":"\\begin{equation*} \\begin{split} a &= b + c \\\\ &= d \\end{split} \\end{equation*}","display":true,"origin":"nested"}
+{"source":"\\begin{align} a &= b \\tag{1} \\\\ c &= d \\tag*{$\\star$} \\end{align}","display":true,"origin":"nested"}
+{"source":"\\begin{align*} \\frac{d}{dt} \\int_{a(t)}^{b(t)} f(x,t)\\,dx &= f(b(t),t)\\,b'(t) \\\\ &\\quad - f(a(t),t)\\,a'(t) \\end{align*}","display":true,"origin":"nested"}
+{"source":"\\begin{gather} x^2 \\tag{A} \\\\ y^2 \\tag{B} \\end{gather}","display":true,"origin":"nested"}
+{"source":"\\begin{gather*} \\sum_{k=1}^{n} k \\\\ \\prod_{k=1}^{n} k \\end{gather*}","display":true,"origin":"nested"}
+{"source":"\\begin{alignat}{2} x &= 1 & y &= 2 \\tag{i} \\\\ z &= 3 & w &= 4 \\end{alignat}","display":true,"origin":"nested"}
+{"source":"\\begin{alignat*}{} a & b & c & d \\end{alignat*}","display":true,"origin":"nested"}
+{"source":"\\begin{split} H &= -\\sum_i p_i \\log p_i \\\\ &\\ge 0 \\end{split}","display":true,"origin":"nested"}
+{"source":"\\begin{CD} A @>a>> B \\\\ @VbVV @AAcA \\\\ C @= D \\end{CD}","display":true,"origin":"nested"}
+{"source":"\\begin{CD} X @<{f^{-1}}<< Y @| Z \\\\ @. @VV{\\text{id}}V \\end{CD}","display":true,"origin":"nested"}
+{"source":"e^{i\\pi} + 1 = 0 \\tag{Euler}","display":true,"origin":"nested"}
+{"source":"\\tag*{($\\dagger$)} \\int_M d\\omega = \\int_{\\partial M} \\omega","display":true,"origin":"nested"}
+{"source":"\\text{for all $x \\in \\mathbb{R}$ and \\(y > 0\\)}","display":false,"origin":"nested"}
+{"source":"\\text{for all $x \\in \\mathbb{R}$ and \\(y > 0\\)}","display":true,"origin":"nested"}
+{"source":"\\text{outer {inner $a^2$ \\textbf{bold \\textit{italic $\\frac{1}{2}$}}}}","display":false,"origin":"nested"}
+{"source":"\\text{outer {inner $a^2$ \\textbf{bold \\textit{italic $\\frac{1}{2}$}}}}","display":true,"origin":"nested"}
+{"source":"x = 1 \\quad \\text{where } \\textrm{rm} \\textsf{sf} \\texttt{tt} \\textmd{md} \\textup{up} \\textnormal{n}","display":false,"origin":"nested"}
+{"source":"x = 1 \\quad \\text{where } \\textrm{rm} \\textsf{sf} \\texttt{tt} \\textmd{md} \\textup{up} \\textnormal{n}","display":true,"origin":"nested"}
+{"source":"\\text{100\\% \\& \\$5 \\# \\_ \\{ \\} ~ -- --- `quoted'}","display":false,"origin":"nested"}
+{"source":"\\text{100\\% \\& \\$5 \\# \\_ \\{ \\} ~ -- --- `quoted'}","display":true,"origin":"nested"}
+{"source":"\\text{café naïve 中文}","display":false,"origin":"nested"}
+{"source":"\\text{café naïve 中文}","display":true,"origin":"nested"}
+{"source":"\\text{Caf\\'e \\\"o \\`a \\^i \\~n \\=u \\.z \\u{g} \\v{s} \\H{o} \\r{a}}","display":false,"origin":"nested"}
+{"source":"\\text{Caf\\'e \\\"o \\`a \\^i \\~n \\=u \\.z \\u{g} \\v{s} \\H{o} \\r{a}}","display":true,"origin":"nested"}
+{"source":"\\text{\\ss\\ \\o\\ \\ae\\ \\oe\\ \\AA\\ \\textdagger\\ \\textellipsis}","display":false,"origin":"nested"}
+{"source":"\\text{\\ss\\ \\o\\ \\ae\\ \\oe\\ \\AA\\ \\textdagger\\ \\textellipsis}","display":true,"origin":"nested"}
+{"source":"\\hbox{a $b$ c} + \\text{d}","display":false,"origin":"nested"}
+{"source":"\\hbox{a $b$ c} + \\text{d}","display":true,"origin":"nested"}
+{"source":"\\textcolor{blue}{\\text{colored $x_{\\text{sub}}$}}","display":false,"origin":"nested"}
+{"source":"\\textcolor{blue}{\\text{colored $x_{\\text{sub}}$}}","display":true,"origin":"nested"}
+{"source":"\\colorbox{yellow}{a $\\frac{b}{c}$ d} \\fcolorbox{red}{#ff0}{e}","display":false,"origin":"nested"}
+{"source":"\\colorbox{yellow}{a $\\frac{b}{c}$ d} \\fcolorbox{red}{#ff0}{e}","display":true,"origin":"nested"}
+{"source":"\\raisebox{0.25em}{\\text{up $y^2$}} \\raisebox{-2pt}{down}","display":false,"origin":"nested"}
+{"source":"\\raisebox{0.25em}{\\text{up $y^2$}} \\raisebox{-2pt}{down}","display":true,"origin":"nested"}
+{"source":"\\boxed{\\text{Theorem: } a^2 + b^2 = c^2}","display":false,"origin":"nested"}
+{"source":"\\boxed{\\text{Theorem: } a^2 + b^2 = c^2}","display":true,"origin":"nested"}
+{"source":"\\vcenter{\\hbox{v}} + \\fbox{framed $z$}","display":false,"origin":"nested"}
+{"source":"\\vcenter{\\hbox{v}} + \\fbox{framed $z$}","display":true,"origin":"nested"}
+{"source":"\\text{\\small small \\large large \\footnotesize foot}","display":false,"origin":"nested"}
+{"source":"\\text{\\small small \\large large \\footnotesize foot}","display":true,"origin":"nested"}
+{"source":"\\textbf\\relax{b} \\text{\\char\"41 B}","display":false,"origin":"nested"}
+{"source":"\\textbf\\relax{b} \\text{\\char\"41 B}","display":true,"origin":"nested"}
+{"source":"\\color{red} x + y","display":false,"origin":"nested"}
+{"source":"\\color{red} x + y","display":true,"origin":"nested"}
+{"source":"{\\color{#0f0} a} {\\color{#00ff00} b} {\\color{#abcd} c} {\\color{aabbcc} d} \\color{Blue} e","display":false,"origin":"nested"}
+{"source":"{\\color{#0f0} a} {\\color{#00ff00} b} {\\color{#abcd} c} {\\color{aabbcc} d} \\color{Blue} e","display":true,"origin":"nested"}
+{"source":"\\left( \\color{red} a \\middle| b \\right) c","display":false,"origin":"nested"}
+{"source":"\\left( \\color{red} a \\middle| b \\right) c","display":true,"origin":"nested"}
+{"source":"\\textcolor{#228B22}{\\frac{\\color{red}{a}}{b}}","display":false,"origin":"nested"}
+{"source":"\\textcolor{#228B22}{\\frac{\\color{red}{a}}{b}}","display":true,"origin":"nested"}
+{"source":"\\large a {\\Huge b} {\\tiny c} \\normalsize d","display":false,"origin":"nested"}
+{"source":"\\large a {\\Huge b} {\\tiny c} \\normalsize d","display":true,"origin":"nested"}
+{"source":"\\displaystyle\\sum_{i} \\textstyle\\sum_{j} \\scriptstyle\\sum_{k} \\scriptscriptstyle\\sum_{l}","display":false,"origin":"nested"}
+{"source":"\\displaystyle\\sum_{i} \\textstyle\\sum_{j} \\scriptstyle\\sum_{k} \\scriptscriptstyle\\sum_{l}","display":true,"origin":"nested"}
+{"source":"{\\rm roman} {\\bf bold} {\\it italic} {\\sf sans} {\\tt mono} {\\cal C}","display":false,"origin":"nested"}
+{"source":"{\\rm roman} {\\bf bold} {\\it italic} {\\sf sans} {\\tt mono} {\\cal C}","display":true,"origin":"nested"}
+{"source":"a \\over \\large b \\over c","display":false,"origin":"nested"}
+{"source":"a \\over \\large b \\over c","display":true,"origin":"nested"}
+{"source":"\\mathrm{a} \\mathbf{b} \\mathit{c} \\mathsf{d} \\mathtt{e} \\mathbb{R} \\mathcal{L} \\mathfrak{g} \\mathscr{F} \\boldsymbol{\\alpha} \\bm{\\beta}","display":false,"origin":"nested"}
+{"source":"\\mathrm{a} \\mathbf{b} \\mathit{c} \\mathsf{d} \\mathtt{e} \\mathbb{R} \\mathcal{L} \\mathfrak{g} \\mathscr{F} \\boldsymbol{\\alpha} \\bm{\\beta}","display":true,"origin":"nested"}
+{"source":"a \\over b","display":false,"origin":"nested"}
+{"source":"a \\over b","display":true,"origin":"nested"}
+{"source":"{n \\choose k} + {a \\atop b} + {c \\brace d} + {e \\brack f}","display":false,"origin":"nested"}
+{"source":"{n \\choose k} + {a \\atop b} + {c \\brace d} + {e \\brack f}","display":true,"origin":"nested"}
+{"source":"{p \\above 1pt q}","display":false,"origin":"nested"}
+{"source":"{p \\above 1pt q}","display":true,"origin":"nested"}
+{"source":"x^{a \\over b}_{c \\choose d}","display":false,"origin":"nested"}
+{"source":"x^{a \\over b}_{c \\choose d}","display":true,"origin":"nested"}
+{"source":"\\left( 1 \\over 1 + {x \\over y} \\right)","display":false,"origin":"nested"}
+{"source":"\\left( 1 \\over 1 + {x \\over y} \\right)","display":true,"origin":"nested"}
+{"source":"{\\displaystyle a \\over b \\large c}","display":false,"origin":"nested"}
+{"source":"{\\displaystyle a \\over b \\large c}","display":true,"origin":"nested"}
+{"source":"\\begin{matrix} a \\over b & c \\atop d \\\\ \\over & e \\end{matrix}","display":false,"origin":"nested"}
+{"source":"\\begin{matrix} a \\over b & c \\atop d \\\\ \\over & e \\end{matrix}","display":true,"origin":"nested"}
+{"source":"\\sqrt{n \\choose 2} + \\sqrt[a \\over b]{c}","display":false,"origin":"nested"}
+{"source":"\\sqrt{n \\choose 2} + \\sqrt[a \\over b]{c}","display":true,"origin":"nested"}
+{"source":"\\frac{a \\over b}{c \\brace d}","display":false,"origin":"nested"}
+{"source":"\\frac{a \\over b}{c \\brace d}","display":true,"origin":"nested"}
+{"source":"f'(x) + f''(y) + f'''^{2}(z)","display":false,"origin":"nested"}
+{"source":"f'(x) + f''(y) + f'''^{2}(z)","display":true,"origin":"nested"}
+{"source":"x'_i + y_j'' + {z'}^2","display":false,"origin":"nested"}
+{"source":"x'_i + y_j'' + {z'}^2","display":true,"origin":"nested"}
+{"source":"g'^\\circ \\circ h_{n}'","display":false,"origin":"nested"}
+{"source":"g'^\\circ \\circ h_{n}'","display":true,"origin":"nested"}
+{"source":"x^2² + x'² + x²²","display":false,"origin":"nested"}
+{"source":"x^2² + x'² + x²²","display":true,"origin":"nested"}
+{"source":"{}² + {}_{a}{}^{b}","display":false,"origin":"nested"}
+{"source":"{}² + {}_{a}{}^{b}","display":true,"origin":"nested"}
+{"source":"a₁ + a₂ⁿ","display":false,"origin":"nested"}
+{"source":"a₁ + a₂ⁿ","display":true,"origin":"nested"}
+{"source":"^2 + _3","display":false,"origin":"nested"}
+{"source":"^2 + _3","display":true,"origin":"nested"}
+{"source":"\\sum\\limits_{i=1}^{n} \\prod\\nolimits_{j} \\int\\limits_0^1 \\lim\\limits_{x\\to 0}","display":false,"origin":"nested"}
+{"source":"\\sum\\limits_{i=1}^{n} \\prod\\nolimits_{j} \\int\\limits_0^1 \\lim\\limits_{x\\to 0}","display":true,"origin":"nested"}
+{"source":"\\sum_{i}\\limits^{n} x_i","display":false,"origin":"nested"}
+{"source":"\\sum_{i}\\limits^{n} x_i","display":true,"origin":"nested"}
+{"source":"\\mathop{\\rm max}\\limits_{a \\in A} \\mathop{f}\\nolimits^2","display":false,"origin":"nested"}
+{"source":"\\mathop{\\rm max}\\limits_{a \\in A} \\mathop{f}\\nolimits^2","display":true,"origin":"nested"}
+{"source":"\\operatorname*{arg\\,max}_{\\theta \\in \\Theta} \\mathcal{L}(\\theta)","display":false,"origin":"nested"}
+{"source":"\\operatorname*{arg\\,max}_{\\theta \\in \\Theta} \\mathcal{L}(\\theta)","display":true,"origin":"nested"}
+{"source":"\\operatorname{Tr}\\left(\\rho A\\right) + \\operatorname*{ess\\,sup}\\limits_{x} f","display":false,"origin":"nested"}
+{"source":"\\operatorname{Tr}\\left(\\rho A\\right) + \\operatorname*{ess\\,sup}\\limits_{x} f","display":true,"origin":"nested"}
+{"source":"\\operatorname *{lim}_{n} a_n","display":false,"origin":"nested"}
+{"source":"\\operatorname *{lim}_{n} a_n","display":true,"origin":"nested"}
+{"source":"\\overbrace{x+\\cdots+x}^{n \\text{ times}} + \\underbrace{y+\\cdots+y}_{m}","display":false,"origin":"nested"}
+{"source":"\\overbrace{x+\\cdots+x}^{n \\text{ times}} + \\underbrace{y+\\cdots+y}_{m}","display":true,"origin":"nested"}
+{"source":"\\overset{\\text{def}}{=} \\underset{x \\to 0}{\\lim} \\stackrel{f}{\\longrightarrow}","display":false,"origin":"nested"}
+{"source":"\\overset{\\text{def}}{=} \\underset{x \\to 0}{\\lim} \\stackrel{f}{\\longrightarrow}","display":true,"origin":"nested"}
+{"source":"\\xrightarrow[\\text{under}]{\\frac{over}{2}} \\xleftarrow{g} \\xleftrightarrow[a]{}","display":false,"origin":"nested"}
+{"source":"\\xrightarrow[\\text{under}]{\\frac{over}{2}} \\xleftarrow{g} \\xleftrightarrow[a]{}","display":true,"origin":"nested"}
+{"source":"\\overline{\\underline{\\widehat{\\widetilde{\\vec{\\hat{x}}}}}}","display":false,"origin":"nested"}
+{"source":"\\overline{\\underline{\\widehat{\\widetilde{\\vec{\\hat{x}}}}}}","display":true,"origin":"nested"}
+{"source":"\\mathrel{\\mathop{=}\\limits^{?}} \\mathbin{\\star} \\mathord{+} \\mathopen{(} \\mathclose{)}","display":false,"origin":"nested"}
+{"source":"\\mathrel{\\mathop{=}\\limits^{?}} \\mathbin{\\star} \\mathord{+} \\mathopen{(} \\mathclose{)}","display":true,"origin":"nested"}
+{"source":"\\not= \\ne \\iff \\implies \\impliedby \\notin","display":false,"origin":"nested"}
+{"source":"\\not= \\ne \\iff \\implies \\impliedby \\notin","display":true,"origin":"nested"}
+{"source":"\\cancel{x} + \\bcancel{y} + \\xcancel{\\frac{a}{b}} + \\text{\\sout{z}} + \\phase{-78^\\circ}","display":false,"origin":"nested"}
+{"source":"\\cancel{x} + \\bcancel{y} + \\xcancel{\\frac{a}{b}} + \\text{\\sout{z}} + \\phase{-78^\\circ}","display":true,"origin":"nested"}
+{"source":"\\phantom{\\frac{1}{2}} \\hphantom{ab} \\vphantom{\\int} \\smash[t]{y} \\mathstrut \\mathllap{a} \\mathrlap{b} \\mathclap{c}","display":false,"origin":"nested"}
+{"source":"\\phantom{\\frac{1}{2}} \\hphantom{ab} \\vphantom{\\int} \\smash[t]{y} \\mathstrut \\mathllap{a} \\mathrlap{b} \\mathclap{c}","display":true,"origin":"nested"}
+{"source":"\\llap{left} \\rlap{right} \\clap{mid} \\underbar{under}","display":false,"origin":"nested"}
+{"source":"\\llap{left} \\rlap{right} \\clap{mid} \\underbar{under}","display":true,"origin":"nested"}
+{"source":"\\mathchoice{D}{T}{S}{SS}","display":false,"origin":"nested"}
+{"source":"\\mathchoice{D}{T}{S}{SS}","display":true,"origin":"nested"}
+{"source":"\\verb|\\frac{a}{b}| + x","display":false,"origin":"nested"}
+{"source":"\\verb|\\frac{a}{b}| + x","display":true,"origin":"nested"}
+{"source":"\\text{\\verb*+a b+ and \\verb!{!}","display":false,"origin":"nested"}
+{"source":"\\text{\\verb*+a b+ and \\verb!{!}","display":true,"origin":"nested"}
+{"source":"\\verb*ab a + \\verb**a*","display":false,"origin":"nested"}
+{"source":"\\verb*ab a + \\verb**a*","display":true,"origin":"nested"}
+{"source":"\\frac{\\verb|a|}{2}","display":false,"origin":"nested"}
+{"source":"\\frac{\\verb|a|}{2}","display":true,"origin":"nested"}
+{"source":"a + b % the sum\n+ c","display":false,"origin":"nested"}
+{"source":"a + b % the sum\n+ c","display":true,"origin":"nested"}
+{"source":"\\begin{aligned} % header\n  x &= 1 \\\\ % first row\n  y &= \\frac{% numerator\n    a}{b} % denominator\n\\end{aligned}","display":false,"origin":"nested"}
+{"source":"\\begin{aligned} % header\n  x &= 1 \\\\ % first row\n  y &= \\frac{% numerator\n    a}{b} % denominator\n\\end{aligned}","display":true,"origin":"nested"}
+{"source":"x^% script\n2 + \\sqrt% index\n[3]% body\n{y}","display":false,"origin":"nested"}
+{"source":"x^% script\n2 + \\sqrt% index\n[3]% body\n{y}","display":true,"origin":"nested"}
+{"source":"\\left% delimiter\n( z \\right)","display":false,"origin":"nested"}
+{"source":"\\left% delimiter\n( z \\right)","display":true,"origin":"nested"}
+{"source":"a \\kern1em b \\kern{-.5ex} c \\mkern18mu d \\mskip{3mu} e \\hskip 2pt f","display":false,"origin":"nested"}
+{"source":"a \\kern1em b \\kern{-.5ex} c \\mkern18mu d \\mskip{3mu} e \\hskip 2pt f","display":true,"origin":"nested"}
+{"source":"a\\kern1.5 em b\\kern + 2mm c \\kern{ 1 cm } d","display":false,"origin":"nested"}
+{"source":"a\\kern1.5 em b\\kern + 2mm c \\kern{ 1 cm } d","display":true,"origin":"nested"}
+{"source":"\\rule{1em}{2em} \\rule[-1ex]{2pt}{3ex} \\rule1em2em","display":false,"origin":"nested"}
+{"source":"\\rule{1em}{2em} \\rule[-1ex]{2pt}{3ex} \\rule1em2em","display":true,"origin":"nested"}
+{"source":"\\hspace{1em} x \\hspace*{2ex} y","display":false,"origin":"nested"}
+{"source":"\\hspace{1em} x \\hspace*{2ex} y","display":true,"origin":"nested"}
+{"source":"\\genfrac{(}{]}{0pt}{1}{a}{b} + \\genfrac{}{}{}{}{c}{d} + \\genfrac{}{}{1pt}{0}{e}{f}","display":false,"origin":"nested"}
+{"source":"\\genfrac{(}{]}{0pt}{1}{a}{b} + \\genfrac{}{}{}{}{c}{d} + \\genfrac{}{}{1pt}{0}{e}{f}","display":true,"origin":"nested"}
+{"source":"a \\, b \\: c \\; d \\! e \\ f ~ g \\quad h \\qquad i \\enspace j \\thinspace k \\negthinspace l","display":false,"origin":"nested"}
+{"source":"a \\, b \\: c \\; d \\! e \\ f ~ g \\quad h \\qquad i \\enspace j \\thinspace k \\negthinspace l","display":true,"origin":"nested"}
+{"source":"\\kern{}x \\mkern{0mu} \\hspace{0em} \\rule{}{}","display":false,"origin":"nested"}
+{"source":"\\kern{}x \\mkern{0mu} \\hspace{0em} \\rule{}{}","display":true,"origin":"nested"}
+{"source":"\\char\"41 + \\char'101 + \\char65 + \\char`a","display":false,"origin":"nested"}
+{"source":"\\char\"41 + \\char'101 + \\char65 + \\char`a","display":true,"origin":"nested"}
+{"source":"\\char\"263A x^{\\char\"32}","display":false,"origin":"nested"}
+{"source":"\\char\"263A x^{\\char\"32}","display":true,"origin":"nested"}
+{"source":"\\# \\$ \\% \\& \\_ \\{ \\} \\backslash","display":false,"origin":"nested"}
+{"source":"\\# \\$ \\% \\& \\_ \\{ \\} \\backslash","display":true,"origin":"nested"}
+{"source":"α + β ≤ γ → ∞","display":false,"origin":"nested"}
+{"source":"α + β ≤ γ → ∞","display":true,"origin":"nested"}
+{"source":"\\def\\foo{x^2} \\foo + \\foo","display":false,"origin":"nested"}
+{"source":"\\def\\foo{x^2} \\foo + \\foo","display":true,"origin":"nested"}
+{"source":"\\def\\a{bc} \\frac\\a d","display":false,"origin":"nested"}
+{"source":"\\def\\a{bc} \\frac\\a d","display":true,"origin":"nested"}
+{"source":"\\def\\a{\\left(} \\a x \\right)","display":false,"origin":"nested"}
+{"source":"\\def\\a{\\left(} \\a x \\right)","display":true,"origin":"nested"}
+{"source":"\\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}}","display":false,"origin":"nested"}
+{"source":"\\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}}","display":true,"origin":"nested"}
+{"source":"\\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d}","display":false,"origin":"nested"}
+{"source":"\\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d}","display":true,"origin":"nested"}
+{"source":"\\def\\d[#1]{(#1)} \\d[x+1]","display":false,"origin":"nested"}
+{"source":"\\def\\d[#1]{(#1)} \\d[x+1]","display":true,"origin":"nested"}
+{"source":"\\gdef\\R{\\mathbb{R}} f\\colon \\R^n \\to \\R","display":false,"origin":"nested"}
+{"source":"\\gdef\\R{\\mathbb{R}} f\\colon \\R^n \\to \\R","display":true,"origin":"nested"}
+{"source":"\\def\\t#1{\\text{#1}} \\t{words $x$}","display":false,"origin":"nested"}
+{"source":"\\def\\t#1{\\text{#1}} \\t{words $x$}","display":true,"origin":"nested"}
+{"source":"\\newcommand{\\norm}[1]{\\left\\lVert #1 \\right\\rVert} \\norm{x} \\le \\norm{y}","display":false,"origin":"nested"}
+{"source":"\\newcommand{\\norm}[1]{\\left\\lVert #1 \\right\\rVert} \\norm{x} \\le \\norm{y}","display":true,"origin":"nested"}
+{"source":"\\newcommand\\vect[2]{\\begin{bmatrix} #1 \\\\ #2 \\end{bmatrix}} \\vect{u}{v}","display":false,"origin":"nested"}
+{"source":"\\newcommand\\vect[2]{\\begin{bmatrix} #1 \\\\ #2 \\end{bmatrix}} \\vect{u}{v}","display":true,"origin":"nested"}
+{"source":"\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v}","display":false,"origin":"nested"}
+{"source":"\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v}","display":true,"origin":"nested"}
+{"source":"\\providecommand{\\half}{\\tfrac12} \\half x","display":false,"origin":"nested"}
+{"source":"\\providecommand{\\half}{\\tfrac12} \\half x","display":true,"origin":"nested"}
+{"source":"{\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a}","display":false,"origin":"nested"}
+{"source":"{\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a}","display":true,"origin":"nested"}
+{"source":"\\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12","display":false,"origin":"nested"}
+{"source":"\\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12","display":true,"origin":"nested"}
+{"source":"\\def\\foo{F} \\futurelet\\nx\\foo x y","display":false,"origin":"nested"}
+{"source":"\\def\\foo{F} \\futurelet\\nx\\foo x y","display":true,"origin":"nested"}
+{"source":"\\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}","display":false,"origin":"nested"}
+{"source":"\\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}","display":true,"origin":"nested"}
+{"source":"\\edef\\e{y} \\xdef\\f{z} \\e\\f","display":false,"origin":"nested"}
+{"source":"\\edef\\e{y} \\xdef\\f{z} \\e\\f","display":true,"origin":"nested"}
+{"source":"\\def\\x#1{} \\let\\y\\relax \\x{a}\\y","display":false,"origin":"nested"}
+{"source":"\\def\\x#1{} \\let\\y\\relax \\x{a}\\y","display":true,"origin":"nested"}
+{"source":"\\href{https://example.com/a%20b}{link}","display":false,"origin":"nested"}
+{"source":"\\href{https://example.com/a%20b}{link}","display":true,"origin":"nested"}
+{"source":"\\url{https://example.com/x_y#z}","display":false,"origin":"nested"}
+{"source":"\\url{https://example.com/x_y#z}","display":true,"origin":"nested"}
+{"source":"{\\url{a%b}} + \\includegraphics[width=1em]{a.png}","display":false,"origin":"nested"}
+{"source":"{\\url{a%b}} + \\includegraphics[width=1em]{a.png}","display":true,"origin":"nested"}
+{"source":"\\mathcal{L}(\\theta) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left[ y_i \\log \\hat{y}_i + (1-y_i) \\log\\left(1-\\hat{y}_i\\right) \\right]","display":false,"origin":"nested"}
+{"source":"\\mathcal{L}(\\theta) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left[ y_i \\log \\hat{y}_i + (1-y_i) \\log\\left(1-\\hat{y}_i\\right) \\right]","display":true,"origin":"nested"}
+{"source":"\\operatorname{softmax}(z)_j = \\frac{e^{z_j}}{\\sum_{k=1}^{K} e^{z_k}} \\quad \\text{for $j = 1, \\dots, K$}","display":false,"origin":"nested"}
+{"source":"\\operatorname{softmax}(z)_j = \\frac{e^{z_j}}{\\sum_{k=1}^{K} e^{z_k}} \\quad \\text{for $j = 1, \\dots, K$}","display":true,"origin":"nested"}
+{"source":"\\mathrm{Attention}(Q,K,V) = \\mathrm{softmax}\\!\\left( \\frac{QK^{\\top}}{\\sqrt{d_k}} \\right) V","display":false,"origin":"nested"}
+{"source":"\\mathrm{Attention}(Q,K,V) = \\mathrm{softmax}\\!\\left( \\frac{QK^{\\top}}{\\sqrt{d_k}} \\right) V","display":true,"origin":"nested"}
+{"source":"\\oint_{\\partial \\Sigma} \\mathbf{B} \\cdot d\\boldsymbol{\\ell} = \\mu_0 \\iint_{\\Sigma} \\left( \\mathbf{J} + \\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t} \\right) \\cdot d\\mathbf{S}","display":false,"origin":"nested"}
+{"source":"\\oint_{\\partial \\Sigma} \\mathbf{B} \\cdot d\\boldsymbol{\\ell} = \\mu_0 \\iint_{\\Sigma} \\left( \\mathbf{J} + \\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t} \\right) \\cdot d\\mathbf{S}","display":true,"origin":"nested"}
+{"source":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(\\mathbf{r},t) = \\left[ -\\frac{\\hbar^2}{2m} \\nabla^2 + V(\\mathbf{r},t) \\right] \\Psi(\\mathbf{r},t)","display":false,"origin":"nested"}
+{"source":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(\\mathbf{r},t) = \\left[ -\\frac{\\hbar^2}{2m} \\nabla^2 + V(\\mathbf{r},t) \\right] \\Psi(\\mathbf{r},t)","display":true,"origin":"nested"}
+{"source":"P\\left( A \\,\\middle\\vert\\, B \\right) = \\frac{P(B \\mid A)\\, P(A)}{\\sum_{A' \\in \\mathcal{A}} P(B \\mid A')\\, P(A')}","display":false,"origin":"nested"}
+{"source":"P\\left( A \\,\\middle\\vert\\, B \\right) = \\frac{P(B \\mid A)\\, P(A)}{\\sum_{A' \\in \\mathcal{A}} P(B \\mid A')\\, P(A')}","display":true,"origin":"nested"}
+{"source":"\\det\\begin{pmatrix} a_{11} - \\lambda & \\cdots & a_{1n} \\\\ \\vdots & \\ddots & \\vdots \\\\ a_{n1} & \\cdots & a_{nn} - \\lambda \\end{pmatrix} = 0","display":false,"origin":"nested"}
+{"source":"\\det\\begin{pmatrix} a_{11} - \\lambda & \\cdots & a_{1n} \\\\ \\vdots & \\ddots & \\vdots \\\\ a_{n1} & \\cdots & a_{nn} - \\lambda \\end{pmatrix} = 0","display":true,"origin":"nested"}
+{"source":"\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^{s}} = \\prod_{p \\text{ prime}} \\frac{1}{1 - p^{-s}}","display":false,"origin":"nested"}
+{"source":"\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^{s}} = \\prod_{p \\text{ prime}} \\frac{1}{1 - p^{-s}}","display":true,"origin":"nested"}
+{"source":"\\iiint_V \\left( \\nabla \\cdot \\mathbf{F} \\right) dV = \\oiint_{\\partial V} \\mathbf{F} \\cdot d\\mathbf{S}","display":false,"origin":"nested"}
+{"source":"\\iiint_V \\left( \\nabla \\cdot \\mathbf{F} \\right) dV = \\oiint_{\\partial V} \\mathbf{F} \\cdot d\\mathbf{S}","display":true,"origin":"nested"}

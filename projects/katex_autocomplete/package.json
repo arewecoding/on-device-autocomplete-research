@@ -16,6 +16,8 @@
     "grammar:extract": "node ./scripts/extract-katex-grammar.mjs",
     "grammar:rust": "node ./scripts/generate-rust-catalog.mjs",
     "profile:generate": "node ./scripts/generate-katex-profile.mjs",
+    "oracle:corpus": "node ./rust/oracle/build-corpus.mjs",
+    "oracle:check": "node ./rust/oracle/build-corpus.mjs --check && node ./rust/oracle/check-fixtures.mjs",
     "profile:check": "node ./scripts/extract-katex-catalog.mjs --check && node ./scripts/generate-katex-profile.mjs --check && node ./scripts/extract-katex-grammar.mjs --check && node ./scripts/generate-rust-catalog.mjs --check",
     "eval:report": "node ./scripts/generate-phase5-report.mjs",
     "eval:check": "node ./scripts/generate-phase5-report.mjs --check",

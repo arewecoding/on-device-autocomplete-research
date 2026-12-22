@@ -1,0 +1,411 @@
+;; Hand-written nested formulas for the M2 prefix gate (design sections 4 and 5).
+;; Entries are separated by blank lines; an entry may span several lines.
+;; Lines starting with ";;" are ignored. build-corpus.mjs renders every entry in
+;; both modes and keeps the modes in which KaTeX accepts it; an entry that fails
+;; in both modes is an error.
+
+;; Fractions and scripts
+
+x^{\frac{a}{b}}
+
+e^{-\frac{(x-\mu)^2}{2\sigma^2}}
+
+\frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+
+a_{i_{j_{k}}}^{b^{c^{d}}}
+
+\sum_{\substack{0 \le i \le m \\ 0 < j < n}} P(i,j)
+
+x_{\frac12}^\frac34
+
+\frac{\frac{\frac{a}{b}}{c}}{d}
+
+\cfrac{1}{1+\cfrac{1}{1+\cfrac{1}{1+x}}}
+
+\dfrac{\partial^2 u}{\partial x^2} + \tfrac{1}{c^2}\frac{\partial^2 u}{\partial t^2}
+
+\frac\sum1 + \frac'1 + \frac\bf x + \frac\over x + \frac\,x
+
+\binom{n}{k} = \frac{n!}{k!\,(n-k)!}
+
+\dbinom{a_{1}}{b^{2}} \tbinom{\binom{c}{d}}{e}
+
+x^\frac12 + x^\mathbf{a} + x^{\sqrt{2}} \cdot 0
+
+{}^{14}_{6}\mathrm{C}
+
+a^{\text{if $x > 0$}}
+
+x^\relax2 + y_\relax{i}
+
+x^\bgroup a\egroup + \sqrt\bgroup b\egroup
+
+x_\begingroup i \endgroup
+
+{}^{a}_{b}{c}
+
+;; Roots
+
+\sqrt[n]{1 + x^n}
+
+\sqrt[3]{\frac{a^3 + b^3}{\sqrt[4]{c^4 - d^4}}}
+
+\sqrt[\frac{p}{q}]{\sqrt[r]{s}}
+
+\sqrt\frac12 + \sqrt\pi + \sqrt2
+
+\sqrt[{[a]}]{x}
+
+\sqrt[[]{y} + \sqrt[\left[x\right.]{z}
+
+\sqrt{\sqrt{\sqrt{\sqrt{1+\sqrt{x}}}}}
+
+;; \left, \middle, \right
+
+\left( \frac{a}{b} \middle| \frac{c}{d} \right)
+
+\left\{ x \in \mathbb{R} \,\middle|\, \left\lVert x \right\rVert < \left\lceil \frac{1}{\varepsilon} \right\rceil \right\}
+
+\left[ \left( \left\{ \left\langle \psi \middle| \hat{H} \middle| \phi \right\rangle \right\} \right) \right]
+
+\left. \frac{d}{dx} f(x) \right|_{x=0}^{x=1}
+
+\left\lfloor \frac{n}{2} \right\rfloor + \left\Vert {a \middle\vert b} \right\Vert
+
+\left\uparrow \begin{matrix} a \\ b \end{matrix} \right\Downarrow
+
+\left\lgroup \left\lmoustache x \right\rmoustache \right\rgroup
+
+\left < \left [ \left ( x \right ) \right ] \right >
+
+\bigl( \Bigl[ \biggl\{ \Biggl\langle x \Biggr\rangle \biggr\} \Bigr] \bigr)
+
+a \big| b \Big\| c \bigg/ d \Bigg\backslash e \bigm| f
+
+\left( a \\ b \right)
+
+\Braket{\phi | \frac{\partial^2}{\partial t^2} | \psi} + \Set{ x | x < \tfrac12 }
+
+\Bra{\alpha} \Ket{\beta} \bra{\gamma} \ket{\delta} \braket{a|b} \set{y}
+
+;; Environments
+
+\begin{aligned} f(x) &= (x+1)^2 \\ &= x^2 + 2x + 1 \end{aligned}
+
+\begin{aligned}
+  \nabla \cdot \mathbf{E} &= \frac{\rho}{\varepsilon_0} \\[2pt]
+  \nabla \cdot \mathbf{B} &= 0 \\[2pt]
+  \nabla \times \mathbf{E} &= -\frac{\partial \mathbf{B}}{\partial t} \\[1em]
+  \nabla \times \mathbf{B} &= \mu_0 \mathbf{J}
+\end{aligned}
+
+\begin{array}{c|c:c} a & b & c \\ \hline d & e & f \\ \hdashline g & h & i \end{array}
+
+\left[\begin{array}{cc|c} 1 & 0 & \frac12 \\[2pt] 0 & 1 & \sqrt{2} \end{array}\right]
+
+\begin{darray}{l|r} \sum_i x_i & \int_0^1 f \\ \hline \prod_j y_j & \lim_{n \to \infty} a_n \end{darray}
+
+f(n) = \begin{cases} n/2 & \text{if $n$ is even} \\ 3n+1 & \text{if $n$ is odd} \end{cases}
+
+\begin{dcases} \int_0^\infty e^{-x}\,dx & x > 0 \\ \begin{cases} 1 & y \\ 0 & z \end{cases} & \text{otherwise} \end{dcases}
+
+\begin{rcases} a &= b \\ c &= d \end{rcases} \implies e
+
+\begin{drcases} x \\ y \end{drcases} \Rightarrow z
+
+\begin{matrix} \begin{pmatrix} a & b \\ c & d \end{pmatrix} & \begin{bmatrix} e \end{bmatrix} \\ \begin{vmatrix} f \end{vmatrix} & \begin{Vmatrix} g \end{Vmatrix} \end{matrix}
+
+\begin{Bmatrix} x & \vdots & \ddots \\ \cdots & y & \end{Bmatrix}
+
+\begin{pmatrix*}[r] -1 & 3 \\ 2 & -4 \end{pmatrix*}
+
+\begin{bmatrix*}[l] \begin{matrix*} a \end{matrix*} \\ b \end{bmatrix*}
+
+\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}
+
+\sum_{\begin{subarray}{c} i < m \\ j < n \end{subarray}} a_{ij}
+
+\begin{alignedat}{2} 10x &+ 3 &y &= 2 \\ 3x &+ 13&y &= 4 \end{alignedat}
+
+\begin{gathered} a + b = c \\ d = \frac{e}{f} \end{gathered}
+
+\begin{matrix} a \cr b \cr[1em] c \end{matrix}
+
+\begin{matrix} a\\ [x] \end{matrix}
+
+\begin{matrix} \relax \hline \hline a \end{matrix}
+
+\begin{matrix} a \newline b \end{matrix}
+
+\begin{array}{} a & b & c & d \end{array}
+
+\begin{pmatrix} \begin{cases} \begin{aligned} a &= \left( \begin{matrix} b \end{matrix} \right) \end{aligned} \end{cases} \end{pmatrix}
+
+\def\arraystretch{1.5} \begin{array}{c:c} a & b \\ \hline c & d \end{array}
+
+\begin{equation} E = mc^2 \end{equation}
+
+\begin{equation*} \begin{split} a &= b + c \\ &= d \end{split} \end{equation*}
+
+\begin{align} a &= b \tag{1} \\ c &= d \tag*{$\star$} \end{align}
+
+\begin{align*} \frac{d}{dt} \int_{a(t)}^{b(t)} f(x,t)\,dx &= f(b(t),t)\,b'(t) \\ &\quad - f(a(t),t)\,a'(t) \end{align*}
+
+\begin{gather} x^2 \tag{A} \\ y^2 \tag{B} \end{gather}
+
+\begin{gather*} \sum_{k=1}^{n} k \\ \prod_{k=1}^{n} k \end{gather*}
+
+\begin{alignat}{2} x &= 1 & y &= 2 \tag{i} \\ z &= 3 & w &= 4 \end{alignat}
+
+\begin{alignat*}{} a & b & c & d \end{alignat*}
+
+\begin{split} H &= -\sum_i p_i \log p_i \\ &\ge 0 \end{split}
+
+\begin{CD} A @>a>> B \\ @VbVV @AAcA \\ C @= D \end{CD}
+
+\begin{CD} X @<{f^{-1}}<< Y @| Z \\ @. @VV{\text{id}}V \end{CD}
+
+e^{i\pi} + 1 = 0 \tag{Euler}
+
+\tag*{($\dagger$)} \int_M d\omega = \int_{\partial M} \omega
+
+;; Text mode
+
+\text{for all $x \in \mathbb{R}$ and \(y > 0\)}
+
+\text{outer {inner $a^2$ \textbf{bold \textit{italic $\frac{1}{2}$}}}}
+
+x = 1 \quad \text{where } \textrm{rm} \textsf{sf} \texttt{tt} \textmd{md} \textup{up} \textnormal{n}
+
+\text{100\% \& \$5 \# \_ \{ \} ~ -- --- `quoted'}
+
+\text{café naïve 中文}
+
+\text{Caf\'e \"o \`a \^i \~n \=u \.z \u{g} \v{s} \H{o} \r{a}}
+
+\text{\ss\ \o\ \ae\ \oe\ \AA\ \textdagger\ \textellipsis}
+
+\hbox{a $b$ c} + \text{d}
+
+\textcolor{blue}{\text{colored $x_{\text{sub}}$}}
+
+\colorbox{yellow}{a $\frac{b}{c}$ d} \fcolorbox{red}{#ff0}{e}
+
+\raisebox{0.25em}{\text{up $y^2$}} \raisebox{-2pt}{down}
+
+\boxed{\text{Theorem: } a^2 + b^2 = c^2}
+
+\vcenter{\hbox{v}} + \fbox{framed $z$}
+
+\text{\small small \large large \footnotesize foot}
+
+\textbf\relax{b} \text{\char"41 B}
+
+;; Declarations: color, sizes, styles, fonts
+
+\color{red} x + y
+
+{\color{#0f0} a} {\color{#00ff00} b} {\color{#abcd} c} {\color{aabbcc} d} \color{Blue} e
+
+\left( \color{red} a \middle| b \right) c
+
+\textcolor{#228B22}{\frac{\color{red}{a}}{b}}
+
+\large a {\Huge b} {\tiny c} \normalsize d
+
+\displaystyle\sum_{i} \textstyle\sum_{j} \scriptstyle\sum_{k} \scriptscriptstyle\sum_{l}
+
+{\rm roman} {\bf bold} {\it italic} {\sf sans} {\tt mono} {\cal C}
+
+a \over \large b \over c
+
+\mathrm{a} \mathbf{b} \mathit{c} \mathsf{d} \mathtt{e} \mathbb{R} \mathcal{L} \mathfrak{g} \mathscr{F} \boldsymbol{\alpha} \bm{\beta}
+
+;; Infix
+
+a \over b
+
+{n \choose k} + {a \atop b} + {c \brace d} + {e \brack f}
+
+{p \above 1pt q}
+
+x^{a \over b}_{c \choose d}
+
+\left( 1 \over 1 + {x \over y} \right)
+
+{\displaystyle a \over b \large c}
+
+\begin{matrix} a \over b & c \atop d \\ \over & e \end{matrix}
+
+\sqrt{n \choose 2} + \sqrt[a \over b]{c}
+
+\frac{a \over b}{c \brace d}
+
+;; Primes, scripts and limits
+
+f'(x) + f''(y) + f'''^{2}(z)
+
+x'_i + y_j'' + {z'}^2
+
+g'^\circ \circ h_{n}'
+
+x^2² + x'² + x²²
+
+{}² + {}_{a}{}^{b}
+
+a₁ + a₂ⁿ
+
+^2 + _3
+
+\sum\limits_{i=1}^{n} \prod\nolimits_{j} \int\limits_0^1 \lim\limits_{x\to 0}
+
+\sum_{i}\limits^{n} x_i
+
+\mathop{\rm max}\limits_{a \in A} \mathop{f}\nolimits^2
+
+\operatorname*{arg\,max}_{\theta \in \Theta} \mathcal{L}(\theta)
+
+\operatorname{Tr}\left(\rho A\right) + \operatorname*{ess\,sup}\limits_{x} f
+
+\operatorname *{lim}_{n} a_n
+
+\overbrace{x+\cdots+x}^{n \text{ times}} + \underbrace{y+\cdots+y}_{m}
+
+\overset{\text{def}}{=} \underset{x \to 0}{\lim} \stackrel{f}{\longrightarrow}
+
+\xrightarrow[\text{under}]{\frac{over}{2}} \xleftarrow{g} \xleftrightarrow[a]{}
+
+\overline{\underline{\widehat{\widetilde{\vec{\hat{x}}}}}}
+
+\mathrel{\mathop{=}\limits^{?}} \mathbin{\star} \mathord{+} \mathopen{(} \mathclose{)}
+
+\not= \ne \iff \implies \impliedby \notin
+
+\cancel{x} + \bcancel{y} + \xcancel{\frac{a}{b}} + \text{\sout{z}} + \phase{-78^\circ}
+
+\phantom{\frac{1}{2}} \hphantom{ab} \vphantom{\int} \smash[t]{y} \mathstrut \mathllap{a} \mathrlap{b} \mathclap{c}
+
+\llap{left} \rlap{right} \clap{mid} \underbar{under}
+
+\mathchoice{D}{T}{S}{SS}
+
+;; \verb
+
+\verb|\frac{a}{b}| + x
+
+\text{\verb*+a b+ and \verb!{!}
+
+\verb*ab a + \verb**a*
+
+\frac{\verb|a|}{2}
+
+;; Comments
+
+a + b % the sum
++ c
+
+\begin{aligned} % header
+  x &= 1 \\ % first row
+  y &= \frac{% numerator
+    a}{b} % denominator
+\end{aligned}
+
+x^% script
+2 + \sqrt% index
+[3]% body
+{y}
+
+\left% delimiter
+( z \right)
+
+;; Sizes and spacing
+
+a \kern1em b \kern{-.5ex} c \mkern18mu d \mskip{3mu} e \hskip 2pt f
+
+a\kern1.5 em b\kern + 2mm c \kern{ 1 cm } d
+
+\rule{1em}{2em} \rule[-1ex]{2pt}{3ex} \rule1em2em
+
+\hspace{1em} x \hspace*{2ex} y
+
+\genfrac{(}{]}{0pt}{1}{a}{b} + \genfrac{}{}{}{}{c}{d} + \genfrac{}{}{1pt}{0}{e}{f}
+
+a \, b \: c \; d \! e \ f ~ g \quad h \qquad i \enspace j \thinspace k \negthinspace l
+
+\kern{}x \mkern{0mu} \hspace{0em} \rule{}{}
+
+;; \char and special input
+
+\char"41 + \char'101 + \char65 + \char`a
+
+\char"263A x^{\char"32}
+
+\# \$ \% \& \_ \{ \} \backslash
+
+α + β ≤ γ → ∞
+
+;; Definitions
+
+\def\foo{x^2} \foo + \foo
+
+\def\a{bc} \frac\a d
+
+\def\a{\left(} \a x \right)
+
+\def\pair#1#2{\left\langle #1, #2 \right\rangle} \pair{a}{\frac{b}{c}}
+
+\def\m#1{\begin{pmatrix} #1 \end{pmatrix}} \m{a & b \\ c & d}
+
+\def\d[#1]{(#1)} \d[x+1]
+
+\gdef\R{\mathbb{R}} f\colon \R^n \to \R
+
+\def\t#1{\text{#1}} \t{words $x$}
+
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert} \norm{x} \le \norm{y}
+
+\newcommand\vect[2]{\begin{bmatrix} #1 \\ #2 \end{bmatrix}} \vect{u}{v}
+
+\renewcommand{\vec}[1]{\mathbf{#1}} \vec{v}
+
+\providecommand{\half}{\tfrac12} \half x
+
+{\def\a{x} \a} + {\newcommand\a{y} \a}
+
+\let\foo=\alpha \foo + \let\bar\frac \bar12
+
+\def\foo{F} \futurelet\nx\foo x y
+
+\global\def\g{G} \long\def\h#1{#1} \g\h{H}
+
+\edef\e{y} \xdef\f{z} \e\f
+
+\def\x#1{} \let\y\relax \x{a}\y
+
+;; \href and friends (valid under trust: false, never offered)
+
+\href{https://example.com/a%20b}{link}
+
+\url{https://example.com/x_y#z}
+
+{\url{a%b}} + \includegraphics[width=1em]{a.png}
+
+;; Large realistic mixtures
+
+\mathcal{L}(\theta) = -\frac{1}{N} \sum_{i=1}^{N} \left[ y_i \log \hat{y}_i + (1-y_i) \log\left(1-\hat{y}_i\right) \right]
+
+\operatorname{softmax}(z)_j = \frac{e^{z_j}}{\sum_{k=1}^{K} e^{z_k}} \quad \text{for $j = 1, \dots, K$}
+
+\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left( \frac{QK^{\top}}{\sqrt{d_k}} \right) V
+
+\oint_{\partial \Sigma} \mathbf{B} \cdot d\boldsymbol{\ell} = \mu_0 \iint_{\Sigma} \left( \mathbf{J} + \varepsilon_0 \frac{\partial \mathbf{E}}{\partial t} \right) \cdot d\mathbf{S}
+
+i\hbar \frac{\partial}{\partial t} \Psi(\mathbf{r},t) = \left[ -\frac{\hbar^2}{2m} \nabla^2 + V(\mathbf{r},t) \right] \Psi(\mathbf{r},t)
+
+P\left( A \,\middle\vert\, B \right) = \frac{P(B \mid A)\, P(A)}{\sum_{A' \in \mathcal{A}} P(B \mid A')\, P(A')}
+
+\det\begin{pmatrix} a_{11} - \lambda & \cdots & a_{1n} \\ \vdots & \ddots & \vdots \\ a_{n1} & \cdots & a_{nn} - \lambda \end{pmatrix} = 0
+
+\zeta(s) = \sum_{n=1}^{\infty} \frac{1}{n^{s}} = \prod_{p \text{ prime}} \frac{1}{1 - p^{-s}}
+
+\iiint_V \left( \nabla \cdot \mathbf{F} \right) dV = \oiint_{\partial V} \mathbf{F} \cdot d\mathbf{S}
