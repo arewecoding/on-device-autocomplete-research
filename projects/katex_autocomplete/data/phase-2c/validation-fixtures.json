@@ -21,43 +21,66 @@
         "expression": "\\sqrt{x}",
         "normalizedExpression": "\\sqrt{x}",
         "intendedValidity": "valid",
-        "domains": ["algebra"],
-        "commandFamilies": ["structures"],
-        "structuralPatterns": ["root"],
-        "completionTaskTypes": ["command-prefix", "structural-snippet"],
+        "domains": [
+          "algebra"
+        ],
+        "commandFamilies": [
+          "structures"
+        ],
+        "structuralPatterns": [
+          "root"
+        ],
+        "completionTaskTypes": [
+          "command-prefix",
+          "structural-snippet"
+        ],
         "complexity": "level-2-simple-expression",
         "structuralFamilyId": "root:sqrt:single-argument",
         "split": "train",
-        "normalizationNotes": ["preserved-command", "single-line"]
+        "normalizationNotes": [
+          "preserved-command",
+          "single-line"
+        ]
       }
     },
     {
       "raw": {
-        "id": "raw-phase2c-overline-001",
+        "id": "raw-phase2c-user-macro-001",
         "sourceKind": "documentation-derived",
         "sourceName": "KaTeX supported functions documentation",
         "sourceUrl": "https://katex.org/docs/supported",
         "sourceLicense": "documentation-reference",
-        "rawFormula": "\\overline{x}",
-        "surroundingText": "KaTeX-valid command that is intentionally outside the pinned autocomplete profile.",
+        "rawFormula": "\\def\\RR{\\mathbb{R}} x \\in \\RR",
+        "surroundingText": "KaTeX-valid formula that relies on a user-defined macro, which no profile can list.",
         "extractionMethod": "manual-curation",
         "collectedAt": "2026-09-06",
-        "provenanceNotes": "Expected to reject until the profile intentionally supports accents."
+        "provenanceNotes": "Expected to reject: user macros such as \\RR are outside the pinned profile even though KaTeX renders them."
       },
       "normalized": {
-        "id": "norm-phase2c-overline-001",
-        "rawRecordId": "raw-phase2c-overline-001",
-        "expression": "\\overline{x}",
-        "normalizedExpression": "\\overline{x}",
+        "id": "norm-phase2c-user-macro-001",
+        "rawRecordId": "raw-phase2c-user-macro-001",
+        "expression": "\\def\\RR{\\mathbb{R}} x \\in \\RR",
+        "normalizedExpression": "\\def\\RR{\\mathbb{R}} x \\in \\RR",
         "intendedValidity": "valid",
-        "domains": ["general-note-taking"],
-        "commandFamilies": ["operators"],
-        "structuralPatterns": ["decorated-symbol"],
-        "completionTaskTypes": ["command-prefix"],
+        "domains": [
+          "general-note-taking"
+        ],
+        "commandFamilies": [
+          "styling"
+        ],
+        "structuralPatterns": [
+          "set-membership"
+        ],
+        "completionTaskTypes": [
+          "command-prefix"
+        ],
         "complexity": "level-2-simple-expression",
-        "structuralFamilyId": "accent:overline:single-argument",
+        "structuralFamilyId": "macro:user-defined:set-logic",
         "split": "train",
-        "normalizationNotes": ["single-line", "profile-gap-fixture"]
+        "normalizationNotes": [
+          "single-line",
+          "profile-gap-fixture"
+        ]
       }
     }
   ]

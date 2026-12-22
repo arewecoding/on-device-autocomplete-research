@@ -7,8 +7,10 @@ without downloading a corpus, calling an LLM, or running cloud-scale jobs.
 ## Included fixture bundle
 
 - `validation-fixtures.json` contains a valid accepted formula and a KaTeX-valid
-  but profile-unsupported formula. This keeps the smoke path honest about the
-  difference between renderer support and autocomplete-profile support.
+  formula that uses a user-defined macro (`\RR`). Since the profile now covers
+  every built-in KaTeX command, user macros are the remaining gap between
+  renderer support and profile support, and this keeps the smoke path honest
+  about it.
 
 ## Local boundary
 
