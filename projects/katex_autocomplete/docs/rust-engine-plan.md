@@ -134,11 +134,15 @@ v2 reads them directly:
    flags; for string macros, the argument count from `#n` in the expansion.
 2. Keep the render probes as a cross-check: every entry's example must render.
 3. Keep the curated 89 as the `core` tier for ranking.
-4. Generate `katex-catalog/src/generated.rs` (perfect-hash maps), committed, with
-   a `--check` mode in CI, the same pattern as the TypeScript profile.
+4. Generate `katex-catalog/src/generated.rs` (static arrays sorted by UTF-8
+   bytes, searched with binary search, so the crate has no dependencies),
+   committed, with a `--check` mode, the same pattern as the TypeScript profile.
 
-The handful of function-style macros (`\TextOrMath`, `\@ifnextchar` users)
-get a small hand-written table.
+As built (M1): `scripts/extract-katex-grammar.mjs` writes
+`packages/katex-language-profile/data/katex-grammar.json` (1,044 commands, 33
+environments, 53 delimiters), and `scripts/generate-rust-catalog.mjs` turns it
+into the Rust tables. Function-style macros take their argument count from the
+probe catalog, with a small hand-written table for the rest (`\tag`).
 
 ## Correctness targets
 
