@@ -9,13 +9,15 @@
 {"source":"\\verb|a\rb|","display":false,"valid":false}
 {"source":"\\verb|a b|","display":false,"valid":false}
 {"source":"\\verb|a b|","display":false,"valid":false}
-{"source":"a%b","display":false,"valid":false}
+{"source":"a%b","display":false,"valid":false,"strict":"error"}
+{"source":"a%b","display":false,"valid":true,"strict":"default"}
 {"source":"a\u0001b","display":false,"valid":false}
 {"source":"a b","display":false,"valid":false}
 {"source":"a b","display":false,"valid":false}
 {"source":"ab","display":false,"valid":false}
 {"source":"a\\𝐀","display":false,"valid":false}
-{"source":"a b","display":false,"valid":false}
+{"source":"a b","display":false,"valid":false,"strict":"error"}
+{"source":"a b","display":false,"valid":true,"strict":"default"}
 {"source":"a\fb","display":false,"valid":false}
 {"source":"a \r\n\tb","display":false,"valid":true}
 {"source":"[x]","display":false,"valid":true}
@@ -142,13 +144,20 @@
 {"source":"\\rule[1em]{1em}{2em}","display":false,"valid":true}
 {"source":"\\kern1zz","display":false,"valid":false}
 {"source":"\\kern{1zz}","display":false,"valid":false}
-{"source":"\\mkern1em","display":false,"valid":false}
-{"source":"\\mskip1em","display":false,"valid":false}
-{"source":"\\kern1mu","display":false,"valid":false}
-{"source":"\\hskip1mu","display":false,"valid":false}
-{"source":"\\hspace{1mu}","display":false,"valid":false}
-{"source":"\\text{\\mkern1mu}","display":false,"valid":false}
-{"source":"\\mkern{}","display":false,"valid":false}
+{"source":"\\mkern1em","display":false,"valid":false,"strict":"error"}
+{"source":"\\mkern1em","display":false,"valid":true,"strict":"default"}
+{"source":"\\mskip1em","display":false,"valid":false,"strict":"error"}
+{"source":"\\mskip1em","display":false,"valid":true,"strict":"default"}
+{"source":"\\kern1mu","display":false,"valid":false,"strict":"error"}
+{"source":"\\kern1mu","display":false,"valid":true,"strict":"default"}
+{"source":"\\hskip1mu","display":false,"valid":false,"strict":"error"}
+{"source":"\\hskip1mu","display":false,"valid":true,"strict":"default"}
+{"source":"\\hspace{1mu}","display":false,"valid":false,"strict":"error"}
+{"source":"\\hspace{1mu}","display":false,"valid":true,"strict":"default"}
+{"source":"\\text{\\mkern1mu}","display":false,"valid":false,"strict":"error"}
+{"source":"\\text{\\mkern1mu}","display":false,"valid":true,"strict":"default"}
+{"source":"\\mkern{}","display":false,"valid":false,"strict":"error"}
+{"source":"\\mkern{}","display":false,"valid":true,"strict":"default"}
 {"source":"\\hspace{}","display":false,"valid":false}
 {"source":"\\rule[]{1em}{2em}","display":false,"valid":false}
 {"source":"\\char65","display":false,"valid":true}
@@ -186,10 +195,14 @@
 {"source":"\\hspace*{1em}","display":false,"valid":true}
 {"source":"x \\tag*{a}","display":true,"valid":true}
 {"source":"\\operatorname**{a}","display":false,"valid":true}
-{"source":"\\htmlClass{a}{x}","display":false,"valid":false}
-{"source":"\\htmlId{a}{x}","display":false,"valid":false}
-{"source":"\\htmlStyle{color:red}{x}","display":false,"valid":false}
-{"source":"\\htmlData{a=b}{x}","display":false,"valid":false}
+{"source":"\\htmlClass{a}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlClass{a}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlId{a}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlId{a}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlStyle{color:red}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlStyle{color:red}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a=b}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a=b}{x}","display":false,"valid":true,"strict":"default"}
 {"source":"\\left( a \\middle| b \\right)","display":false,"valid":true}
 {"source":"\\left( {a \\middle| b} \\right)","display":false,"valid":true}
 {"source":"\\left( a \\\\ b \\right)","display":false,"valid":true}
@@ -236,7 +249,8 @@
 {"source":"_2","display":false,"valid":true}
 {"source":"x²^2","display":false,"valid":false}
 {"source":"x²'","display":false,"valid":false}
-{"source":"²","display":false,"valid":false}
+{"source":"²","display":false,"valid":false,"strict":"error"}
+{"source":"²","display":false,"valid":true,"strict":"default"}
 {"source":"\\sum\\limits_1","display":false,"valid":true}
 {"source":"\\sum_1\\limits","display":false,"valid":true}
 {"source":"\\sum'\\nolimits","display":false,"valid":true}
@@ -275,8 +289,10 @@
 {"source":"\\begin{CD} A @>>> B \\end{CD}","display":false,"valid":false}
 {"source":"\\begin{array}{c|c} a&b&c \\end{array}","display":false,"valid":true}
 {"source":"\\begin{array}{} a&b&c&d \\end{array}","display":false,"valid":true}
-{"source":"\\begin{array}{cc} a&b&c \\end{array}","display":false,"valid":false}
-{"source":"\\begin{darray}{c} a&b \\end{darray}","display":false,"valid":false}
+{"source":"\\begin{array}{cc} a&b&c \\end{array}","display":false,"valid":false,"strict":"error"}
+{"source":"\\begin{array}{cc} a&b&c \\end{array}","display":false,"valid":true,"strict":"default"}
+{"source":"\\begin{darray}{c} a&b \\end{darray}","display":false,"valid":false,"strict":"error"}
+{"source":"\\begin{darray}{c} a&b \\end{darray}","display":false,"valid":true,"strict":"default"}
 {"source":"\\begin{alignat}{1} a&b \\end{alignat}","display":true,"valid":true}
 {"source":"\\begin{alignat}{0} a&b&c \\end{alignat}","display":true,"valid":true}
 {"source":"\\begin{alignat}{1} a&b&c \\end{alignat}","display":true,"valid":false}
@@ -330,8 +346,10 @@
 {"source":"\\text{$x\\)}","display":false,"valid":false}
 {"source":"\\text{\\(x$}","display":false,"valid":false}
 {"source":"\\text{a&b}","display":false,"valid":false}
-{"source":"\\text{α}","display":false,"valid":false}
-{"source":"é","display":false,"valid":false}
+{"source":"\\text{α}","display":false,"valid":false,"strict":"error"}
+{"source":"\\text{α}","display":false,"valid":true,"strict":"default"}
+{"source":"é","display":false,"valid":false,"strict":"error"}
+{"source":"é","display":false,"valid":true,"strict":"default"}
 {"source":"\\text{\\alpha}","display":false,"valid":false}
 {"source":"\\frac{}{}","display":false,"valid":true}
 {"source":"x^{}","display":false,"valid":true}

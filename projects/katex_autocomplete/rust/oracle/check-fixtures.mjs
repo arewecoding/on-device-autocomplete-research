@@ -1,8 +1,13 @@
-// Verifies rust/fixtures/grammar/*.jsonl ({source, display, valid}) against KaTeX.
-// Usage: node rust/oracle/check-fixtures.mjs
+// Verifies rust/fixtures/grammar/*.jsonl ({source, display, valid, strict?})
+// against KaTeX. A line without `strict` holds under both settings.
+// Usage: node rust/oracle/check-fixtures.mjs [--strict=error|default]
 import { readdirSync, readFileSync } from "node:fs";
 
 import katex from "katex";
+
+import { parseStrict, SETTINGS } from "./strict.mjs";
+
+const { setting, strict } = parseStrict();
 
 // KaTeX warns and prints (\\message) through the console; report on the
 // streams directly and keep KaTeX's output out.
@@ -18,7 +23,7 @@ function renderError(source, displayMode) {
     katex.renderToString(source, {
       displayMode,
       throwOnError: true,
-      strict: "error",
+      strict,
       trust: false,
     });
     return null;
@@ -29,14 +34,16 @@ function renderError(source, displayMode) {
 
 function parseFixture(line) {
   const fixture = JSON.parse(line);
-  const { source, display, valid } = fixture ?? {};
+  const { source, display, valid, strict: only } = fixture ?? {};
   if (
     typeof source !== "string" ||
     typeof display !== "boolean" ||
-    typeof valid !== "boolean"
+    typeof valid !== "boolean" ||
+    (only !== undefined && !SETTINGS.includes(only))
   ) {
     throw new TypeError(
-      "expected {source: string, display: boolean, valid: boolean}",
+      "expected {source: string, display: boolean, valid: boolean, " +
+        `strict?: ${SETTINGS.join(" | ")}}`,
     );
   }
   return fixture;
@@ -54,7 +61,6 @@ for (const file of files) {
     if (line.trim() === "") {
       continue;
     }
-    total += 1;
     const where = `${file}:${index + 1}`;
     let fixture;
     try {
@@ -63,6 +69,10 @@ for (const file of files) {
       failures.push(`${where}: bad fixture: ${error.message}`);
       continue;
     }
+    if (fixture.strict !== undefined && fixture.strict !== setting) {
+      continue;
+    }
+    total += 1;
     const message = renderError(fixture.source, fixture.display);
     if ((message === null) !== fixture.valid) {
       const mode = fixture.display ? "display" : "inline";
@@ -76,16 +86,20 @@ for (const file of files) {
   }
 }
 
-if (total === 0) {
+if (total === 0 && failures.length === 0) {
   failures.push("no fixtures found");
 }
 
 if (failures.length > 0) {
-  err(`${failures.length} disagreements in ${total} fixtures`);
+  err(
+    `${failures.length} disagreements in ${total} fixtures (--strict=${setting})`,
+  );
   for (const failure of failures) {
     err(`- ${failure}`);
   }
   process.exitCode = 1;
 } else {
-  out(`${total} fixtures in ${files.length} files agree with KaTeX`);
+  out(
+    `${total} fixtures in ${files.length} files agree with KaTeX (--strict=${setting})`,
+  );
 }

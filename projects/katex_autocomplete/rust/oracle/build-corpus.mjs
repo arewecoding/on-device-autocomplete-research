@@ -1,11 +1,16 @@
 // Builds rust/fixtures/corpus.jsonl, the corpus of the prefix gate.
-// Usage: node rust/oracle/build-corpus.mjs [--check]
+// Usage: node rust/oracle/build-corpus.mjs [--check] [--strict=error|default]
+// The corpus is built under strict "error". With --strict=default, the committed
+// corpus is only verified to render under KaTeX's default too.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import katex from "katex";
 import ts from "typescript";
 
+import { parseStrict } from "./strict.mjs";
+
+const { setting, strict, rest } = parseStrict();
 const root = new URL("../../", import.meta.url);
 const output = new URL("rust/fixtures/corpus.jsonl", root);
 
@@ -17,7 +22,7 @@ function renders(source, displayMode) {
     katex.renderToString(source, {
       displayMode,
       throwOnError: true,
-      strict: "error",
+      strict,
       trust: false,
     });
     return true;
@@ -95,6 +100,25 @@ function nestedSources() {
 const { log, warn, error: logError } = console;
 console.log = console.warn = console.error = () => {};
 
+if (setting === "default") {
+  const failed = read(output)
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => JSON.parse(line))
+    .filter(({ source, display }) => !renders(source, display));
+  const total = read(output).trimEnd().split("\n").length;
+  Object.assign(console, { log, warn, error: logError });
+  if (failed.length > 0) {
+    console.error(`${failed.length} corpus lines fail under KaTeX's default`);
+    for (const { source } of failed.slice(0, 50)) {
+      console.error(`- ${JSON.stringify(source)}`);
+    }
+    process.exit(1);
+  }
+  console.log(`all ${total} corpus lines render under KaTeX's default`);
+  process.exit(0);
+}
+
 // The order fixes the output order; a repeated (source, display) keeps the
 // first origin. `required` origins must render in at least one mode.
 const origins = [
@@ -156,7 +180,7 @@ for (const { origin, sources, inline, display } of counts) {
   );
 }
 
-if (process.argv.includes("--check")) {
+if (rest.includes("--check")) {
   let committed = "";
   try {
     committed = read(output);

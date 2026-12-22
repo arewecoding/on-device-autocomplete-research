@@ -1,9 +1,14 @@
 // Checks prefix-gate records: JSON lines {prefix, display, accepted, completed}.
-// Usage: node rust/oracle/check-prefixes.mjs [file]   (reads stdin without a file)
+// Usage: node rust/oracle/check-prefixes.mjs [--strict=error|default] [file]
+// Reads stdin without a file.
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
 
 import katex from "katex";
+
+import { parseStrict } from "./strict.mjs";
+
+const { strict, rest } = parseStrict();
 
 // KaTeX warns and prints (\\message) through the console; report on the
 // streams directly and keep KaTeX's output out.
@@ -24,7 +29,7 @@ function renderError(source, displayMode) {
       katex.renderToString(source, {
         displayMode,
         throwOnError: true,
-        strict: "error",
+        strict,
         trust: false,
       });
       result = null;
@@ -76,7 +81,7 @@ function lineFailure(line) {
   };
 }
 
-const file = process.argv[2];
+const [file] = rest;
 const input =
   file === undefined || file === "-"
     ? process.stdin

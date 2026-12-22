@@ -1,8 +1,12 @@
 # Oracle scripts
 
 The real KaTeX (pinned in `package.json`) is the ground truth for the Rust
-grammar. These scripts run it with `strict: "error"`, `trust: false` and
-`throwOnError: true`. Run them from the project root.
+grammar. These scripts run it with `trust: false` and `throwOnError: true`. Run
+them from the project root.
+
+Each takes `--strict=error` (the default, KaTeX's `strict: "error"`) or
+`--strict=default` (`strict: "warn"`, KaTeX's own default, which Lattice renders
+with). `npm run oracle:check` covers both.
 
 | Script               | What it does                                               |
 | -------------------- | ---------------------------------------------------------- |
@@ -15,7 +19,11 @@ grammar. These scripts run it with `strict: "error"`, `trust: false` and
 ```sh
 node rust/oracle/build-corpus.mjs          # regenerate
 node rust/oracle/build-corpus.mjs --check  # fail if the committed file is stale
+node rust/oracle/build-corpus.mjs --strict=default  # verify it under "warn"
 ```
+
+The corpus is always built under `strict: "error"`. With `--strict=default`
+nothing is written: every committed line must also render under KaTeX's default.
 
 Each line of `corpus.jsonl` is a string that renders in the stated mode:
 
@@ -42,6 +50,7 @@ lines. Lines starting with `;;` are ignored.
 
 ```sh
 node rust/oracle/check-fixtures.mjs
+node rust/oracle/check-fixtures.mjs --strict=default
 ```
 
 One conformance case per line; `valid` says whether KaTeX must render it:
@@ -50,6 +59,10 @@ One conformance case per line; `valid` says whether KaTeX must render it:
 { "source": "\\frac\\sum1", "display": false, "valid": true }
 ```
 
+A line may add `"strict": "error"` or `"strict": "default"` and then holds under
+that setting only. Without the field, `valid` must hold under both, so anything
+that reads the fixtures has to filter on it.
+
 It lists every disagreement and exits with status 1, so a KaTeX upgrade shows
 any drift.
 
@@ -57,6 +70,7 @@ any drift.
 
 ```sh
 node rust/oracle/check-prefixes.mjs prefixes.jsonl
+node rust/oracle/check-prefixes.mjs --strict=default prefixes.jsonl
 some-producer | node rust/oracle/check-prefixes.mjs
 ```
 
