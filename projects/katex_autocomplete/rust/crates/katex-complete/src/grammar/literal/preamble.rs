@@ -106,6 +106,13 @@ impl Preamble {
     }
 }
 
+impl Preamble {
+    /// Whether the `[` of a `matrix*` may still follow.
+    pub(crate) fn awaits_option(self) -> bool {
+        self.kind == Kind::Matrix && self.phase == Phase::Start
+    }
+}
+
 impl Automaton for Preamble {
     fn push(&mut self, terminal: Terminal<'_>) -> Result<Step, ErrorKind> {
         if self.phase == Phase::Done {

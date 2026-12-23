@@ -76,7 +76,10 @@ pub(super) fn open(tx: &mut Tx<'_>, id: EnvId, columns: u16) {
         debug_assert!(false, "the environment exists");
         return;
     };
-    let mut ctx = tx.ctx().without(Ctx::STYLE).without(Ctx::NO_INFIX);
+    let mut ctx = tx
+        .ctx()
+        .without(Ctx::STYLE)
+        .without(Ctx::NO_INFIX | Ctx::NO_OVER);
     if environment.has_cr {
         ctx = ctx.with(Ctx::HAS_CR);
     }

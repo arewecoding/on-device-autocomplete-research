@@ -90,5 +90,8 @@ script prints a summary and up to 50 failures with KaTeX's message. It exits
 with status 1 if any line fails, the input is empty or it cannot be read. A
 UTF-8 byte order mark at the start of the input is ignored.
 
+`npm run prefix:check` makes those lines for every character boundary of the
+corpus and of the grammar fixtures, under both settings, and checks them.
+
 In a PowerShell pipeline, pass a file instead of piping: Windows PowerShell may
 re-encode non-ASCII text between programs.

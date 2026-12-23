@@ -5,7 +5,7 @@
 use katex_catalog::{Command, character_macro};
 
 use super::state::{MAX_EXPAND, Tx};
-use super::types::{Call, Ctx, End, Frame, Reject};
+use super::types::{Call, Ctx, End, Frame, Reject, StateFlags};
 use super::{ErrorKind, Mode, args};
 use crate::Terminal;
 
@@ -91,7 +91,7 @@ pub(super) fn charge(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reje
 
 /// Keeps enough of the budget inside a walker to close what is open.
 pub(super) fn reserve(tx: &Tx<'_>) -> Result<(), Reject> {
-    if !tx.ctx().has(Ctx::WALKED) {
+    if !tx.ctx().has(Ctx::WALKED) || tx.flags.has(StateFlags::COMPLETING) {
         return Ok(());
     }
     let (count, frames) = walkers(tx);
@@ -104,7 +104,9 @@ pub(super) fn reserve(tx: &Tx<'_>) -> Result<(), Reject> {
 /// A walker may only be called if its argument can still be closed.
 pub(super) fn room_for_walker(tx: &Tx<'_>) -> Result<(), Reject> {
     let count = walkers(tx).0 + 1;
-    if usize::from(tx.expansions) + 2 * RESERVE * count > usize::from(MAX_EXPAND) {
+    if usize::from(tx.expansions) + 2 * RESERVE * count > usize::from(MAX_EXPAND)
+        && !tx.flags.has(StateFlags::COMPLETING)
+    {
         return Err(ErrorKind::ExpansionLimit);
     }
     Ok(())

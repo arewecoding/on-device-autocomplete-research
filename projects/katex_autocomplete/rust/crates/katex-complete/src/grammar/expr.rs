@@ -156,7 +156,9 @@ pub(super) fn open_group(tx: &mut Tx<'_>, end: End, argument: bool) -> Result<()
     let mut ctx = outer.ctx.without(Ctx::STYLE | Ctx::DELIMITER);
     // Braces hide a `]` from the option around them; `\bgroup` does not.
     if end == (End::Group { bgroup: false }) {
-        ctx = ctx.without(Ctx::IN_BRACKET).without(Ctx::NO_INFIX);
+        ctx = ctx
+            .without(Ctx::IN_BRACKET)
+            .without(Ctx::NO_INFIX | Ctx::NO_OVER);
     }
     let frame = Frame::Expr(Expr {
         end,
@@ -200,11 +202,8 @@ fn end_brace(tx: &mut Tx<'_>, expression: Expr, brace: bool) -> Result<Flow, Rej
         }
         End::Argument if brace => {
             tx.pop();
-            let carried = Carried {
-                atom: expression.atom.0 & !AtomFlags::INFIX_JUST,
-            };
             match tx.top() {
-                Frame::Call(call) => args::close_argument(tx, call, carried),
+                Frame::Call(call) => args::close_argument(tx, call, expression),
                 _ => debug_assert!(false, "an argument belongs to a call"),
             }
         }
@@ -395,7 +394,7 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
 fn command(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<Flow, Reject> {
     let command = id.command();
     let declaration = command.facts_for(tx.strictness()).declaration.is_some();
-    if cd::forbids(expression.end, command, declaration) {
+    if cd::forbids(expression.end, command, declaration) || declaration && cd::joins_label(tx) {
         return Err(ErrorKind::NotAllowedAsArgument);
     }
     match command.name {
@@ -552,7 +551,14 @@ fn no_text_font(ctx: Ctx, mode: Mode) -> bool {
 pub(super) fn draws_character(ctx: Ctx, mode: Mode, c: char) -> bool {
     // Text in a named family takes its blackboard letters from another font.
     let replaced = mode == Mode::Text && ctx.has(Ctx::FAMILY) && is_blackboard(c);
-    !(no_text_font(ctx, mode) || ctx.heavy() && is_ams_character(mode, c) && !replaced)
+    // Math inside such text draws what is not ASCII with the text font.
+    let unfit = mode == Mode::Math && ctx.lacks_font() && !c.is_ascii();
+    // See `Ctx::PLAIN`.
+    let unknown = ctx.has(Ctx::PLAIN) && !c.is_ascii();
+    !(no_text_font(ctx, mode)
+        || unfit
+        || unknown
+        || ctx.heavy() && is_ams_character(mode, c) && !replaced)
 }
 
 /// Whether the command can be drawn here. Its arguments are checked as they
@@ -561,8 +567,51 @@ pub(super) fn draws_command(ctx: Ctx, mode: Mode, name: &str) -> bool {
     if no_text_font(ctx, mode) && !draws_no_glyph(name) {
         return false;
     }
+    if mode == Mode::Math && ctx.lacks_font() && uses_text_font(name) {
+        return false;
+    }
+    // Which commands draw an AMS glyph there is not known.
+    if ctx.has(Ctx::PLAIN) && !draws_no_glyph(name) {
+        return false;
+    }
     // In bold or italic math, `\char` can name any AMS glyph.
     !(ctx.heavy() && (is_ams_command(mode, name) || mode == Mode::Math && name == "\\char"))
+}
+
+/// The math commands that draw with the font of the text around the math.
+fn uses_text_font(name: &str) -> bool {
+    matches!(
+        name,
+        "\\\""
+            | "\\'"
+            | "\\."
+            | "\\="
+            | "\\H"
+            | "\\^"
+            | "\\`"
+            | "\\c"
+            | "\\r"
+            | "\\u"
+            | "\\v"
+            | "\\~"
+            | "\\textcircled"
+            | "\\textcopyright"
+            | "\\textregistered"
+            | "\\AA"
+            | "\\aa"
+            | "\\angln"
+            | "\\dddot"
+            | "\\ddddot"
+            | "\\colorbox"
+            | "\\fcolorbox"
+            | "\\href"
+            | "\\url"
+            | "\\includegraphics"
+            | "\\htmlClass"
+            | "\\htmlData"
+            | "\\htmlId"
+            | "\\htmlStyle"
+    ) || is_ams_command(Mode::Math, name)
 }
 
 /// The commands that are known to work where text has no font. Others are

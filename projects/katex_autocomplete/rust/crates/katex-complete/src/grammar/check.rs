@@ -3,12 +3,12 @@
 //! Every rule runs on a [`Tx`], a view of the stack that is turned into an
 //! [`Action`] only if the terminal is accepted.
 
-use katex_catalog::Strictness;
+use katex_catalog::{Command, MacroBody, Strictness};
 
 use super::literal::number::CharNumber;
 use super::literal::{Automaton, Step};
 use super::state::Tx;
-use super::types::{Action, Ctx, End, Frame, Literal, Reject, StateFlags};
+use super::types::{Action, Ctx, End, Frame, Literal, OpenVerb, Reject, StateFlags};
 use super::{ErrorKind, GrammarState, args, budget, cd, defs, env, expr, macros, script};
 use crate::Terminal;
 
@@ -27,6 +27,10 @@ pub(super) fn check(state: &GrammarState, terminal: Terminal<'_>) -> Result<Acti
     if tx.flags.has(StateFlags::OPEN_COMMENT) {
         return Err(ErrorKind::UnterminatedComment);
     }
+    // And what follows an open `\verb` would be part of its body.
+    if state.open_verb.is_some() {
+        return Err(ErrorKind::UnterminatedVerb);
+    }
     match terminal {
         Terminal::Comment { terminated } => {
             if !terminated {
@@ -36,6 +40,14 @@ pub(super) fn check(state: &GrammarState, terminal: Terminal<'_>) -> Result<Acti
         }
         Terminal::LoneBackslash | Terminal::Invalid => return Err(ErrorKind::InvalidCharacter),
         Terminal::Verb { terminated: false } => return Err(ErrorKind::UnterminatedVerb),
+        // It stands where a closed one can, and waits for its delimiter.
+        Terminal::OpenVerb { delimiter } => {
+            read(&mut tx, Terminal::Verb { terminated: true })?;
+            macros::floors(&tx)?;
+            let mut action = tx.finish();
+            action.open_verb = Some(delimiter.map_or(OpenVerb::Bare, OpenVerb::Delimiter));
+            return Ok(action);
+        }
         _ => {}
     }
     read(&mut tx, terminal)?;
@@ -87,6 +99,17 @@ fn may_follow(tx: &Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reject> {
     Ok(())
 }
 
+/// Whether a walker may leave braces in place of the command that no later
+/// token of the input shows.
+fn braces_left(command: &Command) -> bool {
+    command.name == "\\char"
+        || match command.macro_body {
+            Some(MacroBody::Expansion(body)) => body.starts_with('{') || !command.args.is_empty(),
+            Some(_) => !command.args.is_empty(),
+            None => false,
+        }
+}
+
 /// Reads a terminal that no definition changes. `after_cr`: it follows `\\`
 /// directly.
 pub(super) fn plain(tx: &mut Tx<'_>, terminal: Terminal<'_>, after_cr: bool) -> Result<(), Reject> {
@@ -94,6 +117,18 @@ pub(super) fn plain(tx: &mut Tx<'_>, terminal: Terminal<'_>, after_cr: bool) -> 
     tx.flags.0 &= !(StateFlags::AFTER_CR | StateFlags::AFTER_DOTS);
     if after_cr && is_char(terminal, '[') && !matches!(tx.top(), Frame::Def(_)) {
         expr::open_row_size(tx)?;
+    }
+    // A walker leaves the expansion of a token, which may end with `}`.
+    let expanded = tx.ctx().has(Ctx::WALKED)
+        && (budget::expands(tx, terminal)
+            || matches!(terminal, Terminal::Command(id) if id.command().macro_body.is_some()));
+    // What a walker leaves of `\\angln`, `\\char0` or `\\bra x` is or ends in
+    // braces, which decide whether those of the option are stripped.
+    if tx.ctx().has(Ctx::WALKED)
+        && tx.ctx().has(Ctx::IN_BRACKET)
+        && matches!(terminal, Terminal::Command(id) if braces_left(id.command()))
+    {
+        return Err(ErrorKind::NotAllowedAsArgument);
     }
     let walked = tx.walked;
     if tx.ctx().has(Ctx::WALKED) {
@@ -114,7 +149,7 @@ pub(super) fn plain(tx: &mut Tx<'_>, terminal: Terminal<'_>, after_cr: bool) -> 
     budget::reserve(tx)?;
     // Read by the step above, so set for the next terminal only now.
     tx.flags.0 &= !StateFlags::AFTER_CLOSE_BRACE;
-    if terminal == Terminal::EndGroup {
+    if terminal == Terminal::EndGroup || expanded {
         tx.flags.0 |= StateFlags::AFTER_CLOSE_BRACE;
     }
     Ok(())
@@ -220,6 +255,21 @@ fn read_literal(
     {
         return Err(ErrorKind::UnknownCommand);
     }
+    // `KaTeX` expands while it looks for that `[`, and these leave nothing, so
+    // a `[` after them would still be the option.
+    if matches!(literal, Literal::Preamble { preamble, .. } if preamble.awaits_option())
+        && matches!(terminal, Terminal::Command(id) if matches!(
+            id.command().name,
+            "\\message"
+                | "\\errmessage"
+                | "\\show"
+                | "\\newcommand"
+                | "\\renewcommand"
+                | "\\providecommand"
+        ))
+    {
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
     // The `[` of `matrix*` would need a `]`, which ends the enclosing option.
     if matches!(literal, Literal::Preamble { .. })
         && is_char(terminal, '[')
@@ -268,7 +318,10 @@ fn sole_char(name: &str) -> Option<char> {
 
 /// Whether the input may end here.
 pub(super) fn is_complete(state: &GrammarState) -> bool {
-    if state.flags.has(StateFlags::OPEN_COMMENT) && state.grammar.strictness == Strictness::Error {
+    if state.open_verb.is_some()
+        || state.flags.has(StateFlags::OPEN_COMMENT)
+            && state.grammar.strictness == Strictness::Error
+    {
         return false;
     }
     ends_here(Tx::new(state))

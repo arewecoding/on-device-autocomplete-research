@@ -14,6 +14,12 @@ pub(super) fn apply(state: &mut GrammarState, action: &Action, terminal: Termina
     state.leftright_depth = action.leftright_depth;
     state.expansions = action.expansions;
     state.flags = action.flags;
+    state.open_verb = action.open_verb;
+    // An open `\verb` was read as a closed one.
+    let terminal = match terminal {
+        Terminal::OpenVerb { .. } => Terminal::Verb { terminated: true },
+        other => other,
+    };
     state.splices = action.splices;
     state.splice_len = action.splice_len;
     let ends = |b: &Binding| b.depth >= action.scope_end;

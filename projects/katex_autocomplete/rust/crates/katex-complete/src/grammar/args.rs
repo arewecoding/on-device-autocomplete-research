@@ -9,7 +9,7 @@ use super::literal::size::{Form, Size, Units};
 use super::literal::verbatim::{HtmlData, IncludeOptions, Verbatim};
 use super::state::Tx;
 use super::types::{AtomFlags, Brace, Call, CmdRef, Ctx, End, Expr, Frame, Literal, Reject};
-use super::{ErrorKind, Mode, budget, expr, leftright, script};
+use super::{ErrorKind, Mode, budget, expr, leftright, macros, script};
 use crate::{CmdId, Terminal};
 
 /// What an argument hands on to the atom its command becomes.
@@ -104,7 +104,7 @@ fn size_index(command: &Command, index: usize) -> usize {
 }
 
 /// The automaton of a literal slot.
-fn literal(tx: &Tx<'_>, call: Call, slot: Slot) -> Option<Literal> {
+pub(super) fn literal(tx: &Tx<'_>, call: Call, slot: Slot) -> Option<Literal> {
     Some(match slot {
         Slot::Color => Literal::Color(Color::default()),
         Slot::Size(form) => {
@@ -147,11 +147,20 @@ pub(super) fn advance(tx: &mut Tx<'_>, mut call: Call, carried: Carried) {
 }
 
 /// The braces of an argument have closed.
-pub(super) fn close_argument(tx: &mut Tx<'_>, call: Call, carried: Carried) {
+pub(super) fn close_argument(tx: &mut Tx<'_>, call: Call, contents: Expr) {
     if is_delimited(call) {
         tx.leftright_depth = tx.leftright_depth.saturating_sub(1);
     }
+    // What `\set` reads joins the list around it, an infix command too.
+    let infix = contents.infix_seen && callee(call).is_some_and(|id| id.command().name == "\\set");
+    let carried = Carried {
+        atom: contents.atom.0 & !AtomFlags::INFIX_JUST,
+    };
     advance(tx, call, carried);
+    if let (true, Frame::Expr(mut around)) = (infix, tx.top()) {
+        around.infix_seen = true;
+        tx.set_top(Frame::Expr(around));
+    }
 }
 
 /// Whether the arguments of the call stand inside `\left ... \right`.
@@ -168,14 +177,26 @@ fn argument(tx: &Tx<'_>, call: Call, mode: Mode, end: End) -> Expr {
         .ctx()
         .without(Ctx::STYLE | Ctx::DELIMITER)
         .with(Ctx::SCANNED);
+    // A walker expands a macro inside an option before the option is read,
+    // which takes the braces off its arguments.
+    let stripped = tx.ctx().has(Ctx::WALKED)
+        && callee(call).is_some_and(|id| id.command().macro_body.is_some());
     ctx = if matches!(end, End::Bracket(_)) {
         ctx.with(Ctx::IN_BRACKET)
+    } else if stripped {
+        ctx.without(Ctx::NO_INFIX | Ctx::NO_OVER)
     } else {
-        ctx.without(Ctx::IN_BRACKET).without(Ctx::NO_INFIX)
+        ctx.without(Ctx::IN_BRACKET)
+            .without(Ctx::NO_INFIX | Ctx::NO_OVER)
     };
     let name = callee(call).map(|id| id.command().name);
     if let Some(name) = name {
         ctx = expr::font_inside(ctx, name);
+    }
+    // The body of an operator name looks every symbol up in the font around
+    // it, AMS relations too, which bold and italic do not have.
+    if ctx.heavy() && matches!(name, Some("\\operatorname" | "\\operatornamewithlimits")) {
+        ctx = ctx.with(Ctx::PLAIN);
     }
     match name {
         // They expand their argument before it is parsed.
@@ -191,6 +212,15 @@ fn argument(tx: &Tx<'_>, call: Call, mode: Mode, end: End) -> Expr {
     // Their argument is spliced into the expression around them.
     if matches!(name, Some("\\mod" | "\\pod" | "\\pmod")) {
         ctx = ctx.with(Ctx::NO_INFIX);
+    }
+    // The list around has one infix command at most, this argument included.
+    // Where a macro argument is read in that list, it may not gain one.
+    if name == Some("\\set")
+        && (macros::reads_into(tx, tx.depth() - 1)
+            || !matches!(tx.peek(1), Some(Frame::Expr(around))
+                if !around.infix_seen && !around.ctx.has(Ctx::NO_INFIX | Ctx::NO_OVER)))
+    {
+        ctx = ctx.with(Ctx::NO_OVER);
     }
     // `\pod` and `\pmod` put it after `(` or a space, which takes scripts.
     let atom = if matches!(name, Some("\\pod" | "\\pmod")) {
@@ -350,13 +380,11 @@ pub(super) fn scanned_with<'a>(
     if tx.depth() != depth || contents.end != End::Argument || tx.splice_len != splices {
         return Err(refused);
     }
-    // Nothing follows the token, so `\\` cannot take a size.
-    tx.flags.0 &= !super::types::StateFlags::AFTER_CR;
+    // Nothing follows the token, so `\\` cannot take a size, and `\dots` has
+    // nothing to look at.
+    tx.flags.0 &= !(super::types::StateFlags::AFTER_CR | super::types::StateFlags::AFTER_DOTS);
     tx.pop();
-    let carried = Carried {
-        atom: contents.atom.0,
-    };
-    close_argument(tx, call, carried);
+    close_argument(tx, call, contents);
     Ok(())
 }
 

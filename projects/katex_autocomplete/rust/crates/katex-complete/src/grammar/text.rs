@@ -12,7 +12,7 @@ use super::{ErrorKind, Mode, expr};
 pub(super) fn open(tx: &mut Tx<'_>, end: End) -> Result<(), Reject> {
     let ctx = tx
         .ctx()
-        .without(Ctx::STYLE | Ctx::IN_BRACKET | Ctx::NO_INFIX);
+        .without(Ctx::STYLE | Ctx::IN_BRACKET | Ctx::NO_INFIX | Ctx::NO_OVER);
     tx.push(Frame::Expr(Expr {
         end,
         mode: Mode::Math,

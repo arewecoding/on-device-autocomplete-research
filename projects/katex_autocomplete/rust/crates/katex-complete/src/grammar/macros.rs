@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use super::state::Tx;
 use super::types::{
-    Binding, Definition, End, Expr, Frame, Key, Meaning, Phase, Reject, Splice, Tok,
+    Binding, Definition, End, Expr, Frame, Key, Literal, Meaning, Phase, Reject, Splice, Tok,
 };
 use super::{ErrorKind, Macro, MacroError, Strictness, args, budget, cd, check};
 use crate::{CmdId, Terminal, TokenKind, next_token};
@@ -445,6 +445,7 @@ fn next(tx: &mut Tx<'_>, definition: &Definition, param: u8) {
     let mut call = tx.splice(index);
     call.param = param;
     call.phase = Phase::Start;
+    call.floor = 0;
     call.delimited = definition.delimiter(param).is_some();
     tx.set_splice(index, call);
 }
@@ -458,6 +459,13 @@ fn begin(tx: &mut Tx<'_>, definition: &Definition) -> Result<(), Reject> {
 
 /// The argument of the innermost call is complete.
 fn finish(tx: &mut Tx<'_>, definition: &Definition, param: u8) -> Result<(), Reject> {
+    // A later argument is read in the same list, so this one must leave
+    // nothing open there: the arguments after it could not close it.
+    let floor = usize::from(tx.splice(tx.splice_len - 1).floor);
+    let later = (param + 2..=definition.params).any(|p| definition.position(p).is_some());
+    if later && floor > 0 && (tx.depth() != floor || !matches!(tx.top(), Frame::Expr(_))) {
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
     if definition.position(param + 1).is_some() {
         run(tx, definition, param + 1)?;
     }
@@ -555,6 +563,29 @@ pub(super) fn argument(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Re
             }
         }
     }
+    let delimiter = delimiter.filter(|_| call.phase == Phase::Delimited);
+    read_inside(tx, call, terminal, used)?;
+    // `call` is as it was before the terminal: count the braces after it.
+    let now = tx.splice(index);
+    // What the body opened around the argument is not closed inside it.
+    if used
+        && now.braces == 0
+        && tx.depth() > usize::from(now.floor)
+        && delimiter.is_some_and(|d| needs_delimiter(tx, d, terminal))
+    {
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
+    Ok(())
+}
+
+/// Reads a terminal of an argument that goes on after it.
+fn read_inside(
+    tx: &mut Tx<'_>,
+    mut call: Splice,
+    terminal: Terminal<'_>,
+    used: bool,
+) -> Result<(), Reject> {
+    let index = tx.splice_len - 1;
     match terminal {
         Terminal::BeginGroup => call.braces = call.braces.saturating_add(1),
         Terminal::EndGroup => call.braces = call.braces.saturating_sub(1),
@@ -562,9 +593,63 @@ pub(super) fn argument(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Re
     }
     tx.set_splice(index, call);
     if used {
+        // Where `}` ends a `\bgroup`, it uses up a brace of the argument
+        // that a group opened by `{` may still need: only another `}` of the
+        // argument can close such a group.
+        if terminal == Terminal::EndGroup
+            && matches!(tx.top(), Frame::Expr(e) if e.end == End::Group { bgroup: true })
+        {
+            let floor = usize::from(call.floor);
+            let owed = (0..tx.depth().saturating_sub(floor))
+                .filter(|below| {
+                    matches!(tx.peek(*below), Some(Frame::Expr(e))
+                        if matches!(e.end, End::Argument | End::Group { bgroup: false }))
+                })
+                .count();
+            if owed > usize::from(call.braces) {
+                return Err(ErrorKind::NotAllowedAsArgument);
+            }
+        }
         read_part(tx, terminal)?;
     }
     Ok(())
+}
+
+/// Outside braces the delimiter ends a delimited argument, so nothing that
+/// needs that token to be closed may be opened there.
+fn needs_delimiter(tx: &Tx<'_>, delimiter: &Tok, terminal: Terminal<'_>) -> bool {
+    let name = match delimiter {
+        Tok::Command(id) => id.command().name,
+        Tok::Name(name) => name,
+        _ => "",
+    };
+    let character = matches!(delimiter, Tok::Char(..));
+    // Every `[` may start an option.
+    if matches!(delimiter, Tok::Char(']', _)) && check::is_char(terminal, '[') {
+        return true;
+    }
+    match tx.top() {
+        // A definition spells its parts out.
+        Frame::Def(_) => true,
+        // Units, which may need the letter or digit that the delimiter is.
+        Frame::Literal(Literal::Size(_)) => character,
+        Frame::Literal(Literal::Begin(_)) => name == "\\end",
+        Frame::Call(call) => {
+            name == "\\right"
+                && super::args::callee(call).is_some_and(|id| id.command().name == "\\left")
+        }
+        Frame::Expr(e) => match e.end {
+            End::LeftRight { .. } => name == "\\right",
+            End::Cell(_) => name == "\\end",
+            End::SemiSimple => name == "\\endgroup",
+            End::Group { bgroup: true } => name == "\\egroup",
+            End::Paren => name == "\\)",
+            // Arrows are spelled with characters.
+            End::CdLabel { .. } => character,
+            _ => false,
+        },
+        _ => false,
+    }
 }
 
 /// Reads a terminal of an argument as ordinary input.
@@ -589,6 +674,13 @@ pub(super) fn floors(tx: &Tx<'_>) -> Result<(), Reject> {
             .checked_sub(floor)
             .and_then(|below| tx.peek(below));
         let kept = match frame {
+            // The `\end` that is being read would end this list.
+            Some(Frame::Expr(_))
+                if tx.depth() == floor + 1
+                    && matches!(tx.top(), Frame::Literal(Literal::End(_))) =>
+            {
+                false
+            }
             // A new cell starts without an infix command.
             Some(Frame::Expr(e)) => match (e.end, call.end) {
                 (End::Cell(a), End::Cell(b)) if call.cells => a.env == b.env,
@@ -601,6 +693,14 @@ pub(super) fn floors(tx: &Tx<'_>) -> Result<(), Reject> {
         }
     }
     Ok(())
+}
+
+/// Whether an argument of a macro call is being read in the list that is the
+/// `depth`th frame of the stack.
+pub(super) fn reads_into(tx: &Tx<'_>, depth: usize) -> bool {
+    tx.splices().iter().any(|call| {
+        usize::from(call.floor) == depth && !matches!(call.phase, Phase::Prefix | Phase::Start)
+    })
 }
 
 fn same_list(a: End, b: End) -> bool {

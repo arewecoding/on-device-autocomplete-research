@@ -150,6 +150,13 @@ pub enum Terminal<'a> {
     LoneBackslash,
     /// Input that KaTeX cannot lex.
     Invalid,
+    /// A `\verb` that has no closing delimiter yet. The grammar accepts it
+    /// where a `\verb` can stand, and then nothing but the delimiter can
+    /// follow.
+    OpenVerb {
+        /// The delimiter, or `None` if `\verb` or `\verb*` has none yet.
+        delimiter: Option<char>,
+    },
 }
 
 impl<'s> Token<'s> {
@@ -176,7 +183,13 @@ impl<'s> Token<'s> {
             TokenKind::Hash => Terminal::Hash,
             TokenKind::Space => Terminal::Space,
             TokenKind::Comment { terminated } => Terminal::Comment { terminated },
-            TokenKind::Verb { terminated } => Terminal::Verb { terminated },
+            TokenKind::Verb { terminated: true } => Terminal::Verb { terminated: true },
+            TokenKind::Verb { terminated: false } => {
+                let body = self.text.strip_prefix("\\verb").unwrap_or_default();
+                Terminal::OpenVerb {
+                    delimiter: body.strip_prefix('*').unwrap_or(body).chars().next(),
+                }
+            }
             TokenKind::LoneBackslash => Terminal::LoneBackslash,
             TokenKind::Invalid => Terminal::Invalid,
         }

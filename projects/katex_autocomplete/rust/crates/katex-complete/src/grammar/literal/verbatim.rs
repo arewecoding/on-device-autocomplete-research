@@ -16,9 +16,11 @@ fn collectable(terminal: Terminal<'_>) -> bool {
             let command = id.command();
             command.source != Source::Macro && command.macro_body.is_none()
         }
-        Terminal::Name(_) | Terminal::Verb { .. } | Terminal::LoneBackslash | Terminal::Invalid => {
-            false
-        }
+        Terminal::Name(_)
+        | Terminal::Verb { .. }
+        | Terminal::OpenVerb { .. }
+        | Terminal::LoneBackslash
+        | Terminal::Invalid => false,
         _ => true,
     }
 }

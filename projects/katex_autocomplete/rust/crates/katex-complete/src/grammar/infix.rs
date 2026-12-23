@@ -10,7 +10,7 @@ use crate::CmdId;
 pub(super) fn open(tx: &mut Tx<'_>, mut expression: Expr, id: CmdId) -> Result<(), Reject> {
     let command = id.command();
     expr::admit(tx, command)?;
-    if expression.infix_seen || expression.ctx.has(Ctx::NO_INFIX) {
+    if expression.infix_seen || expression.ctx.has(Ctx::NO_INFIX | Ctx::NO_OVER) {
         return Err(ErrorKind::DoubleInfix);
     }
     expression.infix_seen = true;

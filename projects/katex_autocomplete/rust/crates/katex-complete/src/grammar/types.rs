@@ -67,6 +67,14 @@ pub enum Mode {
     Text,
 }
 
+/// A `\\verb` that the input left without its end.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) enum OpenVerb {
+    /// Not even the delimiter is there.
+    Bare,
+    Delimiter(char),
+}
+
 /// The state after some input. Equal states allow the same continuations.
 #[derive(Clone, Debug)]
 pub struct GrammarState {
@@ -75,6 +83,8 @@ pub struct GrammarState {
     pub(super) leftright_depth: u16,
     pub(super) expansions: u16,
     pub(super) flags: StateFlags,
+    /// The delimiter of a `\verb` that is not closed yet, if there is one.
+    pub(super) open_verb: Option<OpenVerb>,
     /// Definitions made in the formula; almost always `None`.
     pub(super) defs: Option<Arc<Vec<Binding>>>,
     /// The definition that is being read.
@@ -101,6 +111,7 @@ impl GrammarState {
             leftright_depth: 0,
             expansions: 0,
             flags: StateFlags::default(),
+            open_verb: None,
             defs: None,
             pending: None,
             splices: [Splice::default(); MAX_SPLICES],
@@ -116,6 +127,7 @@ impl PartialEq for GrammarState {
             && self.leftright_depth == other.leftright_depth
             && self.expansions == other.expansions
             && self.flags == other.flags
+            && self.open_verb == other.open_verb
             && self.defs == other.defs
             && self.pending == other.pending
             && self.splices() == other.splices()
@@ -130,6 +142,7 @@ impl Hash for GrammarState {
         self.leftright_depth.hash(state);
         self.expansions.hash(state);
         self.flags.hash(state);
+        self.open_verb.hash(state);
         self.defs.hash(state);
         self.pending.hash(state);
         self.splices().hash(state);
@@ -334,6 +347,9 @@ impl StateFlags {
     pub(super) const AFTER_CLOSE_BRACE: u8 = 1 << 3;
     /// The last terminal was `\dots` in text, which looks at what follows.
     pub(super) const AFTER_DOTS: u8 = 1 << 4;
+    /// A clone on which closers are being tried: what a walker keeps in
+    /// reserve for them may be spent.
+    pub(super) const COMPLETING: u8 = 1 << 6;
 
     pub(super) fn has(self, flag: u8) -> bool {
         self.0 & flag != 0
@@ -393,6 +409,12 @@ impl Ctx {
     pub(super) const DELIMITER: u16 = 1 << 11;
     /// Inside the argument of `\set`, `\Set` or `\Braket`.
     pub(super) const WALKED: u16 = 1 << 12;
+    /// The argument of `\set`, which is spliced into the expression around it,
+    /// so an infix command in it could be a second one there.
+    pub(super) const NO_OVER: u16 = 1 << 13;
+    /// The body of an operator name in bold or italic text: ASCII and commands
+    /// that draw no glyph.
+    pub(super) const PLAIN: u16 = 1 << 14;
     /// The bits of the family; none is set until a command names one.
     pub(super) const FAMILY: u16 = Self::ROMAN | Self::SANS | Self::MONO;
 
@@ -626,6 +648,7 @@ pub(super) struct Action {
     pub(super) leftright_depth: u16,
     pub(super) expansions: u16,
     pub(super) flags: StateFlags,
+    pub(super) open_verb: Option<OpenVerb>,
     pub(super) splices: [Splice; MAX_SPLICES],
     pub(super) splice_len: u8,
     /// Definitions local to a list at this stack index or above have ended.

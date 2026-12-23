@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use katex_catalog::{Command, Source};
 
-use super::state::Tx;
+use super::state::{MAX_EXPAND, Tx};
 use super::types::{
     Binding, Ctx, Def, DefKind, DefStage, Definition, End, Expr, Frame, GrammarState, Key, Meaning,
     Pending, Record, Reject, StateFlags, Tok,
@@ -157,6 +157,12 @@ fn definable(tx: &Tx<'_>, terminal: Terminal<'_>) -> bool {
             c.is_ascii_graphic()
                 && !c.is_ascii_digit()
                 && !".]\\{}$&#^_%".contains(c)
+                // A macro whose argument this is may read the character after
+                // it, as `\substack` reads the name of its `subarray`.
+                && !(0..tx.depth()).any(|below| {
+                    matches!(tx.peek(below), Some(Frame::Call(call)) if super::args::callee(call)
+                        .is_some_and(|id| id.command().source == Source::Macro))
+                })
                 // `\end` reads the name of the environment with it.
                 && !(0..tx.depth()).any(|below| {
                     matches!(tx.peek(below), Some(Frame::Expr(e)) if matches!(e.end,
@@ -358,6 +364,10 @@ fn parameters_and_body(
             }
             if def.kind == DefKind::Edef {
                 expanded(tx, terminal)?;
+                // Each `}` that closes a group of the body costs one too.
+                if tx.expansions.saturating_add(def.braces) > MAX_EXPAND {
+                    return Err(ErrorKind::ExpansionLimit);
+                }
             }
             tx.record = Record::Body;
         }
@@ -424,7 +434,7 @@ fn new_command(tx: &mut Tx<'_>, def: &mut Def, terminal: Terminal<'_>) -> Result
         }
         DefStage::Digit | DefStage::DigitEnd => match terminal {
             Terminal::Space => {
-                if def.params > 0 {
+                if def.braces > 0 {
                     def.stage = DefStage::DigitEnd;
                 }
             }

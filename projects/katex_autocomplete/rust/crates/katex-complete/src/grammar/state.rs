@@ -82,6 +82,7 @@ impl<'a> Tx<'a> {
             leftright_depth: self.leftright_depth,
             expansions: self.expansions,
             flags: self.flags,
+            open_verb: None,
             splices: self.splices,
             splice_len: self.splice_len,
             scope_end: self.scope_end,

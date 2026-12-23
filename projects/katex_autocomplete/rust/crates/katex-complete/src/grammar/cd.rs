@@ -12,7 +12,7 @@ use katex_catalog::Command;
 use super::check::Flow;
 use super::state::Tx;
 use super::types::{AtomFlags, Ctx, End, Expr, Frame, Reject};
-use super::{ErrorKind, Mode, env, expr};
+use super::{ErrorKind, Mode, args, env, expr};
 use crate::Terminal;
 
 /// Whether the list is read by `CD` itself: a cell or a label of an arrow.
@@ -39,6 +39,28 @@ pub(super) fn forbids(end: End, command: &Command, declaration: bool) -> bool {
         // A row cannot end inside a label.
         || matches!(end, End::CdLabel { .. })
             && matches!(command.name, "\\\\" | "\\cr" | "\\newline")
+}
+
+/// Whether the list is an argument that joins a label of an arrow without its
+/// braces, so that a declaration in it takes the arrow characters that follow.
+pub(super) fn joins_label(tx: &Tx<'_>) -> bool {
+    let mut below = 0;
+    loop {
+        match (tx.peek(below), tx.peek(below + 1)) {
+            (Some(Frame::Expr(e)), Some(Frame::Call(call)))
+                if e.end == End::Argument
+                    && args::callee(call).is_some_and(|id| {
+                        matches!(id.command().name, "\\set" | "\\mod" | "\\pod" | "\\pmod")
+                    }) =>
+            {
+                below += 2;
+            }
+            (Some(Frame::Expr(e)), _) => {
+                return below > 0 && matches!(e.end, End::CdLabel { .. });
+            }
+            _ => return false,
+        }
+    }
 }
 
 /// `@` in a cell: the arrow character comes next.

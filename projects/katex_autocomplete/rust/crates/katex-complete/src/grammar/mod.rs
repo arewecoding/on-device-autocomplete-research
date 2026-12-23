@@ -2,14 +2,17 @@
 //!
 //! `check` decides what a terminal does and `apply` writes it, so a refused
 //! terminal leaves no trace and `permits` needs no copy of the state.
-//! Closers (task T8) and `allowed_next` (T9) of
-//! `docs/rust-grammar-design.md` are still missing.
+//! `closers` completes a state and [`analyze`] reads source text with error
+//! recovery; `allowed_next` (task T9 of `docs/rust-grammar-design.md`) is
+//! still missing.
 
+mod analyze;
 mod apply;
 mod args;
 mod budget;
 mod cd;
 mod check;
+mod closers;
 mod defs;
 mod drive;
 mod env;
@@ -18,6 +21,7 @@ mod infix;
 mod leftright;
 mod literal;
 mod macros;
+mod recover;
 mod script;
 mod state;
 mod text;
@@ -27,6 +31,7 @@ mod types;
 
 use std::sync::Arc;
 
+pub use analyze::{Analysis, analyze};
 use apply::apply;
 use check::check;
 pub use drive::{Rejection, feed_source};
@@ -87,6 +92,18 @@ impl GrammarState {
     #[must_use]
     pub fn permits(&self, terminal: Terminal<'_>) -> bool {
         check(self, terminal).is_ok()
+    }
+
+    /// Text that completes the input (design section 8). It is greedy: each
+    /// step takes one canonical token, or a few, for the innermost open
+    /// construct.
+    ///
+    /// The state does not know how the text before it ends. A caller whose
+    /// text ends in a control word must put a space before a suffix that
+    /// starts with a letter; [`Analysis::closers`] does.
+    #[must_use]
+    pub fn closers(&self) -> Closers {
+        closers::closers(self)
     }
 
     /// Whether the input is complete as it is.
@@ -234,14 +251,6 @@ impl GrammarState {
             classes: ClassSet::default(),
             mode: self.mode(),
         }
-    }
-
-    /// Text that completes the input.
-    ///
-    /// Stub until T8: empty and marked incomplete.
-    #[must_use]
-    pub fn closers(&self) -> Closers {
-        Closers::default()
     }
 }
 
