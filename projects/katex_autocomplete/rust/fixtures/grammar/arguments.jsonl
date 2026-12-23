@@ -1,0 +1,23 @@
+{"source":"\\char%x\n 2","display":false,"valid":false}
+{"source":"{\\char%x\n 1}","display":false,"valid":false}
+{"source":"\\mathbf @\\char%x\n  '2","display":false,"valid":false}
+{"source":"\\char %x\n2","display":false,"valid":true}
+{"source":"\\char%x\n2","display":false,"valid":true}
+{"source":"\\genfrac!!{}{0}{a}{b}","display":false,"valid":false}
+{"source":"\\genfrac{2}?{}A]]","display":false,"valid":false}
+{"source":"\\genfrac{}{!}{0pt}{}{a}{b}","display":false,"valid":false}
+{"source":"\\genfrac{}?{0pt}{}{a}{b}","display":false,"valid":false}
+{"source":"\\genfrac{┌}{}{0pt}{}{a}{b}","display":false,"valid":false}
+{"source":"\\genfrac{}\\@urcorner{0pt}{}{a}{b}","display":false,"valid":false}
+{"source":"\\genfrac(){0pt}{}{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac\\{\\}{0pt}{}{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{\\langle}{\\rangle}{0pt}{}{a!}{b?}","display":false,"valid":true}
+{"source":"\\genfrac{}{a!}{0pt}{}{a}{b}","display":false,"valid":true}
+{"source":"\\mathchoice\\dotsb]]]","display":false,"valid":false}
+{"source":"\\mathchoice\\cdots]]]","display":false,"valid":false}
+{"source":"\\mathchoice\\dotsc]]]","display":false,"valid":false}
+{"source":"\\mathchoice{}\\dotsm))","display":false,"valid":false}
+{"source":"\\mathchoice\\dotso]]]","display":false,"valid":false}
+{"source":"\\mathchoice{\\cdots}]]]","display":false,"valid":true}
+{"source":"\\mathchoice\\dotsb{}{}{}","display":false,"valid":true}
+{"source":"x^\\cdots","display":false,"valid":true}
