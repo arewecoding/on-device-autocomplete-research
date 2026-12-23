@@ -10,6 +10,10 @@ use std::time::Instant;
 use katex_complete::grammar::{Grammar, Strictness, feed_source};
 use katex_complete::{MathMode, Terminal, next_token};
 
+#[path = "support/json.rs"]
+mod json;
+use json::{field, json_string};
+
 /// Fixtures that need a construct the core machine does not read yet, with the
 /// task that adds it. Valid ones are refused for now; invalid ones must never
 /// be accepted, and are checked like any other.
@@ -93,47 +97,6 @@ struct Fixture {
     display: bool,
     valid: bool,
     strict: Option<Strictness>,
-}
-
-/// The string that starts after the quote at the start of `text`.
-fn json_string(text: &str) -> Option<String> {
-    let mut chars = text.strip_prefix('"')?.chars();
-    let mut out = String::new();
-    let hex = |chars: &mut std::str::Chars<'_>| {
-        let digits: String = chars.by_ref().take(4).collect();
-        u32::from_str_radix(&digits, 16).ok()
-    };
-    loop {
-        match chars.next()? {
-            '"' => return Some(out),
-            '\\' => match chars.next()? {
-                'n' => out.push('\n'),
-                'r' => out.push('\r'),
-                't' => out.push('\t'),
-                'f' => out.push('\u{c}'),
-                'b' => out.push('\u{8}'),
-                'u' => {
-                    let mut code = hex(&mut chars)?;
-                    if (0xD800..0xDC00).contains(&code) {
-                        chars.next();
-                        chars.next();
-                        let low = hex(&mut chars)?;
-                        code = 0x1_0000 + ((code - 0xD800) << 10) + (low - 0xDC00);
-                    }
-                    out.push(char::from_u32(code)?);
-                }
-                other => out.push(other),
-            },
-            other => out.push(other),
-        }
-    }
-}
-
-fn field<'a>(line: &'a str, name: &str) -> Option<&'a str> {
-    let key = format!("\"{name}\":");
-    // Quotes inside a source are escaped, so this cannot match in one.
-    let at = line.find(&key)? + key.len();
-    Some(line[at..].trim_start())
 }
 
 fn fixtures() -> Vec<Fixture> {
