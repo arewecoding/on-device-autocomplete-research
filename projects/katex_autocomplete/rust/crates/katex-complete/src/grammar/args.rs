@@ -265,11 +265,11 @@ pub(super) fn step(
         }
         call.star_pending = false;
         tx.set_top(Frame::Call(call));
-        return Ok(if is_char(terminal, '*') {
-            Flow::Done
-        } else {
-            Flow::Again
-        });
+        if !is_char(terminal, '*') {
+            return Ok(Flow::Again);
+        }
+        budget::starred(tx, call)?;
+        return Ok(Flow::Done);
     }
     let mode = tx.mode();
     let (slot, optional) = slot(call, mode).ok_or(ErrorKind::UnknownCommand)?;

@@ -98,6 +98,33 @@ pub(super) fn charge(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reje
     Ok(())
 }
 
+/// What `\hspace*` costs a walker beyond `\hspace` and its `*`: it also draws
+/// a `\rule`, whose arguments are walked.
+const STARRED_SPACE: usize = 11;
+
+/// Pays for the `*` that a call takes. The catalog measured the commands
+/// without it.
+pub(super) fn starred(tx: &mut Tx<'_>, call: Call) -> Result<(), Reject> {
+    let name = args::callee(call).map(|id| id.command().name);
+    // `\tag*` costs what `\tag` costs.
+    if name == Some("\\tag") {
+        return Ok(());
+    }
+    if !tx.walked {
+        return tx.expand(1);
+    }
+    if name == Some("\\hspace") {
+        let cost = STARRED_SPACE * walkers(tx).0.max(1);
+        tx.expansions = tx
+            .expansions
+            .saturating_add(u16::try_from(cost).unwrap_or(u16::MAX));
+        if tx.expansions > MAX_EXPAND {
+            return Err(ErrorKind::ExpansionLimit);
+        }
+    }
+    Ok(())
+}
+
 /// Keeps enough of the budget inside a walker to close what is open.
 pub(super) fn reserve(tx: &Tx<'_>) -> Result<(), Reject> {
     if !tx.ctx().has(Ctx::WALKED) || tx.flags.has(StateFlags::COMPLETING) {
