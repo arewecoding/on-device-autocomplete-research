@@ -424,10 +424,66 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
   - `\hspace{1emx}` and other trailing content in `\hspace`.
   - Catalog macros that depend on their expansion's lookahead (such as `\pmod\frac12`, which renders).
   - `\noexpand` and `\expandafter` tricks, and macros inside literal arguments (`\color{\c}`).
-- Over-permissive, user macros only:
-  - A parameterised body that changes its argument's context.
-  - `\edef` bodies are not expanded.
-  - `\Set{x\middle|y}` fails in KaTeX; handle it in T7 if cheap.
+  - `\tmspace`, which splices its sizes unbraced.
+  - `\TextOrMath`.
+  - In `CD`, at the top of a cell or a label: infix commands, declarations,
+    `\mod`, `\pod`, `\pmod` and `\char`; anything but a space or a comment
+    between `@` and its arrow character, so `@^`, `@_`, `@'`, `@²` and
+    `@\relax`, which all render.
+  - `\hline` in `\substack`, `\cr` in text, `&` in a later row of `subarray`,
+    and `\begin` or `\middle` inside `\tag`.
+  - `\begin` in bold, italic, sans or typewriter context while a `\tag` is
+    pending (the tag is set in that font).
+  - Glyphs inside `\tag` that the font around it cannot draw, although the tag
+    is set in another font: `\textbf{$\tag{\text{ℝ}}$}` and
+    `\textbf{\texttt{$\tag{1}$}}` render.
+  - An `alignat` or `alignedat` number above 512. KaTeX builds that many
+    columns and runs out of memory on a large enough number.
+  - In a `\genfrac` delimiter, `!`, `?`, and the corners `┌┐└┘` anywhere
+    outside nested braces, although KaTeX ignores a
+    delimiter of more than one node (`{a!}`).
+  - `\cdots \dotsb \dotsc \dotsm \dotso` unbraced as an argument of
+    `\mathchoice`, also where nothing they look for follows.
+  - In text, `\dots` followed by anything but a letter, a digit, a space, `$` or
+    `}`.
+- Over-strict in definitions and macros (all render):
+  - Redefining a name that KaTeX's parser, environments or own macros use, or
+    a name with `@` (`grammar/reserved.rs`). `\arraystretch` is allowed
+    with a braced positive number.
+  - A use of a macro whose parameters do not each stand at most once, in
+    order, in a list (`#1#1`, `#2#1`, `x^#1`, `\sqrt#1`, `\color{#1}`),
+    or that has `#{`, or a brace or `\relax` in its parameter text.
+  - A macro that reads arguments as a script, operand or unbraced argument,
+    inside a delimited argument or a `[...]`; a braced delimited argument;
+    more than four calls reading arguments at once; recursion past 24 levels.
+  - In an argument of a macro: definitions, `\tag`, and anything that moves
+    the list the body opened (`&` and `\\` are read when the body ends the
+    environment right after the parameter).
+  - Passing a parameter on to another macro, which `KaTeX` renders:
+    `\def\a#1{\b{#1}}`, a host `\uv` as `\hat{\vect{#1}}`, or a host alias of
+    `\vect`. A call cannot take its argument from outside the body segment
+    that opens it.
+  - A `]` from a body or a `\let` alias that would end an option opened
+    outside that body or alias. `KaTeX` looks for it without expanding, so
+    this is exact for `\sqrt[\a`; only an option opened by one macro and
+    closed by another in the same body also fails in `KaTeX`.
+  - `\futurelet` whose second or third token is a macro that could expand to
+    the name being bound.
+  - A macro with `\verb` in its parameter text.
+  - Redefining `\smash`, `\phantom` or `\operatornamewithlimits`.
+  - Definitions in a macro body, a `[...]` (also in an environment inside
+    it), a `CD`, a style or `\tag`
+    argument, a macro argument (`\mod`, `\Bra`, `\substack`) or beside a
+    `\tag` in either order.
+  - `\edef` of anything that expands, and of `\verb`.
+  - `\let` and `\futurelet` of an infix or structural command.
+  - Once a character has a meaning: `\begin`, `\\[`, commands with literal
+    arguments, KaTeX's own macros and Unicode scripts.
+  - Inside `\set`, `\Set` and `\Braket`: user macros, definitions, `\verb`,
+    `\begingroup`; each `|` is charged as if it were the first.
+  - The expansion budget charges some commands their worst case. `\dots` is
+    accepted 166 times where `KaTeX` takes 500, `\dots\a ` with a defined
+    `\a` 142 against 333, and pairs of `\edef` bodies 197 against 247.
 
 **Open questions for the owner**
 
@@ -488,6 +544,18 @@ Wave 2 (T3, T5) found these:
   `\char` is not a script operand.
 - **Spacing macros ending in `\relax`** (`\hspace` among them) leave no atom,
   so a following Unicode script has no base.
+
+Wave 3 (T7) found these:
+
+- **Unbraced scanned arguments** of a walker's contents are expanded before
+  the parser reads them, so `\Set{\frac x\R}` fails while `\frac x\R`
+  renders.
+- **`\Set{x\middle|y}`** fails; it is refused.
+- **`\tag`** is parsed after the formula, where local definitions have ended.
+- **`\\[`, `*` and `[`** are looked for unexpanded, so a redefined `[`
+  still opens an option.
+- **Host macros** are `Macro { name, expansion, parameters }`; an invalid one
+  is an error of `Grammar::new`.
 
 ## Default strictness
 
