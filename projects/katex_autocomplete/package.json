@@ -19,6 +19,8 @@
     "oracle:corpus": "node ./rust/oracle/build-corpus.mjs",
     "oracle:expectations": "node ./rust/oracle/build-expectations.mjs",
     "oracle:check": "node ./rust/oracle/build-corpus.mjs --check && node ./rust/oracle/build-corpus.mjs --strict=default && node ./rust/oracle/check-fixtures.mjs --strict=error && node ./rust/oracle/check-fixtures.mjs --strict=default",
+    "oracle:notes": "node ./rust/oracle/notes.mjs",
+    "oracle:notes:selftest": "node ./rust/oracle/notes-selftest.mjs",
     "prefix:check": "node ./rust/oracle/prefix-check.mjs",
     "walk:check": "node ./rust/oracle/walk-check.mjs",
     "profile:check": "node ./scripts/extract-katex-catalog.mjs --check && node ./scripts/generate-katex-profile.mjs --check && node ./scripts/extract-katex-grammar.mjs --check && node ./scripts/generate-rust-catalog.mjs --check",

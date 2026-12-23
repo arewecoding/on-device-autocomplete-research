@@ -197,3 +197,78 @@ left behind by a `}` is tried last (`\substack{a\\[x}`). Its tokens follow
 KaTeX in one more way: `\url`, `\href` and `\includegraphics` read their url
 argument with `%` as an ordinary character, unless an outer argument was
 scanned first.
+
+## notes.mjs
+
+```sh
+KATEX_NOTES_DIR=<folder> npm run oracle:notes
+KATEX_NOTES_DIR=<folder> npm run -s oracle:notes -- --folder <top-level folder>
+npm run oracle:notes:selftest   # needs cargo, not KATEX_NOTES_DIR
+```
+
+The notes run of [the design](../../docs/rust-checker-design.md), section 4.5.
+It reads the Markdown files (`.md`) of a folder, labels each formula with KaTeX
+under both settings and pipes each distinct `(source, display)` once to
+`cargo run --release --example check`. Without `KATEX_NOTES_DIR` it prints a
+line and exits 0. It does not run in CI; its self-test can.
+
+It reports, per setting, for all formulas and for distinct ones: rows, validity
+agreement, over-strict and over-lenient rows, what KaTeX rejects (and of that,
+what crashes it), and the misses by KaTeX class id, Rust `ErrorKind` and
+construct. It exits non-zero unless, under each setting, agreement over distinct
+formulas is at least 99.5% with no over-lenient row. With no rows the criterion
+is not evaluated and the exit code is non-zero too.
+
+Use `npm run -s` or `node rust/oracle/notes.mjs` with `--folder`: the banner of a
+plain `npm run` prints the folder name. If the checker panics, the run prints the
+row number and, with `KATEX_NOTES_REPORT` set, writes that formula to the report.
+
+### Privacy
+
+The notes are private. The output holds counts and closed ids only: top-level
+folders are numbered, and a construct is a catalog command or environment name,
+or `other`. The stderr of the checker is dropped, and an error is shown by its
+type. Set `KATEX_NOTES_REPORT` to a file for the folder names and the formulas
+of the misses. A path in the repository (or another worktree of it) or in the
+notes folder is refused, as are a UNC or device path and an existing file that
+is not an earlier report. Delete that file afterwards, and never copy a formula
+from it into the repository: write a made-up one that shows the same miss.
+
+### Extraction rules
+
+- A file that is not valid UTF-8 is skipped and counted. CRLF becomes LF.
+- Fenced code blocks (three or more backticks or tildes, at any indentation,
+  also inside block quotes and on the line of a list marker) are skipped. An
+  unclosed one runs to the end of the
+  file or of its block quote. Indented code blocks are not recognised.
+- Block quote and callout markers (`>`) are stripped. A formula cannot cross a
+  fence or a change of quote depth. While a `$$` or `\[` that started or ended
+  its line is open, up to the next blank line, only the markers of the quote it
+  is in are stripped. One opened in the middle of a line, between other text,
+  does not protect a `>`.
+- An inline code span (a run of backticks up to an equal run in the same
+  paragraph) is skipped. A formula that opens first holds its backticks.
+- A backslash takes the next character with it, so `\$` is a dollar sign and
+  `\\[` opens nothing.
+- `$$…$$` and `\[…\]` are display formulas and may hold blank lines.
+- `$…$` and `\(…\)` are inline formulas within one paragraph (paragraphs end
+  at blank lines only).
+- An opening `$` must not be followed by white space. The next `$` closes it
+  if no white space precedes it and no digit follows it; otherwise the opening
+  one is a dollar sign.
+- A closing delimiter inside braces, as in `$\text{if $x$}$`, is passed over if
+  there is one outside them.
+- A formula is the text between its delimiters, untrimmed. One that is only
+  white space is excluded as `empty`; one the labeller cannot handle, as
+  `oracle-error`.
+- Front matter and HTML comments are read like other text. Symbolic links are
+  not followed.
+
+### Constructs
+
+The construct of a miss is the command or environment at an anchor token or, if
+that token is none, the nearest one before it. For an over-lenient row the
+anchor is the token at KaTeX's position (the last token at the end). The checker
+prints no span, so for an over-strict row the script gives it every prefix of the
+formula: the anchor is the token from which all longer prefixes get the same
+`ErrorKind`.
