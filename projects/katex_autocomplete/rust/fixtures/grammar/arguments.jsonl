@@ -124,3 +124,10 @@
 {"source":"\\includegraphics[alt=x≠]{a.png}","display":false,"valid":true}
 {"source":"\\includegraphics[alt=a=b]{a.png}","display":false,"valid":true}
 {"source":"\\includegraphics[width=1́em]{a.png}","display":false,"valid":false}
+{"source":"\\def\\a{x}\\kern0pt \\a","display":false,"valid":true}
+{"source":"\\def\\zzz{x}\\kern1em\\zzz","display":false,"valid":true}
+{"source":"\\def\\a{x}\\mkern1mu\\a","display":false,"valid":true}
+{"source":"\\def\\a{x}\\char65\\a","display":false,"valid":true}
+{"source":"\\def\\a{x}{a\\above 1pt\\a}","display":false,"valid":true}
+{"source":"\\Set{\\kern 1em |x}","display":false,"valid":true}
+{"source":"\\set{\\kern 1em |x}","display":false,"valid":true}

@@ -239,3 +239,4 @@
 {"source":"\\hspace{}y","display":false,"expect":[["InvalidSize",8,9]],"katex":{"warn":["foreign",null,null,"invalid-size"]}}
 {"source":"\\hspace*{}y","display":false,"expect":[["InvalidSize",9,10]],"katex":{"warn":["foreign",null,null,"invalid-size"]}}
 {"source":"\\includegraphics[≠]{a.png}","display":false,"expect":[["NotAllowedAsArgument",17,20]],"katex":{"warn":["none",null,null,"invalid-key"]}}
+{"source":"\\def\\a{x}\\kern0pt \\a","display":false,"expect":[],"katex":{"warn":["ok"]}}

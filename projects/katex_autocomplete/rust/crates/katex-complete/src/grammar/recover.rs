@@ -9,7 +9,7 @@
 use std::mem::discriminant;
 
 use super::args::{self, Carried};
-use super::check::{end_literal, literal_accepting, push_literal};
+use super::check::{end_literal, is_value, literal_accepting, push_literal};
 use super::literal::Step;
 use super::state::Tx;
 use super::types::{Ctx, DefStage, Diagnostic, End, Frame, Literal, StateFlags};
@@ -901,14 +901,6 @@ fn ends_script(terminal: Terminal<'_>) -> bool {
     ) || matches!(
         command_name(terminal),
         "\\egroup" | "\\limits" | "\\nolimits" | "\\rq"
-    )
-}
-
-/// Whether the literal is a colour, size or number.
-fn is_value(literal: Literal) -> bool {
-    matches!(
-        literal,
-        Literal::Color(_) | Literal::Size(_) | Literal::Number(_)
     )
 }
 

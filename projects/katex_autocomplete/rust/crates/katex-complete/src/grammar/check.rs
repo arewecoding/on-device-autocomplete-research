@@ -95,6 +95,17 @@ pub(super) fn read(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reject
     if tx.splice_len > tx.level {
         return macros::argument(tx, terminal);
     }
+    // A complete colour, size or number ends before what follows it is
+    // expanded or walked.
+    if let Frame::Literal(literal) = tx.top()
+        && is_value(literal)
+        && literal_accepting(&literal)
+    {
+        let mut after = literal;
+        if push_literal(&mut after, terminal) == Ok(Step::Release) {
+            end_literal(tx, literal);
+        }
+    }
     // Definitions read their tokens unexpanded.
     if !matches!(tx.top(), Frame::Def(_)) {
         let (defs, host, scope_end) = (tx.defs, tx.host(), tx.scope_end);
@@ -225,6 +236,14 @@ pub(super) fn push_literal(literal: &mut Literal, terminal: Terminal<'_>) -> Res
         Literal::Begin(a) | Literal::End(a) => a.push(terminal),
         Literal::Preamble { preamble, .. } => preamble.push(terminal),
     }
+}
+
+/// Whether the literal is a colour, size or number.
+pub(super) fn is_value(literal: Literal) -> bool {
+    matches!(
+        literal,
+        Literal::Color(_) | Literal::Size(_) | Literal::Number(_)
+    )
 }
 
 /// Whether the literal is complete if the input ends here.

@@ -124,6 +124,13 @@
 {"source":"\\includegraphics[alt=x≠]{a.png}","display":false,"warn":["ok"]}
 {"source":"\\includegraphics[alt=a=b]{a.png}","display":false,"warn":["ok"]}
 {"source":"\\includegraphics[width=1́em]{a.png}","display":false,"warn":["none",null,null,"invalid-size"]}
+{"source":"\\def\\a{x}\\kern0pt \\a","display":false,"warn":["ok"]}
+{"source":"\\def\\zzz{x}\\kern1em\\zzz","display":false,"warn":["ok"]}
+{"source":"\\def\\a{x}\\mkern1mu\\a","display":false,"warn":["ok"]}
+{"source":"\\def\\a{x}\\char65\\a","display":false,"warn":["ok"]}
+{"source":"\\def\\a{x}{a\\above 1pt\\a}","display":false,"warn":["ok"]}
+{"source":"\\Set{\\kern 1em |x}","display":false,"warn":["ok"]}
+{"source":"\\set{\\kern 1em |x}","display":false,"warn":["ok"]}
 {"source":"{x}","display":false,"warn":["ok"]}
 {"source":"\\bgroup x\\egroup","display":false,"warn":["ok"]}
 {"source":"\\begingroup x\\endgroup","display":false,"warn":["ok"]}
