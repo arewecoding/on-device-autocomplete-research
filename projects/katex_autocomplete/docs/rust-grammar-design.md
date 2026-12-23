@@ -264,7 +264,7 @@ pub enum ErrorKind {
 | any token while `Call`, `Script`, `Literal` or `Def` is on top | drop that frame (`MissingArgument`), retry once |
 | anything else                                                  | record and skip                                 |
 
-"Completable" means no diagnostics and `closers().complete`. Each `Expr` frame's opener offset is kept in a side vector for M3 and M4.
+"Completable" means no diagnostics and `closers().complete`. Each `Expr` frame's opener offset is kept in a side vector for M3 and M4. M2 does not keep the offsets: M3 adds the vector with its first user.
 
 ## 7. `allowed_next()` and the decoder mask
 
@@ -446,6 +446,11 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
     `\mathchoice`, also where nothing they look for follows.
   - In text, `\dots` followed by anything but a letter, a digit, a space, `$` or
     `}`.
+  - In the body of `\operatorname` in bold or italic text, anything but ASCII
+    and commands that draw no glyph: `\textbf{$\operatorname{ℝ}$}` and
+    `\textit{$\operatorname{\alpha}$}` render.
+  - A declaration in `\set`, `\mod`, `\pod` or `\pmod` whose result joins a
+    label of `CD`, also where nothing follows that it could take.
 - Over-strict in definitions and macros (all render):
   - Redefining a name that KaTeX's parser, environments or own macros use, or
     a name with `@` (`grammar/reserved.rs`). `\arraystretch` is allowed
@@ -484,6 +489,33 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
   - The expansion budget charges some commands their worst case. `\dots` is
     accepted 166 times where `KaTeX` takes 500, `\dots\a ` with a defined
     `\a` 142 against 333, and pairs of `\edef` bodies 197 against 247.
+
+Over-strict refusals of closers and recovery work (wave 4):
+
+- In a delimited macro argument, outside braces: what could not be closed
+  without the delimiter (`\left` for `\right`, `\begin` for `\end`, any `[`
+  for `]`, `\bgroup`, `\begingroup`, `\(`, a `CD` arrow for a character
+  delimiter), and, for a character delimiter, definitions and sizes written
+  without braces (`\def\a#1m{#1}\a\kern1em m`), even where the input goes on
+  to render.
+- An infix command in `\set` where a macro argument is read in the list around
+  it: `\def\a#1.{#1}\a\set{x\over y}.`.
+- `\bgroup` and `\egroup` in an option inside `\set`, `\Set` or `\Braket`:
+  `\Set{\sqrt[\bgroup x\egroup ]2}` renders.
+- A macro argument whose braces cannot pair with the groups it opens:
+  `\def\a#1x#2{#1#2}\a'{\bgroup}x0}` renders and is refused at that `}`.
+- `\message`, `\errmessage`, `\show` and `\newcommand` and its kin between
+  `\begin{matrix*}` and what follows, where `[` may still come (also without
+  a `[`).
+- Inside `\set`, `\Set` and `\Braket`, in an option that starts with `{`: a
+  `]` right after any macro (`\Set{\sqrt[{a}\quad]{}}`); and anywhere in
+  an option, `\char`, `\angln` and macros that take arguments.
+- Also there, a macro argument inside an option keeps the limits of the
+  option (`\Set{\sqrt[\pmod{]}]{}}`).
+- An `\edef` body within one expansion per open brace of `maxExpand`.
+- Near `maxExpand` inside a walker, `closers()` spends what the walker rule
+  keeps in reserve, so feeding its suffix back can report `ExpansionLimit`
+  although `KaTeX` renders it.
 
 **Open questions for the owner**
 
@@ -556,6 +588,46 @@ Wave 3 (T7) found these:
   still opens an option.
 - **Host macros** are `Macro { name, expansion, parameters }`; an invalid one
   is an error of `Grammar::new`.
+
+Wave 4 (T8) found these:
+
+- **Section 8 needs fallbacks**, not one canonical token a frame: `]` right
+  after some `}` is `{} ]`, a macro argument may need `{}` before its `}`, and
+  `\egroup` closes a group without pairing its brace, so the closer is
+  `\bgroup}`. A closer never starts with a space, which a control word at the
+  end of the source would take.
+- **Unterminated `\verb`** is `Terminal::OpenVerb`, which carries the
+  delimiter.
+- **`matrix*`** expands while it looks for `[`: `\begin{matrix*}\message{a}[`
+  fails with "Expected l or c or r".
+- **A walker takes the braces off macro arguments** before an option is read,
+  so `\Set{\sqrt[\Set{]}]{}}` fails; and a macro may leave `}` last, so
+  `\Set{\sqrt[{}\R]{}}` fails while `\sqrt[{}\R]{}` renders.
+- **A macro argument** could be left with a group that no `}` of the argument
+  closes: `\def\a#1x#2{#1#2}\a'{\bgroup}` was accepted and could not be
+  completed. `\dots` in an argument slot kept its pending look-ahead, and a
+  later argument could not close what an earlier one had opened.
+- **Text fonts** also lack glyphs for math in text: `\textit{\texttt{$\square`
+  fails, as does `\textit{$\operatorname{\between}`.
+- **`\set` splices its argument** into the list around it, which holds one
+  infix command: `x\over\set{a\over b}` and `\set{a\over b}\over c` fail.
+- **A partial word** takes the shortest command that fits, a blocked one only
+  if nothing else does. Letters of `\begin{al` are read by the name automaton,
+  so they are not a partial word.
+- **A macro's delimiter** can be the canonical filler. After
+  `\def\a#1.{#1x}\a\Big` the `.` ends the argument, so the closer is `(.`; a
+  number may need `1` for `0`. What needs the delimiter itself to be closed
+  is refused outside braces: `\def\a#1\end{…}\a\begin` has no completion.
+- **A declaration that `\set` splices into a `CD` label** takes the arrow
+  characters: `\begin{CD}@>\set\sf>>\end{CD}` fails with "Missing a >
+  character". Braced or not, and through `\mod`.
+- **An infix command that `\set` reads**, braced or not, is the one of the
+  list around it: `\set\over\over` and `\set{\set\over}\over` fail.
+- **An operator name in bold or italic text** looks up every symbol of its body
+  in that font: `\textbf{$\operatorname{a}$}` renders and
+  `\textbf{$\operatorname{\between}$}` fails.
+- **A `\newcommand` count** has no space inside: `[0 2]` fails with "Invalid
+  number of arguments", `[ 2 ]` renders.
 
 ## Default strictness
 
