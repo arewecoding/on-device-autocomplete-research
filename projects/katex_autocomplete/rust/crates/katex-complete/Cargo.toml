@@ -10,5 +10,13 @@ publish.workspace = true
 [dependencies]
 katex-catalog.workspace = true
 
+[dev-dependencies]
+# 0.7 declares Rust 1.80; 0.8 needs a newer one than the workspace.
+criterion = { version = "0.7", default-features = false, features = ["cargo_bench_support"] }
+
+[[bench]]
+name = "grammar"
+harness = false
+
 [lints]
 workspace = true
