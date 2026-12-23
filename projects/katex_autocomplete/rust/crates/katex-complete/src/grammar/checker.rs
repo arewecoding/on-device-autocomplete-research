@@ -38,9 +38,15 @@ pub struct CheckOptions<'a> {
 #[non_exhaustive]
 pub struct CheckResult {
     /// Errors in the input, in the order they are met, then one for each
-    /// construct that is still open at the end, innermost first. Empty means
-    /// that `KaTeX` is expected to render the source. Only the first is meant
-    /// to match `KaTeX`, which stops at its first error.
+    /// construct that is still open at the end, innermost first. `\tag` in
+    /// inline math comes after these, as `KaTeX` raises it last. A `{` where a
+    /// delimiter belongs is listed when its group closes, or before what was
+    /// found in the group if that is only commands of the catalog or redefined
+    /// characters that this library does not follow. Its other refusals in the
+    /// group, such as a command inside a braced size or the expansion budget,
+    /// stay first.
+    /// Empty means that `KaTeX` is expected to render the source. Only the
+    /// first is meant to match `KaTeX`, which stops at its first error.
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -76,7 +82,7 @@ impl Grammar {
     /// The same check as [`check`] with an already compiled grammar.
     #[must_use]
     pub fn check(self: &Arc<Self>, source: &str, encoding: PositionEncoding) -> CheckResult {
-        let mut recovery = Recovery::new(self.start());
+        let mut recovery = Recovery::whole(self.start());
         let mut openers = Openers::new(&recovery.state);
         let mut comment = None;
         // Where the first token of `\futurelet` began.
@@ -117,6 +123,7 @@ impl Grammar {
                 comment = Some(token.span);
             }
         }
+        recovery.end();
         let unfinished = recovery.unfinished();
         let mut diagnostics = recovery.diagnostics;
         if let Some(index) = unfinished {
@@ -129,6 +136,13 @@ impl Grammar {
             comment,
         };
         tail.report(recovery.state, openers, &mut diagnostics);
+        if let Some(tag) = recovery.tag {
+            diagnostics.push(Diagnostic {
+                opener: Some(tag),
+                ..tail.at_end(ErrorKind::MissingArgument, None)
+            });
+        }
+        diagnostics.append(&mut recovery.late);
         convert_diagnostics(source, encoding, &mut diagnostics);
         CheckResult { diagnostics }
     }

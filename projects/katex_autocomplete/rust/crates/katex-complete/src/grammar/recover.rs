@@ -12,8 +12,8 @@ use super::args::{self, Carried};
 use super::check::{end_literal, literal_accepting, push_literal};
 use super::literal::Step;
 use super::state::Tx;
-use super::types::{Diagnostic, End, Frame, Literal, StateFlags};
-use super::{ErrorKind, GrammarState, apply::apply, env};
+use super::types::{Ctx, DefStage, Diagnostic, End, Frame, Literal, StateFlags};
+use super::{ErrorKind, GrammarState, apply::apply, env, expr, macros};
 use crate::{Span, Terminal};
 
 /// Reads terminals and collects what is wrong with them.
@@ -34,6 +34,37 @@ pub(super) struct Recovery {
     /// The depth of the stack at each wrong `\begin` that waits for its
     /// `\end`.
     wrong: Vec<usize>,
+    /// Whether the input is a whole formula. Then what `KaTeX` says only
+    /// after it has read on is held back.
+    whole: bool,
+    /// The `{`s that stand where a delimiter belongs. `KaTeX` parses the
+    /// group before it refuses it.
+    delimiters: Vec<Group>,
+    /// How many diagnostics are for what only this grammar refuses.
+    limits: usize,
+    /// The depth of the innermost braces when a closer that they hold back was
+    /// reported. No other is while they are open.
+    held: Option<usize>,
+    /// The depth of the style argument of `\genfrac` in which something was
+    /// reported. Nothing else in it is.
+    style: Option<usize>,
+    /// The `\tag` of an inline formula whose argument has not come.
+    pub(super) tag: Option<Span>,
+    /// Whether that `\tag` has had its `*`.
+    starred: bool,
+    /// Errors that `KaTeX` raises after parsing: `\tag` in inline math.
+    pub(super) late: Vec<Diagnostic>,
+}
+
+/// A `{` that stands where a delimiter belongs.
+#[derive(Clone, Copy)]
+struct Group {
+    /// The depth of the stack with its group.
+    depth: usize,
+    span: Span,
+    /// How many diagnostics there were, and limits among them.
+    diagnostics: usize,
+    limits: usize,
 }
 
 /// How an argument is delimited.
@@ -100,6 +131,22 @@ impl Recovery {
             literal: None,
             command: None,
             wrong: Vec::new(),
+            whole: false,
+            delimiters: Vec::new(),
+            limits: 0,
+            held: None,
+            style: None,
+            tag: None,
+            starred: false,
+            late: Vec::new(),
+        }
+    }
+
+    /// For an input that is a whole formula and not a prefix of one.
+    pub(super) fn whole(state: GrammarState) -> Self {
+        Self {
+            whole: true,
+            ..Self::new(state)
         }
     }
 
@@ -134,7 +181,7 @@ impl Recovery {
         if self.skip.is_some() && self.pass_over(terminal, span) {
             return;
         }
-        if self.ends_wrong_environment(terminal) {
+        if self.ends_wrong_environment(terminal) || self.is_tag(terminal) {
             return;
         }
         // A literal that ends before this terminal is not the next one.
@@ -143,11 +190,122 @@ impl Recovery {
                 self.literal = None;
             }
         }
+        // The first token of `\futurelet` is read before this one. Another
+        // group may be as deep afterwards, so this is not seen below.
+        if let Some(depth) = self.closed_by_replay() {
+            self.refuse_delimiters(depth);
+        }
         if let Err(kind) = self.accept(terminal, span) {
             self.refused(terminal, span, kind);
         }
         let depth = self.state.stack.len();
         self.wrong.retain(|&at| at <= depth);
+        self.held = self.held.filter(|&at| at <= depth);
+        self.style = self.style.filter(|&at| at <= depth);
+        self.refuse_delimiters(depth + 1);
+    }
+
+    /// Refuses the `{`s whose groups are at `depth` or deeper.
+    fn refuse_delimiters(&mut self, depth: usize) {
+        while let Some(&group) = self.delimiters.last() {
+            if group.depth < depth {
+                break;
+            }
+            self.delimiters.pop();
+            self.refuse_delimiter(group);
+        }
+    }
+
+    /// The depth of the group that the first token of `\futurelet` closes when
+    /// it is read again, which is when the second one is read or the input ends.
+    fn closed_by_replay(&self) -> Option<usize> {
+        if self.delimiters.is_empty() {
+            return None;
+        }
+        let Some(Frame::Def(def)) = self.state.stack.last() else {
+            return None;
+        };
+        let first = self.state.pending.as_ref()?.first.as_ref()?.terminal()?;
+        let closes = first == Terminal::EndGroup || command_name(first) == "\\egroup";
+        (def.stage == DefStage::Second && closes).then(|| self.state.stack.len() - 1)
+    }
+
+    /// At the end of the input: a `{` whose group is closed only now.
+    pub(super) fn end(&mut self) {
+        if let Some(depth) = self.closed_by_replay() {
+            self.refuse_delimiters(depth);
+        }
+    }
+
+    /// Reports a `{` whose group has closed. It goes before what was found in
+    /// the group if that is only this grammar's limits, which `KaTeX` passes.
+    fn refuse_delimiter(&mut self, group: Group) {
+        let inside = self.diagnostics.len() - group.diagnostics;
+        let first = inside == self.limits - group.limits && self.skip.is_none();
+        self.report(group.span, ErrorKind::InvalidDelimiter);
+        if first {
+            self.diagnostics[group.diagnostics..].rotate_right(1);
+        }
+    }
+
+    /// Whether a refusal says only that this grammar does not follow something.
+    fn is_limit(&self, terminal: Terminal<'_>, kind: ErrorKind) -> bool {
+        match kind {
+            // A command of the catalog.
+            ErrorKind::UnknownCommand => matches!(terminal, Terminal::Command(_)),
+            ErrorKind::NotAllowedAsArgument => macros::characters_redefined(&Tx::new(&self.state)),
+            _ => false,
+        }
+    }
+
+    /// Whether something was already reported in the style argument on top.
+    /// The style is one digit, so all that is refused there is one mistake.
+    fn repeats_in_style(&mut self) -> bool {
+        let style =
+            matches!(self.state.stack.last(), Some(Frame::Expr(e)) if e.ctx.has(Ctx::STYLE));
+        let depth = self.state.stack.len();
+        let repeats = style && self.style == Some(depth);
+        if style {
+            self.style = Some(depth);
+        }
+        repeats
+    }
+
+    /// Counts a `{` that was refused in an argument that `KaTeX` reads whole.
+    fn count_brace(&mut self, terminal: Terminal<'_>, kind: ErrorKind) {
+        if terminal == Terminal::BeginGroup
+            && kind == ErrorKind::InvalidCharacter
+            && self.state.stack.iter().any(scanned)
+        {
+            self.edit(|tx| {
+                let group = End::Group { bgroup: false };
+                // Too deep to open is as good as ignored.
+                let _ = expr::open_group(tx, group, false);
+            });
+        }
+    }
+
+    /// Whether `terminal` is the argument of a refused `\tag`. A group is read
+    /// as usual, so that what is wrong in it, or leaves it open, is found.
+    fn is_tag(&mut self, terminal: Terminal<'_>) -> bool {
+        if self.tag.is_none() {
+            return false;
+        }
+        match terminal {
+            Terminal::Space | Terminal::Comment { .. } => false,
+            Terminal::Char { c: '*', marks: "" } if !self.starred => {
+                self.starred = true;
+                true
+            }
+            Terminal::BeginGroup | Terminal::EndGroup => {
+                self.tag = None;
+                false
+            }
+            _ => {
+                self.tag = None;
+                true
+            }
+        }
     }
 
     /// Feeds the state, which the first time or after recovery has to be
@@ -243,6 +401,20 @@ impl Recovery {
         {
             return;
         }
+        if self.whole
+            && kind == ErrorKind::DisplayOnly
+            && command_name(terminal) == "\\tag"
+            && matches!(self.state.stack.last(), Some(Frame::Expr(_)))
+        {
+            self.tag = Some(span);
+            self.starred = false;
+            self.late.push(Diagnostic {
+                span,
+                kind,
+                opener: None,
+            });
+            return;
+        }
         // A literal that is complete ends first: the error is in what follows.
         if let Some(&Frame::Literal(literal)) = self.state.stack.last() {
             let mut after = literal;
@@ -276,6 +448,10 @@ impl Recovery {
                     && matches!(terminal, Terminal::Sup | Terminal::Sub);
                 let script = matches!(top, Some(Frame::Script(_)));
                 let matching = closer(terminal);
+                if self.repeats_in_style() {
+                    self.count_brace(terminal, kind);
+                    return;
+                }
                 // A closer that ends something further down.
                 if let Some(matching) = matching.filter(|_| !script) {
                     if expression || self.is_open(matching) {
@@ -283,8 +459,15 @@ impl Recovery {
                         return;
                     }
                 }
-                self.report(span, kind);
+                let group = self.whole
+                    && kind == ErrorKind::InvalidDelimiter
+                    && terminal == Terminal::BeginGroup;
+                if !group {
+                    self.limits += usize::from(self.is_limit(terminal, kind));
+                    self.report(span, kind);
+                }
                 if expression {
+                    self.count_brace(terminal, kind);
                     return;
                 }
                 // The construct is given up. What it refused may still be fine
@@ -299,9 +482,25 @@ impl Recovery {
                     // Nothing is left that would take an operand either.
                     self.drop_operands();
                 } else if !definition || terminal == Terminal::BeginGroup {
-                    let _ = self.accept(terminal, span);
+                    self.read_again(terminal, span, kind, group);
                 }
             }
+        }
+    }
+
+    /// Reads a refused terminal once more, without the construct that refused
+    /// it. `group` says that it is a `{` whose report waits for its `}`.
+    fn read_again(&mut self, terminal: Terminal<'_>, span: Span, kind: ErrorKind, group: bool) {
+        let accepted = self.accept(terminal, span).is_ok();
+        if group && accepted {
+            self.delimiters.push(Group {
+                depth: self.state.stack.len(),
+                span,
+                diagnostics: self.diagnostics.len(),
+                limits: self.limits,
+            });
+        } else if group {
+            self.report(span, kind);
         }
     }
 
@@ -375,6 +574,12 @@ impl Recovery {
         let end = match argument {
             Some(argument) if !part || inner && terminal == Terminal::EndGroup => argument.end,
             _ => span.end,
+        };
+        // With nothing inside the braces, the closing one is pointed at.
+        let end = if start.is_some_and(|start| end <= start) {
+            span.end
+        } else {
+            end
         };
         let anchored = start.is_some();
         self.report(
@@ -583,7 +788,22 @@ impl Recovery {
             .stack
             .iter()
             .rposition(|frame| matches!(frame, Frame::Expr(e) if matching(e.end)));
+        // `KaTeX` reads a whole argument by its braces before it parses it, so
+        // no other closer ends a brace or bracket of one, or inside one.
+        let braced = |frame: &Frame| {
+            scanned(frame)
+                || matches!(frame, Frame::Expr(e) if matches!(e.end, End::Group { bgroup: false }))
+        };
+        let held = terminal != Terminal::EndGroup
+            && self.state.stack.iter().any(scanned)
+            && found.is_some_and(|index| self.state.stack.iter().skip(index + 1).any(braced));
         match found {
+            _ if held => {
+                if self.held.is_none() {
+                    self.held = self.state.stack.iter().rposition(braced).map(|i| i + 1);
+                    self.report(span, kind);
+                }
+            }
             Some(index) if index + 1 < self.state.stack.len() => {
                 // The frame on top refused the closer, and says why.
                 let mut refused = is_literal_kind(kind).then_some(kind);
@@ -649,6 +869,11 @@ impl Recovery {
         }
         state.defs = state.defs.take().filter(|d| !d.is_empty());
     }
+}
+
+/// Whether the frame is an argument that `KaTeX` reads whole.
+fn scanned(frame: &Frame) -> bool {
+    matches!(frame, Frame::Expr(e) if matches!(e.end, End::Argument | End::Bracket(_)))
 }
 
 /// The name of a command, or nothing.

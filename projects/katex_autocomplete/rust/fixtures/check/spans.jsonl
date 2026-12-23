@@ -4,7 +4,7 @@
 {"source":"x \\ ","display":false,"expect":[],"katex":{"warn":["ok"]}}
 {"source":"x \\","display":false,"expect":[["InvalidCharacter",2,3]],"katex":{"warn":["token",2,1,"unexpected-character"]}}
 {"source":"\\text{\\frac{a}{b}}","display":false,"expect":[["WrongMode",6,11]],"katex":{"warn":["token",6,5,"function-in-text"]}}
-{"source":"x$","display":false,"expect":[["UnmatchedCloser",1,2]],"katex":{"warn":["token",1,1,"function-in-math"]}}
+{"source":"x$","display":false,"expect":[["WrongMode",1,2]],"katex":{"warn":["token",1,1,"function-in-math"]}}
 {"source":"\\)","display":false,"expect":[["UnmatchedCloser",0,2]],"katex":{"warn":["token",0,2,"function-in-math"]}}
 {"source":"\\tag{a}","display":false,"expect":[["DisplayOnly",0,4]],"katex":{"warn":["none",null,null,"tag-inline"]}}
 {"source":"\\begin{align}a&=b\\\\c&=d\\end{align}","display":false,"expect":[["DisplayOnly",0,13]],"katex":{"warn":["none",null,null,"display-only"]}}
@@ -208,3 +208,33 @@
 {"source":"{\\sqrt^}","display":false,"expect":[["NotAllowedAsArgument",6,7]],"katex":{"warn":["token",6,1,"expected-group"]}}
 {"source":"\\begin{foo}\\frac\\end{foo}","display":false,"expect":[["UnknownEnvironment",6,11]],"katex":{"warn":["token",6,5,"unknown-environment"]}}
 {"source":"\\begin{foo}\\left( \\end{foo}","display":false,"expect":[["UnknownEnvironment",6,11]],"katex":{"warn":["token",6,5,"unknown-environment"]}}
+{"source":"\\begin{pmatrix} \\ddddot{x \\end{pmatrix}","display":false,"expect":[["UnmatchedCloser",26,30],["Unclosed",39,39,23,24],["Unclosed",39,39,0,6]],"katex":{"warn":["eof",39,0,"end-in-argument",{"scan":23}]}}
+{"source":"\\left( \\Ket{x , \\varsigma \\right)","display":false,"expect":[["UnmatchedCloser",26,32],["Unclosed",33,33,11,12],["Unclosed",33,33,0,5]],"katex":{"warn":["eof",33,0,"end-in-argument",{"scan":11}]}}
+{"source":"\\left( \\text{\\textellipsis \\right)","display":false,"expect":[["WrongMode",27,33],["Unclosed",34,34,12,13],["Unclosed",34,34,0,5]],"katex":{"warn":["eof",34,0,"end-in-argument",{"scan":12}]}}
+{"source":"\\text{if $\\red{x$}","display":false,"expect":[["UnmatchedCloser",16,17],["Unclosed",18,18,9,10],["Unclosed",18,18,5,6]],"katex":{"warn":["eof",18,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\sqrt[x \\end{matrix}","display":false,"expect":[["UnmatchedCloser",8,12],["Unclosed",20,20,5,6]],"katex":{"warn":["eof",20,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\frac{a \\right)}{b}","display":false,"expect":[["UnmatchedCloser",8,14]],"katex":{"warn":["token",8,6,"expected-end-of-input"]}}
+{"source":"\\begin{aligned x \\end{aligned}","display":false,"expect":[["Unclosed",30,30,6,7]],"katex":{"warn":["eof",30,0,"end-in-argument",{"scan":6}]}}
+{"source":"\\color{red x + y","display":false,"expect":[["Unclosed",16,16,6,7]],"katex":{"warn":["eof",16,0,"end-in-argument",{"scan":6}]}}
+{"source":"\\left( x \\right{ = y","display":false,"expect":[["Unclosed",20,20,15,16]],"katex":{"warn":["eof",20,0,"expected-brace"]}}
+{"source":"\\left( x \\right{y}","display":false,"expect":[["InvalidDelimiter",15,16]],"katex":{"warn":["token",15,3,"invalid-delimiter"]}}
+{"source":"\\big{\\foo}","display":false,"expect":[["UnknownCommand",5,9],["InvalidDelimiter",4,5]],"katex":{"warn":["token",5,4,"undefined-command"]}}
+{"source":"\\tag","display":false,"expect":[["MissingArgument",4,4,0,4],["DisplayOnly",0,4]],"katex":{"warn":["eof",4,0,"end-in-argument"]}}
+{"source":"x\\tag{1}","display":false,"expect":[["DisplayOnly",1,5]],"katex":{"warn":["none",null,null,"tag-inline"]}}
+{"source":"x\\tag{a","display":false,"expect":[["Unclosed",7,7,5,6],["DisplayOnly",1,5]],"katex":{"warn":["eof",7,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\begin{matrix} a & \\tag\\end{matrix}","display":false,"expect":[["Unclosed",35,35,0,6],["DisplayOnly",19,23]],"katex":{"warn":["eof",35,0,"expected-cell-end"]}}
+{"source":"\\genfrac{}{}{}{1^{a}{b}","display":false,"expect":[["InvalidCharacter",16,17],["Unclosed",23,23,14,15]],"katex":{"warn":["eof",23,0,"end-in-argument",{"scan":14}]}}
+{"source":"x$y","display":false,"expect":[["WrongMode",1,2]],"katex":{"warn":["token",1,1,"function-in-math"]}}
+{"source":"\\def x{y} \\grayH{x}","display":false,"expect":[["NotAllowedAsArgument",10,16]],"katex":{"warn":["ok"]}}
+{"source":"\\genfrac{(}{)}{0pt}{1{} + x + y + z = w}{a}{b}","display":false,"expect":[["InvalidCharacter",21,22]],"katex":{"warn":["ok"]}}
+{"source":"\\text{Let $x_{i$ and $y$ be $z$, so $w$.}","display":false,"expect":[["UnmatchedCloser",15,16],["Unclosed",41,41,10,11],["Unclosed",41,41,5,6]],"katex":{"warn":["eof",41,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\text{$\\sqrt{x$, $y$, $z$, $w$}","display":false,"expect":[["UnmatchedCloser",14,15],["Unclosed",31,31,6,7],["Unclosed",31,31,5,6]],"katex":{"warn":["eof",31,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\left{\\noexpand x}","display":false,"expect":[["InvalidDelimiter",5,6],["UnknownCommand",6,16]],"katex":{"warn":["token",5,13,"invalid-delimiter"]}}
+{"source":"\\big{\\def x{y} \\neq}","display":false,"expect":[["InvalidDelimiter",4,5],["NotAllowedAsArgument",15,19]],"katex":{"warn":["token",4,16,"invalid-delimiter"]}}
+{"source":"\\tag**","display":false,"expect":[["DisplayOnly",0,4]],"katex":{"warn":["none",null,null,"tag-inline"]}}
+{"source":"\\tag* *","display":false,"expect":[["DisplayOnly",0,4]],"katex":{"warn":["none",null,null,"tag-inline"]}}
+{"source":"\\big{\\futurelet\\s}","display":false,"expect":[["InvalidDelimiter",4,5]],"katex":{"warn":["token",4,14,"invalid-delimiter"]}}
+{"source":"\\left{\\futurelet\\s}\\kern1em","display":false,"expect":[["InvalidDelimiter",5,6]],"katex":{"warn":["token",5,14,"invalid-delimiter"]}}
+{"source":"\\left{\\futurelet\\s}&","display":false,"expect":[["InvalidDelimiter",5,6],["AmpersandOutsideAlignment",19,20],["Unclosed",20,20,5,6]],"katex":{"warn":["token",5,14,"invalid-delimiter"]}}
+{"source":"\\hspace{}y","display":false,"expect":[["InvalidSize",8,9]],"katex":{"warn":["foreign",null,null,"invalid-size"]}}
+{"source":"\\hspace*{}y","display":false,"expect":[["InvalidSize",9,10]],"katex":{"warn":["foreign",null,null,"invalid-size"]}}

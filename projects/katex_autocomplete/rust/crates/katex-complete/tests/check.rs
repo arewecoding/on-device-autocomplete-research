@@ -86,7 +86,7 @@ fn open_groups_and_their_openers() {
         ("{{x", &["Unclosed $ <1:{", "Unclosed $ <0:{"]),
         ("\\bgroup x", &["Unclosed $ <0:\\bgroup "]),
         ("\\begingroup x", &["Unclosed $ <0:\\begingroup "]),
-        ("x$", &["UnmatchedCloser 1:$"]),
+        ("x$", &["WrongMode 1:$"]),
         ("\\text{$x", &["Unclosed $ <6:$", "Unclosed $ <5:{"]),
         ("\\text{\\(x", &["Unclosed $ <6:\\(", "Unclosed $ <5:{"]),
         ("{a}{b", &["Unclosed $ <3:{"]),
@@ -302,6 +302,32 @@ fn macro_calls() {
         ..CheckOptions::default()
     };
     expect_with(&options, &[("a\\open", &["Unclosed $ <1:\\open"])]);
+}
+
+/// A call reads its definition while it reads its arguments, so a body that
+/// ends the group of the definition is refused.
+#[test]
+fn a_body_that_ends_the_group_of_its_definition_is_refused() {
+    for source in [
+        "\\begingroup\\def\\a#1{\\endgroup}\\a}",
+        "\\begin{matrix}\\renewcommand=[2]\\\\={",
+        "\\begin{matrix}\\def\\a#1#2{#1&#2}\\a{x}{y}\\end{matrix}",
+        "\\begingroup\\def\\a#1{\\endgroup#1}\\a x",
+        "{\\def\\b{}\\gdef\\a#1{\\egroup #1}\\a x",
+    ] {
+        for strictness in [Strictness::Default, Strictness::Error] {
+            let options = CheckOptions {
+                strictness,
+                ..CheckOptions::default()
+            };
+            let diagnostics = run(source, &options);
+            assert_eq!(
+                diagnostics.first().map(|d| d.kind),
+                Some(ErrorKind::NotAllowedAsArgument),
+                "{source:?}"
+            );
+        }
+    }
 }
 
 #[test]

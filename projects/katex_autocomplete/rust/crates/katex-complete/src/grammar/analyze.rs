@@ -220,12 +220,32 @@ pub(super) fn convert_diagnostics(
     encoding: PositionEncoding,
     diagnostics: &mut [Diagnostic],
 ) {
+    // Diagnostics need not be in source order, and counting from the start for
+    // each would be quadratic: every offset is converted once, in order.
+    let mut bytes: Vec<u32> = diagnostics
+        .iter()
+        .flat_map(|d| [Some(d.span), d.opener])
+        .flatten()
+        .flat_map(|span| [span.start, span.end])
+        .collect();
+    bytes.sort_unstable();
+    bytes.dedup();
     let mut spans = Spans::new(source, encoding);
-    // Openers lie far before the spans, so they are counted on their own.
-    let mut openers = Spans::new(source, encoding);
+    let converted: Vec<u32> = bytes.iter().map(|&byte| spans.position(byte)).collect();
+    let at = |byte| {
+        let found = bytes.binary_search(&byte).ok();
+        found
+            .and_then(|i| converted.get(i))
+            .copied()
+            .unwrap_or(byte)
+    };
+    let convert = |span: Span| Span {
+        start: at(span.start),
+        end: at(span.end),
+    };
     for diagnostic in diagnostics {
-        diagnostic.span = spans.convert(diagnostic.span);
-        diagnostic.opener = diagnostic.opener.map(|opener| openers.convert(opener));
+        diagnostic.span = convert(diagnostic.span);
+        diagnostic.opener = diagnostic.opener.map(convert);
     }
 }
 
@@ -273,6 +293,23 @@ mod tests {
     use super::convert_diagnostics;
     use crate::grammar::{Diagnostic, ErrorKind};
     use crate::{PositionEncoding, Span};
+
+    #[test]
+    fn spans_out_of_source_order_are_converted() {
+        let source = "\u{1d465}ab";
+        let at = |start| Diagnostic {
+            span: Span {
+                start,
+                end: start + 1,
+            },
+            kind: ErrorKind::InvalidCharacter,
+            opener: None,
+        };
+        let mut diagnostics = [at(5), at(4), at(5)];
+        convert_diagnostics(source, PositionEncoding::Utf16, &mut diagnostics);
+        let got: Vec<_> = diagnostics.iter().map(|d| d.span.start).collect();
+        assert_eq!(got, [3, 2, 3]);
+    }
 
     #[test]
     fn openers_are_converted_like_spans() {

@@ -50,7 +50,9 @@ impl Default for CheckOptions<'_> { /* Inline, Default, no macros, Utf8 */ }
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct CheckResult {
-    /// In source order. Empty means KaTeX is expected to render the source.
+    /// Errors in the order they are met, then one per open construct. Two
+    /// come later (section 2.2). Empty means KaTeX is expected to render the
+    /// source.
     pub diagnostics: Vec<Diagnostic>,
 }
 impl CheckResult {
@@ -101,6 +103,19 @@ check(s).is_valid()  ==  (feed_source(s) is Ok  &&  state.is_complete())
 
 Only the first diagnostic is meant to match KaTeX, which stops at its first
 error. Later diagnostics are best effort.
+
+`check`, unlike `analyze`, holds back two diagnostics that KaTeX raises only
+after reading on:
+
+- `\tag` in inline math is listed last (`x\tag}` gives `UnmatchedCloser`, then
+  `DisplayOnly`).
+- A `{` where a delimiter belongs is listed when its group closes. It goes
+  before what was found in the group if that is only commands of the catalog or
+  redefined characters that the library does not follow; its other refusals
+  there (a command in a braced size, size lookahead, the expansion budget) stay
+  first.
+
+`analyze` reports both at once.
 
 ### 2.3 Macros and strictness
 
@@ -542,6 +557,15 @@ The `\rule` case is the `parseStringGroup` path (`Parser.ts` line 639): the
 cached `}` joins the size string, whose regex is unanchored. The research flagged
 the `BlockedByStrict` group as a possible bug. It is the documented rule: the
 same `\grayH{x}` is accepted alone and refused after `\def x{y}`.
+
+Two refusals are also kept although KaTeX renders:
+
+- `x^\dots` and `\sqrt\dots`. `\dots` looks at what follows it and starts with a
+  space before an integral, so it is not accepted as an operand.
+- A macro with parameters whose body ends the group that holds its definition
+  while an argument is still to be read, as in
+  `\begin{matrix}\def\a#1#2{#1&#2}\a{x}{y}\end{matrix}`. The call reads the
+  definition until its last argument (`NotAllowedAsArgument`).
 
 ## 7. Work breakdown
 
