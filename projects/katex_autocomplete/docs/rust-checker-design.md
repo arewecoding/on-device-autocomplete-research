@@ -318,7 +318,16 @@ about 1,153). `error` is left out when equal to `warn`.
 - KaTeX writes input text to the console (`\message`, `\show`, missing
   character metrics), so the scripts silence `console` and write with
   `process.stdout`.
-- A fixtures row with a `strict` field keeps only that setting.
+- A fixtures row with a `strict` field keeps only that setting, and the row
+  keeps the field (`"strict":"default"` with only `warn`, `"strict":"error"`
+  with only `error`), so it cannot be mistaken for "both equal".
+- `foreign`, `none` and `crash` records have `null` position and length; a
+  `crash` record's class is `crash`.
+- `scan` detection treats `%` as an ordinary character inside a raw url
+  argument (`\url`, `\href`, `\includegraphics`) read directly, which a KaTeX
+  probe decides. An unmatched `[` inside a group that later closed is tried
+  after all still-open openers, and only if inserting `]` after it changes the
+  outcome.
 
 The plan's `{source, mode, valid, error_position}` shape cannot tell "end",
 "foreign" and "none" apart, so it is replaced.
