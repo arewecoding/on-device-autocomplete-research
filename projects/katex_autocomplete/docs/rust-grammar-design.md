@@ -385,7 +385,20 @@ impl PositionEncoding {
 - `check`/`apply` are O(1): context bits and depth counters avoid stack walks. No steady-state allocation.
 - Trial expansion (user macros) and splicing are the only non-constant paths, bounded by the budget. Benchmark them separately from the 10 µs target.
 - `mask`: about 150 checks plus bit expansion.
-- No runtime dependency beyond `katex-catalog`. `criterion` is a dev-dependency (verify the pinned version builds on 1.85).
+- No runtime dependency beyond `katex-catalog`. `criterion` is a dev-dependency, pinned to 0.7 (Rust 1.80; 0.8 needs a newer Rust than 1.85).
+
+Measured with `cargo bench -p katex-complete` on one Windows desktop (release, `Default`; treat them as orders of magnitude):
+
+| Bench                         | Input                                             | Time                   |
+| ----------------------------- | ------------------------------------------------- | ---------------------- |
+| `feed/corpus`                 | every corpus source, about 16,500 tokens          | 380 ns per token       |
+| `long_formula/feed_source`    | a 10 kB `gathered` formula                        | 2.9 ms                 |
+| `long_formula/analyze_at_end` | the same, cursor at the end                       | 3.0 ms                 |
+| `closers`                     | `\frac{a` / twelve nested stems                   | 5.5 µs / 370 µs        |
+| `allowed_next`                | the same two states                               | 71 µs / 74 µs          |
+| `mask`, 1,383 tokens          | start / argument / environment name / `\def` body | 91 / 93 / 151 / 475 µs |
+
+`feed` is well inside the 10 µs target. The mask misses 100 µs on some states, as noted under T9.
 
 ## 11. Test plan
 
@@ -506,6 +519,14 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
   - The expansion budget charges some commands their worst case. `\dots` is
     accepted 166 times where `KaTeX` takes 500, `\dots\a ` with a defined
     `\a` 142 against 333, and pairs of `\edef` bodies 197 against 247.
+
+- Over-strict inside `\set`, `\Set` and `\Braket` (all render; wave 5):
+  - A character macro of `KaTeX`'s without braces as the argument of `\url`,
+    `\href` or `\includegraphics`: `\set{\url≠}`, and `\set{\url©}` under
+    `Default`.
+  - Macros in math inside a walker that is called in text: `\text{\set{$\ne$}}`.
+  - In a `CD`, an `@` that `\set` splices into the list, also where it starts a
+    whole arrow: `\begin{CD}\set{@>>>}\end{CD}`.
 
 Over-strict refusals of closers and recovery work (wave 4):
 
@@ -711,6 +732,44 @@ Merging T8 and T9 found these:
   text, take only ASCII and commands that draw no glyph, so the mask's
   grouping keys probe both contexts. Without them `é` was allowed after
   `\textbf{$\operatorname` and `feed` refused it.
+
+Wave 5 (T10) found these:
+
+- **A character macro as a bare argument or script** was not checked against
+  redefined characters: `\def u){}\sqrt⟦` fails with "Use of the macro doesn't
+  match its definition", because the body of `⟦` holds `-3.2mu`. The same for
+  `x^⟦`, `\mathop⟦` and `\mathchoice{}⟦`. Refused.
+- **An `@` that `\set` splices into a `CD` list** starts an arrow:
+  `\begin{CD}\set{@}\end{CD}` fails with "Expected node of symbol group type,
+  but got node of type kern", and so do `\set @`, `\set{\char64}`,
+  `\set{\mod{@}}` and `@>\set{@}>>`. Refused; `\set{{@}}` renders. This also
+  refuses `\set{@>>>}` and `\set{A@>>>B}` in a `CD`, which render.
+- **A walker takes the braces off a character macro**, so as a URL without its
+  own only the first token of the expansion is the URL: under `Error`
+  `\set{\url©}`, `\set{\href©x}` and `\set{\includegraphics®}` fail with
+  "\textcircled works only in text mode", and `\set{\url{©}}` renders.
+  Refused.
+- **A walker called in text expands with the definitions of text**, for the math
+  inside it too: `\text{\set{$©$}}` and `\hbox{\set{\(\copyright\)}}` fail in
+  the same way, while `\text{$©$}` renders. Math inside such a walker takes no
+  macro, as text does.
+- **The tokens of `\futurelet` are read before the new meaning is recorded**, so
+  after a character name neither may be a macro of `KaTeX`'s:
+  `{{}}\futurelet-⟦` fails with "Invalid size: 'EOF'" and `\futurelet[]⟦` with
+  "Too many expansions".
+- **A script that has passed over `\relax` skips no more spaces.** A comment can
+  leave one there: `_\relax%⏎ x` fails with "Expected group after '\_'" and
+  `_\relax%⏎{x}` renders.
+- **One known exception to the prefix property is left.** A cut between a character
+  (a brace included) and its combining mark gives the bare character, which may
+  have a meaning that nothing can follow: `\let e\)é` (`e` and U+0301)
+  renders, `\let e\)e` fails, and no suffix that `closers` writes starts with a
+  mark. Long random walks meet this about once in a million steps; the
+  committed seeds do not.
+- **A shell pipeline hides a producer that dies.** `npm run prefix:check` took
+  the exit status of the checker only, so a panic halfway through would have
+  passed. Both gates now run through Node scripts (`prefix-check.mjs`,
+  `walk-check.mjs`) that check the exit status of both programs.
 
 ## Default strictness
 

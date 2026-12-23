@@ -182,6 +182,13 @@ Day counts are focused working days.
 
 ### Minimal usable version (about 13–23 days)
 
+Progress as of 2026-12-23: M0, M1 and M2 are done. M2 met its gates except the
+mask speed: `feed` takes about 0.4 µs per token against a 10 µs target, but the
+vocabulary mask takes 0.4–0.5 ms on its slowest states against 100 µs. That
+only matters for model decoding, not for completion. Measurements, known
+refusals and the one known exception to the prefix property are in
+[the M2 design](rust-grammar-design.md), sections 10 and 13.
+
 |     | Milestone                  | Days  | Done when                                                                                                                                                |
 | --- | -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | M0  | Decisions and skeleton     | 0.5–1 | ADR 0009 written (Rust library, D1–D7 decided); Cargo workspace builds; CI runs `cargo test`, `clippy`, `fmt`.                                           |

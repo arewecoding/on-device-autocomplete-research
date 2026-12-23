@@ -13,6 +13,8 @@ with). `npm run oracle:check` covers both.
 | `build-corpus.mjs`   | Writes `rust/fixtures/corpus.jsonl`, the prefix-gate input |
 | `check-fixtures.mjs` | Verifies `rust/fixtures/grammar/*.jsonl` against KaTeX     |
 | `check-prefixes.mjs` | Renders the completions the Rust engine made for prefixes  |
+| `prefix-check.mjs`   | Runs the prefix gate and renders its completions           |
+| `walk-check.mjs`     | Runs the random walk and renders its completions           |
 
 ## build-corpus.mjs
 
@@ -85,13 +87,40 @@ One line per prefix of a corpus entry (written by the Rust `prefixes` example):
 }
 ```
 
+A line may add `macros`, an object for KaTeX's `macros` option.
+
 A line passes if `accepted` is true and `completed` renders in that mode. The
 script prints a summary and up to 50 failures with KaTeX's message. It exits
 with status 1 if any line fails, the input is empty or it cannot be read. A
 UTF-8 byte order mark at the start of the input is ignored.
 
 `npm run prefix:check` makes those lines for every character boundary of the
-corpus and of the grammar fixtures, under both settings, and checks them.
+corpus and of the grammar fixtures, under both settings, and checks them. It
+runs `prefix-check.mjs`, which fails if either the Rust producer or the checker
+exits with an error, so a producer that dies halfway does not pass.
+
+## walk-check.mjs
+
+```sh
+npm run walk:check
+node rust/oracle/walk-check.mjs --seeds=4,5 --steps=20000
+```
+
+`examples/walk.rs` is a seeded random walk: it appends one piece at a time to
+an accepted source, steering with `permits`, and writes the lines above for
+each new source and one random prefix of it. Some walks use host macros. The
+script builds it in release, runs it under both settings and both display
+modes and checks the exit status of the walk and of the checker.
+
+The default, seeds 1 to 3 with 8,000 steps each, is about 183,000 lines and
+takes about a minute after the build. The same seed gives the same walk, so a
+failure reproduces; other seeds look further. One known failure with other
+seeds is a prefix cut between a character and its combining mark (see "Wave 5"
+in [the design](../../docs/rust-grammar-design.md)).
+
+`cargo test --test walk` runs a smaller walk without KaTeX: every accepted
+prefix has complete closers, and the prefix with them is accepted and complete.
+The walk itself is in `tests/support/walker.rs`.
 
 In a PowerShell pipeline, pass a file instead of piping: Windows PowerShell may
 re-encode non-ASCII text between programs.
