@@ -468,6 +468,11 @@ fn finish(tx: &mut Tx<'_>, definition: &Definition, param: u8) -> Result<(), Rej
     }
     if definition.position(param + 1).is_some() {
         run(tx, definition, param + 1)?;
+        // A later argument is read in a list. After `\sqrt` or `^` taken as
+        // an argument there is none, and nothing could follow.
+        if (param + 2..=definition.params).any(|n| definition.position(n).is_some()) {
+            list(tx)?;
+        }
     }
     next(tx, definition, param + 1);
     Ok(())

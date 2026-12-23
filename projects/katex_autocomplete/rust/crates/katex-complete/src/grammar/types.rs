@@ -333,25 +333,29 @@ impl Default for Splice {
 
 /// Flags of the whole state.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub(super) struct StateFlags(pub(super) u8);
+pub(super) struct StateFlags(pub(super) u16);
 
 impl StateFlags {
-    pub(super) const TAG_SET: u8 = 1;
+    pub(super) const TAG_SET: u16 = 1;
     /// The formula has a `\tag`, ever. It is parsed after the rest, without
     /// the definitions that were local, so there are none beside it.
-    pub(super) const TAGGED: u8 = 1 << 5;
-    pub(super) const OPEN_COMMENT: u8 = 1 << 1;
+    pub(super) const TAGGED: u16 = 1 << 5;
+    pub(super) const OPEN_COMMENT: u16 = 1 << 1;
     /// The last terminal was `\\`, so an adjacent `[` opens its size.
-    pub(super) const AFTER_CR: u8 = 1 << 2;
+    pub(super) const AFTER_CR: u16 = 1 << 2;
     /// The last terminal was `}`.
-    pub(super) const AFTER_CLOSE_BRACE: u8 = 1 << 3;
+    pub(super) const AFTER_CLOSE_BRACE: u16 = 1 << 3;
     /// The last terminal was `\dots` in text, which looks at what follows.
-    pub(super) const AFTER_DOTS: u8 = 1 << 4;
+    pub(super) const AFTER_DOTS: u16 = 1 << 4;
     /// A clone on which closers are being tried: what a walker keeps in
     /// reserve for them may be spent.
-    pub(super) const COMPLETING: u8 = 1 << 6;
+    pub(super) const COMPLETING: u16 = 1 << 6;
+    /// The lexer would fold whitespace into the last terminal.
+    pub(super) const AFTER_BLANK: u16 = 1 << 7;
+    /// The last terminal was `\ `, which may or may not have taken a newline.
+    pub(super) const AFTER_CONTROL_SPACE: u16 = 1 << 8;
 
-    pub(super) fn has(self, flag: u8) -> bool {
+    pub(super) fn has(self, flag: u16) -> bool {
         self.0 & flag != 0
     }
 }
