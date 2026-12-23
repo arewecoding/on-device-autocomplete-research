@@ -53,6 +53,8 @@ jobs:
       # Compiles the benches without running them.
       - run: cargo bench --no-run
       - run: cargo test --release -p katex-complete --test mask -- --ignored the_mask_is_feed_at_every_prefix_of_the_corpus
+      # check() against the committed KaTeX labels; the report is in the log.
+      - run: cargo test --release -p katex-complete --test differential -- --nocapture
       # The gates below render what the Rust examples write in the real KaTeX.
       - uses: actions/setup-node@v4
         with:
@@ -62,6 +64,11 @@ jobs:
       - run: npm ci
         working-directory: projects/katex_autocomplete
       - run: npm run oracle:check
+        working-directory: projects/katex_autocomplete
+      - run: npm run oracle:expectations -- --check
+        working-directory: projects/katex_autocomplete
+      # The notes run itself is local only; its self-test needs cargo, no notes.
+      - run: npm run oracle:notes:selftest
         working-directory: projects/katex_autocomplete
       - run: npm run prefix:check
         working-directory: projects/katex_autocomplete
