@@ -78,27 +78,21 @@ impl Grammar {
     pub fn check(self: &Arc<Self>, source: &str, encoding: PositionEncoding) -> CheckResult {
         let mut recovery = Recovery::new(self.start());
         let mut openers = Openers::new(&recovery.state);
-        let (mut verb, mut comment) = (None, None);
-        // The `{` of a wrong environment name that is being passed over.
-        let mut skipped = None;
+        let mut comment = None;
         // Where the first token of `\futurelet` began.
         let mut first = 0;
         let mut at = 0;
         while let Some(token) = next_token(source, at, recovery.state.lex_mode()) {
             at = token.span.end as usize;
             let terminal = token.terminal();
-            openers.release(&recovery.state, terminal, token.span.start);
+            // What is passed over ends no literal.
+            if !recovery.skipping() {
+                openers.release(&recovery.state, terminal, token.span.start);
+            }
             let reported = recovery.diagnostics.len();
             let stage = def_stage(&recovery.state);
             let replay = replayed(&recovery.state);
-            let skipping = recovery.skipping_begin();
-            let brace = openers.literal;
             recovery.feed(terminal, token.span);
-            if !recovery.skipping_begin() {
-                skipped = None;
-            } else if !skipping {
-                skipped = brace.filter(|&at| source.as_bytes().get(at as usize) == Some(&b'{'));
-            }
             // The first token is read only now, after the second one.
             let replay = replay
                 .filter(|_| recovery.diagnostics.len() == reported)
@@ -119,29 +113,20 @@ impl Grammar {
             {
                 first = token.span.start;
             }
-            match terminal {
-                Terminal::OpenVerb { .. } if recovery.state.open_verb.is_some() => {
-                    verb = Some(token.span);
-                }
-                Terminal::Comment { terminated: false } => comment = Some(token.span),
-                _ => {}
-            }
-            // Recovery sees an open `\verb` at the token after it.
-            if let Some(verb) = verb {
-                for diagnostic in recovery.diagnostics.iter_mut().skip(reported) {
-                    if diagnostic.kind == ErrorKind::UnterminatedVerb {
-                        diagnostic.span = verb;
-                    }
-                }
+            if terminal == (Terminal::Comment { terminated: false }) {
+                comment = Some(token.span);
             }
         }
+        let unfinished = recovery.unfinished();
         let mut diagnostics = recovery.diagnostics;
+        if let Some(index) = unfinished {
+            diagnostics.remove(index);
+        }
         let tail = Tail {
             source,
             len: u32::try_from(source.len()).unwrap_or(u32::MAX),
-            verb,
+            verb: recovery.verb,
             comment,
-            skipped,
         };
         tail.report(recovery.state, openers, &mut diagnostics);
         convert_diagnostics(source, encoding, &mut diagnostics);
@@ -374,8 +359,6 @@ struct Tail<'a> {
     verb: Option<Span>,
     /// The comment that has no end.
     comment: Option<Span>,
-    /// The `{` of a wrong environment name that has no `}`.
-    skipped: Option<u32>,
 }
 
 impl Tail<'_> {
@@ -423,10 +406,6 @@ impl Tail<'_> {
             if let Some(span) = self.comment {
                 diagnostics.push(plain(span, ErrorKind::UnterminatedComment));
             }
-        }
-        // Recovery has dropped the name, so the state does not show its brace.
-        if let Some(brace) = self.skipped {
-            diagnostics.push(self.at_end(ErrorKind::Unclosed, Some(brace)));
         }
         if state.is_complete() {
             return;

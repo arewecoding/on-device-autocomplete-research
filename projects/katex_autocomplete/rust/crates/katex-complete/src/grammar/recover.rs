@@ -1,8 +1,16 @@
 //! Error tolerance (design section 6): a terminal that `check` refuses is
 //! recorded, and reading goes on after it.
+//!
+//! One mistake should give one diagnostic, on what was typed wrong
+//! (`docs/rust-checker-design.md`, sections 3.2 and 6). The grammar state
+//! keeps no positions, so [`Recovery`] remembers where the constructs that a
+//! diagnostic can point back to began.
 
-use super::args;
-use super::literal::Automaton;
+use std::mem::discriminant;
+
+use super::args::{self, Carried};
+use super::check::{end_literal, literal_accepting, push_literal};
+use super::literal::Step;
 use super::state::Tx;
 use super::types::{Diagnostic, End, Frame, Literal, StateFlags};
 use super::{ErrorKind, GrammarState, apply::apply, env};
@@ -13,14 +21,72 @@ pub(super) struct Recovery {
     pub(super) state: GrammarState,
     /// With spans in bytes.
     pub(super) diagnostics: Vec<Diagnostic>,
-    /// The rest of a wrong environment name is being passed over.
-    skipping: Option<Skip>,
+    /// The `\verb` that was last left open.
+    pub(super) verb: Option<Span>,
+    /// What is being passed over.
+    skip: Option<Skip>,
+    /// The `^` or `_` whose operand is on top.
+    script: Option<Span>,
+    /// The literal on top, once something of it has been read.
+    literal: Option<Argument>,
+    /// Where the last `\begin` or `\end` began.
+    command: Option<u32>,
+    /// The depth of the stack at each wrong `\begin` that waits for its
+    /// `\end`.
+    wrong: Vec<usize>,
 }
 
+/// How an argument is delimited.
 #[derive(Clone, Copy, PartialEq, Eq)]
+enum Delimiter {
+    Brace,
+    Bracket,
+}
+
+/// Where the literal on top began and how far it has been read.
+#[derive(Clone, Copy)]
+struct Argument {
+    start: u32,
+    /// The end of its last token.
+    end: u32,
+    /// `None` if it has no braces or brackets.
+    delimiter: Option<Delimiter>,
+    /// The braces open inside it.
+    depth: u32,
+    /// Whether its last token is a letter.
+    letter: bool,
+}
+
+/// What to do when what is passed over ends.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Finish {
+    /// The literal on top counts as read.
+    Literal,
+    /// The command on top has had the argument.
+    Argument,
+    /// Nothing: it was the name after the `\end` of a wrong environment.
+    Nothing,
+}
+
+#[derive(Clone, Copy)]
 enum Skip {
-    Begin,
-    End,
+    /// The rest of an argument, to the brace or bracket that closes it.
+    Group {
+        delimiter: Delimiter,
+        depth: u32,
+        finish: Finish,
+        /// The diagnostic whose span grows to the closer.
+        anchored: Option<usize>,
+        /// Whether the span stops before the closer.
+        inner: bool,
+    },
+    /// The braces of a name that have not begun yet.
+    Name,
+    /// A closer without a match right after a `^` or `_` that was refused as
+    /// an argument: what it closes is part of the same mistake.
+    Stray,
+    /// The second letter of a wrong unit, which belongs to the size.
+    Unit(usize),
 }
 
 impl Recovery {
@@ -28,13 +94,31 @@ impl Recovery {
         Self {
             state,
             diagnostics: Vec::new(),
-            skipping: None,
+            verb: None,
+            skip: None,
+            script: None,
+            literal: None,
+            command: None,
+            wrong: Vec::new(),
         }
     }
 
-    /// Whether the rest of a wrong `\begin` name is being passed over.
-    pub(super) fn skipping_begin(&self) -> bool {
-        self.skipping == Some(Skip::Begin)
+    /// Whether the rest of a wrong argument is being passed over.
+    pub(super) fn skipping(&self) -> bool {
+        self.skip.is_some()
+    }
+
+    /// The diagnostic inside a literal whose end has not come. `KaTeX` reads
+    /// the whole argument before it looks at it, so at the end of the input
+    /// the error is that the literal is open.
+    pub(super) fn unfinished(&self) -> Option<usize> {
+        match self.skip {
+            Some(Skip::Group {
+                finish: Finish::Literal,
+                ..
+            }) => self.diagnostics.len().checked_sub(1),
+            _ => None,
+        }
     }
 
     pub(super) fn report(&mut self, span: Span, kind: ErrorKind) {
@@ -47,21 +131,103 @@ impl Recovery {
 
     /// Reads one terminal of the input.
     pub(super) fn feed(&mut self, terminal: Terminal<'_>, span: Span) {
-        if let Some(skip) = self.skipping {
-            if terminal == Terminal::EndGroup {
-                self.skipping = None;
-                if skip == Skip::End {
-                    self.close_environment();
-                }
-            }
+        if self.skip.is_some() && self.pass_over(terminal, span) {
             return;
         }
-        let Err(kind) = self.state.feed(terminal) else {
+        if self.ends_wrong_environment(terminal) {
+            return;
+        }
+        // A literal that ends before this terminal is not the next one.
+        if let Some(&Frame::Literal(mut literal)) = self.state.stack.last() {
+            if push_literal(&mut literal, terminal) == Ok(Step::Release) {
+                self.literal = None;
+            }
+        }
+        if let Err(kind) = self.accept(terminal, span) {
+            self.refused(terminal, span, kind);
+        }
+        let depth = self.state.stack.len();
+        self.wrong.retain(|&at| at <= depth);
+    }
+
+    /// Feeds the state, which the first time or after recovery has to be
+    /// remembered alike.
+    fn accept(&mut self, terminal: Terminal<'_>, span: Span) -> Result<(), ErrorKind> {
+        let before = self.literal_on_top();
+        self.state.feed(terminal)?;
+        self.note(terminal, span, before);
+        Ok(())
+    }
+
+    fn literal_on_top(&self) -> Option<Literal> {
+        match self.state.stack.last() {
+            Some(&Frame::Literal(literal)) => Some(literal),
+            _ => None,
+        }
+    }
+
+    /// Remembers where things began, after an accepted terminal. `before` is
+    /// the literal that was on top.
+    fn note(&mut self, terminal: Terminal<'_>, span: Span, before: Option<Literal>) {
+        if matches!(terminal, Terminal::OpenVerb { .. }) && self.state.open_verb.is_some() {
+            self.verb = Some(span);
+        }
+        match self.state.stack.last() {
+            Some(Frame::Script(_)) => {
+                if matches!(terminal, Terminal::Sup | Terminal::Sub) {
+                    self.script = Some(span);
+                }
+            }
+            _ => self.script = None,
+        }
+        let name = command_name(terminal);
+        let environment = matches!(name, "\\begin" | "\\end");
+        if environment {
+            self.command = Some(span.start);
+        }
+        let Some(literal) = self.literal_on_top() else {
+            self.literal = None;
             return;
         };
+        // Another kind of literal in the same place is what followed the
+        // token that ended the old one.
+        if before.is_some_and(|old| discriminant(&old) != discriminant(&literal)) {
+            self.literal = None;
+            return;
+        }
+        if environment || matches!(terminal, Terminal::Space | Terminal::Comment { .. }) {
+            return;
+        }
+        let letter = matches!(terminal, Terminal::Char { c, .. } if c.is_ascii_lowercase());
+        if let Some(argument) = &mut self.literal {
+            argument.end = span.end;
+            argument.letter = letter;
+            match terminal {
+                Terminal::BeginGroup => argument.depth += 1,
+                Terminal::EndGroup => argument.depth = argument.depth.saturating_sub(1),
+                _ => {}
+            }
+        } else {
+            let delimiter = match terminal {
+                Terminal::BeginGroup => Some(Delimiter::Brace),
+                Terminal::Char { c: '[', marks: "" } => Some(Delimiter::Bracket),
+                _ => None,
+            };
+            self.literal = Some(Argument {
+                start: span.start,
+                end: span.end,
+                delimiter,
+                depth: 0,
+                letter,
+            });
+        }
+    }
+
+    /// Records a refused terminal and gets the state past it.
+    fn refused(&mut self, terminal: Terminal<'_>, span: Span, kind: ErrorKind) {
         // What follows a `\verb` that stayed open is read as usual.
         if self.state.open_verb.take().is_some() {
-            self.report(span, ErrorKind::UnterminatedVerb);
+            self.report(self.verb.unwrap_or(span), ErrorKind::UnterminatedVerb);
             self.feed(terminal, span);
             return;
         }
@@ -70,35 +236,338 @@ impl Recovery {
             self.report(span, kind);
             return;
         }
-        if let Some(matching) = closer(terminal) {
-            self.close(terminal, span, kind, matching);
+        // The rows and columns of a wrong environment are not errors.
+        if self.wrong.last() == Some(&self.state.stack.len())
+            && (terminal == Terminal::Amp
+                || matches!(command_name(terminal), "\\hline" | "\\hdashline"))
+        {
             return;
         }
+        // A literal that is complete ends first: the error is in what follows.
+        if let Some(&Frame::Literal(literal)) = self.state.stack.last() {
+            let mut after = literal;
+            if is_value(literal)
+                && literal_accepting(&literal)
+                && push_literal(&mut after, terminal) == Ok(Step::Release)
+            {
+                self.finish(Finish::Literal);
+                self.feed(terminal, span);
+                return;
+            }
+        }
         match self.state.stack.last() {
-            Some(Frame::Literal(Literal::Begin(name))) if !name.accepting() => {
+            Some(Frame::Script(_))
+                if ends_script(terminal) || kind == ErrorKind::UnreachableClose =>
+            {
+                self.no_operand(terminal, span);
+            }
+            Some(&Frame::Literal(literal)) => self.bad_literal(literal, terminal, span, kind),
+            Some(Frame::Call(_))
+                if is_literal_kind(kind)
+                    && closer(terminal).is_none()
+                    && terminal != Terminal::Amp =>
+            {
+                self.bad_argument(terminal, span, kind);
+            }
+            top => {
+                let expression = matches!(top, Some(Frame::Expr(_)) | None);
+                let definition = matches!(top, Some(Frame::Def(_)));
+                let operator = matches!(top, Some(Frame::Call(_)))
+                    && matches!(terminal, Terminal::Sup | Terminal::Sub);
+                let script = matches!(top, Some(Frame::Script(_)));
+                let matching = closer(terminal);
+                // A closer that ends something further down.
+                if let Some(matching) = matching.filter(|_| !script) {
+                    if expression || self.is_open(matching) {
+                        self.close(terminal, span, kind, matching);
+                        return;
+                    }
+                }
                 self.report(span, kind);
-                self.drop_frame();
-                if terminal != Terminal::EndGroup {
-                    self.skipping = Some(Skip::Begin);
+                if expression {
+                    return;
                 }
-            }
-            Some(Frame::Literal(Literal::End(_))) => {
-                self.report(span, ErrorKind::EnvironmentMismatch);
-                if terminal == Terminal::EndGroup {
-                    self.close_environment();
-                } else {
-                    self.skipping = Some(Skip::End);
-                }
-            }
-            Some(Frame::Expr(_)) | None => self.report(span, kind),
-            Some(_) => {
-                self.report(span, ErrorKind::MissingArgument);
+                // The construct is given up. What it refused may still be fine
+                // without it, and is not reported twice. A definition only
+                // keeps a group, so that its `}` has a match.
                 self.drop_frame();
-                if let Err(again) = self.state.feed(terminal) {
-                    self.report(span, again);
+                if operator {
+                    // Read again, it would want an operand of its own.
+                    self.drop_operands();
+                    self.skip = Some(Skip::Stray);
+                } else if matching.is_some_and(|m| !self.is_open(m)) {
+                    // Nothing is left that would take an operand either.
+                    self.drop_operands();
+                } else if !definition || terminal == Terminal::BeginGroup {
+                    let _ = self.accept(terminal, span);
                 }
             }
         }
+    }
+
+    /// Whether a list that `matching` closes is open.
+    fn is_open(&self, matching: fn(End) -> bool) -> bool {
+        self.state
+            .stack
+            .iter()
+            .any(|frame| matches!(frame, Frame::Expr(e) if matching(e.end)))
+    }
+
+    /// `^` or `_` with nothing it can take: one diagnostic, on the operator.
+    fn no_operand(&mut self, terminal: Terminal<'_>, span: Span) {
+        let operator = self.script.take().unwrap_or(span);
+        self.report(operator, ErrorKind::MissingArgument);
+        self.drop_frame();
+        match terminal {
+            // It still ends the group. What that leaves open is not reported:
+            // the operator is the one error.
+            _ if closer(terminal).is_some_and(|m| self.is_open(m)) => {
+                let reported = self.diagnostics.len();
+                self.feed(terminal, span);
+                self.diagnostics.truncate(reported);
+            }
+            // The `&` of a row, and the `]` of the option around the script.
+            Terminal::Amp | Terminal::Char { c: ']', marks: "" } => {
+                let _ = self.accept(terminal, span);
+            }
+            // A second operator would want an operand of its own.
+            _ => {}
+        }
+    }
+
+    /// A terminal that the literal on top cannot take.
+    fn bad_literal(
+        &mut self,
+        literal: Literal,
+        terminal: Terminal<'_>,
+        span: Span,
+        kind: ErrorKind,
+    ) {
+        let argument = self.literal;
+        // Where the diagnostic begins, if it covers more than the token.
+        // `KaTeX` parses a name before it looks it up, so it points at what
+        // cannot be in one.
+        let text = match terminal {
+            Terminal::Char { c, .. } => c != '$',
+            Terminal::Space => true,
+            // It only ends a name that has a `{`.
+            Terminal::EndGroup => argument.is_some(),
+            _ => false,
+        };
+        let (start, kind) = match literal {
+            Literal::End(_) => (
+                self.command.filter(|_| text),
+                ErrorKind::EnvironmentMismatch,
+            ),
+            Literal::Begin(_) if kind == ErrorKind::DisplayOnly => (self.command, kind),
+            Literal::Begin(_) => (argument.map(|a| a.start).filter(|_| text), kind),
+            Literal::Color(_) | Literal::Size(_) | Literal::Number(_) => {
+                (argument.map(|a| a.start), kind)
+            }
+            _ => (None, kind),
+        };
+        let delimiter = argument.and_then(|a| a.delimiter);
+        // `\hspace` is a macro, so `KaTeX` points inside its braces.
+        let inner = delimiter.is_some() && start.is_some() && self.is_hspace();
+        let start = start.map(|start| start + u32::from(inner));
+        // A closer after an unbraced argument is not part of it.
+        let part = delimiter.is_some() || matches!(terminal, Terminal::Char { .. });
+        let end = match argument {
+            Some(argument) if !part || inner && terminal == Terminal::EndGroup => argument.end,
+            _ => span.end,
+        };
+        let anchored = start.is_some();
+        self.report(
+            Span {
+                start: start.unwrap_or(span.start),
+                end: if anchored { end } else { span.end },
+            },
+            kind,
+        );
+        let index = self.diagnostics.len() - 1;
+        if let (Some(delimiter), Some(argument)) = (delimiter, argument) {
+            self.skip = Some(Skip::Group {
+                delimiter,
+                depth: argument.depth,
+                finish: Finish::Literal,
+                anchored: anchored.then_some(index),
+                inner,
+            });
+            self.pass_over(terminal, span);
+            return;
+        }
+        let depth = self.state.stack.len();
+        self.finish(Finish::Literal);
+        // What is left of a wrong value would be read as the command's next
+        // argument, so the command is given up.
+        if is_value(literal)
+            && self.state.stack.len() + 1 == depth
+            && matches!(self.state.stack.last(), Some(Frame::Call(_)))
+        {
+            self.drop_frame();
+        }
+        match terminal {
+            // The diagnostic is enough for a closer with no match.
+            _ if closer(terminal).is_some_and(|m| !self.is_open(m)) => {}
+            Terminal::Char { c, .. } => {
+                let second = argument.is_some_and(|a| a.letter);
+                if matches!(literal, Literal::Size(_)) && c.is_ascii_lowercase() && !second {
+                    self.skip = Some(Skip::Unit(index));
+                }
+            }
+            _ => self.feed(terminal, span),
+        }
+    }
+
+    /// Whether the literal on top is the size of `\hspace`.
+    fn is_hspace(&self) -> bool {
+        let below = self.state.stack.len().checked_sub(2);
+        matches!(below.and_then(|i| self.state.stack.get(i)), Some(&Frame::Call(call))
+            if args::callee(call).is_some_and(|id| id.command().name == "\\hspace"))
+    }
+
+    /// A terminal that cannot begin the colour, size or number that the
+    /// command on top needs.
+    fn bad_argument(&mut self, terminal: Terminal<'_>, span: Span, kind: ErrorKind) {
+        self.report(span, kind);
+        if terminal == Terminal::BeginGroup {
+            self.skip = Some(Skip::Group {
+                delimiter: Delimiter::Brace,
+                depth: 0,
+                finish: Finish::Argument,
+                anchored: Some(self.diagnostics.len() - 1),
+                inner: false,
+            });
+        } else {
+            self.finish(Finish::Argument);
+        }
+    }
+
+    /// Whether `terminal` belongs to what is being passed over.
+    fn pass_over(&mut self, terminal: Terminal<'_>, span: Span) -> bool {
+        match self.skip.take() {
+            None => return false,
+            Some(Skip::Stray) => {
+                if matches!(terminal, Terminal::Space | Terminal::Comment { .. }) {
+                    self.skip = Some(Skip::Stray);
+                    return false;
+                }
+                return closer(terminal).is_some_and(|m| !self.is_open(m));
+            }
+            Some(Skip::Unit(index)) => {
+                let letter = matches!(terminal, Terminal::Char { c, .. } if c.is_ascii_lowercase());
+                if letter {
+                    self.extend(index, span);
+                }
+                return letter;
+            }
+            Some(Skip::Name) => match terminal {
+                Terminal::Space | Terminal::Comment { .. } => self.skip = Some(Skip::Name),
+                Terminal::BeginGroup => {
+                    self.skip = Some(Skip::Group {
+                        delimiter: Delimiter::Brace,
+                        depth: 0,
+                        finish: Finish::Nothing,
+                        anchored: None,
+                        inner: false,
+                    });
+                }
+                _ => {}
+            },
+            Some(Skip::Group {
+                delimiter,
+                mut depth,
+                finish,
+                anchored,
+                inner,
+            }) => {
+                let closes = depth == 0
+                    && match delimiter {
+                        Delimiter::Brace => terminal == Terminal::EndGroup,
+                        Delimiter::Bracket => {
+                            matches!(terminal, Terminal::Char { c: ']', marks: "" })
+                        }
+                    };
+                if let Some(index) = anchored.filter(|_| !(inner && closes)) {
+                    self.extend(index, span);
+                }
+                if closes {
+                    self.finish(finish);
+                    return true;
+                }
+                match terminal {
+                    Terminal::BeginGroup => depth += 1,
+                    Terminal::EndGroup => depth = depth.saturating_sub(1),
+                    _ => {}
+                }
+                self.skip = Some(Skip::Group {
+                    delimiter,
+                    depth,
+                    finish,
+                    anchored,
+                    inner,
+                });
+            }
+        }
+        true
+    }
+
+    fn extend(&mut self, index: usize, span: Span) {
+        if let Some(diagnostic) = self.diagnostics.get_mut(index) {
+            diagnostic.span.end = span.end;
+        }
+    }
+
+    /// Goes on as if what was wrong had been read.
+    fn finish(&mut self, finish: Finish) {
+        self.literal = None;
+        match (finish, self.state.stack.last()) {
+            (Finish::Literal, Some(&Frame::Literal(literal))) => match literal {
+                Literal::Begin(_) => {
+                    self.drop_frame();
+                    self.wrong.push(self.state.stack.len());
+                }
+                Literal::End(_) => self.edit(env::close),
+                _ => self.edit(|tx| end_literal(tx, literal)),
+            },
+            (Finish::Argument, Some(&Frame::Call(call))) => {
+                self.edit(|tx| args::advance(tx, call, Carried::default()));
+            }
+            _ => {}
+        }
+    }
+
+    /// Changes the state as reading a terminal would.
+    fn edit(&mut self, change: impl FnOnce(&mut Tx<'_>)) {
+        let mut tx = Tx::new(&self.state);
+        change(&mut tx);
+        let action = tx.finish();
+        apply(&mut self.state, &action, Terminal::Space);
+    }
+
+    /// Whether `terminal` is the `\end` of an environment whose `\begin` was
+    /// wrong. Its name is passed over.
+    fn ends_wrong_environment(&mut self, terminal: Terminal<'_>) -> bool {
+        let Some(&depth) = self.wrong.last() else {
+            return false;
+        };
+        // An environment opened since then takes the `\end` itself. Anything
+        // else that is still open was part of the wrong one.
+        let ends = command_name(terminal) == "\\end"
+            && self.state.splice_len == 0
+            && self.state.stack.get(depth..).is_some_and(|above| {
+                !above
+                    .iter()
+                    .any(|frame| matches!(frame, Frame::Expr(e) if matches!(e.end, End::Cell(_))))
+            });
+        if ends {
+            while self.state.stack.len() > depth {
+                self.drop_frame();
+            }
+            self.wrong.pop();
+            self.skip = Some(Skip::Name);
+        }
+        ends
     }
 
     /// A refused closer ends what it matches, or is passed over.
@@ -116,15 +585,18 @@ impl Recovery {
             .rposition(|frame| matches!(frame, Frame::Expr(e) if matching(e.end)));
         match found {
             Some(index) if index + 1 < self.state.stack.len() => {
+                // The frame on top refused the closer, and says why.
+                let mut refused = is_literal_kind(kind).then_some(kind);
                 while self.state.stack.len() > index + 1 {
                     let abandoned = match self.state.stack.last() {
                         Some(Frame::Expr(_)) => ErrorKind::UnmatchedCloser,
-                        _ => ErrorKind::MissingArgument,
+                        _ => refused.unwrap_or(ErrorKind::MissingArgument),
                     };
+                    refused = None;
                     self.report(span, abandoned);
                     self.drop_frame();
                 }
-                if let Err(again) = self.state.feed(terminal) {
+                if let Err(again) = self.accept(terminal, span) {
                     self.report(span, again);
                 }
             }
@@ -132,18 +604,14 @@ impl Recovery {
         }
     }
 
-    /// Ends the environment whose `\end` named another one.
-    fn close_environment(&mut self) {
-        if !matches!(
+    /// Removes the commands and scripts on top that wait for an operand.
+    fn drop_operands(&mut self) {
+        while matches!(
             self.state.stack.last(),
-            Some(Frame::Literal(Literal::End(_)))
+            Some(Frame::Call(_) | Frame::Script(_))
         ) {
-            return;
+            self.drop_frame();
         }
-        let mut tx = Tx::new(&self.state);
-        env::close(&mut tx);
-        let action = tx.finish();
-        apply(&mut self.state, &action, Terminal::Space);
     }
 
     /// Removes the frame on top, with what it counts.
@@ -181,6 +649,50 @@ impl Recovery {
         }
         state.defs = state.defs.take().filter(|d| !d.is_empty());
     }
+}
+
+/// The name of a command, or nothing.
+fn command_name(terminal: Terminal<'_>) -> &'static str {
+    match terminal {
+        Terminal::Command(id) => id.command().name,
+        _ => "",
+    }
+}
+
+/// Whether `KaTeX` blames a pending `^` or `_` when its operand would begin
+/// with this: what it cannot read as the start of anything. A function such as
+/// `\sin` or `\right` is blamed itself.
+fn ends_script(terminal: Terminal<'_>) -> bool {
+    matches!(
+        terminal,
+        Terminal::Amp
+            | Terminal::Sup
+            | Terminal::Sub
+            | Terminal::Hash
+            | Terminal::EndGroup
+            // Refused after a `\relax`.
+            | Terminal::Space
+            | Terminal::Char { c: '\'', marks: "" }
+    ) || matches!(
+        command_name(terminal),
+        "\\egroup" | "\\limits" | "\\nolimits" | "\\rq"
+    )
+}
+
+/// Whether the literal is a colour, size or number.
+fn is_value(literal: Literal) -> bool {
+    matches!(
+        literal,
+        Literal::Color(_) | Literal::Size(_) | Literal::Number(_)
+    )
+}
+
+/// The kinds that say what is wrong with a literal argument.
+fn is_literal_kind(kind: ErrorKind) -> bool {
+    matches!(
+        kind,
+        ErrorKind::InvalidColor | ErrorKind::InvalidSize | ErrorKind::InvalidNumber
+    )
 }
 
 /// What a closing terminal can end.

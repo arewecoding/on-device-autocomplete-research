@@ -490,12 +490,14 @@ fn a_closer_without_a_match_is_passed_over() {
 
 #[test]
 fn an_argument_that_cannot_be_read_is_given_up() {
-    for source in ["\\frac&", "\\color{red^}", "\\def {"] {
+    // The kind says what was wrong with the terminal that was refused.
+    for (source, kind) in [
+        ("\\frac&", ErrorKind::AmpersandOutsideAlignment),
+        ("\\color{red^}", ErrorKind::InvalidColor),
+        ("\\def {", ErrorKind::MissingArgument),
+    ] {
         let (kinds_, _) = kinds(source);
-        assert!(
-            kinds_.contains(&ErrorKind::MissingArgument),
-            "{source:?} {kinds_:?}"
-        );
+        assert_eq!(kinds_, [kind], "{source:?}");
     }
     let (kinds_, suffix) = kinds("{x^}y");
     assert_eq!(kinds_, [ErrorKind::MissingArgument]);

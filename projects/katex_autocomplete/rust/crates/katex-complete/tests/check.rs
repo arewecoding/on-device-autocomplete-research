@@ -1,6 +1,7 @@
 //! `check`: validity, the diagnostics at the end of the input and their openers
 //! (`docs/rust-checker-design.md`, section 2).
 
+use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -352,16 +353,10 @@ fn openers_of_what_futurelet_puts_back() {
 #[test]
 fn an_unterminated_wrong_environment_name_is_still_open() {
     expect(&[
-        ("\\begin{zz", &["UnknownEnvironment 7:z", "Unclosed $ <6:{"]),
-        (
-            "{\\begin{zz",
-            &[
-                "UnknownEnvironment 8:z",
-                "Unclosed $ <7:{",
-                "Unclosed $ <0:{",
-            ],
-        ),
-        ("\\begin{zz}", &["UnknownEnvironment 7:z"]),
+        // `KaTeX` reads the whole name first, so the end is the error.
+        ("\\begin{zz", &["Unclosed $ <6:{"]),
+        ("{\\begin{zz", &["Unclosed $ <7:{", "Unclosed $ <0:{"]),
+        ("\\begin{zz}", &["UnknownEnvironment 6:{zz}"]),
         ("\\begin z", &["UnknownEnvironment 7:z"]),
     ]);
 }
@@ -412,6 +407,116 @@ fn spans_are_in_the_callers_encoding() {
             (ErrorKind::Unclosed, 17, 17, Some((9, 10))),
         ]
     );
+}
+
+/// `[["kind",1,2],...]`: the strings and numbers of each inner list.
+fn lists(text: &str) -> Option<Vec<Vec<String>>> {
+    let mut rest = text.strip_prefix('[')?;
+    let mut all = Vec::new();
+    loop {
+        rest = rest.trim_start_matches([',', ' ']);
+        if rest.starts_with(']') {
+            return Some(all);
+        }
+        rest = rest.strip_prefix('[')?;
+        let mut items = Vec::new();
+        loop {
+            rest = rest.trim_start_matches([',', ' ']);
+            if let Some(after) = rest.strip_prefix(']') {
+                rest = after;
+                break;
+            }
+            if rest.starts_with('"') {
+                items.push(json_string(rest)?);
+                let mut escaped = false;
+                let end = rest.char_indices().skip(1).find(|&(_, c)| {
+                    let ends = c == '"' && !escaped;
+                    escaped = c == '\\' && !escaped;
+                    ends
+                })?;
+                rest = &rest[end.0 + 1..];
+            } else {
+                let end = rest.find([',', ']'])?;
+                items.push(rest[..end].to_owned());
+                rest = &rest[end..];
+            }
+        }
+        all.push(items);
+    }
+}
+
+/// A diagnostic as a row of `spans.jsonl` writes it: kind, span and, if there
+/// is one, opener.
+fn listed(diagnostic: &Diagnostic) -> Vec<String> {
+    let mut out = vec![format!("{:?}", diagnostic.kind)];
+    for span in std::iter::once(diagnostic.span).chain(diagnostic.opener) {
+        out.extend([span.start.to_string(), span.end.to_string()]);
+    }
+    out
+}
+
+/// The hand-written rows of `fixtures/check/spans.jsonl`. A row holds under
+/// both settings unless it names one. Its `katex` field records what `KaTeX`
+/// says, for the reader.
+#[test]
+fn spans_file() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/check/spans.jsonl");
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let mut failures = String::new();
+    let mut kinds = HashSet::new();
+    for line in text.lines().filter(|line| !line.trim().is_empty()) {
+        let parse = |name| field(line, name).and_then(lists);
+        let source = field(line, "source")
+            .and_then(json_string)
+            .unwrap_or_else(|| panic!("bad line {line}"));
+        let macros: Vec<Macro> = parse("macros")
+            .unwrap_or_default()
+            .into_iter()
+            .map(|m| Macro {
+                name: m[0].clone(),
+                expansion: m[1].clone(),
+                parameters: m[2].parse().unwrap_or_else(|e| panic!("{e}: {line}")),
+            })
+            .collect();
+        let strict = field(line, "strict").and_then(json_string);
+        let settings = [("warn", Strictness::Default), ("error", Strictness::Error)];
+        for (name, strictness) in settings {
+            if strict.as_deref().is_some_and(|s| s != name) {
+                continue;
+            }
+            for (key, encoding) in [
+                ("expect", PositionEncoding::Utf8),
+                ("utf16", PositionEncoding::Utf16),
+            ] {
+                let Some(expected) = parse(key) else {
+                    assert_ne!(key, "expect", "bad line {line}");
+                    continue;
+                };
+                let options = CheckOptions {
+                    mode: if field(line, "display").is_some_and(|d| d.starts_with("true")) {
+                        MathMode::Display
+                    } else {
+                        MathMode::Inline
+                    },
+                    strictness,
+                    macros: &macros,
+                    encoding,
+                };
+                let diagnostics = run(&source, &options);
+                kinds.extend(diagnostics.iter().map(|d| format!("{:?}", d.kind)));
+                let got: Vec<_> = diagnostics.iter().map(listed).collect();
+                if got != expected {
+                    let _ = writeln!(
+                        failures,
+                        "{source:?} {name} {key}: {got:?}, expected {expected:?}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "\n{failures}");
+    // Every kind there is has a row.
+    assert_eq!(kinds.len(), 31, "{kinds:?}");
 }
 
 fn fixtures() -> Vec<(String, bool)> {

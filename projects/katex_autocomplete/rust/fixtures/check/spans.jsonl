@@ -1,0 +1,210 @@
+{"source":"\\frac{a}{b}","display":false,"expect":[],"katex":{"warn":["ok"]}}
+{"source":"\\begin{matrix}a&b\\\\c\\end{matrix}","display":false,"expect":[],"katex":{"warn":["ok"]}}
+{"source":"x \\foo y","display":false,"expect":[["UnknownCommand",2,7]],"katex":{"warn":["token",2,5,"undefined-command"]}}
+{"source":"x \\ ","display":false,"expect":[],"katex":{"warn":["ok"]}}
+{"source":"x \\","display":false,"expect":[["InvalidCharacter",2,3]],"katex":{"warn":["token",2,1,"unexpected-character"]}}
+{"source":"\\text{\\frac{a}{b}}","display":false,"expect":[["WrongMode",6,11]],"katex":{"warn":["token",6,5,"function-in-text"]}}
+{"source":"x$","display":false,"expect":[["UnmatchedCloser",1,2]],"katex":{"warn":["token",1,1,"function-in-math"]}}
+{"source":"\\)","display":false,"expect":[["UnmatchedCloser",0,2]],"katex":{"warn":["token",0,2,"function-in-math"]}}
+{"source":"\\tag{a}","display":false,"expect":[["DisplayOnly",0,4]],"katex":{"warn":["none",null,null,"tag-inline"]}}
+{"source":"\\begin{align}a&=b\\\\c&=d\\end{align}","display":false,"expect":[["DisplayOnly",0,13]],"katex":{"warn":["none",null,null,"display-only"]}}
+{"source":"\\begin{equation}x\\end{equation}","display":false,"expect":[["DisplayOnly",0,16]],"katex":{"warn":["none",null,null,"display-only"]}}
+{"source":"x^\\sin","display":false,"expect":[["NotAllowedAsArgument",2,6]],"katex":{"warn":["token",2,4,"function-no-arguments"]}}
+{"source":"x^\\right","display":false,"expect":[["NotAllowedAsArgument",2,8]],"katex":{"warn":["token",2,6,"function-no-arguments"]}}
+{"source":"x^\\\\","display":false,"expect":[["NotAllowedAsArgument",2,4]],"katex":{"warn":["token",2,2,"function-no-arguments"]}}
+{"source":"x_\\bmod","display":false,"expect":[["NotAllowedAsArgument",2,7]],"katex":{"warn":["foreign",null,null,"function-no-arguments"]}}
+{"source":"x^1^2","display":false,"expect":[["DoubleSuperscript",3,4]],"katex":{"warn":["token",3,1,"double-superscript"]}}
+{"source":"x^{1}^{2}","display":false,"expect":[["DoubleSuperscript",5,6]],"katex":{"warn":["token",5,1,"double-superscript"]}}
+{"source":"x_1_2","display":false,"expect":[["DoubleSubscript",3,4]],"katex":{"warn":["token",3,1,"double-subscript"]}}
+{"source":"x'^2^3","display":false,"expect":[["DoubleSuperscript",4,5]],"katex":{"warn":["token",4,1,"double-superscript"]}}
+{"source":"x\\limits","display":false,"expect":[["LimitsWithoutOperator",1,8]],"katex":{"warn":["token",1,7,"limits"]}}
+{"source":"a \\over b \\over c","display":false,"expect":[["DoubleInfix",10,16]],"katex":{"warn":["token",10,6,"infix"]}}
+{"source":"\\big x","display":false,"expect":[["InvalidDelimiter",5,6]],"katex":{"warn":["token",5,1,"invalid-delimiter"]}}
+{"source":"\\left x","display":false,"expect":[["InvalidDelimiter",6,7]],"katex":{"warn":["token",6,1,"invalid-delimiter"]}}
+{"source":"\\left.a\\right x","display":false,"expect":[["InvalidDelimiter",14,15]],"katex":{"warn":["token",14,1,"invalid-delimiter"]}}
+{"source":"\\middle|","display":false,"expect":[["MiddleWithoutLeft",0,7]],"katex":{"warn":["token",7,1,"middle-without-left"]}}
+{"source":"\\sqrt{\\middle|}","display":false,"expect":[["MiddleWithoutLeft",6,13]],"katex":{"warn":["token",13,1,"middle-without-left"]}}
+{"source":"x & y","display":false,"expect":[["AmpersandOutsideAlignment",2,3]],"katex":{"warn":["token",2,1,"expected-end-of-input"]}}
+{"source":"{a&b}","display":false,"expect":[["AmpersandOutsideAlignment",2,3]],"katex":{"warn":["token",2,1,"expected-brace"]}}
+{"source":"\\hline x","display":false,"expect":[["MisplacedHline",0,7]],"katex":{"warn":["none",null,null,"array-only"]}}
+{"source":"\\begin{matrix}a\\hline\\end{matrix}","display":false,"expect":[["MisplacedHline",15,21]],"katex":{"warn":["none",null,null,"array-only"]}}
+{"source":"x}","display":false,"expect":[["UnmatchedCloser",1,2]],"katex":{"warn":["token",1,1,"expected-end-of-input"]}}
+{"source":"\\right)","display":false,"expect":[["UnmatchedCloser",0,6]],"katex":{"warn":["token",0,6,"expected-end-of-input"]}}
+{"source":"\\end{matrix}","display":false,"expect":[["UnmatchedCloser",0,4]],"katex":{"warn":["token",0,4,"expected-end-of-input"]}}
+{"source":"x\\endgroup","display":false,"expect":[["UnmatchedCloser",1,10]],"katex":{"warn":["token",1,9,"expected-end-of-input"]}}
+{"source":"\\tag{a}\\tag{b}","display":true,"expect":[["MultipleTag",7,11]],"katex":{"warn":["none",null,null,"multiple-tag"]}}
+{"source":"\\begin{split}a&b&c\\end{split}","display":true,"expect":[["TooManyColumns",16,17]],"katex":{"warn":["token",16,1,"too-many-tabs"]}}
+{"source":"\\def\\a{\\a}\\a","display":false,"expect":[["ExpansionLimit",10,12]],"katex":{"warn":["none",null,null,"too-many-expansions"]}}
+{"source":"\\newcommand\\frac{x}","display":false,"expect":[["AlreadyDefined",11,16]],"katex":{"warn":["none",null,null,"newcommand-exists"]}}
+{"source":"\\renewcommand\\zz{x}","display":false,"expect":[["NotDefined",13,16]],"katex":{"warn":["none",null,null,"renewcommand-missing"]}}
+{"source":"\\mathbb{é}","display":false,"strict":"error","expect":[["InvalidCharacter",8,10]],"katex":{"error":["token",8,1,"strict-unicode-text-in-math-mode"]}}
+{"source":"x é","display":false,"strict":"error","expect":[["InvalidCharacter",2,4]],"katex":{"error":["token",2,1,"strict-unicode-text-in-math-mode"]}}
+{"source":"\\def\\a{]}\\sqrt[\\a{x}","display":true,"expect":[["UnreachableClose",15,17],["Unclosed",20,20,14,15]],"katex":{"warn":["eof",20,0,"end-in-argument",{"scan":14}]}}
+{"source":"\\htmlClass{a}{x}","display":false,"strict":"error","expect":[["BlockedByStrict",0,10]],"katex":{"error":["none",null,null,"strict-html-extension"]}}
+{"source":"\\def\\a#1{#1}\\a{\\a{\\a{\\a{\\a{x","display":false,"expect":[["TooDeep",24,26],["Unclosed",28,28,26,27],["Unclosed",28,28,23,24],["Unclosed",28,28,20,21],["Unclosed",28,28,17,18],["Unclosed",28,28,14,15]],"katex":{"warn":["eof",28,0,"end-in-argument",{"scan":14}]}}
+{"source":"x#","display":false,"expect":[["InvalidCharacter",1,2]],"katex":{"warn":["token",1,1,"expected-end-of-input"]}}
+{"source":"\\def\\a{x^1^2}ab\\a","display":false,"expect":[["DoubleSuperscript",15,17]],"katex":{"warn":["token",10,1,"double-superscript",{"def_end":12}]}}
+{"source":"x^","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x_ ","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"\\left(x^\\right)","display":false,"expect":[["NotAllowedAsArgument",8,14]],"katex":{"warn":["token",8,6,"function-no-arguments"]}}
+{"source":"x^\\frac}","display":false,"expect":[["MissingArgument",7,8]],"katex":{"warn":["token",7,1,"extra-brace"]}}
+{"source":"x^}","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x_}","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"{x^}","display":false,"expect":[["MissingArgument",2,3]],"katex":{"warn":["token",2,1,"expected-script-group"]}}
+{"source":"{x^}y","display":false,"expect":[["MissingArgument",2,3]],"katex":{"warn":["token",2,1,"expected-script-group"]}}
+{"source":"x^&","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x^^","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x^_2","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x_^2","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x^#","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x^'","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x^\\limits","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x_\\rq","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x^\\egroup","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x^\\relax","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"x^\\relax%\n y","display":false,"expect":[["MissingArgument",1,2]],"katex":{"warn":["token",1,1,"expected-script-group"]}}
+{"source":"\\begin{matrix}x^&y\\end{matrix}","display":false,"expect":[["MissingArgument",15,16]],"katex":{"warn":["token",15,1,"expected-script-group"]}}
+{"source":"\\frac{x^}{y}","display":false,"expect":[["MissingArgument",7,8]],"katex":{"warn":["token",7,1,"expected-script-group"]}}
+{"source":"x^{y^}","display":false,"expect":[["MissingArgument",4,5]],"katex":{"warn":["token",4,1,"expected-script-group"]}}
+{"source":"\\sqrt[x^]{a}","display":false,"expect":[["MissingArgument",7,8]],"katex":{"warn":["token",7,1,"expected-script-group"]}}
+{"source":"{\\left(x^}","display":false,"expect":[["MissingArgument",8,9]],"katex":{"warn":["token",8,1,"expected-script-group"]}}
+{"source":"\\def\\a{x^}\\a","display":false,"expect":[["MissingArgument",10,12]],"katex":{"warn":["token",8,1,"expected-script-group",{"def_end":9}]}}
+{"source":"\\frac&","display":false,"expect":[["AmpersandOutsideAlignment",5,6]],"katex":{"warn":["token",5,1,"expected-end-of-input"]}}
+{"source":"\\kern{1em\\color}","display":false,"expect":[["InvalidSize",5,16]],"katex":{"warn":["ok"]}}
+{"source":"\\char}","display":false,"expect":[["InvalidNumber",5,6]],"katex":{"warn":["none",null,null,"char-digit"]}}
+{"source":"\\kern}","display":false,"expect":[["InvalidSize",5,6]],"katex":{"warn":["token",5,1,"invalid-size"]}}
+{"source":"{\\kern}","display":false,"expect":[["InvalidSize",6,7]],"katex":{"warn":["token",6,1,"invalid-size"]}}
+{"source":"\\def {","display":false,"expect":[["MissingArgument",5,6],["Unclosed",6,6,5,6]],"katex":{"warn":["token",5,1,"expected-control-sequence"]}}
+{"source":"\\frac}","display":false,"expect":[["MissingArgument",5,6]],"katex":{"warn":["token",5,1,"extra-brace"]}}
+{"source":"{\\frac}","display":false,"expect":[["MissingArgument",6,7]],"katex":{"warn":["token",6,1,"extra-brace"]}}
+{"source":"{\\sqrt}","display":false,"expect":[["MissingArgument",6,7]],"katex":{"warn":["token",6,1,"expected-group"]}}
+{"source":"\\left}","display":false,"expect":[["InvalidDelimiter",5,6]],"katex":{"warn":["token",5,1,"expected-group"]}}
+{"source":"\\begin{foo}","display":false,"expect":[["UnknownEnvironment",6,11]],"katex":{"warn":["token",6,5,"unknown-environment"]}}
+{"source":"\\begin{foo}a\\end{foo}","display":false,"expect":[["UnknownEnvironment",6,11]],"katex":{"warn":["token",6,5,"unknown-environment"]}}
+{"source":"\\begin{foo}a&b\\\\\\hline c\\end{foo}d","display":false,"expect":[["UnknownEnvironment",6,11]],"katex":{"warn":["token",6,5,"unknown-environment"]}}
+{"source":"\\begin z","display":false,"expect":[["UnknownEnvironment",7,8]],"katex":{"warn":["token",7,1,"unknown-environment"]}}
+{"source":"\\begin{align}x\\end{align}","display":false,"expect":[["DisplayOnly",0,13]],"katex":{"warn":["none",null,null,"display-only"]}}
+{"source":"\\begin{matrix}a\\end{pmatrix}","display":false,"expect":[["EnvironmentMismatch",15,28]],"katex":{"warn":["token",15,4,"environment-mismatch"]}}
+{"source":"\\begin{matrix}a\\end x","display":false,"expect":[["EnvironmentMismatch",15,21]],"katex":{"warn":["token",15,5,"environment-mismatch"]}}
+{"source":"\\begin{matrix}a\\end{matri&x}","display":false,"expect":[["EnvironmentMismatch",25,26]],"katex":{"warn":["token",25,1,"expected-end-of-input"]}}
+{"source":"\\begin{matrix}a\\end}{matrix}","display":false,"expect":[["EnvironmentMismatch",19,20]],"katex":{"warn":["token",19,1,"extra-brace"]}}
+{"source":"\\begin{arr&y}","display":false,"expect":[["UnknownEnvironment",10,11]],"katex":{"warn":["token",10,1,"expected-end-of-input"]}}
+{"source":"\\begin{pmatrix\\alpha}","display":false,"expect":[["UnknownEnvironment",14,20]],"katex":{"warn":["token",14,6,"undefined-command"]}}
+{"source":"{\\begin{foo}}x&y","display":false,"expect":[["UnknownEnvironment",7,12],["AmpersandOutsideAlignment",14,15]],"katex":{"warn":["token",7,5,"unknown-environment"]}}
+{"source":"\\begin{matrix}\\begin{foo}a\\end{foo}\\end{matrix}","display":false,"expect":[["UnknownEnvironment",20,25]],"katex":{"warn":["token",20,5,"unknown-environment"]}}
+{"source":"\\begin{array}{q}a\\end{array}","display":false,"expect":[["InvalidCharacter",14,15]],"katex":{"warn":["token",14,1,"column-alignment"]}}
+{"source":"\\begin{subarray}{r}a\\end{subarray}","display":false,"expect":[["InvalidCharacter",17,18]],"katex":{"warn":["token",17,1,"column-alignment"]}}
+{"source":"\\begin{array}{q}a&b","display":false,"expect":[["InvalidCharacter",14,15],["Unclosed",19,19,0,6]],"katex":{"warn":["token",14,1,"column-alignment"]}}
+{"source":"\\color{#ab}{x}","display":false,"expect":[["InvalidColor",6,11]],"katex":{"warn":["token",6,5,"invalid-color"]}}
+{"source":"\\color{ red}x","display":false,"expect":[["InvalidColor",6,12]],"katex":{"warn":["token",6,6,"invalid-color"]}}
+{"source":"\\color{red^}","display":false,"expect":[["InvalidColor",6,12]],"katex":{"warn":["token",6,6,"invalid-color"]}}
+{"source":"\\color1{x}","display":false,"expect":[["InvalidColor",6,7]],"katex":{"warn":["token",6,1,"invalid-color"]}}
+{"source":"\\textcolor{x&}{x}","display":false,"expect":[["InvalidColor",10,14]],"katex":{"warn":["token",10,4,"invalid-color"]}}
+{"source":"\\kern1xx","display":false,"expect":[["InvalidSize",5,8]],"katex":{"warn":["token",5,3,"invalid-unit"]}}
+{"source":"\\kern1zz x","display":false,"expect":[["InvalidSize",5,8]],"katex":{"warn":["token",5,4,"invalid-unit"]}}
+{"source":"\\kern{1zz}y","display":false,"expect":[["InvalidSize",5,10]],"katex":{"warn":["token",5,5,"invalid-unit"]}}
+{"source":"\\kern{x}","display":false,"expect":[["InvalidSize",5,8]],"katex":{"warn":["token",5,3,"invalid-size"]}}
+{"source":"\\kern xx","display":false,"expect":[["InvalidSize",6,7]],"katex":{"warn":["token",6,1,"invalid-size"]}}
+{"source":"\\kern 1e x","display":false,"expect":[["InvalidSize",6,8]],"katex":{"warn":["token",6,3,"invalid-size"]}}
+{"source":"{\\kern1}","display":false,"expect":[["InvalidSize",6,7]],"katex":{"warn":["token",6,1,"invalid-size"]}}
+{"source":"\\kern1}","display":false,"expect":[["InvalidSize",5,6]],"katex":{"warn":["token",5,1,"invalid-size"]}}
+{"source":"a\\\\[x]","display":false,"expect":[["InvalidSize",3,6]],"katex":{"warn":["token",3,3,"invalid-size"]}}
+{"source":"\\rule{1em}{x}","display":false,"expect":[["InvalidSize",10,13]],"katex":{"warn":["token",10,3,"invalid-size"]}}
+{"source":"\\hspace{1e}m","display":false,"expect":[["InvalidSize",8,10]],"katex":{"warn":["token",8,2,"invalid-size"]}}
+{"source":"\\genfrac(){1e}{0}{a}{b}","display":false,"expect":[["InvalidSize",10,14]],"katex":{"warn":["token",10,4,"invalid-size"]}}
+{"source":"\\color{a{b}c}d","display":false,"expect":[["InvalidColor",6,13]],"katex":{"warn":["token",6,7,"invalid-color"]}}
+{"source":"\\char\"G","display":false,"expect":[["InvalidNumber",5,7]],"katex":{"warn":["none",null,null,"char-digit"]}}
+{"source":"\\char{1}","display":false,"expect":[["InvalidNumber",5,8]],"katex":{"warn":["none",null,null,"char-digit"]}}
+{"source":"{\\char}","display":false,"expect":[["InvalidNumber",6,7]],"katex":{"warn":["none",null,null,"char-digit"]}}
+{"source":"{x","display":false,"expect":[["Unclosed",2,2,0,1]],"katex":{"warn":["eof",2,0,"expected-brace"]}}
+{"source":"{{x","display":false,"expect":[["Unclosed",3,3,1,2],["Unclosed",3,3,0,1]],"katex":{"warn":["eof",3,0,"expected-brace"]}}
+{"source":"\\bgroup x","display":false,"expect":[["Unclosed",9,9,0,8]],"katex":{"warn":["eof",9,0,"expected-brace"]}}
+{"source":"\\begingroup x","display":false,"expect":[["Unclosed",13,13,0,12]],"katex":{"warn":["eof",13,0,"expected-token"]}}
+{"source":"\\text{$x","display":false,"expect":[["Unclosed",8,8,6,7],["Unclosed",8,8,5,6]],"katex":{"warn":["eof",8,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\text{\\(x","display":false,"expect":[["Unclosed",9,9,6,8],["Unclosed",9,9,5,6]],"katex":{"warn":["eof",9,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\left(x","display":false,"expect":[["Unclosed",7,7,0,5]],"katex":{"warn":["eof",7,0,"expected-right"]}}
+{"source":"\\left","display":false,"expect":[["MissingArgument",5,5,0,5]],"katex":{"warn":["eof",5,0,"expected-group"]}}
+{"source":"\\left(x\\right","display":false,"expect":[["MissingArgument",13,13,7,13]],"katex":{"warn":["eof",13,0,"expected-group"]}}
+{"source":"\\left(\\middle","display":false,"expect":[["MissingArgument",13,13,6,13],["Unclosed",13,13,0,5]],"katex":{"warn":["eof",13,0,"expected-group"]}}
+{"source":"\\begin","display":false,"expect":[["MissingArgument",6,6,0,6]],"katex":{"warn":["eof",6,0,"end-in-argument"]}}
+{"source":"\\begin{mat","display":false,"expect":[["Unclosed",10,10,6,7]],"katex":{"warn":["eof",10,0,"end-in-argument",{"scan":6}]}}
+{"source":"\\begin{matrix}a","display":false,"expect":[["Unclosed",15,15,0,6]],"katex":{"warn":["eof",15,0,"expected-cell-end"]}}
+{"source":"\\begin{array}","display":false,"expect":[["MissingArgument",13,13,0,6]],"katex":{"warn":["eof",13,0,"end-in-argument"]}}
+{"source":"\\begin{array}{c","display":false,"expect":[["Unclosed",15,15,13,14]],"katex":{"warn":["eof",15,0,"end-in-argument",{"scan":13}]}}
+{"source":"\\begin{matrix}a\\end","display":false,"expect":[["MissingArgument",19,19,15,19],["Unclosed",19,19,0,6]],"katex":{"warn":["eof",19,0,"end-in-argument"]}}
+{"source":"\\begin{matrix}a\\end{mat","display":false,"expect":[["Unclosed",23,23,19,20],["Unclosed",23,23,0,6]],"katex":{"warn":["eof",23,0,"end-in-argument",{"scan":19}]}}
+{"source":"\\frac","display":false,"expect":[["MissingArgument",5,5,0,5]],"katex":{"warn":["eof",5,0,"end-in-argument"]}}
+{"source":"\\frac{a}","display":false,"expect":[["MissingArgument",8,8,0,5]],"katex":{"warn":["eof",8,0,"end-in-argument"]}}
+{"source":"\\frac{a","display":false,"expect":[["Unclosed",7,7,5,6]],"katex":{"warn":["eof",7,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\sqrt[3","display":false,"expect":[["Unclosed",7,7,5,6]],"katex":{"warn":["eof",7,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\sqrt","display":false,"expect":[["MissingArgument",5,5,0,5]],"katex":{"warn":["eof",5,0,"expected-group"]}}
+{"source":"x^{","display":false,"expect":[["Unclosed",3,3,2,3]],"katex":{"warn":["eof",3,0,"expected-brace"]}}
+{"source":"x^\\frac","display":false,"expect":[["MissingArgument",7,7,2,7]],"katex":{"warn":["eof",7,0,"end-in-argument"]}}
+{"source":"\\big","display":false,"expect":[["MissingArgument",4,4,0,4]],"katex":{"warn":["eof",4,0,"expected-group"]}}
+{"source":"\\def","display":false,"expect":[["MissingArgument",4,4,0,4]],"katex":{"warn":["eof",4,0,"expected-control-sequence"]}}
+{"source":"\\def\\a{x","display":false,"expect":[["MissingArgument",8,8,0,4]],"katex":{"warn":["eof",8,0,"end-in-argument",{"scan":6}]}}
+{"source":"\\global","display":false,"expect":[["MissingArgument",7,7,0,7]],"katex":{"warn":["eof",7,0,"macro-prefix"]}}
+{"source":"\\verb|a","display":false,"expect":[["UnterminatedVerb",0,7]],"katex":{"warn":["none",null,null,"verb-end-of-line"]}}
+{"source":"{\\verb","display":false,"expect":[["UnterminatedVerb",1,6],["Unclosed",6,6,0,1]],"katex":{"warn":["none",null,null,"verb-end-of-line"]}}
+{"source":"\\kern","display":false,"expect":[["MissingArgument",5,5,0,5]],"katex":{"warn":["eof",5,0,"invalid-size"]}}
+{"source":"\\kern1","display":false,"expect":[["InvalidSize",5,6]],"katex":{"warn":["token",5,1,"invalid-size"]}}
+{"source":"\\kern1e","display":false,"expect":[["InvalidSize",5,7]],"katex":{"warn":["token",5,2,"invalid-size"]}}
+{"source":"\\hskip 2","display":false,"expect":[["InvalidSize",7,8]],"katex":{"warn":["token",7,1,"invalid-size"]}}
+{"source":"\\rule{1em}1","display":false,"expect":[["InvalidSize",10,11]],"katex":{"warn":["token",10,1,"invalid-size"]}}
+{"source":"\\rule{1em}","display":false,"expect":[["MissingArgument",10,10,0,5]],"katex":{"warn":["eof",10,0,"invalid-size"]}}
+{"source":"\\kern{1em","display":false,"expect":[["Unclosed",9,9,5,6]],"katex":{"warn":["eof",9,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\rule[1em","display":false,"expect":[["Unclosed",9,9,5,6]],"katex":{"warn":["eof",9,0,"end-in-argument",{"scan":5}]}}
+{"source":"a\\\\[1","display":false,"expect":[["Unclosed",5,5,3,4]],"katex":{"warn":["eof",5,0,"end-in-argument",{"scan":3}]}}
+{"source":"\\char","display":false,"expect":[["MissingArgument",5,5,0,5]],"katex":{"warn":["none",null,null,"char-digit"]}}
+{"source":"\\char\"","display":false,"expect":[["InvalidNumber",5,6]],"katex":{"warn":["none",null,null,"char-digit"]}}
+{"source":"\\color","display":false,"expect":[["MissingArgument",6,6,0,6]],"katex":{"warn":["eof",6,0,"end-in-argument"]}}
+{"source":"\\color{re","display":false,"expect":[["Unclosed",9,9,6,7]],"katex":{"warn":["eof",9,0,"end-in-argument",{"scan":6}]}}
+{"source":"\\url","display":false,"expect":[["MissingArgument",4,4,0,4]],"katex":{"warn":["eof",4,0,"end-in-argument"]}}
+{"source":"\\url{a","display":false,"expect":[["Unclosed",6,6,4,5]],"katex":{"warn":["eof",6,0,"end-in-argument",{"scan":4}]}}
+{"source":"\\href{a","display":false,"expect":[["Unclosed",7,7,5,6]],"katex":{"warn":["eof",7,0,"end-in-argument",{"scan":5}]}}
+{"source":"{a x","display":false,"expect":[["Unclosed",4,4,0,1]],"katex":{"warn":["eof",4,0,"expected-brace"]}}
+{"source":"\\color{g1","display":false,"expect":[["Unclosed",9,9,6,7]],"katex":{"warn":["eof",9,0,"end-in-argument",{"scan":6}]}}
+{"source":"\\color{#a^","display":false,"expect":[["Unclosed",10,10,6,7]],"katex":{"warn":["eof",10,0,"end-in-argument",{"scan":6}]}}
+{"source":"\\kern{x","display":false,"expect":[["Unclosed",7,7,5,6]],"katex":{"warn":["eof",7,0,"end-in-argument",{"scan":5}]}}
+{"source":"a\\\\[x","display":false,"expect":[["Unclosed",5,5,3,4]],"katex":{"warn":["eof",5,0,"end-in-argument",{"scan":3}]}}
+{"source":"\\begin{zz","display":false,"expect":[["Unclosed",9,9,6,7]],"katex":{"warn":["eof",9,0,"end-in-argument",{"scan":6}]}}
+{"source":"\\begin{align","display":false,"expect":[["Unclosed",12,12,6,7]],"katex":{"warn":["eof",12,0,"end-in-argument",{"scan":6}]}}
+{"source":"\\begin{matrix}a\\end{pma","display":false,"expect":[["Unclosed",23,23,19,20],["Unclosed",23,23,0,6]],"katex":{"warn":["eof",23,0,"end-in-argument",{"scan":19}]}}
+{"source":"\\begin{zz}","display":false,"expect":[["UnknownEnvironment",6,10]],"katex":{"warn":["token",6,4,"unknown-environment"]}}
+{"source":"\\frac{a\\color{#zz}","display":false,"expect":[["InvalidColor",13,18],["Unclosed",18,18,5,6]],"katex":{"warn":["eof",18,0,"end-in-argument",{"scan":5}]}}
+{"source":"\\begin{array}{q","display":false,"expect":[["Unclosed",15,15,13,14]],"katex":{"warn":["eof",15,0,"end-in-argument",{"scan":13}]}}
+{"source":"\\foo","display":false,"expect":[["UnknownCommand",0,4]],"katex":{"warn":["token",0,4,"undefined-command"]}}
+{"source":"x \\alph","display":false,"expect":[["UnknownCommand",2,7]],"katex":{"warn":["token",2,5,"undefined-command"]}}
+{"source":"\\verb|a","display":false,"expect":[["UnterminatedVerb",0,7]],"katex":{"warn":["none",null,null,"verb-end-of-line"]}}
+{"source":"x\\verb|a\nb|","display":false,"expect":[["UnterminatedVerb",1,8]],"katex":{"warn":["none",null,null,"verb-end-of-line"]}}
+{"source":"x%","display":false,"strict":"error","expect":[["UnterminatedComment",1,2]],"katex":{"error":["none",null,null,"strict-comment-at-end"]}}
+{"source":"x%","display":false,"strict":"warn","expect":[],"katex":{"warn":["ok"]}}
+{"source":"x^%a","display":false,"strict":"error","expect":[["UnterminatedComment",2,4],["MissingArgument",1,2]],"katex":{"error":["none",null,null,"strict-comment-at-end"]}}
+{"source":"{%","display":false,"strict":"error","expect":[["UnterminatedComment",1,2],["Unclosed",2,2,0,1]],"katex":{"error":["none",null,null,"strict-comment-at-end"]}}
+{"source":"\\tag{1}","display":false,"expect":[["DisplayOnly",0,4]],"katex":{"warn":["none",null,null,"tag-inline"]}}
+{"source":"\\pair{a}{b}","display":false,"macros":[["\\pair","\\left(#1,#2\\right)",2]],"expect":[],"katex":{"warn":["ok"]}}
+{"source":"\\pair{a}","display":false,"macros":[["\\pair","\\left(#1,#2\\right)",2]],"expect":[["MissingArgument",8,8,0,5],["Unclosed",8,8,0,5]],"katex":{"warn":["eof",8,0,"end-in-argument"]}}
+{"source":"\\pair{a","display":false,"macros":[["\\pair","\\left(#1,#2\\right)",2]],"expect":[["Unclosed",7,7,5,6],["Unclosed",7,7,0,5]],"katex":{"warn":["eof",7,0,"end-in-argument",{"scan":5}]}}
+{"source":"a\\open","display":false,"macros":[["\\open","\\left(x",0]],"expect":[["Unclosed",6,6,1,6]],"katex":{"warn":["eof",6,0,"expected-right"]}}
+{"source":"abc\\dbl","display":false,"macros":[["\\dbl","x^1^2",0]],"expect":[["DoubleSuperscript",3,7]],"katex":{"warn":["foreign",null,null,"double-superscript"]}}
+{"source":"a\\sq}","display":false,"macros":[["\\sq","x^",0]],"expect":[["MissingArgument",4,5]],"katex":{"warn":["foreign",null,null,"expected-script-group"]}}
+{"source":"\\text{𝑥}x^}","display":false,"expect":[["MissingArgument",12,13]],"utf16":[["MissingArgument",10,11]],"katex":{"warn":["token",10,1,"expected-script-group"]}}
+{"source":"\\text{𝑥}\\kern1xx","display":false,"expect":[["InvalidSize",16,19]],"utf16":[["InvalidSize",14,17]],"katex":{"warn":["token",14,3,"invalid-unit"]}}
+{"source":"\\text{𝑥}\\begin{foo}","display":false,"expect":[["UnknownEnvironment",17,22]],"utf16":[["UnknownEnvironment",15,20]],"katex":{"warn":["token",15,5,"unknown-environment"]}}
+{"source":"\\text{𝑥}{\\frac{a","display":false,"expect":[["Unclosed",19,19,17,18],["Unclosed",19,19,11,12]],"utf16":[["Unclosed",17,17,15,16],["Unclosed",17,17,9,10]],"katex":{"warn":["eof",17,0,"end-in-argument",{"scan":15}]}}
+{"source":"\\text{𝑥}\\color{#ab}{x}","display":false,"expect":[["InvalidColor",17,22]],"utf16":[["InvalidColor",15,20]],"katex":{"warn":["token",15,5,"invalid-color"]}}
+{"source":"\\text{𝑥}\\verb|a","display":false,"expect":[["UnterminatedVerb",11,18]],"utf16":[["UnterminatedVerb",9,16]],"katex":{"warn":["none",null,null,"verb-end-of-line"]}}
+{"source":"\\begin{matrix}x^\\end{pmatrix}","display":false,"expect":[["NotAllowedAsArgument",16,20],["EnvironmentMismatch",16,29]],"katex":{"warn":["token",16,4,"function-no-arguments"]}}
+{"source":"\\begin{matrix}\\frac\\end{pmatrix}","display":false,"expect":[["MissingArgument",19,23],["EnvironmentMismatch",19,32]],"katex":{"warn":["token",19,4,"expected-end-of-input"]}}
+{"source":"x^\\begin{align}a\\end{align}","display":false,"expect":[["NotAllowedAsArgument",2,8],["DisplayOnly",2,15]],"katex":{"warn":["token",2,6,"function-no-arguments"]}}
+{"source":"\\begin{matrix}a\\end{matrix}x^\\begin{align}a\\end{align}","display":false,"expect":[["NotAllowedAsArgument",29,35],["DisplayOnly",29,42]],"katex":{"warn":["token",29,6,"function-no-arguments"]}}
+{"source":"\\rule. ","display":false,"expect":[["InvalidSize",5,6]],"katex":{"warn":["token",5,2,"invalid-size"]}}
+{"source":"\\rule1em {1em}","display":false,"expect":[["InvalidSize",9,14]],"katex":{"warn":["token",9,1,"invalid-size"]}}
+{"source":"\\rule.{1em}","display":false,"expect":[["InvalidSize",5,6]],"katex":{"warn":["token",5,1,"invalid-size"]}}
+{"source":"\\rule. x{1em}","display":false,"expect":[["InvalidSize",5,6]],"katex":{"warn":["token",5,3,"invalid-size"]}}
+{"source":"\\sqrt^}","display":false,"expect":[["NotAllowedAsArgument",5,6]],"katex":{"warn":["token",5,1,"expected-group"]}}
+{"source":"\\frac_","display":false,"expect":[["NotAllowedAsArgument",5,6]],"katex":{"warn":["token",5,1,"expected-script-group"]}}
+{"source":"x^\\frac^}","display":false,"expect":[["NotAllowedAsArgument",7,8]],"katex":{"warn":["token",7,1,"expected-script-group"]}}
+{"source":"{\\sqrt^}","display":false,"expect":[["NotAllowedAsArgument",6,7]],"katex":{"warn":["token",6,1,"expected-group"]}}
+{"source":"\\begin{foo}\\frac\\end{foo}","display":false,"expect":[["UnknownEnvironment",6,11]],"katex":{"warn":["token",6,5,"unknown-environment"]}}
+{"source":"\\begin{foo}\\left( \\end{foo}","display":false,"expect":[["UnknownEnvironment",6,11]],"katex":{"warn":["token",6,5,"unknown-environment"]}}
