@@ -382,7 +382,7 @@ impl PositionEncoding {
 
 - Hand-written byte scanner; no regex, no allocation.
 - Command lookup is a binary search; decoder terminals carry `CmdId`.
-- `check`/`apply` are O(1): context bits and depth counters avoid stack walks. No steady-state allocation.
+- `check`/`apply` are O(1) in the length of the input: context bits and depth counters avoid stack walks. With definitions, a token may be looked up among them; a name keeps one for each open group. No steady-state allocation.
 - Trial expansion (user macros) and splicing are the only non-constant paths, bounded by the budget. Benchmark them separately from the 10 µs target.
 - `mask`: about 150 checks plus bit expansion.
 - No runtime dependency beyond `katex-catalog`. `criterion` is a dev-dependency, pinned to 0.7 (Rust 1.80; 0.8 needs a newer Rust than 1.85).
@@ -452,6 +452,7 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
 - Over-strict:
   - `\raisebox1em xy` (lookahead quirk).
   - `\hspace{1emx}` and other trailing content in `\hspace`.
+  - A command inside a braced size: `\kern{1em\color}`, `\kern{\hline 1em}`.
   - Catalog macros that depend on their expansion's lookahead (such as `\pmod\frac12`, which renders).
   - `\noexpand` and `\expandafter` tricks, and macros inside literal arguments (`\color{\c}`).
   - `\tmspace`, which splices its sizes unbraced.
@@ -514,8 +515,12 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
   - `\let` and `\futurelet` of an infix or structural command.
   - Once a character has a meaning: `\begin`, `\\[`, commands with literal
     arguments, KaTeX's own macros and Unicode scripts.
+  - After `\futurelet` of a character, a space, a brace or `\\`:
+    `x \futurelet y , z` renders.
   - Inside `\set`, `\Set` and `\Braket`: user macros, definitions, `\verb`,
     `\begingroup`; each `|` is charged as if it were the first.
+  - `|` as the arrow character of `CD` inside them, also after the one bar that
+    `\set` and `\Set` replace.
   - The expansion budget charges some commands their worst case. `\dots` is
     accepted 166 times where `KaTeX` takes 500, `\dots\a ` with a defined
     `\a` 142 against 333, and pairs of `\edef` bodies 197 against 247.

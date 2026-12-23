@@ -1,6 +1,6 @@
 # M3 design: checker and oracle harness
 
-Status: accepted, 2026-12-23. Builds on [the plan](rust-engine-plan.md) and
+Status: implemented (T1 to T7), 2026-12-23; results in 5.3. Builds on [the plan](rust-engine-plan.md) and
 [the M2 design](rust-grammar-design.md) (sections 6, 9, 11, 13 and "Changes
 found during implementation").
 
@@ -253,15 +253,15 @@ misses are the anchor fixed in 6.2.
 
 ### 4.1 Corpus
 
-| Stratum                | Source                                             | Rows (about)    | Committed |
-| ---------------------- | -------------------------------------------------- | --------------- | --------- |
-| `corpus`               | `rust/fixtures/corpus.jsonl` (catalog, TS, nested) | 2,431           | yes       |
-| `fixtures`             | `rust/fixtures/grammar/*.jsonl`                    | 1,212 a setting | yes       |
-| `composed`             | valid formulas composed from corpus formulas       | 3,000           | yes       |
-| `composed-definitions` | the same, with a definition or expansion trick     | up to 200       | yes       |
-| `mutants-corpus`       | one edit on 500 corpus formulas                    | 4,800           | yes       |
-| `mutants-composed`     | one edit on 500 composed formulas                  | 6,300           | yes       |
-| `notes`                | the owner's notes                                  | about 69,000    | **never** |
+| Stratum                | Source                                             | Rows (about)  | Committed |
+| ---------------------- | -------------------------------------------------- | ------------- | --------- |
+| `corpus`               | `rust/fixtures/corpus.jsonl` (catalog, TS, nested) | 2,431         | yes       |
+| `fixtures`             | `rust/fixtures/grammar/*.jsonl`                    | 1,256 / 1,260 | yes       |
+| `composed`             | valid formulas composed from corpus formulas       | 3,000         | yes       |
+| `composed-definitions` | the same, with a definition or expansion trick     | up to 200     | yes       |
+| `mutants-corpus`       | one edit on 500 corpus formulas                    | 4,800         | yes       |
+| `mutants-composed`     | one edit on 500 composed formulas                  | 6,300         | yes       |
+| `notes`                | the owner's notes                                  | about 69,000  | **never** |
 
 About 17,800 rows per setting.
 
@@ -494,6 +494,66 @@ class, not listed row by row.
 `spans.jsonl` is the real proof that "error spans point at the right token". The
 percentages guard against drift.
 
+### 5.3 Results
+
+Measured on 2026-12-24 on the committed strata, under "warn" / "error". Every
+disagreement is listed in `allow.jsonl`, listed rows count as disagreements,
+and no row is over-lenient.
+
+| Stratum                    | Rows ("warn" / "error") | Over-strict | Agreement       |
+| -------------------------- | ----------------------- | ----------- | --------------- |
+| corpus                     | 2,431 / 2,431           | 6 / 6       | 99.75% / 99.75% |
+| fixtures                   | 1,256 / 1,260           | 18 / 15     | 98.57% / 98.81% |
+| composed                   | 3,000 / 3,000           | 1 / 1       | 99.97% / 99.97% |
+| composed-definitions       | 200 / 200               | 44 / 44     | 78.00% / 78.00% |
+| mutants-corpus             | 4,545 / 4,545           | 13 / 13     | 99.71% / 99.71% |
+| mutants-composed           | 6,975 / 6,975           | 8 / 8       | 99.89% / 99.89% |
+| pooled (without the trick) | 18,207 / 18,211         | 46 / 43     | 99.75% / 99.76% |
+
+"Without the trick" means without `composed-definitions`. Spans, as agreeing
+rows of all rows:
+
+| Measure                  | "warn"               | "error"              | Gate   |
+| ------------------------ | -------------------- | -------------------- | ------ |
+| Token, mutants-corpus    | 1,936/1,954 (99.08%) | 1,946/1,965 (99.03%) | 98.53% |
+| Token, mutants-composed  | 3,633/3,662 (99.21%) | 3,635/3,670 (99.05%) | 98.55% |
+| End without `scan`, both | 727/729 (99.73%)     | 714/717 (99.58%)     | 99.08% |
+| End with `scan`, both    | 954/958 (99.58%)     | 942/946 (99.58%)     | 99.08% |
+
+Each span gate is the lower of the two measured values minus 0.5 points, which
+is above the target of 5.2 in every case. The validity gates are those of 5.1.
+The `fixtures` spans are lower (token 83.90% / 85.92%; end 35% / 21% without
+`scan` on 20 / 19 rows), mostly refusals inside `CD` and unfinished macro
+arguments; they are printed and not gated.
+
+Exceptions, of 7,618 / 7,651 positioned rows: E1 29 rows (0.38%), E3 12
+(0.16%), under each setting; the cap is 1%.
+
+`allow.jsonl` has 88 entries (177 disagreements counted per setting):
+
+| Reason                | Entries |
+| --------------------- | ------- |
+| `expand-tricks`       | 27      |
+| `text-or-math`        | 11      |
+| `redefined-character` | 9       |
+| `size-contents`       | 6       |
+| `tmspace`             | 6       |
+| `expansion-lookahead` | 4       |
+| `cd`                  | 4       |
+| `definition-place`    | 3       |
+| `tag-font`            | 3       |
+| `size-lookahead`      | 1       |
+| `other`, section 13   | 7       |
+| `other`, `bug:`       | 7       |
+
+The `bug:` entries are over-strict refusals that section 13 of the grammar
+design does not list (the last three rows of 6.4). They are not fixed.
+
+Notes run (4.5), repeated after the review fixes of 6.5 with the same counts:
+68,982 formulas (32,629 unique), 100% validity agreement under both settings, no
+over-strict and no over-lenient row. KaTeX rejects 992 / 997 formulas (802 / 807
+unique) and crashes on none. The criterion passes under both settings.
+
 ## 6. Fixes the baseline showed
 
 ### 6.1 Diagnostics and recovery (required)
@@ -544,14 +604,30 @@ Two misleading kinds, not validity bugs: `$x` gives `UnmatchedCloser` (KaTeX:
 
 ### 6.4 Not fixed: allow-listed
 
-| Refusal                                                        | Evidence: KaTeX renders                                   |
-| -------------------------------------------------------------- | --------------------------------------------------------- |
-| Expansion tricks                                               | `\expandafter`, `\noexpand`, `'\noexpand`                 |
-| `\TextOrMath`                                                  | `\TextOrMath{x}{y}`                                       |
-| A command inside a braced size                                 | `\kern{1em\color}`, `\kern{\hline 1em}`, `\kern{1em\foo}` |
-| Lookahead loses or reorders a token                            | `\rule1em}{1em}`, `\raisebox1em xy`                       |
-| A KaTeX macro after a character is redefined                   | `\def[x]{x} \grayH{x}`, `\sum_{\xdef[x]{x}}^{\Eqcolon}`   |
-| Definitions inside `[...]`, `\futurelet` of a structural token | research mutant samples (not reprobed here)               |
+| Refusal                                                                                         | Evidence: KaTeX renders                                   |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Expansion tricks                                                                                | `\expandafter`, `\noexpand`, `'\noexpand`                 |
+| `\TextOrMath`                                                                                   | `\TextOrMath{x}{y}`                                       |
+| A command inside a braced size                                                                  | `\kern{1em\color}`, `\kern{\hline 1em}`, `\kern{1em\foo}` |
+| Trailing content in `\hspace`                                                                   | `\hspace{1em1em}`                                         |
+| Lookahead loses or reorders a token                                                             | `\rule1em}{1em}`, `\raisebox1em xy`                       |
+| A KaTeX macro after a character is redefined                                                    | `\def[x]{x} \grayH{x}`, `\sum_{\xdef[x]{x}}^{\Eqcolon}`   |
+| Definitions inside `[...]`, `\futurelet` of a structural token                                  | research mutant samples (not reprobed here)               |
+| A catalog macro that looks ahead, or gets a command that does                                   | `\pmod\frac12`, `\mod\mod{x}`                             |
+| `\\` as the argument of `\mod` or `\pmod`                                                       | `\pmod \\ y`, `\pmod{\\} y`                               |
+| A space, brace or `\\` after `\futurelet` of a character                                        | `x \futurelet y , z`, `x \futurelet y\\`                  |
+| A redefined character that occurs in the environment's name (`\end{...}`)                       | `\begin{matrix}\def a{a}\end{matrix}`                     |
+| A definition beside a `\tag`                                                                    | `a\tag{1}\def\foo{x}` (display)                           |
+| `\tmspace`                                                                                      | `\tmspace{+}{1mu}{1mu}`                                   |
+| Some forms in `CD`                                                                              | `\begin{CD}a\over b\end{CD}`, `@_`                        |
+| `\tag` in a font the grammar does not follow                                                    | `\textbf{\texttt{$\tag{1}$}}` (display)                   |
+| `\genfrac` delimiter, `\mathchoice` with `\dotsb`                                               | `\genfrac{}{a!}{0pt}{}{a}{b}`, `\mathchoice\dotsb{}{}{}`  |
+| `alignedat` above 512 columns                                                                   | `\begin{alignedat}{513}a\end{alignedat}`                  |
+| `\hline` or `&` in `\substack`                                                                  | `\sum_{\substack{0 \\ \hline 1}} x`                       |
+| A macro parameter as an unbraced argument                                                       | `\def\d#1{\operatorname#1} \d{x}`                         |
+| `bug:` `\let`, `\futurelet` or `\show` takes the closing brace of a scanned argument as a token | `\mathrm{\show}`, `\mathbf{x \let y}`                     |
+| `bug:` a command that leaves nothing in an environment name                                     | `\begin{matrix\relax}a\end{matrix}`                       |
+| `bug:` a `\genfrac` style with a character that is no digit or letter (`'`, `.`, `?`, `"`)      | `\genfrac{}{}{1em}{'1}{a}{b}`                             |
 
 The `\rule` case is the `parseStringGroup` path (`Parser.ts` line 639): the
 cached `}` joins the size string, whose regex is unanchored. The research flagged
@@ -567,7 +643,24 @@ Two refusals are also kept although KaTeX renders:
   `\begin{matrix}\def\a#1#2{#1&#2}\a{x}{y}\end{matrix}`. The call reads the
   definition until its last argument (`NotAllowedAsArgument`).
 
+### 6.5 Fixed after the review
+
+Each has a row in `rust/fixtures/grammar/arguments.jsonl`, or a test.
+
+- `\includegraphics`: a marked `,` or `=` separates, as in KaTeX, which splits
+  the raw string; a mark after a unit, and a second `=` after `alt`, are
+  accepted.
+- `|` is no `CD` arrow character inside `\set`, `\Set` and `\Braket`.
+- `\operatorname*` and `\hspace*` cost one expansion more than the unstarred
+  forms, and `\hspace*` more inside a walker.
+- A complete colour, size or number ends before a following macro is expanded
+  or a `|` is walked, so `feed` agrees with `check()`.
+- A local definition replaces the one of its name that ends where it does, so
+  redefining a name no longer makes reading quadratic.
+
 ## 7. Work breakdown
+
+T1 to T7 are done (2026-12-23).
 
 Core paths are under `rust/crates/katex-complete/`. All cargo runs use the one
 `rust/target`, from PowerShell. No worktrees. Commit per topic on
@@ -607,6 +700,7 @@ Parallel:
 - `npm run oracle:expectations -- --check` beside `oracle:check`.
 - `cargo test --release -p katex-complete --test differential -- --nocapture`,
   so the report is in the log.
+- `npm run oracle:notes:selftest` after `npm ci` (it needs cargo).
 - `package.json`: add `oracle:expectations` and `oracle:notes`.
 
 The existing path filters already cover the new files.

@@ -187,7 +187,10 @@ mask speed: `feed` takes about 0.4 µs per token against a 10 µs target, but th
 vocabulary mask takes 0.4–0.5 ms on its slowest states against 100 µs. That
 only matters for model decoding, not for completion. Measurements, known
 refusals and the one known exception to the prefix property are in
-[the M2 design](rust-grammar-design.md), sections 10 and 13.
+[the M2 design](rust-grammar-design.md), sections 10 and 13. M3 is done:
+`check` agrees with KaTeX on 99.75% of the pooled committed corpus and on all
+32,629 unique note formulas, with no over-lenient row; results and the listed
+refusals are in [the M3 design](rust-checker-design.md), sections 5.3 and 6.4.
 
 |     | Milestone                  | Days  | Done when                                                                                                                                                |
 | --- | -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
