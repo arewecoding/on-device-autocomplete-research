@@ -18,7 +18,7 @@
     "profile:generate": "node ./scripts/generate-katex-profile.mjs",
     "oracle:corpus": "node ./rust/oracle/build-corpus.mjs",
     "oracle:check": "node ./rust/oracle/build-corpus.mjs --check && node ./rust/oracle/build-corpus.mjs --strict=default && node ./rust/oracle/check-fixtures.mjs --strict=error && node ./rust/oracle/check-fixtures.mjs --strict=default",
-    "prefix:check": "cargo run --release --quiet --manifest-path rust/Cargo.toml -p katex-complete --example prefixes -- --strict=error rust/fixtures/corpus.jsonl rust/fixtures/grammar | node rust/oracle/check-prefixes.mjs --strict=error && cargo run --release --quiet --manifest-path rust/Cargo.toml -p katex-complete --example prefixes -- --strict=default rust/fixtures/corpus.jsonl rust/fixtures/grammar | node rust/oracle/check-prefixes.mjs --strict=default",
+    "prefix:check": "node ./rust/oracle/prefix-check.mjs",
     "walk:check": "node ./rust/oracle/walk-check.mjs",
     "profile:check": "node ./scripts/extract-katex-catalog.mjs --check && node ./scripts/generate-katex-profile.mjs --check && node ./scripts/extract-katex-grammar.mjs --check && node ./scripts/generate-rust-catalog.mjs --check",
     "eval:report": "node ./scripts/generate-phase5-report.mjs",

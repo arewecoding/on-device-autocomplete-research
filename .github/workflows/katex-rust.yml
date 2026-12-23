@@ -9,12 +9,24 @@ on:
       - "projects/katex_autocomplete/rust/**"
       - "projects/katex_autocomplete/packages/katex-language-profile/data/katex-catalog.json"
       - "projects/katex_autocomplete/packages/katex-language-profile/data/katex-grammar.json"
+      - "projects/katex_autocomplete/package.json"
+      - "projects/katex_autocomplete/package-lock.json"
+      # build-corpus.mjs reads formulas out of these.
+      - "projects/katex_autocomplete/packages/katex-completion-core/src/fixtures.ts"
+      - "projects/katex_autocomplete/packages/katex-completion-core/src/analyzer.test.ts"
+      - "projects/katex_autocomplete/packages/katex-completion-core/src/engine.test.ts"
       - ".github/workflows/katex-rust.yml"
   pull_request:
     paths:
       - "projects/katex_autocomplete/rust/**"
       - "projects/katex_autocomplete/packages/katex-language-profile/data/katex-catalog.json"
       - "projects/katex_autocomplete/packages/katex-language-profile/data/katex-grammar.json"
+      - "projects/katex_autocomplete/package.json"
+      - "projects/katex_autocomplete/package-lock.json"
+      # build-corpus.mjs reads formulas out of these.
+      - "projects/katex_autocomplete/packages/katex-completion-core/src/fixtures.ts"
+      - "projects/katex_autocomplete/packages/katex-completion-core/src/analyzer.test.ts"
+      - "projects/katex_autocomplete/packages/katex-completion-core/src/engine.test.ts"
       - ".github/workflows/katex-rust.yml"
 
 jobs:
@@ -35,3 +47,40 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      - run: cargo doc --workspace --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+      # Compiles the benches without running them.
+      - run: cargo bench --no-run
+      - run: cargo test --release -p katex-complete --test mask -- --ignored the_mask_is_feed_at_every_prefix_of_the_corpus
+      # The gates below render what the Rust examples write in the real KaTeX.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: projects/katex_autocomplete/package-lock.json
+      - run: npm ci
+        working-directory: projects/katex_autocomplete
+      - run: npm run oracle:check
+        working-directory: projects/katex_autocomplete
+      - run: npm run prefix:check
+        working-directory: projects/katex_autocomplete
+      - run: npm run walk:check
+        working-directory: projects/katex_autocomplete
+
+  msrv:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/katex_autocomplete/rust
+
+    steps:
+      - uses: actions/checkout@v4
+      # The `rust-version` of the workspace.
+      - uses: dtolnay/rust-toolchain@1.85
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: projects/katex_autocomplete/rust
+      - run: cargo build --workspace --lib --locked
+      # Tests, not benches: `cargo test` does not build those.
+      - run: cargo test --workspace --locked
