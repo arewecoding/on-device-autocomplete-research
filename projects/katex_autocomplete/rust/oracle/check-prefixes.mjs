@@ -1,4 +1,5 @@
-// Checks prefix-gate records: JSON lines {prefix, display, accepted, completed}.
+// Checks prefix-gate records: JSON lines {prefix, display, accepted, completed},
+// with an optional `macros` object for KaTeX's `macros` option.
 // Usage: node rust/oracle/check-prefixes.mjs [--strict=error|default] [file]
 // Reads stdin without a file.
 import { createReadStream } from "node:fs";
@@ -17,12 +18,18 @@ const out = (text) => process.stdout.write(`${text}\n`);
 const err = (text) => process.stderr.write(`${text}\n`);
 
 const MAX_REPORTED = 50;
-// Many prefixes share a completion, so each one is rendered once per mode.
-const caches = [new Map(), new Map()];
+// Many prefixes share a completion, so each one is rendered once per mode and
+// set of macros.
+const caches = new Map();
 
 /** Returns KaTeX's error message, or null if the source renders. */
-function renderError(source, displayMode) {
-  const cache = caches[Number(displayMode)];
+function renderError(source, displayMode, macros) {
+  const setting = `${displayMode} ${JSON.stringify(macros)}`;
+  let cache = caches.get(setting);
+  if (cache === undefined) {
+    cache = new Map();
+    caches.set(setting, cache);
+  }
   let result = cache.get(source);
   if (result === undefined) {
     try {
@@ -31,6 +38,8 @@ function renderError(source, displayMode) {
         throwOnError: true,
         strict,
         trust: false,
+        // KaTeX writes \gdef and friends into the object it is given.
+        macros: { ...macros },
       });
       result = null;
     } catch (error) {
@@ -49,19 +58,21 @@ function lineFailure(line) {
   } catch (error) {
     return { kind: "malformed", text: `bad JSON: ${error.message}` };
   }
-  const { prefix, display, accepted, completed } = record ?? {};
+  const { prefix, display, accepted, completed, macros = {} } = record ?? {};
   if (
     typeof prefix !== "string" ||
     typeof display !== "boolean" ||
     typeof accepted !== "boolean" ||
-    typeof completed !== "string"
+    typeof completed !== "string" ||
+    typeof macros !== "object" ||
+    macros === null
   ) {
     return {
       kind: "malformed",
       text: "expected {prefix, display, accepted, completed}",
     };
   }
-  const message = renderError(completed, display);
+  const message = renderError(completed, display, macros);
   if (accepted && message === null) {
     return null;
   }
