@@ -81,16 +81,9 @@ pub fn analyze(
             recovery.report(span, kind);
         }
     }
-    let mut spans = Spans {
-        source,
-        encoding,
-        byte: 0,
-        offset: 0,
-    };
     let mut diagnostics = recovery.diagnostics;
-    for diagnostic in &mut diagnostics {
-        diagnostic.span = spans.convert(diagnostic.span);
-    }
+    convert_diagnostics(source, encoding, &mut diagnostics);
+    let mut spans = Spans::new(source, encoding);
     Analysis {
         state: recovery.state,
         diagnostics,
@@ -221,8 +214,23 @@ fn replacement(state: &GrammarState, word: &str) -> Option<Closers> {
     })
 }
 
-/// Converts byte spans, which must come in source order, to the caller's
-/// encoding without counting from the start each time.
+/// Converts the byte spans of diagnostics to the caller's encoding.
+pub(super) fn convert_diagnostics(
+    source: &str,
+    encoding: PositionEncoding,
+    diagnostics: &mut [Diagnostic],
+) {
+    let mut spans = Spans::new(source, encoding);
+    // Openers lie far before the spans, so they are counted on their own.
+    let mut openers = Spans::new(source, encoding);
+    for diagnostic in diagnostics {
+        diagnostic.span = spans.convert(diagnostic.span);
+        diagnostic.opener = diagnostic.opener.map(|opener| openers.convert(opener));
+    }
+}
+
+/// Converts byte spans to the caller's encoding. Spans that come in source
+/// order are converted without counting from the start each time.
 struct Spans<'a> {
     source: &'a str,
     encoding: PositionEncoding,
@@ -230,7 +238,16 @@ struct Spans<'a> {
     offset: usize,
 }
 
-impl Spans<'_> {
+impl<'a> Spans<'a> {
+    fn new(source: &'a str, encoding: PositionEncoding) -> Self {
+        Self {
+            source,
+            encoding,
+            byte: 0,
+            offset: 0,
+        }
+    }
+
     fn position(&mut self, byte: u32) -> u32 {
         let byte = byte as usize;
         let from = if byte < self.byte { 0 } else { self.byte };
@@ -248,5 +265,34 @@ impl Spans<'_> {
             start: self.position(span.start),
             end: self.position(span.end),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::convert_diagnostics;
+    use crate::grammar::{Diagnostic, ErrorKind};
+    use crate::{PositionEncoding, Span};
+
+    #[test]
+    fn openers_are_converted_like_spans() {
+        // U+1D465 is four bytes and two UTF-16 units.
+        let source = "\u{1d465}{{x";
+        let span = |start, end| Span { start, end };
+        let open = |opener| Diagnostic {
+            span: span(7, 7),
+            kind: ErrorKind::Unclosed,
+            opener: Some(opener),
+        };
+        let mut diagnostics = [open(span(5, 6)), open(span(4, 5))];
+        convert_diagnostics(source, PositionEncoding::Utf16, &mut diagnostics);
+        let got: Vec<_> = diagnostics.iter().map(|d| (d.span, d.opener)).collect();
+        assert_eq!(
+            got,
+            [
+                (span(5, 5), Some(span(3, 4))),
+                (span(5, 5), Some(span(2, 3))),
+            ]
+        );
     }
 }

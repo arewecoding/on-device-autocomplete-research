@@ -32,8 +32,17 @@ impl Recovery {
         }
     }
 
+    /// Whether the rest of a wrong `\begin` name is being passed over.
+    pub(super) fn skipping_begin(&self) -> bool {
+        self.skipping == Some(Skip::Begin)
+    }
+
     pub(super) fn report(&mut self, span: Span, kind: ErrorKind) {
-        self.diagnostics.push(Diagnostic { span, kind });
+        self.diagnostics.push(Diagnostic {
+            span,
+            kind,
+            opener: None,
+        });
     }
 
     /// Reads one terminal of the input.

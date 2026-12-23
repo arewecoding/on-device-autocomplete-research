@@ -673,6 +673,10 @@ pub struct Diagnostic {
     pub span: Span,
     /// What is wrong with it.
     pub kind: ErrorKind,
+    /// Where the unfinished construct begins: the `{`, the command and so on.
+    /// Set only for what is still open at the end of the input, by
+    /// [`check`](crate::check).
+    pub opener: Option<Span>,
 }
 
 /// Why a terminal cannot follow.
@@ -710,6 +714,7 @@ pub enum ErrorKind {
     NotDefined,
     UnreachableClose,
     TooDeep,
+    Unclosed,
 }
 
 /// A class of token, for [`Allowed`].

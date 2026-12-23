@@ -10,6 +10,7 @@ mod lexer;
 mod position;
 mod token;
 
+pub use grammar::checker::{CheckOptions, CheckResult, check};
 pub use katex_catalog::KATEX_VERSION;
 pub use lexer::next_token;
 pub use position::PositionEncoding;

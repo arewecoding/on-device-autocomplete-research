@@ -12,6 +12,7 @@ mod args;
 mod budget;
 mod cd;
 mod check;
+pub(crate) mod checker;
 mod closers;
 mod defs;
 mod drive;
