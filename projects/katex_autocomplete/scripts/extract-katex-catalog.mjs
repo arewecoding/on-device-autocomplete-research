@@ -416,7 +416,8 @@ const catalog = {
 const output = `${JSON.stringify(catalog, null, 2)}\n`;
 
 if (process.argv.includes("--check")) {
-  const current = readFileSync(outputPath, "utf8");
+  // Checkouts with core.autocrlf have CRLF line endings.
+  const current = readFileSync(outputPath, "utf8").replace(/\r\n/g, "\n");
   if (current !== output) {
     console.error("KaTeX catalog is out of date. Run npm run profile:catalog.");
     process.exitCode = 1;

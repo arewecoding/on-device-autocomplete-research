@@ -134,8 +134,11 @@ const main = async () => {
   const markdownOutput = buildMarkdown(report);
 
   if (process.argv.includes("--check")) {
-    const currentJson = readFileSync(jsonReportPath, "utf8");
-    const currentMarkdown = readFileSync(markdownReportPath, "utf8");
+    // Checkouts with core.autocrlf have CRLF line endings.
+    const readReport = (path) =>
+      readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+    const currentJson = readReport(jsonReportPath);
+    const currentMarkdown = readReport(markdownReportPath);
     const matches =
       currentJson === jsonOutput && currentMarkdown === markdownOutput;
 

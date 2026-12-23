@@ -107,7 +107,8 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = ${JSON.stringify(
 `;
 
 if (process.argv.includes("--check")) {
-  const currentFile = readFileSync(outputPath, "utf8");
+  // Checkouts with core.autocrlf have CRLF line endings.
+  const currentFile = readFileSync(outputPath, "utf8").replace(/\r\n/g, "\n");
   if (currentFile !== generatedFile) {
     console.error("KaTeX language profile is out of date. Run npm.cmd run profile:generate.");
     process.exitCode = 1;
