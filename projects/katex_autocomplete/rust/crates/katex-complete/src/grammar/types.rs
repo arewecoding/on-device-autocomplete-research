@@ -334,6 +334,10 @@ impl StateFlags {
     pub(super) const AFTER_CLOSE_BRACE: u8 = 1 << 3;
     /// The last terminal was `\dots` in text, which looks at what follows.
     pub(super) const AFTER_DOTS: u8 = 1 << 4;
+    /// The lexer would fold whitespace into the last terminal.
+    pub(super) const AFTER_BLANK: u8 = 1 << 6;
+    /// The last terminal was `\ `, which may or may not have taken a newline.
+    pub(super) const AFTER_CONTROL_SPACE: u8 = 1 << 7;
 
     pub(super) fn has(self, flag: u8) -> bool {
         self.0 & flag != 0

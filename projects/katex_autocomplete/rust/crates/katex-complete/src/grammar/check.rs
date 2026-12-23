@@ -27,6 +27,26 @@ pub(super) fn check(state: &GrammarState, terminal: Terminal<'_>) -> Result<Acti
     if tx.flags.has(StateFlags::OPEN_COMMENT) {
         return Err(ErrorKind::UnterminatedComment);
     }
+    // The lexer folds whitespace after a control word or other whitespace into
+    // it, so KaTeX never sees it: nothing changes.
+    if terminal == Terminal::Space && tx.flags.has(StateFlags::AFTER_BLANK) {
+        return Ok(tx.finish());
+    }
+    // `\ ` takes one newline only, so what follows may be folded or may be a
+    // token of its own. That makes no difference in a list; a parameter text,
+    // a macro's argument or a command's argument may tell, so it is refused.
+    if terminal == Terminal::Space && tx.flags.has(StateFlags::AFTER_CONTROL_SPACE) {
+        if tx.splice_len == 0 && matches!(tx.top(), Frame::Expr(_)) {
+            return Ok(tx.finish());
+        }
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
+    tx.flags.0 &= !(StateFlags::AFTER_BLANK | StateFlags::AFTER_CONTROL_SPACE);
+    if terminal == Terminal::ControlSpace {
+        tx.flags.0 |= StateFlags::AFTER_CONTROL_SPACE;
+    } else if absorbs_space(terminal) {
+        tx.flags.0 |= StateFlags::AFTER_BLANK;
+    }
     match terminal {
         Terminal::Comment { terminated } => {
             if !terminated {
@@ -41,6 +61,19 @@ pub(super) fn check(state: &GrammarState, terminal: Terminal<'_>) -> Result<Acti
     read(&mut tx, terminal)?;
     macros::floors(&tx)?;
     Ok(tx.finish())
+}
+
+/// Whether the lexer takes all whitespace that follows the terminal as part of
+/// it.
+fn absorbs_space(terminal: Terminal<'_>) -> bool {
+    let name = match terminal {
+        Terminal::Space => return true,
+        Terminal::Command(id) => id.command().name,
+        Terminal::Name(name) => name,
+        _ => return false,
+    };
+    name.strip_prefix('\\')
+        .is_some_and(|word| word.starts_with(|c: char| c.is_ascii_alphabetic() || c == '@'))
 }
 
 /// Reads a terminal of the input or of a macro body: as part of the argument
@@ -145,7 +178,7 @@ pub(super) fn is_char(terminal: Terminal<'_>, c: char) -> bool {
     matches!(terminal, Terminal::Char { c: found, marks: "" } if found == c)
 }
 
-fn push_literal(literal: &mut Literal, terminal: Terminal<'_>) -> Result<Step, Reject> {
+pub(super) fn push_literal(literal: &mut Literal, terminal: Terminal<'_>) -> Result<Step, Reject> {
     match literal {
         Literal::Color(a) => a.push(terminal),
         Literal::Size(a) => a.push(terminal),

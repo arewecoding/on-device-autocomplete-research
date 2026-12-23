@@ -2,9 +2,9 @@
 //!
 //! `check` decides what a terminal does and `apply` writes it, so a refused
 //! terminal leaves no trace and `permits` needs no copy of the state.
-//! Closers (task T8) and `allowed_next` (T9) of
-//! `docs/rust-grammar-design.md` are still missing.
+//! Closers (task T8 of `docs/rust-grammar-design.md`) are still missing.
 
+mod allowed;
 mod apply;
 mod args;
 mod budget;
@@ -21,6 +21,7 @@ mod macros;
 mod script;
 mod state;
 mod text;
+mod vocab;
 // Some frames are declared here for later tasks to build.
 #[allow(dead_code)]
 mod types;
@@ -35,6 +36,7 @@ pub use types::{
     MacroError, Mode, OpenConstruct, Strictness, TokenClass,
 };
 use types::{End, Frame, Key, Literal, Phase, Splice};
+pub use vocab::{BadToken, BadTokenKind, DenySet, TokenMask, VocabError, Vocabulary};
 
 use crate::MathMode;
 use crate::token::Terminal;
@@ -225,17 +227,6 @@ impl GrammarState {
 // Stubs do not read the state yet.
 #[allow(clippy::unused_self)]
 impl GrammarState {
-    /// The classes of token that may follow, for the engine.
-    ///
-    /// Stub until T9: none.
-    #[must_use]
-    pub fn allowed_next(&self) -> Allowed {
-        Allowed {
-            classes: ClassSet::default(),
-            mode: self.mode(),
-        }
-    }
-
     /// Text that completes the input.
     ///
     /// Stub until T8: empty and marked incomplete.
