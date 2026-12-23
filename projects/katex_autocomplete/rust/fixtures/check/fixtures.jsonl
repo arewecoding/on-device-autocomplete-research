@@ -115,6 +115,15 @@
 {"source":"\\left{\\futurelet\\s}{x","display":false,"warn":["token",5,14,"invalid-delimiter"]}
 {"source":"\\begingroup\\def\\a#1{\\endgroup}\\a}","display":false,"warn":["token",32,1,"extra-brace"]}
 {"source":"\\begin{matrix}\\renewcommand=[2]\\\\={","display":false,"warn":["eof",35,0,"end-in-argument",{"scan":34}]}
+{"source":"\\includegraphics[≠]{a.png}","display":false,"warn":["none",null,null,"invalid-key"]}
+{"source":"\\includegraphics[a≠]{a.png}","display":false,"warn":["none",null,null,"invalid-key"]}
+{"source":"\\includegraphics[width=1em, =́]{a.png}","display":false,"warn":["none",null,null,"invalid-key"]}
+{"source":"\\includegraphics[width=1em,̸alt=2]{a.png}","display":false,"warn":["none",null,null,"invalid-key"]}
+{"source":"\\includegraphics[width=1eḿ]{a.png}","display":false,"warn":["ok"]}
+{"source":"\\includegraphics[width=1,́]{a.png}","display":false,"warn":["ok"]}
+{"source":"\\includegraphics[alt=x≠]{a.png}","display":false,"warn":["ok"]}
+{"source":"\\includegraphics[alt=a=b]{a.png}","display":false,"warn":["ok"]}
+{"source":"\\includegraphics[width=1́em]{a.png}","display":false,"warn":["none",null,null,"invalid-size"]}
 {"source":"{x}","display":false,"warn":["ok"]}
 {"source":"\\bgroup x\\egroup","display":false,"warn":["ok"]}
 {"source":"\\begingroup x\\endgroup","display":false,"warn":["ok"]}

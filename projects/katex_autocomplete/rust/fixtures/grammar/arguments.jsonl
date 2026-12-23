@@ -115,3 +115,12 @@
 {"source":"\\left{\\futurelet\\s}{x","display":false,"valid":false}
 {"source":"\\begingroup\\def\\a#1{\\endgroup}\\a}","display":false,"valid":false}
 {"source":"\\begin{matrix}\\renewcommand=[2]\\\\={","display":false,"valid":false}
+{"source":"\\includegraphics[≠]{a.png}","display":false,"valid":false}
+{"source":"\\includegraphics[a≠]{a.png}","display":false,"valid":false}
+{"source":"\\includegraphics[width=1em, =́]{a.png}","display":false,"valid":false}
+{"source":"\\includegraphics[width=1em,̸alt=2]{a.png}","display":false,"valid":false}
+{"source":"\\includegraphics[width=1eḿ]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics[width=1,́]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics[alt=x≠]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics[alt=a=b]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics[width=1́em]{a.png}","display":false,"valid":false}

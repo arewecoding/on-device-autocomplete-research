@@ -254,7 +254,8 @@ impl Entry {
     fn step(self, c: char) -> Option<Self> {
         match self {
             Self::Key { keys, len, spaced } => Self::key(keys, len, spaced, c),
-            Self::Alt => (c != '=').then_some(self),
+            // With a second `=` the entry is ignored, whatever it holds.
+            Self::Alt => Some(self),
             // A brace would stop a bare number from being one.
             Self::Size(_) if matches!(c, '=' | '{' | '}') => None,
             Self::Size(value) => value.step(c).map(Self::Size),
@@ -340,33 +341,42 @@ impl Automaton for IncludeOptions {
             Options::Start if c == Some('[') => (0, Entry::NEW),
             Options::Start | Options::Done => return Ok(Step::Release),
             Options::Open { depth, entry } => {
-                if depth == 0 && matches!(c, Some(']' | ',')) {
+                // `KaTeX` splits the raw string, so the marks of a character
+                // follow it in the string: a marked `,` or `=` separates, but
+                // a marked `]` is another token and closes nothing.
+                if depth == 0 && c == Some(']') {
                     if !entry.accepting() {
                         return Err(refused);
                     }
-                    if c == Some(']') {
-                        self.0 = Options::Done;
-                        return Ok(Step::Done);
-                    }
-                    (0, Entry::NEW)
-                } else {
-                    let (depth, c) = match terminal {
-                        Terminal::BeginGroup => {
-                            (depth.checked_add(1).ok_or(ErrorKind::TooDeep)?, '{')
-                        }
-                        Terminal::EndGroup => (depth.checked_sub(1).ok_or(refused)?, '}'),
-                        Terminal::Space => (depth, ' '),
-                        Terminal::Char { c, .. }
-                            if character_macro(c.encode_utf8(&mut [0; 4])).is_none() =>
-                        {
-                            // A marked character is no key and no number.
-                            let marked = plain_char(terminal).is_none();
-                            (depth, if marked { '\u{300}' } else { c })
-                        }
-                        _ => return Err(refused),
-                    };
-                    (depth, entry.step(c).ok_or(refused)?)
+                    self.0 = Options::Done;
+                    return Ok(Step::Done);
                 }
+                let (depth, c, marked) = match terminal {
+                    Terminal::BeginGroup => {
+                        (depth.checked_add(1).ok_or(ErrorKind::TooDeep)?, '{', false)
+                    }
+                    Terminal::EndGroup => (depth.checked_sub(1).ok_or(refused)?, '}', false),
+                    Terminal::Space => (depth, ' ', false),
+                    Terminal::Char { c, marks }
+                        if character_macro(c.encode_utf8(&mut [0; 4])).is_none() =>
+                    {
+                        (depth, c, !marks.is_empty())
+                    }
+                    _ => return Err(refused),
+                };
+                let mut entry = if depth == 0 && c == ',' {
+                    if !entry.accepting() {
+                        return Err(refused);
+                    }
+                    Entry::NEW
+                } else {
+                    entry.step(c).ok_or(refused)?
+                };
+                // No mark is part of a key or a number.
+                if marked {
+                    entry = entry.step('\u{300}').ok_or(refused)?;
+                }
+                (depth, entry)
             }
         };
         self.0 = Options::Open { depth, entry };
@@ -518,6 +528,7 @@ mod tests {
             "[totalheight=.5,alt=a b]",
             "[width=x1emx]",
             "[alt={a,]}]",
+            "[alt=a=b=]",
             "[width=1.2.em]",
             "[height=.5.em]",
         ] {
@@ -531,7 +542,6 @@ mod tests {
             "[width=1zz",
             "[width=1.2.zz",
             "[width=em]",
-            "[alt=a=",
             "[width=\\alpha",
         ] {
             assert!(rejects(options, source), "{source}");

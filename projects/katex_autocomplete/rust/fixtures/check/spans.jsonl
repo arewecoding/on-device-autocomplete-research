@@ -238,3 +238,4 @@
 {"source":"\\left{\\futurelet\\s}&","display":false,"expect":[["InvalidDelimiter",5,6],["AmpersandOutsideAlignment",19,20],["Unclosed",20,20,5,6]],"katex":{"warn":["token",5,14,"invalid-delimiter"]}}
 {"source":"\\hspace{}y","display":false,"expect":[["InvalidSize",8,9]],"katex":{"warn":["foreign",null,null,"invalid-size"]}}
 {"source":"\\hspace*{}y","display":false,"expect":[["InvalidSize",9,10]],"katex":{"warn":["foreign",null,null,"invalid-size"]}}
+{"source":"\\includegraphics[≠]{a.png}","display":false,"expect":[["NotAllowedAsArgument",17,20]],"katex":{"warn":["none",null,null,"invalid-key"]}}
