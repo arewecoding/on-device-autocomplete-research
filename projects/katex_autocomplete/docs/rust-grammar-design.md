@@ -293,6 +293,23 @@ impl Vocabulary {
 - Detokenizing inserts a space between a control word and a following letter or `@`.
 - The deny set lets a model never emit definitions, `\href`, `\url`, `\includegraphics`, `\verb` or blocked entries. Closer fillers are never denied.
 
+**Tokenizer contract** (decided). A vocabulary token must lex into whole
+terminals on its own.
+
+- A model tokenizer keeps every control word (`\frac`, `\alpha`) in one token.
+  Space tokens are fine.
+- `Vocabulary::new` returns a `VocabError` that names every token that is
+  empty, starts with a combining mark (it would join the character before it),
+  or ends in a `\` or in a control word that names no catalog command and no
+  host macro (`\fr`).
+- Mask semantics are on terminals. Source text is built with
+  `Vocabulary::push`, which puts a space between a control word and a following
+  letter or `@`; the state is advanced with `feed_source` on the token.
+- **Fallback.** A mask that holds only whitespace and comments does not mean
+  that the input is a dead end: no vocabulary token can write a new name
+  (`\newcommand{`, section 13). The engine then takes the text from
+  `closers()`, which has to write a fresh name.
+
 ## 8. `closers()`
 
 ```rust
@@ -485,6 +502,24 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
     accepted 166 times where `KaTeX` takes 500, `\dots\a ` with a defined
     `\a` 142 against 333, and pairs of `\edef` bodies 197 against 247.
 
+- Over-strict in the mask (`permits` accepts these):
+  - A token that leaves a `%` comment open, such as `%` or `a%`, although
+    `x%` renders under `Default`.
+  - A token that breaks the tokenizer contract of section 7 cannot be in a
+    vocabulary.
+  - A new name for a definition. At `\newcommand{` the default deny set and a
+    vocabulary of the catalog and ASCII leave only whitespace, although
+    `permits` takes `\zz`. Only a prefix the user typed gets there, since the
+    mask never writes a definition under the default deny set.
+- Over-strict after `\ ` and in macro arguments (all render):
+  - Whitespace that follows `\ ` as a token of its own (a second newline, or a
+    decoder's space token) unless the innermost construct is a list and no
+    macro reads arguments: `\frac\ \n\n2`, and `\def\a#1\ \n{}` when
+    the newline is fed apart.
+  - An argument that leaves a command, a script or a literal open when a later
+    parameter follows: `\def\a#1#2{#1#2}\a\sqrt 2`, and `\a\hat x`,
+    `\a^2`, `\a{\sqrt}2` with the same `\a`.
+
 **Open questions for the owner**
 
 1. Which KaTeX `strict` setting does Lattice render with? Under a lenient one, `é` in math, a trailing `%` and `mu` mismatches would be wrongly flagged. A policy option is cheap if decided now.
@@ -556,6 +591,42 @@ Wave 3 (T7) found these:
   still opens an option.
 - **Host macros** are `Macro { name, expansion, parameters }`; an invalid one
   is an error of `Grammar::new`.
+
+Wave 4 (T9) found these:
+
+- **Whitespace after a control word (sections 1 and 7).** `KaTeX`'s lexer folds
+  it into the word, so a decoder's space token there is not in the input:
+  `\text{\dots =}` fails, but a state that read a `Space` after `\dots` took
+  the `=`. `feed` of `Space` now changes nothing after a control word or
+  another `Space`.
+- **A control space takes one newline only (section 1).** After `\ ` a
+  `Space` terminal may be folded or real, and `feed` cannot tell which.
+  `\def\a#1\ \n\n{#1}\a x\ y` fails ("expected '\ '"), and so does
+  `\mathchoice\ \n\n bcd` ("Expected group"), while `x\ \n\ny` renders.
+  It changes nothing in a list outside macro calls and is refused elsewhere.
+- **Room for the next argument (section 2).** `\def\a#1#2{#1#2}\a\sqrt2`
+  renders, but a streamed use has nowhere to read `#2` once `#1` has left
+  `\sqrt` open, so nothing could follow. The end of `#1` is refused unless a
+  list is on top.
+- **A named family changes blackboard letters only.** `\textbf{\textrm{ℝ}}`
+  renders and `\textbf{\textrm{¥}}` fails ("Font metrics not found"), so the
+  mask may not treat the two as alike.
+- **Open comments (section 7).** A token that leaves a `%` comment open would
+  put all later output in the comment, after which the state accepts nothing,
+  so the mask never allows one.
+- **A shape is not only the command.** Inside a macro call the body follows the
+  command, which can read it, and a command with its `{` depends on its
+  argument types. So in a call every command is checked alone, and `\cmd{`
+  tokens are grouped by the first arguments too.
+- **Shape count.** About 150 for single commands and 210 with `\cmd{` tokens,
+  not under 150. Characters are grouped as well: tokens of several terminals
+  are walked as a trie in which characters that `check` cannot tell apart are
+  one.
+- **Speed (section 10).** `mask` is about 90 to 150 µs in the median state for
+  1,500 to 2,000 tokens, 0.5 to 1 ms at the 99th percentile and up to 3 ms
+  where names or characters matter (in a definition or a macro call), above the
+  100 µs aim. One `check` takes about 0.4 µs, and the mask needs several
+  hundred.
 
 ## Default strictness
 
