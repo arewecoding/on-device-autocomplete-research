@@ -40,11 +40,11 @@ const SHOWN: usize = 50;
 // always hold.
 const GATE_EXCEPTION_CAP: bool = true;
 /// Every disagreement is in `allow.jsonl`.
-const GATE_ALL_LISTED: bool = false;
+const GATE_ALL_LISTED: bool = true;
 /// The pooled figure and the floors of section 5.1.
-const GATE_VALIDITY: bool = false;
+const GATE_VALIDITY: bool = true;
 /// The span targets of section 5.2.
-const GATE_SPANS: bool = false;
+const GATE_SPANS: bool = true;
 
 const POOLED_VALIDITY_MIN: f64 = 99.5;
 const VALIDITY_FLOORS: [(&str, f64); 4] = [
@@ -53,10 +53,10 @@ const VALIDITY_FLOORS: [(&str, f64); 4] = [
     ("mutants-corpus", 99.5),
     ("mutants-composed", 99.5),
 ];
-const TOKEN_MIN: [(&str, f64); 2] = [("mutants-corpus", 95.0), ("mutants-composed", 90.0)];
+const TOKEN_MIN: [(&str, f64); 2] = [("mutants-corpus", 98.53), ("mutants-composed", 98.55)];
 /// Over both mutant strata.
-const END_PLAIN_MIN: f64 = 98.0;
-const END_SCAN_MIN: f64 = 99.0;
+const END_PLAIN_MIN: f64 = 99.08;
+const END_SCAN_MIN: f64 = 99.08;
 
 fn directory() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/check")

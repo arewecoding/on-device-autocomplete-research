@@ -51,7 +51,7 @@ pub const REASONS: [(&str, &str); 11] = [
     ),
     (
         "redefined-character",
-        "Some commands are refused once a character has a meaning (design section 13).",
+        "Some input is refused once a character has a meaning (design section 13).",
     ),
     (
         "cd",

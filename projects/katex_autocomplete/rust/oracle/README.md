@@ -198,6 +198,39 @@ KaTeX in one more way: `\url`, `\href` and `\includegraphics` read their url
 argument with `%` as an ordinary character, unless an outer argument was
 scanned first.
 
+## allow.jsonl
+
+`rust/fixtures/check/allow.jsonl` is written by hand. It lists every row of the
+files above on which `check` and KaTeX disagree about validity.
+`cargo test --release -p katex-complete --test differential` reads it, and
+fails on a disagreement that is not listed. The file holds one JSON object a
+line; an entry, shown here on several lines, is:
+
+```json
+{
+  "source": "\\raisebox1em xy",
+  "display": false,
+  "strict": "both",
+  "reason": "size-lookahead"
+}
+```
+
+- `source`, `display`: exactly those of a committed row.
+- `strict`: `"both"`, `"default"` (`warn` only) or `"error"`.
+- `reason`: an id of `REASONS` in
+  `rust/crates/katex-complete/tests/support/compare.rs`: `expansion-lookahead`,
+  `expand-tricks`, `text-or-math`, `size-lookahead`, `size-contents`,
+  `definition-place`, `redefined-character`, `cd`, `tag-font`, `tmspace` or
+  `other`. The sentence beside each id says what it covers.
+- `note`: free text, required with `other`. A note that starts `bug:` marks a
+  refusal that the grammar design does not list as intended.
+
+To add an entry, run the test, confirm why `check` refuses the row (remove the
+suspected construct and see that the rest agrees), pick the reason and append
+the line. Over-lenient rows fail even when listed. The list cannot go stale: the
+test fails on an entry that now agrees, that repeats another, or that names no
+committed row. The last rule also keeps note formulas out of the file.
+
 ## notes.mjs
 
 ```sh
