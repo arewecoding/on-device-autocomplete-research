@@ -16,6 +16,14 @@ with). `npm run oracle:check` covers both.
 | `prefix-check.mjs`   | Runs the prefix gate and renders its completions           |
 | `walk-check.mjs`     | Runs the random walk and renders its completions           |
 
+The check corpus, below, always holds both settings and takes no `--strict`.
+
+| Script                   | What it does                                   |
+| ------------------------ | ---------------------------------------------- |
+| `build-expectations.mjs` | Writes the labelled rows of `fixtures/check/`  |
+| `label.mjs`              | Module: what KaTeX does with one source        |
+| `mutate.mjs`             | Module: composed formulas and one-edit mutants |
+
 ## build-corpus.mjs
 
 ```sh
@@ -124,3 +132,68 @@ The walk itself is in `tests/support/walker.rs`.
 
 In a PowerShell pipeline, pass a file instead of piping: Windows PowerShell may
 re-encode non-ASCII text between programs.
+
+## build-expectations.mjs
+
+```sh
+npm run oracle:expectations                  # regenerate
+npm run oracle:expectations -- --check       # fail if a committed file is stale
+npm run oracle:expectations -- --self-check  # test the labels themselves
+```
+
+It writes six files in `rust/fixtures/check/`, one per stratum:
+
+| File                         | Sources                                                  |
+| ---------------------------- | -------------------------------------------------------- |
+| `corpus.jsonl`               | `rust/fixtures/corpus.jsonl`                             |
+| `fixtures.jsonl`             | `rust/fixtures/grammar/*.jsonl`                          |
+| `composed.jsonl`             | 3,000 formulas built from corpus formulas                |
+| `composed-definitions.jsonl` | the same, with a definition or an expansion command      |
+| `mutants-corpus.jsonl`       | one edit on each of 500 corpus formulas, several kinds   |
+| `mutants-composed.jsonl`     | one edit on each of 500 composed formulas, several kinds |
+
+The output is deterministic: every random choice is seeded with what it decides
+about. Adding a corpus line changes which composed formulas are picked, so
+regenerate after a change to the corpus, the grammar fixtures or KaTeX. The
+design is in [rust-checker-design.md](../../docs/rust-checker-design.md),
+sections 3 and 4.
+
+`--self-check` fails unless every grammar fixture is labelled as its `valid`
+says and a list of hand cases for `foreign`, `scan` and `def_end` holds.
+
+### Row format
+
+One line per `source` and `display` pair of a stratum:
+
+```json
+{
+  "source": "x^}",
+  "display": false,
+  "kind": "insert",
+  "warn": ["token", 1, 1, "expected-script-group"]
+}
+```
+
+- `kind`: the mutation, only in the two mutant files.
+- `warn`, `error`: what KaTeX does under `strict: "warn"` and `"error"`, as
+  `["ok"]` or `[position_kind, position, length, class]`. `error` is left out
+  when it equals `warn`.
+- `strict`: only in a row labelled under one setting, from a fixture with a
+  `strict` field. `"default"` has `warn` alone, `"error"` has `error` alone.
+- `position_kind`: `token` (a position inside the source), `eof` (at its end),
+  `foreign` (a position in a macro body, not in the source), `none` (no
+  position) or `crash` (KaTeX threw something other than a `ParseError`).
+- `position`, `length`: UTF-16 units, or `null` for `foreign`, `none` and
+  `crash`.
+- `class`: an id from the message table in `label.mjs`, `other` for a message
+  it does not know, `crash` for a crash. KaTeX's message is never stored.
+- A fifth element, when it applies: `{"scan": n}`, the offset of the `{` or `[`
+  of the argument KaTeX was still reading at the end, or `{"def_end": n}`, the
+  offset of the closing brace of the definition body that holds `position`.
+
+To find `scan`, `label.mjs` puts an undefined command after each opener that
+is still open and keeps the first that leaves the end error unchanged. A `[`
+left behind by a `}` is tried last (`\substack{a\\[x}`). Its tokens follow
+KaTeX in one more way: `\url`, `\href` and `\includegraphics` read their url
+argument with `%` as an ordinary character, unless an outer argument was
+scanned first.

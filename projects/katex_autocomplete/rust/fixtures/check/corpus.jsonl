@@ -1,0 +1,2431 @@
+{"source":"x \\_ y","display":false,"warn":["ok"]}
+{"source":"x \\_ y","display":true,"warn":["ok"]}
+{"source":"x \\, y","display":false,"warn":["ok"]}
+{"source":"x \\, y","display":true,"warn":["ok"]}
+{"source":"x \\; y","display":false,"warn":["ok"]}
+{"source":"x \\; y","display":true,"warn":["ok"]}
+{"source":"x \\: y","display":false,"warn":["ok"]}
+{"source":"x \\: y","display":true,"warn":["ok"]}
+{"source":"x \\! y","display":false,"warn":["ok"]}
+{"source":"x \\! y","display":true,"warn":["ok"]}
+{"source":"x \\{ y","display":false,"warn":["ok"]}
+{"source":"x \\{ y","display":true,"warn":["ok"]}
+{"source":"x \\} y","display":false,"warn":["ok"]}
+{"source":"x \\} y","display":true,"warn":["ok"]}
+{"source":"x \\\\ y","display":false,"warn":["ok"]}
+{"source":"x \\\\ y","display":true,"warn":["ok"]}
+{"source":"x \\& y","display":false,"warn":["ok"]}
+{"source":"x \\& y","display":true,"warn":["ok"]}
+{"source":"x \\# y","display":false,"warn":["ok"]}
+{"source":"x \\# y","display":true,"warn":["ok"]}
+{"source":"x \\% y","display":false,"warn":["ok"]}
+{"source":"x \\% y","display":true,"warn":["ok"]}
+{"source":"x \\> y","display":false,"warn":["ok"]}
+{"source":"x \\> y","display":true,"warn":["ok"]}
+{"source":"x \\| y","display":false,"warn":["ok"]}
+{"source":"x \\| y","display":true,"warn":["ok"]}
+{"source":"x \\$ y","display":false,"warn":["ok"]}
+{"source":"x \\$ y","display":true,"warn":["ok"]}
+{"source":"\\text{\\aa}","display":false,"warn":["ok"]}
+{"source":"\\text{\\aa}","display":true,"warn":["ok"]}
+{"source":"\\text{\\AA}","display":false,"warn":["ok"]}
+{"source":"\\text{\\AA}","display":true,"warn":["ok"]}
+{"source":"\\above{1em}","display":false,"warn":["ok"]}
+{"source":"\\above{1em}","display":true,"warn":["ok"]}
+{"source":"\\acute{x}","display":false,"warn":["ok"]}
+{"source":"\\acute{x}","display":true,"warn":["ok"]}
+{"source":"\\text{\\ae}","display":false,"warn":["ok"]}
+{"source":"\\text{\\ae}","display":true,"warn":["ok"]}
+{"source":"\\text{\\AE}","display":false,"warn":["ok"]}
+{"source":"\\text{\\AE}","display":true,"warn":["ok"]}
+{"source":"\\alef","display":false,"warn":["ok"]}
+{"source":"\\alef","display":true,"warn":["ok"]}
+{"source":"\\alefsym","display":false,"warn":["ok"]}
+{"source":"\\alefsym","display":true,"warn":["ok"]}
+{"source":"\\aleph","display":false,"warn":["ok"]}
+{"source":"\\aleph","display":true,"warn":["ok"]}
+{"source":"\\allowbreak","display":false,"warn":["ok"]}
+{"source":"\\allowbreak","display":true,"warn":["ok"]}
+{"source":"\\alpha","display":false,"warn":["ok"]}
+{"source":"\\alpha","display":true,"warn":["ok"]}
+{"source":"\\Alpha","display":false,"warn":["ok"]}
+{"source":"\\Alpha","display":true,"warn":["ok"]}
+{"source":"\\amalg","display":false,"warn":["ok"]}
+{"source":"\\amalg","display":true,"warn":["ok"]}
+{"source":"\\And","display":false,"warn":["ok"]}
+{"source":"\\And","display":true,"warn":["ok"]}
+{"source":"\\angl{x}","display":false,"warn":["ok"]}
+{"source":"\\angl{x}","display":true,"warn":["ok"]}
+{"source":"\\angle","display":false,"warn":["ok"]}
+{"source":"\\angle","display":true,"warn":["ok"]}
+{"source":"\\angln","display":false,"warn":["ok"]}
+{"source":"\\angln","display":true,"warn":["ok"]}
+{"source":"\\approx","display":false,"warn":["ok"]}
+{"source":"\\approx","display":true,"warn":["ok"]}
+{"source":"\\approxcolon","display":false,"warn":["ok"]}
+{"source":"\\approxcolon","display":true,"warn":["ok"]}
+{"source":"\\approxcoloncolon","display":false,"warn":["ok"]}
+{"source":"\\approxcoloncolon","display":true,"warn":["ok"]}
+{"source":"\\approxeq","display":false,"warn":["ok"]}
+{"source":"\\approxeq","display":true,"warn":["ok"]}
+{"source":"\\arccos","display":false,"warn":["ok"]}
+{"source":"\\arccos","display":true,"warn":["ok"]}
+{"source":"\\arcctg","display":false,"warn":["ok"]}
+{"source":"\\arcctg","display":true,"warn":["ok"]}
+{"source":"\\arcsin","display":false,"warn":["ok"]}
+{"source":"\\arcsin","display":true,"warn":["ok"]}
+{"source":"\\arctan","display":false,"warn":["ok"]}
+{"source":"\\arctan","display":true,"warn":["ok"]}
+{"source":"\\arctg","display":false,"warn":["ok"]}
+{"source":"\\arctg","display":true,"warn":["ok"]}
+{"source":"\\arg","display":false,"warn":["ok"]}
+{"source":"\\arg","display":true,"warn":["ok"]}
+{"source":"\\argmax","display":false,"warn":["ok"]}
+{"source":"\\argmax","display":true,"warn":["ok"]}
+{"source":"\\argmin","display":false,"warn":["ok"]}
+{"source":"\\argmin","display":true,"warn":["ok"]}
+{"source":"\\ast","display":false,"warn":["ok"]}
+{"source":"\\ast","display":true,"warn":["ok"]}
+{"source":"\\asymp","display":false,"warn":["ok"]}
+{"source":"\\asymp","display":true,"warn":["ok"]}
+{"source":"\\atop","display":false,"warn":["ok"]}
+{"source":"\\atop","display":true,"warn":["ok"]}
+{"source":"\\backepsilon","display":false,"warn":["ok"]}
+{"source":"\\backepsilon","display":true,"warn":["ok"]}
+{"source":"\\backprime","display":false,"warn":["ok"]}
+{"source":"\\backprime","display":true,"warn":["ok"]}
+{"source":"\\backsim","display":false,"warn":["ok"]}
+{"source":"\\backsim","display":true,"warn":["ok"]}
+{"source":"\\backsimeq","display":false,"warn":["ok"]}
+{"source":"\\backsimeq","display":true,"warn":["ok"]}
+{"source":"\\backslash","display":false,"warn":["ok"]}
+{"source":"\\backslash","display":true,"warn":["ok"]}
+{"source":"\\bar{x}","display":false,"warn":["ok"]}
+{"source":"\\bar{x}","display":true,"warn":["ok"]}
+{"source":"\\barwedge","display":false,"warn":["ok"]}
+{"source":"\\barwedge","display":true,"warn":["ok"]}
+{"source":"\\Bbb{x}","display":false,"warn":["ok"]}
+{"source":"\\Bbb{x}","display":true,"warn":["ok"]}
+{"source":"\\Bbbk","display":false,"warn":["ok"]}
+{"source":"\\Bbbk","display":true,"warn":["ok"]}
+{"source":"\\bcancel{x}","display":false,"warn":["ok"]}
+{"source":"\\bcancel{x}","display":true,"warn":["ok"]}
+{"source":"\\because","display":false,"warn":["ok"]}
+{"source":"\\because","display":true,"warn":["ok"]}
+{"source":"\\beta","display":false,"warn":["ok"]}
+{"source":"\\beta","display":true,"warn":["ok"]}
+{"source":"\\Beta","display":false,"warn":["ok"]}
+{"source":"\\Beta","display":true,"warn":["ok"]}
+{"source":"\\beth","display":false,"warn":["ok"]}
+{"source":"\\beth","display":true,"warn":["ok"]}
+{"source":"\\between","display":false,"warn":["ok"]}
+{"source":"\\between","display":true,"warn":["ok"]}
+{"source":"\\bf","display":false,"warn":["ok"]}
+{"source":"\\bf","display":true,"warn":["ok"]}
+{"source":"\\big(","display":false,"warn":["ok"]}
+{"source":"\\big(","display":true,"warn":["ok"]}
+{"source":"\\Big(","display":false,"warn":["ok"]}
+{"source":"\\Big(","display":true,"warn":["ok"]}
+{"source":"\\bigcap","display":false,"warn":["ok"]}
+{"source":"\\bigcap","display":true,"warn":["ok"]}
+{"source":"\\bigcirc","display":false,"warn":["ok"]}
+{"source":"\\bigcirc","display":true,"warn":["ok"]}
+{"source":"\\bigcup","display":false,"warn":["ok"]}
+{"source":"\\bigcup","display":true,"warn":["ok"]}
+{"source":"\\bigg(","display":false,"warn":["ok"]}
+{"source":"\\bigg(","display":true,"warn":["ok"]}
+{"source":"\\Bigg(","display":false,"warn":["ok"]}
+{"source":"\\Bigg(","display":true,"warn":["ok"]}
+{"source":"\\biggl(","display":false,"warn":["ok"]}
+{"source":"\\biggl(","display":true,"warn":["ok"]}
+{"source":"\\Biggl(","display":false,"warn":["ok"]}
+{"source":"\\Biggl(","display":true,"warn":["ok"]}
+{"source":"\\biggm(","display":false,"warn":["ok"]}
+{"source":"\\biggm(","display":true,"warn":["ok"]}
+{"source":"\\Biggm(","display":false,"warn":["ok"]}
+{"source":"\\Biggm(","display":true,"warn":["ok"]}
+{"source":"\\biggr(","display":false,"warn":["ok"]}
+{"source":"\\biggr(","display":true,"warn":["ok"]}
+{"source":"\\Biggr(","display":false,"warn":["ok"]}
+{"source":"\\Biggr(","display":true,"warn":["ok"]}
+{"source":"\\bigl(","display":false,"warn":["ok"]}
+{"source":"\\bigl(","display":true,"warn":["ok"]}
+{"source":"\\Bigl(","display":false,"warn":["ok"]}
+{"source":"\\Bigl(","display":true,"warn":["ok"]}
+{"source":"\\bigm(","display":false,"warn":["ok"]}
+{"source":"\\bigm(","display":true,"warn":["ok"]}
+{"source":"\\Bigm(","display":false,"warn":["ok"]}
+{"source":"\\Bigm(","display":true,"warn":["ok"]}
+{"source":"\\bigodot","display":false,"warn":["ok"]}
+{"source":"\\bigodot","display":true,"warn":["ok"]}
+{"source":"\\bigoplus","display":false,"warn":["ok"]}
+{"source":"\\bigoplus","display":true,"warn":["ok"]}
+{"source":"\\bigotimes","display":false,"warn":["ok"]}
+{"source":"\\bigotimes","display":true,"warn":["ok"]}
+{"source":"\\bigr(","display":false,"warn":["ok"]}
+{"source":"\\bigr(","display":true,"warn":["ok"]}
+{"source":"\\Bigr(","display":false,"warn":["ok"]}
+{"source":"\\Bigr(","display":true,"warn":["ok"]}
+{"source":"\\bigsqcup","display":false,"warn":["ok"]}
+{"source":"\\bigsqcup","display":true,"warn":["ok"]}
+{"source":"\\bigstar","display":false,"warn":["ok"]}
+{"source":"\\bigstar","display":true,"warn":["ok"]}
+{"source":"\\bigtriangledown","display":false,"warn":["ok"]}
+{"source":"\\bigtriangledown","display":true,"warn":["ok"]}
+{"source":"\\bigtriangleup","display":false,"warn":["ok"]}
+{"source":"\\bigtriangleup","display":true,"warn":["ok"]}
+{"source":"\\biguplus","display":false,"warn":["ok"]}
+{"source":"\\biguplus","display":true,"warn":["ok"]}
+{"source":"\\bigvee","display":false,"warn":["ok"]}
+{"source":"\\bigvee","display":true,"warn":["ok"]}
+{"source":"\\bigwedge","display":false,"warn":["ok"]}
+{"source":"\\bigwedge","display":true,"warn":["ok"]}
+{"source":"\\binom{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\binom{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\blacklozenge","display":false,"warn":["ok"]}
+{"source":"\\blacklozenge","display":true,"warn":["ok"]}
+{"source":"\\blacksquare","display":false,"warn":["ok"]}
+{"source":"\\blacksquare","display":true,"warn":["ok"]}
+{"source":"\\blacktriangle","display":false,"warn":["ok"]}
+{"source":"\\blacktriangle","display":true,"warn":["ok"]}
+{"source":"\\blacktriangledown","display":false,"warn":["ok"]}
+{"source":"\\blacktriangledown","display":true,"warn":["ok"]}
+{"source":"\\blacktriangleleft","display":false,"warn":["ok"]}
+{"source":"\\blacktriangleleft","display":true,"warn":["ok"]}
+{"source":"\\blacktriangleright","display":false,"warn":["ok"]}
+{"source":"\\blacktriangleright","display":true,"warn":["ok"]}
+{"source":"\\blue{x}","display":false,"warn":["ok"]}
+{"source":"\\blue{x}","display":true,"warn":["ok"]}
+{"source":"\\blueA{x}","display":false,"warn":["ok"]}
+{"source":"\\blueA{x}","display":true,"warn":["ok"]}
+{"source":"\\blueB{x}","display":false,"warn":["ok"]}
+{"source":"\\blueB{x}","display":true,"warn":["ok"]}
+{"source":"\\blueC{x}","display":false,"warn":["ok"]}
+{"source":"\\blueC{x}","display":true,"warn":["ok"]}
+{"source":"\\blueD{x}","display":false,"warn":["ok"]}
+{"source":"\\blueD{x}","display":true,"warn":["ok"]}
+{"source":"\\blueE{x}","display":false,"warn":["ok"]}
+{"source":"\\blueE{x}","display":true,"warn":["ok"]}
+{"source":"\\bm{x}","display":false,"warn":["ok"]}
+{"source":"\\bm{x}","display":true,"warn":["ok"]}
+{"source":"\\bmod","display":false,"warn":["ok"]}
+{"source":"\\bmod","display":true,"warn":["ok"]}
+{"source":"\\bold{x}","display":false,"warn":["ok"]}
+{"source":"\\bold{x}","display":true,"warn":["ok"]}
+{"source":"\\boldsymbol{x}","display":false,"warn":["ok"]}
+{"source":"\\boldsymbol{x}","display":true,"warn":["ok"]}
+{"source":"\\bot","display":false,"warn":["ok"]}
+{"source":"\\bot","display":true,"warn":["ok"]}
+{"source":"\\bowtie","display":false,"warn":["ok"]}
+{"source":"\\bowtie","display":true,"warn":["ok"]}
+{"source":"\\Box","display":false,"warn":["ok"]}
+{"source":"\\Box","display":true,"warn":["ok"]}
+{"source":"\\boxdot","display":false,"warn":["ok"]}
+{"source":"\\boxdot","display":true,"warn":["ok"]}
+{"source":"\\boxed{x}","display":false,"warn":["ok"]}
+{"source":"\\boxed{x}","display":true,"warn":["ok"]}
+{"source":"\\boxminus","display":false,"warn":["ok"]}
+{"source":"\\boxminus","display":true,"warn":["ok"]}
+{"source":"\\boxplus","display":false,"warn":["ok"]}
+{"source":"\\boxplus","display":true,"warn":["ok"]}
+{"source":"\\boxtimes","display":false,"warn":["ok"]}
+{"source":"\\boxtimes","display":true,"warn":["ok"]}
+{"source":"\\bra{x}","display":false,"warn":["ok"]}
+{"source":"\\bra{x}","display":true,"warn":["ok"]}
+{"source":"\\Bra{x}","display":false,"warn":["ok"]}
+{"source":"\\Bra{x}","display":true,"warn":["ok"]}
+{"source":"\\brace","display":false,"warn":["ok"]}
+{"source":"\\brace","display":true,"warn":["ok"]}
+{"source":"\\brack","display":false,"warn":["ok"]}
+{"source":"\\brack","display":true,"warn":["ok"]}
+{"source":"\\braket{x}","display":false,"warn":["ok"]}
+{"source":"\\braket{x}","display":true,"warn":["ok"]}
+{"source":"\\Braket{x}","display":false,"warn":["ok"]}
+{"source":"\\Braket{x}","display":true,"warn":["ok"]}
+{"source":"\\breve{x}","display":false,"warn":["ok"]}
+{"source":"\\breve{x}","display":true,"warn":["ok"]}
+{"source":"\\bull","display":false,"warn":["ok"]}
+{"source":"\\bull","display":true,"warn":["ok"]}
+{"source":"\\bullet","display":false,"warn":["ok"]}
+{"source":"\\bullet","display":true,"warn":["ok"]}
+{"source":"\\bumpeq","display":false,"warn":["ok"]}
+{"source":"\\bumpeq","display":true,"warn":["ok"]}
+{"source":"\\Bumpeq","display":false,"warn":["ok"]}
+{"source":"\\Bumpeq","display":true,"warn":["ok"]}
+{"source":"\\text{\\c{x}}","display":false,"warn":["ok"]}
+{"source":"\\text{\\c{x}}","display":true,"warn":["ok"]}
+{"source":"\\cal","display":false,"warn":["ok"]}
+{"source":"\\cal","display":true,"warn":["ok"]}
+{"source":"\\cancel{x}","display":false,"warn":["ok"]}
+{"source":"\\cancel{x}","display":true,"warn":["ok"]}
+{"source":"\\cap","display":false,"warn":["ok"]}
+{"source":"\\cap","display":true,"warn":["ok"]}
+{"source":"\\Cap","display":false,"warn":["ok"]}
+{"source":"\\Cap","display":true,"warn":["ok"]}
+{"source":"\\cdot","display":false,"warn":["ok"]}
+{"source":"\\cdot","display":true,"warn":["ok"]}
+{"source":"\\cdotp","display":false,"warn":["ok"]}
+{"source":"\\cdotp","display":true,"warn":["ok"]}
+{"source":"\\cdots","display":false,"warn":["ok"]}
+{"source":"\\cdots","display":true,"warn":["ok"]}
+{"source":"\\centerdot","display":false,"warn":["ok"]}
+{"source":"\\centerdot","display":true,"warn":["ok"]}
+{"source":"\\cfrac{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\cfrac{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\ch","display":false,"warn":["ok"]}
+{"source":"\\ch","display":true,"warn":["ok"]}
+{"source":"x \\char1em y","display":false,"warn":["ok"]}
+{"source":"x \\char1em y","display":true,"warn":["ok"]}
+{"source":"\\check{x}","display":false,"warn":["ok"]}
+{"source":"\\check{x}","display":true,"warn":["ok"]}
+{"source":"\\checkmark","display":false,"warn":["ok"]}
+{"source":"\\checkmark","display":true,"warn":["ok"]}
+{"source":"\\chi","display":false,"warn":["ok"]}
+{"source":"\\chi","display":true,"warn":["ok"]}
+{"source":"\\Chi","display":false,"warn":["ok"]}
+{"source":"\\Chi","display":true,"warn":["ok"]}
+{"source":"\\choose","display":false,"warn":["ok"]}
+{"source":"\\choose","display":true,"warn":["ok"]}
+{"source":"\\circ","display":false,"warn":["ok"]}
+{"source":"\\circ","display":true,"warn":["ok"]}
+{"source":"\\circeq","display":false,"warn":["ok"]}
+{"source":"\\circeq","display":true,"warn":["ok"]}
+{"source":"\\circlearrowleft","display":false,"warn":["ok"]}
+{"source":"\\circlearrowleft","display":true,"warn":["ok"]}
+{"source":"\\circlearrowright","display":false,"warn":["ok"]}
+{"source":"\\circlearrowright","display":true,"warn":["ok"]}
+{"source":"\\circledast","display":false,"warn":["ok"]}
+{"source":"\\circledast","display":true,"warn":["ok"]}
+{"source":"\\circledcirc","display":false,"warn":["ok"]}
+{"source":"\\circledcirc","display":true,"warn":["ok"]}
+{"source":"\\circleddash","display":false,"warn":["ok"]}
+{"source":"\\circleddash","display":true,"warn":["ok"]}
+{"source":"\\circledR","display":false,"warn":["ok"]}
+{"source":"\\circledR","display":true,"warn":["ok"]}
+{"source":"\\circledS","display":false,"warn":["ok"]}
+{"source":"\\circledS","display":true,"warn":["ok"]}
+{"source":"\\clap{x}","display":false,"warn":["ok"]}
+{"source":"\\clap{x}","display":true,"warn":["ok"]}
+{"source":"\\clubs","display":false,"warn":["ok"]}
+{"source":"\\clubs","display":true,"warn":["ok"]}
+{"source":"\\clubsuit","display":false,"warn":["ok"]}
+{"source":"\\clubsuit","display":true,"warn":["ok"]}
+{"source":"\\cnums","display":false,"warn":["ok"]}
+{"source":"\\cnums","display":true,"warn":["ok"]}
+{"source":"\\colon","display":false,"warn":["ok"]}
+{"source":"\\colon","display":true,"warn":["ok"]}
+{"source":"\\colonapprox","display":false,"warn":["ok"]}
+{"source":"\\colonapprox","display":true,"warn":["ok"]}
+{"source":"\\Colonapprox","display":false,"warn":["ok"]}
+{"source":"\\Colonapprox","display":true,"warn":["ok"]}
+{"source":"\\coloncolon","display":false,"warn":["ok"]}
+{"source":"\\coloncolon","display":true,"warn":["ok"]}
+{"source":"\\coloncolonapprox","display":false,"warn":["ok"]}
+{"source":"\\coloncolonapprox","display":true,"warn":["ok"]}
+{"source":"\\coloncolonequals","display":false,"warn":["ok"]}
+{"source":"\\coloncolonequals","display":true,"warn":["ok"]}
+{"source":"\\coloncolonminus","display":false,"warn":["ok"]}
+{"source":"\\coloncolonminus","display":true,"warn":["ok"]}
+{"source":"\\coloncolonsim","display":false,"warn":["ok"]}
+{"source":"\\coloncolonsim","display":true,"warn":["ok"]}
+{"source":"\\coloneq","display":false,"warn":["ok"]}
+{"source":"\\coloneq","display":true,"warn":["ok"]}
+{"source":"\\Coloneq","display":false,"warn":["ok"]}
+{"source":"\\Coloneq","display":true,"warn":["ok"]}
+{"source":"\\coloneqq","display":false,"warn":["ok"]}
+{"source":"\\coloneqq","display":true,"warn":["ok"]}
+{"source":"\\Coloneqq","display":false,"warn":["ok"]}
+{"source":"\\Coloneqq","display":true,"warn":["ok"]}
+{"source":"\\colonequals","display":false,"warn":["ok"]}
+{"source":"\\colonequals","display":true,"warn":["ok"]}
+{"source":"\\colonminus","display":false,"warn":["ok"]}
+{"source":"\\colonminus","display":true,"warn":["ok"]}
+{"source":"\\colonsim","display":false,"warn":["ok"]}
+{"source":"\\colonsim","display":true,"warn":["ok"]}
+{"source":"\\Colonsim","display":false,"warn":["ok"]}
+{"source":"\\Colonsim","display":true,"warn":["ok"]}
+{"source":"\\color{x}","display":false,"warn":["ok"]}
+{"source":"\\color{x}","display":true,"warn":["ok"]}
+{"source":"\\colorbox{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\colorbox{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\complement","display":false,"warn":["ok"]}
+{"source":"\\complement","display":true,"warn":["ok"]}
+{"source":"\\Complex","display":false,"warn":["ok"]}
+{"source":"\\Complex","display":true,"warn":["ok"]}
+{"source":"\\cong","display":false,"warn":["ok"]}
+{"source":"\\cong","display":true,"warn":["ok"]}
+{"source":"\\coprod","display":false,"warn":["ok"]}
+{"source":"\\coprod","display":true,"warn":["ok"]}
+{"source":"\\copyright","display":false,"warn":["ok"]}
+{"source":"\\copyright","display":true,"warn":["ok"]}
+{"source":"\\cos","display":false,"warn":["ok"]}
+{"source":"\\cos","display":true,"warn":["ok"]}
+{"source":"\\cosec","display":false,"warn":["ok"]}
+{"source":"\\cosec","display":true,"warn":["ok"]}
+{"source":"\\cosh","display":false,"warn":["ok"]}
+{"source":"\\cosh","display":true,"warn":["ok"]}
+{"source":"\\cot","display":false,"warn":["ok"]}
+{"source":"\\cot","display":true,"warn":["ok"]}
+{"source":"\\cotg","display":false,"warn":["ok"]}
+{"source":"\\cotg","display":true,"warn":["ok"]}
+{"source":"\\coth","display":false,"warn":["ok"]}
+{"source":"\\coth","display":true,"warn":["ok"]}
+{"source":"\\begin{array}{c} x \\cr y \\end{array}","display":false,"warn":["ok"]}
+{"source":"\\begin{array}{c} x \\cr y \\end{array}","display":true,"warn":["ok"]}
+{"source":"\\csc","display":false,"warn":["ok"]}
+{"source":"\\csc","display":true,"warn":["ok"]}
+{"source":"\\ctg","display":false,"warn":["ok"]}
+{"source":"\\ctg","display":true,"warn":["ok"]}
+{"source":"\\cth","display":false,"warn":["ok"]}
+{"source":"\\cth","display":true,"warn":["ok"]}
+{"source":"\\cup","display":false,"warn":["ok"]}
+{"source":"\\cup","display":true,"warn":["ok"]}
+{"source":"\\Cup","display":false,"warn":["ok"]}
+{"source":"\\Cup","display":true,"warn":["ok"]}
+{"source":"\\curlyeqprec","display":false,"warn":["ok"]}
+{"source":"\\curlyeqprec","display":true,"warn":["ok"]}
+{"source":"\\curlyeqsucc","display":false,"warn":["ok"]}
+{"source":"\\curlyeqsucc","display":true,"warn":["ok"]}
+{"source":"\\curlyvee","display":false,"warn":["ok"]}
+{"source":"\\curlyvee","display":true,"warn":["ok"]}
+{"source":"\\curlywedge","display":false,"warn":["ok"]}
+{"source":"\\curlywedge","display":true,"warn":["ok"]}
+{"source":"\\curvearrowleft","display":false,"warn":["ok"]}
+{"source":"\\curvearrowleft","display":true,"warn":["ok"]}
+{"source":"\\curvearrowright","display":false,"warn":["ok"]}
+{"source":"\\curvearrowright","display":true,"warn":["ok"]}
+{"source":"\\dag","display":false,"warn":["ok"]}
+{"source":"\\dag","display":true,"warn":["ok"]}
+{"source":"\\dagger","display":false,"warn":["ok"]}
+{"source":"\\dagger","display":true,"warn":["ok"]}
+{"source":"\\Dagger","display":false,"warn":["ok"]}
+{"source":"\\Dagger","display":true,"warn":["ok"]}
+{"source":"\\daleth","display":false,"warn":["ok"]}
+{"source":"\\daleth","display":true,"warn":["ok"]}
+{"source":"\\darr","display":false,"warn":["ok"]}
+{"source":"\\darr","display":true,"warn":["ok"]}
+{"source":"\\dArr","display":false,"warn":["ok"]}
+{"source":"\\dArr","display":true,"warn":["ok"]}
+{"source":"\\Darr","display":false,"warn":["ok"]}
+{"source":"\\Darr","display":true,"warn":["ok"]}
+{"source":"\\dashleftarrow","display":false,"warn":["ok"]}
+{"source":"\\dashleftarrow","display":true,"warn":["ok"]}
+{"source":"\\dashrightarrow","display":false,"warn":["ok"]}
+{"source":"\\dashrightarrow","display":true,"warn":["ok"]}
+{"source":"\\dashv","display":false,"warn":["ok"]}
+{"source":"\\dashv","display":true,"warn":["ok"]}
+{"source":"\\dbinom{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\dbinom{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\dblcolon","display":false,"warn":["ok"]}
+{"source":"\\dblcolon","display":true,"warn":["ok"]}
+{"source":"\\ddag","display":false,"warn":["ok"]}
+{"source":"\\ddag","display":true,"warn":["ok"]}
+{"source":"\\ddagger","display":false,"warn":["ok"]}
+{"source":"\\ddagger","display":true,"warn":["ok"]}
+{"source":"\\ddddot{x}","display":false,"warn":["ok"]}
+{"source":"\\ddddot{x}","display":true,"warn":["ok"]}
+{"source":"\\dddot{x}","display":false,"warn":["ok"]}
+{"source":"\\dddot{x}","display":true,"warn":["ok"]}
+{"source":"\\ddot{x}","display":false,"warn":["ok"]}
+{"source":"\\ddot{x}","display":true,"warn":["ok"]}
+{"source":"\\ddots","display":false,"warn":["ok"]}
+{"source":"\\ddots","display":true,"warn":["ok"]}
+{"source":"\\def[x]{x}","display":false,"warn":["ok"]}
+{"source":"\\def[x]{x}","display":true,"warn":["ok"]}
+{"source":"\\deg","display":false,"warn":["ok"]}
+{"source":"\\deg","display":true,"warn":["ok"]}
+{"source":"\\degree","display":false,"warn":["ok"]}
+{"source":"\\degree","display":true,"warn":["ok"]}
+{"source":"\\delta","display":false,"warn":["ok"]}
+{"source":"\\delta","display":true,"warn":["ok"]}
+{"source":"\\Delta","display":false,"warn":["ok"]}
+{"source":"\\Delta","display":true,"warn":["ok"]}
+{"source":"\\det","display":false,"warn":["ok"]}
+{"source":"\\det","display":true,"warn":["ok"]}
+{"source":"\\dfrac{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\dfrac{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\diagdown","display":false,"warn":["ok"]}
+{"source":"\\diagdown","display":true,"warn":["ok"]}
+{"source":"\\diagup","display":false,"warn":["ok"]}
+{"source":"\\diagup","display":true,"warn":["ok"]}
+{"source":"\\diamond","display":false,"warn":["ok"]}
+{"source":"\\diamond","display":true,"warn":["ok"]}
+{"source":"\\Diamond","display":false,"warn":["ok"]}
+{"source":"\\Diamond","display":true,"warn":["ok"]}
+{"source":"\\diamonds","display":false,"warn":["ok"]}
+{"source":"\\diamonds","display":true,"warn":["ok"]}
+{"source":"\\diamondsuit","display":false,"warn":["ok"]}
+{"source":"\\diamondsuit","display":true,"warn":["ok"]}
+{"source":"\\digamma","display":false,"warn":["ok"]}
+{"source":"\\digamma","display":true,"warn":["ok"]}
+{"source":"\\dim","display":false,"warn":["ok"]}
+{"source":"\\dim","display":true,"warn":["ok"]}
+{"source":"\\displaystyle","display":false,"warn":["ok"]}
+{"source":"\\displaystyle","display":true,"warn":["ok"]}
+{"source":"\\div","display":false,"warn":["ok"]}
+{"source":"\\div","display":true,"warn":["ok"]}
+{"source":"\\divideontimes","display":false,"warn":["ok"]}
+{"source":"\\divideontimes","display":true,"warn":["ok"]}
+{"source":"\\dot{x}","display":false,"warn":["ok"]}
+{"source":"\\dot{x}","display":true,"warn":["ok"]}
+{"source":"\\doteq","display":false,"warn":["ok"]}
+{"source":"\\doteq","display":true,"warn":["ok"]}
+{"source":"\\Doteq","display":false,"warn":["ok"]}
+{"source":"\\Doteq","display":true,"warn":["ok"]}
+{"source":"\\doteqdot","display":false,"warn":["ok"]}
+{"source":"\\doteqdot","display":true,"warn":["ok"]}
+{"source":"\\dotplus","display":false,"warn":["ok"]}
+{"source":"\\dotplus","display":true,"warn":["ok"]}
+{"source":"\\dots","display":false,"warn":["ok"]}
+{"source":"\\dots","display":true,"warn":["ok"]}
+{"source":"\\dotsb","display":false,"warn":["ok"]}
+{"source":"\\dotsb","display":true,"warn":["ok"]}
+{"source":"\\DOTSB","display":false,"warn":["ok"]}
+{"source":"\\DOTSB","display":true,"warn":["ok"]}
+{"source":"\\dotsc","display":false,"warn":["ok"]}
+{"source":"\\dotsc","display":true,"warn":["ok"]}
+{"source":"\\dotsi","display":false,"warn":["ok"]}
+{"source":"\\dotsi","display":true,"warn":["ok"]}
+{"source":"\\DOTSI","display":false,"warn":["ok"]}
+{"source":"\\DOTSI","display":true,"warn":["ok"]}
+{"source":"\\dotsm","display":false,"warn":["ok"]}
+{"source":"\\dotsm","display":true,"warn":["ok"]}
+{"source":"\\dotso","display":false,"warn":["ok"]}
+{"source":"\\dotso","display":true,"warn":["ok"]}
+{"source":"\\dotsx","display":false,"warn":["ok"]}
+{"source":"\\dotsx","display":true,"warn":["ok"]}
+{"source":"\\DOTSX","display":false,"warn":["ok"]}
+{"source":"\\DOTSX","display":true,"warn":["ok"]}
+{"source":"\\doublebarwedge","display":false,"warn":["ok"]}
+{"source":"\\doublebarwedge","display":true,"warn":["ok"]}
+{"source":"\\doublecap","display":false,"warn":["ok"]}
+{"source":"\\doublecap","display":true,"warn":["ok"]}
+{"source":"\\doublecup","display":false,"warn":["ok"]}
+{"source":"\\doublecup","display":true,"warn":["ok"]}
+{"source":"\\downarrow","display":false,"warn":["ok"]}
+{"source":"\\downarrow","display":true,"warn":["ok"]}
+{"source":"\\Downarrow","display":false,"warn":["ok"]}
+{"source":"\\Downarrow","display":true,"warn":["ok"]}
+{"source":"\\downdownarrows","display":false,"warn":["ok"]}
+{"source":"\\downdownarrows","display":true,"warn":["ok"]}
+{"source":"\\downharpoonleft","display":false,"warn":["ok"]}
+{"source":"\\downharpoonleft","display":true,"warn":["ok"]}
+{"source":"\\downharpoonright","display":false,"warn":["ok"]}
+{"source":"\\downharpoonright","display":true,"warn":["ok"]}
+{"source":"\\edef[x]{x}","display":false,"warn":["ok"]}
+{"source":"\\edef[x]{x}","display":true,"warn":["ok"]}
+{"source":"\\ell","display":false,"warn":["ok"]}
+{"source":"\\ell","display":true,"warn":["ok"]}
+{"source":"\\emph{x}","display":false,"warn":["ok"]}
+{"source":"\\emph{x}","display":true,"warn":["ok"]}
+{"source":"\\empty","display":false,"warn":["ok"]}
+{"source":"\\empty","display":true,"warn":["ok"]}
+{"source":"\\emptyset","display":false,"warn":["ok"]}
+{"source":"\\emptyset","display":true,"warn":["ok"]}
+{"source":"\\enskip","display":false,"warn":["ok"]}
+{"source":"\\enskip","display":true,"warn":["ok"]}
+{"source":"\\enspace","display":false,"warn":["ok"]}
+{"source":"\\enspace","display":true,"warn":["ok"]}
+{"source":"\\epsilon","display":false,"warn":["ok"]}
+{"source":"\\epsilon","display":true,"warn":["ok"]}
+{"source":"\\Epsilon","display":false,"warn":["ok"]}
+{"source":"\\Epsilon","display":true,"warn":["ok"]}
+{"source":"\\eqcirc","display":false,"warn":["ok"]}
+{"source":"\\eqcirc","display":true,"warn":["ok"]}
+{"source":"\\eqcolon","display":false,"warn":["ok"]}
+{"source":"\\eqcolon","display":true,"warn":["ok"]}
+{"source":"\\Eqcolon","display":false,"warn":["ok"]}
+{"source":"\\Eqcolon","display":true,"warn":["ok"]}
+{"source":"\\eqqcolon","display":false,"warn":["ok"]}
+{"source":"\\eqqcolon","display":true,"warn":["ok"]}
+{"source":"\\Eqqcolon","display":false,"warn":["ok"]}
+{"source":"\\Eqqcolon","display":true,"warn":["ok"]}
+{"source":"\\eqsim","display":false,"warn":["ok"]}
+{"source":"\\eqsim","display":true,"warn":["ok"]}
+{"source":"\\eqslantgtr","display":false,"warn":["ok"]}
+{"source":"\\eqslantgtr","display":true,"warn":["ok"]}
+{"source":"\\eqslantless","display":false,"warn":["ok"]}
+{"source":"\\eqslantless","display":true,"warn":["ok"]}
+{"source":"\\equalscolon","display":false,"warn":["ok"]}
+{"source":"\\equalscolon","display":true,"warn":["ok"]}
+{"source":"\\equalscoloncolon","display":false,"warn":["ok"]}
+{"source":"\\equalscoloncolon","display":true,"warn":["ok"]}
+{"source":"\\equiv","display":false,"warn":["ok"]}
+{"source":"\\equiv","display":true,"warn":["ok"]}
+{"source":"\\errmessage{x}","display":false,"warn":["ok"]}
+{"source":"\\errmessage{x}","display":true,"warn":["ok"]}
+{"source":"\\eta","display":false,"warn":["ok"]}
+{"source":"\\eta","display":true,"warn":["ok"]}
+{"source":"\\Eta","display":false,"warn":["ok"]}
+{"source":"\\Eta","display":true,"warn":["ok"]}
+{"source":"\\eth","display":false,"warn":["ok"]}
+{"source":"\\eth","display":true,"warn":["ok"]}
+{"source":"\\exist","display":false,"warn":["ok"]}
+{"source":"\\exist","display":true,"warn":["ok"]}
+{"source":"\\exists","display":false,"warn":["ok"]}
+{"source":"\\exists","display":true,"warn":["ok"]}
+{"source":"\\exp","display":false,"warn":["ok"]}
+{"source":"\\exp","display":true,"warn":["ok"]}
+{"source":"\\expandafter","display":false,"warn":["ok"]}
+{"source":"\\expandafter","display":true,"warn":["ok"]}
+{"source":"\\fallingdotseq","display":false,"warn":["ok"]}
+{"source":"\\fallingdotseq","display":true,"warn":["ok"]}
+{"source":"\\fbox{x}","display":false,"warn":["ok"]}
+{"source":"\\fbox{x}","display":true,"warn":["ok"]}
+{"source":"\\fcolorbox{x}{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\fcolorbox{x}{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\Finv","display":false,"warn":["ok"]}
+{"source":"\\Finv","display":true,"warn":["ok"]}
+{"source":"\\flat","display":false,"warn":["ok"]}
+{"source":"\\flat","display":true,"warn":["ok"]}
+{"source":"\\footnotesize","display":false,"warn":["ok"]}
+{"source":"\\footnotesize","display":true,"warn":["ok"]}
+{"source":"\\forall","display":false,"warn":["ok"]}
+{"source":"\\forall","display":true,"warn":["ok"]}
+{"source":"\\frac{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\frac{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\frak{x}","display":false,"warn":["ok"]}
+{"source":"\\frak{x}","display":true,"warn":["ok"]}
+{"source":"\\frown","display":false,"warn":["ok"]}
+{"source":"\\frown","display":true,"warn":["ok"]}
+{"source":"x \\futurelet y","display":false,"warn":["ok"]}
+{"source":"x \\futurelet y","display":true,"warn":["ok"]}
+{"source":"\\Game","display":false,"warn":["ok"]}
+{"source":"\\Game","display":true,"warn":["ok"]}
+{"source":"\\gamma","display":false,"warn":["ok"]}
+{"source":"\\gamma","display":true,"warn":["ok"]}
+{"source":"\\Gamma","display":false,"warn":["ok"]}
+{"source":"\\Gamma","display":true,"warn":["ok"]}
+{"source":"\\gcd","display":false,"warn":["ok"]}
+{"source":"\\gcd","display":true,"warn":["ok"]}
+{"source":"\\gdef[x]{x}","display":false,"warn":["ok"]}
+{"source":"\\gdef[x]{x}","display":true,"warn":["ok"]}
+{"source":"\\ge","display":false,"warn":["ok"]}
+{"source":"\\ge","display":true,"warn":["ok"]}
+{"source":"\\genfrac{1em}{1em}{1em}{1em}{1em}{1em}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{1em}{1em}{1em}{1em}{1em}{1em}","display":true,"warn":["ok"]}
+{"source":"\\geq","display":false,"warn":["ok"]}
+{"source":"\\geq","display":true,"warn":["ok"]}
+{"source":"\\geqq","display":false,"warn":["ok"]}
+{"source":"\\geqq","display":true,"warn":["ok"]}
+{"source":"\\geqslant","display":false,"warn":["ok"]}
+{"source":"\\geqslant","display":true,"warn":["ok"]}
+{"source":"\\gets","display":false,"warn":["ok"]}
+{"source":"\\gets","display":true,"warn":["ok"]}
+{"source":"\\gg","display":false,"warn":["ok"]}
+{"source":"\\gg","display":true,"warn":["ok"]}
+{"source":"\\ggg","display":false,"warn":["ok"]}
+{"source":"\\ggg","display":true,"warn":["ok"]}
+{"source":"\\gggtr","display":false,"warn":["ok"]}
+{"source":"\\gggtr","display":true,"warn":["ok"]}
+{"source":"\\gimel","display":false,"warn":["ok"]}
+{"source":"\\gimel","display":true,"warn":["ok"]}
+{"source":"\\global\\def\\foo{x} \\foo","display":false,"warn":["ok"]}
+{"source":"\\global\\def\\foo{x} \\foo","display":true,"warn":["ok"]}
+{"source":"\\gnapprox","display":false,"warn":["ok"]}
+{"source":"\\gnapprox","display":true,"warn":["ok"]}
+{"source":"\\gneq","display":false,"warn":["ok"]}
+{"source":"\\gneq","display":true,"warn":["ok"]}
+{"source":"\\gneqq","display":false,"warn":["ok"]}
+{"source":"\\gneqq","display":true,"warn":["ok"]}
+{"source":"\\gnsim","display":false,"warn":["ok"]}
+{"source":"\\gnsim","display":true,"warn":["ok"]}
+{"source":"\\goldA{x}","display":false,"warn":["ok"]}
+{"source":"\\goldA{x}","display":true,"warn":["ok"]}
+{"source":"\\goldB{x}","display":false,"warn":["ok"]}
+{"source":"\\goldB{x}","display":true,"warn":["ok"]}
+{"source":"\\goldC{x}","display":false,"warn":["ok"]}
+{"source":"\\goldC{x}","display":true,"warn":["ok"]}
+{"source":"\\goldD{x}","display":false,"warn":["ok"]}
+{"source":"\\goldD{x}","display":true,"warn":["ok"]}
+{"source":"\\goldE{x}","display":false,"warn":["ok"]}
+{"source":"\\goldE{x}","display":true,"warn":["ok"]}
+{"source":"\\grave{x}","display":false,"warn":["ok"]}
+{"source":"\\grave{x}","display":true,"warn":["ok"]}
+{"source":"\\gray{x}","display":false,"warn":["ok"]}
+{"source":"\\gray{x}","display":true,"warn":["ok"]}
+{"source":"\\grayA{x}","display":false,"warn":["ok"]}
+{"source":"\\grayA{x}","display":true,"warn":["ok"]}
+{"source":"\\grayB{x}","display":false,"warn":["ok"]}
+{"source":"\\grayB{x}","display":true,"warn":["ok"]}
+{"source":"\\grayC{x}","display":false,"warn":["ok"]}
+{"source":"\\grayC{x}","display":true,"warn":["ok"]}
+{"source":"\\grayD{x}","display":false,"warn":["ok"]}
+{"source":"\\grayD{x}","display":true,"warn":["ok"]}
+{"source":"\\grayE{x}","display":false,"warn":["ok"]}
+{"source":"\\grayE{x}","display":true,"warn":["ok"]}
+{"source":"\\grayF{x}","display":false,"warn":["ok"]}
+{"source":"\\grayF{x}","display":true,"warn":["ok"]}
+{"source":"\\grayG{x}","display":false,"warn":["ok"]}
+{"source":"\\grayG{x}","display":true,"warn":["ok"]}
+{"source":"\\grayH{x}","display":false,"warn":["ok"]}
+{"source":"\\grayH{x}","display":true,"warn":["ok"]}
+{"source":"\\grayI{x}","display":false,"warn":["ok"]}
+{"source":"\\grayI{x}","display":true,"warn":["ok"]}
+{"source":"\\green{x}","display":false,"warn":["ok"]}
+{"source":"\\green{x}","display":true,"warn":["ok"]}
+{"source":"\\greenA{x}","display":false,"warn":["ok"]}
+{"source":"\\greenA{x}","display":true,"warn":["ok"]}
+{"source":"\\greenB{x}","display":false,"warn":["ok"]}
+{"source":"\\greenB{x}","display":true,"warn":["ok"]}
+{"source":"\\greenC{x}","display":false,"warn":["ok"]}
+{"source":"\\greenC{x}","display":true,"warn":["ok"]}
+{"source":"\\greenD{x}","display":false,"warn":["ok"]}
+{"source":"\\greenD{x}","display":true,"warn":["ok"]}
+{"source":"\\greenE{x}","display":false,"warn":["ok"]}
+{"source":"\\greenE{x}","display":true,"warn":["ok"]}
+{"source":"\\gt","display":false,"warn":["ok"]}
+{"source":"\\gt","display":true,"warn":["ok"]}
+{"source":"\\gtrapprox","display":false,"warn":["ok"]}
+{"source":"\\gtrapprox","display":true,"warn":["ok"]}
+{"source":"\\gtrdot","display":false,"warn":["ok"]}
+{"source":"\\gtrdot","display":true,"warn":["ok"]}
+{"source":"\\gtreqless","display":false,"warn":["ok"]}
+{"source":"\\gtreqless","display":true,"warn":["ok"]}
+{"source":"\\gtreqqless","display":false,"warn":["ok"]}
+{"source":"\\gtreqqless","display":true,"warn":["ok"]}
+{"source":"\\gtrless","display":false,"warn":["ok"]}
+{"source":"\\gtrless","display":true,"warn":["ok"]}
+{"source":"\\gtrsim","display":false,"warn":["ok"]}
+{"source":"\\gtrsim","display":true,"warn":["ok"]}
+{"source":"\\gvertneqq","display":false,"warn":["ok"]}
+{"source":"\\gvertneqq","display":true,"warn":["ok"]}
+{"source":"\\text{\\H{x}}","display":false,"warn":["ok"]}
+{"source":"\\text{\\H{x}}","display":true,"warn":["ok"]}
+{"source":"\\harr","display":false,"warn":["ok"]}
+{"source":"\\harr","display":true,"warn":["ok"]}
+{"source":"\\hArr","display":false,"warn":["ok"]}
+{"source":"\\hArr","display":true,"warn":["ok"]}
+{"source":"\\Harr","display":false,"warn":["ok"]}
+{"source":"\\Harr","display":true,"warn":["ok"]}
+{"source":"\\hat{x}","display":false,"warn":["ok"]}
+{"source":"\\hat{x}","display":true,"warn":["ok"]}
+{"source":"\\hbar","display":false,"warn":["ok"]}
+{"source":"\\hbar","display":true,"warn":["ok"]}
+{"source":"\\hbox{x}","display":false,"warn":["ok"]}
+{"source":"\\hbox{x}","display":true,"warn":["ok"]}
+{"source":"\\begin{array}{c} \\hdashline x \\end{array}","display":false,"warn":["ok"]}
+{"source":"\\begin{array}{c} \\hdashline x \\end{array}","display":true,"warn":["ok"]}
+{"source":"\\hearts","display":false,"warn":["ok"]}
+{"source":"\\hearts","display":true,"warn":["ok"]}
+{"source":"\\heartsuit","display":false,"warn":["ok"]}
+{"source":"\\heartsuit","display":true,"warn":["ok"]}
+{"source":"\\begin{array}{c} \\hline x \\end{array}","display":false,"warn":["ok"]}
+{"source":"\\begin{array}{c} \\hline x \\end{array}","display":true,"warn":["ok"]}
+{"source":"\\hom","display":false,"warn":["ok"]}
+{"source":"\\hom","display":true,"warn":["ok"]}
+{"source":"\\hookleftarrow","display":false,"warn":["ok"]}
+{"source":"\\hookleftarrow","display":true,"warn":["ok"]}
+{"source":"\\hookrightarrow","display":false,"warn":["ok"]}
+{"source":"\\hookrightarrow","display":true,"warn":["ok"]}
+{"source":"\\hphantom{x}","display":false,"warn":["ok"]}
+{"source":"\\hphantom{x}","display":true,"warn":["ok"]}
+{"source":"\\hskip{1em}","display":false,"warn":["ok"]}
+{"source":"\\hskip{1em}","display":true,"warn":["ok"]}
+{"source":"\\hslash","display":false,"warn":["ok"]}
+{"source":"\\hslash","display":true,"warn":["ok"]}
+{"source":"\\hspace{1em}","display":false,"warn":["ok"]}
+{"source":"\\hspace{1em}","display":true,"warn":["ok"]}
+{"source":"\\huge","display":false,"warn":["ok"]}
+{"source":"\\huge","display":true,"warn":["ok"]}
+{"source":"\\Huge","display":false,"warn":["ok"]}
+{"source":"\\Huge","display":true,"warn":["ok"]}
+{"source":"\\text{\\i}","display":false,"warn":["ok"]}
+{"source":"\\text{\\i}","display":true,"warn":["ok"]}
+{"source":"\\iff","display":false,"warn":["ok"]}
+{"source":"\\iff","display":true,"warn":["ok"]}
+{"source":"\\iiint","display":false,"warn":["ok"]}
+{"source":"\\iiint","display":true,"warn":["ok"]}
+{"source":"\\iint","display":false,"warn":["ok"]}
+{"source":"\\iint","display":true,"warn":["ok"]}
+{"source":"\\Im","display":false,"warn":["ok"]}
+{"source":"\\Im","display":true,"warn":["ok"]}
+{"source":"\\image","display":false,"warn":["ok"]}
+{"source":"\\image","display":true,"warn":["ok"]}
+{"source":"\\imageof","display":false,"warn":["ok"]}
+{"source":"\\imageof","display":true,"warn":["ok"]}
+{"source":"\\imath","display":false,"warn":["ok"]}
+{"source":"\\imath","display":true,"warn":["ok"]}
+{"source":"\\impliedby","display":false,"warn":["ok"]}
+{"source":"\\impliedby","display":true,"warn":["ok"]}
+{"source":"\\implies","display":false,"warn":["ok"]}
+{"source":"\\implies","display":true,"warn":["ok"]}
+{"source":"\\in","display":false,"warn":["ok"]}
+{"source":"\\in","display":true,"warn":["ok"]}
+{"source":"\\inf","display":false,"warn":["ok"]}
+{"source":"\\inf","display":true,"warn":["ok"]}
+{"source":"\\infin","display":false,"warn":["ok"]}
+{"source":"\\infin","display":true,"warn":["ok"]}
+{"source":"\\infty","display":false,"warn":["ok"]}
+{"source":"\\infty","display":true,"warn":["ok"]}
+{"source":"\\injlim","display":false,"warn":["ok"]}
+{"source":"\\injlim","display":true,"warn":["ok"]}
+{"source":"\\int","display":false,"warn":["ok"]}
+{"source":"\\int","display":true,"warn":["ok"]}
+{"source":"\\intercal","display":false,"warn":["ok"]}
+{"source":"\\intercal","display":true,"warn":["ok"]}
+{"source":"\\intop","display":false,"warn":["ok"]}
+{"source":"\\intop","display":true,"warn":["ok"]}
+{"source":"\\iota","display":false,"warn":["ok"]}
+{"source":"\\iota","display":true,"warn":["ok"]}
+{"source":"\\Iota","display":false,"warn":["ok"]}
+{"source":"\\Iota","display":true,"warn":["ok"]}
+{"source":"\\isin","display":false,"warn":["ok"]}
+{"source":"\\isin","display":true,"warn":["ok"]}
+{"source":"\\it","display":false,"warn":["ok"]}
+{"source":"\\it","display":true,"warn":["ok"]}
+{"source":"\\text{\\j}","display":false,"warn":["ok"]}
+{"source":"\\text{\\j}","display":true,"warn":["ok"]}
+{"source":"\\jmath","display":false,"warn":["ok"]}
+{"source":"\\jmath","display":true,"warn":["ok"]}
+{"source":"\\Join","display":false,"warn":["ok"]}
+{"source":"\\Join","display":true,"warn":["ok"]}
+{"source":"\\kaBlue{x}","display":false,"warn":["ok"]}
+{"source":"\\kaBlue{x}","display":true,"warn":["ok"]}
+{"source":"\\kaGreen{x}","display":false,"warn":["ok"]}
+{"source":"\\kaGreen{x}","display":true,"warn":["ok"]}
+{"source":"\\kappa","display":false,"warn":["ok"]}
+{"source":"\\kappa","display":true,"warn":["ok"]}
+{"source":"\\Kappa","display":false,"warn":["ok"]}
+{"source":"\\Kappa","display":true,"warn":["ok"]}
+{"source":"\\KaTeX","display":false,"warn":["ok"]}
+{"source":"\\KaTeX","display":true,"warn":["ok"]}
+{"source":"\\ker","display":false,"warn":["ok"]}
+{"source":"\\ker","display":true,"warn":["ok"]}
+{"source":"\\kern{1em}","display":false,"warn":["ok"]}
+{"source":"\\kern{1em}","display":true,"warn":["ok"]}
+{"source":"\\ket{x}","display":false,"warn":["ok"]}
+{"source":"\\ket{x}","display":true,"warn":["ok"]}
+{"source":"\\Ket{x}","display":false,"warn":["ok"]}
+{"source":"\\Ket{x}","display":true,"warn":["ok"]}
+{"source":"\\lambda","display":false,"warn":["ok"]}
+{"source":"\\lambda","display":true,"warn":["ok"]}
+{"source":"\\Lambda","display":false,"warn":["ok"]}
+{"source":"\\Lambda","display":true,"warn":["ok"]}
+{"source":"\\land","display":false,"warn":["ok"]}
+{"source":"\\land","display":true,"warn":["ok"]}
+{"source":"\\lang","display":false,"warn":["ok"]}
+{"source":"\\lang","display":true,"warn":["ok"]}
+{"source":"\\langle","display":false,"warn":["ok"]}
+{"source":"\\langle","display":true,"warn":["ok"]}
+{"source":"\\large","display":false,"warn":["ok"]}
+{"source":"\\large","display":true,"warn":["ok"]}
+{"source":"\\Large","display":false,"warn":["ok"]}
+{"source":"\\Large","display":true,"warn":["ok"]}
+{"source":"\\LARGE","display":false,"warn":["ok"]}
+{"source":"\\LARGE","display":true,"warn":["ok"]}
+{"source":"\\larr","display":false,"warn":["ok"]}
+{"source":"\\larr","display":true,"warn":["ok"]}
+{"source":"\\lArr","display":false,"warn":["ok"]}
+{"source":"\\lArr","display":true,"warn":["ok"]}
+{"source":"\\Larr","display":false,"warn":["ok"]}
+{"source":"\\Larr","display":true,"warn":["ok"]}
+{"source":"\\LaTeX","display":false,"warn":["ok"]}
+{"source":"\\LaTeX","display":true,"warn":["ok"]}
+{"source":"\\lbrace","display":false,"warn":["ok"]}
+{"source":"\\lbrace","display":true,"warn":["ok"]}
+{"source":"\\lBrace","display":false,"warn":["ok"]}
+{"source":"\\lBrace","display":true,"warn":["ok"]}
+{"source":"\\lbrack","display":false,"warn":["ok"]}
+{"source":"\\lbrack","display":true,"warn":["ok"]}
+{"source":"\\lceil","display":false,"warn":["ok"]}
+{"source":"\\lceil","display":true,"warn":["ok"]}
+{"source":"\\ldotp","display":false,"warn":["ok"]}
+{"source":"\\ldotp","display":true,"warn":["ok"]}
+{"source":"\\ldots","display":false,"warn":["ok"]}
+{"source":"\\ldots","display":true,"warn":["ok"]}
+{"source":"\\le","display":false,"warn":["ok"]}
+{"source":"\\le","display":true,"warn":["ok"]}
+{"source":"\\leadsto","display":false,"warn":["ok"]}
+{"source":"\\leadsto","display":true,"warn":["ok"]}
+{"source":"\\left( x \\right)","display":false,"warn":["ok"]}
+{"source":"\\left( x \\right)","display":true,"warn":["ok"]}
+{"source":"\\leftarrow","display":false,"warn":["ok"]}
+{"source":"\\leftarrow","display":true,"warn":["ok"]}
+{"source":"\\Leftarrow","display":false,"warn":["ok"]}
+{"source":"\\Leftarrow","display":true,"warn":["ok"]}
+{"source":"\\leftarrowtail","display":false,"warn":["ok"]}
+{"source":"\\leftarrowtail","display":true,"warn":["ok"]}
+{"source":"\\leftharpoondown","display":false,"warn":["ok"]}
+{"source":"\\leftharpoondown","display":true,"warn":["ok"]}
+{"source":"\\leftharpoonup","display":false,"warn":["ok"]}
+{"source":"\\leftharpoonup","display":true,"warn":["ok"]}
+{"source":"\\leftleftarrows","display":false,"warn":["ok"]}
+{"source":"\\leftleftarrows","display":true,"warn":["ok"]}
+{"source":"\\leftrightarrow","display":false,"warn":["ok"]}
+{"source":"\\leftrightarrow","display":true,"warn":["ok"]}
+{"source":"\\Leftrightarrow","display":false,"warn":["ok"]}
+{"source":"\\Leftrightarrow","display":true,"warn":["ok"]}
+{"source":"\\leftrightarrows","display":false,"warn":["ok"]}
+{"source":"\\leftrightarrows","display":true,"warn":["ok"]}
+{"source":"\\leftrightharpoons","display":false,"warn":["ok"]}
+{"source":"\\leftrightharpoons","display":true,"warn":["ok"]}
+{"source":"\\leftrightsquigarrow","display":false,"warn":["ok"]}
+{"source":"\\leftrightsquigarrow","display":true,"warn":["ok"]}
+{"source":"\\leftthreetimes","display":false,"warn":["ok"]}
+{"source":"\\leftthreetimes","display":true,"warn":["ok"]}
+{"source":"\\leq","display":false,"warn":["ok"]}
+{"source":"\\leq","display":true,"warn":["ok"]}
+{"source":"\\leqq","display":false,"warn":["ok"]}
+{"source":"\\leqq","display":true,"warn":["ok"]}
+{"source":"\\leqslant","display":false,"warn":["ok"]}
+{"source":"\\leqslant","display":true,"warn":["ok"]}
+{"source":"\\lessapprox","display":false,"warn":["ok"]}
+{"source":"\\lessapprox","display":true,"warn":["ok"]}
+{"source":"\\lessdot","display":false,"warn":["ok"]}
+{"source":"\\lessdot","display":true,"warn":["ok"]}
+{"source":"\\lesseqgtr","display":false,"warn":["ok"]}
+{"source":"\\lesseqgtr","display":true,"warn":["ok"]}
+{"source":"\\lesseqqgtr","display":false,"warn":["ok"]}
+{"source":"\\lesseqqgtr","display":true,"warn":["ok"]}
+{"source":"\\lessgtr","display":false,"warn":["ok"]}
+{"source":"\\lessgtr","display":true,"warn":["ok"]}
+{"source":"\\lesssim","display":false,"warn":["ok"]}
+{"source":"\\lesssim","display":true,"warn":["ok"]}
+{"source":"x \\let y","display":false,"warn":["ok"]}
+{"source":"x \\let y","display":true,"warn":["ok"]}
+{"source":"\\lfloor","display":false,"warn":["ok"]}
+{"source":"\\lfloor","display":true,"warn":["ok"]}
+{"source":"\\lg","display":false,"warn":["ok"]}
+{"source":"\\lg","display":true,"warn":["ok"]}
+{"source":"\\lgroup","display":false,"warn":["ok"]}
+{"source":"\\lgroup","display":true,"warn":["ok"]}
+{"source":"\\lhd","display":false,"warn":["ok"]}
+{"source":"\\lhd","display":true,"warn":["ok"]}
+{"source":"\\lim","display":false,"warn":["ok"]}
+{"source":"\\lim","display":true,"warn":["ok"]}
+{"source":"\\liminf","display":false,"warn":["ok"]}
+{"source":"\\liminf","display":true,"warn":["ok"]}
+{"source":"\\sum\\limits_{i}","display":false,"warn":["ok"]}
+{"source":"\\sum\\limits_{i}","display":true,"warn":["ok"]}
+{"source":"\\limsup","display":false,"warn":["ok"]}
+{"source":"\\limsup","display":true,"warn":["ok"]}
+{"source":"\\ll","display":false,"warn":["ok"]}
+{"source":"\\ll","display":true,"warn":["ok"]}
+{"source":"\\llap{x}","display":false,"warn":["ok"]}
+{"source":"\\llap{x}","display":true,"warn":["ok"]}
+{"source":"\\llbracket","display":false,"warn":["ok"]}
+{"source":"\\llbracket","display":true,"warn":["ok"]}
+{"source":"\\llcorner","display":false,"warn":["ok"]}
+{"source":"\\llcorner","display":true,"warn":["ok"]}
+{"source":"\\Lleftarrow","display":false,"warn":["ok"]}
+{"source":"\\Lleftarrow","display":true,"warn":["ok"]}
+{"source":"\\lll","display":false,"warn":["ok"]}
+{"source":"\\lll","display":true,"warn":["ok"]}
+{"source":"\\llless","display":false,"warn":["ok"]}
+{"source":"\\llless","display":true,"warn":["ok"]}
+{"source":"\\lmoustache","display":false,"warn":["ok"]}
+{"source":"\\lmoustache","display":true,"warn":["ok"]}
+{"source":"\\ln","display":false,"warn":["ok"]}
+{"source":"\\ln","display":true,"warn":["ok"]}
+{"source":"\\lnapprox","display":false,"warn":["ok"]}
+{"source":"\\lnapprox","display":true,"warn":["ok"]}
+{"source":"\\lneq","display":false,"warn":["ok"]}
+{"source":"\\lneq","display":true,"warn":["ok"]}
+{"source":"\\lneqq","display":false,"warn":["ok"]}
+{"source":"\\lneqq","display":true,"warn":["ok"]}
+{"source":"\\lnot","display":false,"warn":["ok"]}
+{"source":"\\lnot","display":true,"warn":["ok"]}
+{"source":"\\lnsim","display":false,"warn":["ok"]}
+{"source":"\\lnsim","display":true,"warn":["ok"]}
+{"source":"\\log","display":false,"warn":["ok"]}
+{"source":"\\log","display":true,"warn":["ok"]}
+{"source":"\\long\\def\\foo{x} \\foo","display":false,"warn":["ok"]}
+{"source":"\\long\\def\\foo{x} \\foo","display":true,"warn":["ok"]}
+{"source":"\\longleftarrow","display":false,"warn":["ok"]}
+{"source":"\\longleftarrow","display":true,"warn":["ok"]}
+{"source":"\\Longleftarrow","display":false,"warn":["ok"]}
+{"source":"\\Longleftarrow","display":true,"warn":["ok"]}
+{"source":"\\longleftrightarrow","display":false,"warn":["ok"]}
+{"source":"\\longleftrightarrow","display":true,"warn":["ok"]}
+{"source":"\\Longleftrightarrow","display":false,"warn":["ok"]}
+{"source":"\\Longleftrightarrow","display":true,"warn":["ok"]}
+{"source":"\\longmapsto","display":false,"warn":["ok"]}
+{"source":"\\longmapsto","display":true,"warn":["ok"]}
+{"source":"\\longrightarrow","display":false,"warn":["ok"]}
+{"source":"\\longrightarrow","display":true,"warn":["ok"]}
+{"source":"\\Longrightarrow","display":false,"warn":["ok"]}
+{"source":"\\Longrightarrow","display":true,"warn":["ok"]}
+{"source":"\\looparrowleft","display":false,"warn":["ok"]}
+{"source":"\\looparrowleft","display":true,"warn":["ok"]}
+{"source":"\\looparrowright","display":false,"warn":["ok"]}
+{"source":"\\looparrowright","display":true,"warn":["ok"]}
+{"source":"\\lor","display":false,"warn":["ok"]}
+{"source":"\\lor","display":true,"warn":["ok"]}
+{"source":"\\lozenge","display":false,"warn":["ok"]}
+{"source":"\\lozenge","display":true,"warn":["ok"]}
+{"source":"\\lparen","display":false,"warn":["ok"]}
+{"source":"\\lparen","display":true,"warn":["ok"]}
+{"source":"\\lq","display":false,"warn":["ok"]}
+{"source":"\\lq","display":true,"warn":["ok"]}
+{"source":"\\lrarr","display":false,"warn":["ok"]}
+{"source":"\\lrarr","display":true,"warn":["ok"]}
+{"source":"\\lrArr","display":false,"warn":["ok"]}
+{"source":"\\lrArr","display":true,"warn":["ok"]}
+{"source":"\\Lrarr","display":false,"warn":["ok"]}
+{"source":"\\Lrarr","display":true,"warn":["ok"]}
+{"source":"\\lrcorner","display":false,"warn":["ok"]}
+{"source":"\\lrcorner","display":true,"warn":["ok"]}
+{"source":"\\Lsh","display":false,"warn":["ok"]}
+{"source":"\\Lsh","display":true,"warn":["ok"]}
+{"source":"\\lt","display":false,"warn":["ok"]}
+{"source":"\\lt","display":true,"warn":["ok"]}
+{"source":"\\ltimes","display":false,"warn":["ok"]}
+{"source":"\\ltimes","display":true,"warn":["ok"]}
+{"source":"\\lvert","display":false,"warn":["ok"]}
+{"source":"\\lvert","display":true,"warn":["ok"]}
+{"source":"\\lVert","display":false,"warn":["ok"]}
+{"source":"\\lVert","display":true,"warn":["ok"]}
+{"source":"\\lvertneqq","display":false,"warn":["ok"]}
+{"source":"\\lvertneqq","display":true,"warn":["ok"]}
+{"source":"\\maltese","display":false,"warn":["ok"]}
+{"source":"\\maltese","display":true,"warn":["ok"]}
+{"source":"\\mapsto","display":false,"warn":["ok"]}
+{"source":"\\mapsto","display":true,"warn":["ok"]}
+{"source":"\\maroonA{x}","display":false,"warn":["ok"]}
+{"source":"\\maroonA{x}","display":true,"warn":["ok"]}
+{"source":"\\maroonB{x}","display":false,"warn":["ok"]}
+{"source":"\\maroonB{x}","display":true,"warn":["ok"]}
+{"source":"\\maroonC{x}","display":false,"warn":["ok"]}
+{"source":"\\maroonC{x}","display":true,"warn":["ok"]}
+{"source":"\\maroonD{x}","display":false,"warn":["ok"]}
+{"source":"\\maroonD{x}","display":true,"warn":["ok"]}
+{"source":"\\maroonE{x}","display":false,"warn":["ok"]}
+{"source":"\\maroonE{x}","display":true,"warn":["ok"]}
+{"source":"\\mathbb{x}","display":false,"warn":["ok"]}
+{"source":"\\mathbb{x}","display":true,"warn":["ok"]}
+{"source":"\\mathbf{x}","display":false,"warn":["ok"]}
+{"source":"\\mathbf{x}","display":true,"warn":["ok"]}
+{"source":"\\mathbin{x}","display":false,"warn":["ok"]}
+{"source":"\\mathbin{x}","display":true,"warn":["ok"]}
+{"source":"\\mathcal{x}","display":false,"warn":["ok"]}
+{"source":"\\mathcal{x}","display":true,"warn":["ok"]}
+{"source":"\\mathchoice{x}{x}{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\mathchoice{x}{x}{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\mathclap{x}","display":false,"warn":["ok"]}
+{"source":"\\mathclap{x}","display":true,"warn":["ok"]}
+{"source":"\\mathclose{x}","display":false,"warn":["ok"]}
+{"source":"\\mathclose{x}","display":true,"warn":["ok"]}
+{"source":"\\mathellipsis","display":false,"warn":["ok"]}
+{"source":"\\mathellipsis","display":true,"warn":["ok"]}
+{"source":"\\mathfrak{x}","display":false,"warn":["ok"]}
+{"source":"\\mathfrak{x}","display":true,"warn":["ok"]}
+{"source":"\\mathinner{x}","display":false,"warn":["ok"]}
+{"source":"\\mathinner{x}","display":true,"warn":["ok"]}
+{"source":"\\mathit{x}","display":false,"warn":["ok"]}
+{"source":"\\mathit{x}","display":true,"warn":["ok"]}
+{"source":"\\mathllap{x}","display":false,"warn":["ok"]}
+{"source":"\\mathllap{x}","display":true,"warn":["ok"]}
+{"source":"\\mathnormal{x}","display":false,"warn":["ok"]}
+{"source":"\\mathnormal{x}","display":true,"warn":["ok"]}
+{"source":"\\mathop{x}","display":false,"warn":["ok"]}
+{"source":"\\mathop{x}","display":true,"warn":["ok"]}
+{"source":"\\mathopen{x}","display":false,"warn":["ok"]}
+{"source":"\\mathopen{x}","display":true,"warn":["ok"]}
+{"source":"\\mathord{x}","display":false,"warn":["ok"]}
+{"source":"\\mathord{x}","display":true,"warn":["ok"]}
+{"source":"\\mathpunct{x}","display":false,"warn":["ok"]}
+{"source":"\\mathpunct{x}","display":true,"warn":["ok"]}
+{"source":"\\mathrel{x}","display":false,"warn":["ok"]}
+{"source":"\\mathrel{x}","display":true,"warn":["ok"]}
+{"source":"\\mathring{x}","display":false,"warn":["ok"]}
+{"source":"\\mathring{x}","display":true,"warn":["ok"]}
+{"source":"\\mathrlap{x}","display":false,"warn":["ok"]}
+{"source":"\\mathrlap{x}","display":true,"warn":["ok"]}
+{"source":"\\mathrm{x}","display":false,"warn":["ok"]}
+{"source":"\\mathrm{x}","display":true,"warn":["ok"]}
+{"source":"\\mathscr{x}","display":false,"warn":["ok"]}
+{"source":"\\mathscr{x}","display":true,"warn":["ok"]}
+{"source":"\\mathsf{x}","display":false,"warn":["ok"]}
+{"source":"\\mathsf{x}","display":true,"warn":["ok"]}
+{"source":"\\mathsfit{x}","display":false,"warn":["ok"]}
+{"source":"\\mathsfit{x}","display":true,"warn":["ok"]}
+{"source":"\\mathsterling","display":false,"warn":["ok"]}
+{"source":"\\mathsterling","display":true,"warn":["ok"]}
+{"source":"\\mathstrut","display":false,"warn":["ok"]}
+{"source":"\\mathstrut","display":true,"warn":["ok"]}
+{"source":"\\mathtt{x}","display":false,"warn":["ok"]}
+{"source":"\\mathtt{x}","display":true,"warn":["ok"]}
+{"source":"\\max","display":false,"warn":["ok"]}
+{"source":"\\max","display":true,"warn":["ok"]}
+{"source":"\\measuredangle","display":false,"warn":["ok"]}
+{"source":"\\measuredangle","display":true,"warn":["ok"]}
+{"source":"\\medspace","display":false,"warn":["ok"]}
+{"source":"\\medspace","display":true,"warn":["ok"]}
+{"source":"\\message{x}","display":false,"warn":["ok"]}
+{"source":"\\message{x}","display":true,"warn":["ok"]}
+{"source":"\\mho","display":false,"warn":["ok"]}
+{"source":"\\mho","display":true,"warn":["ok"]}
+{"source":"\\mid","display":false,"warn":["ok"]}
+{"source":"\\mid","display":true,"warn":["ok"]}
+{"source":"\\left( x \\middle| y \\right)","display":false,"warn":["ok"]}
+{"source":"\\left( x \\middle| y \\right)","display":true,"warn":["ok"]}
+{"source":"\\min","display":false,"warn":["ok"]}
+{"source":"\\min","display":true,"warn":["ok"]}
+{"source":"\\mintA{x}","display":false,"warn":["ok"]}
+{"source":"\\mintA{x}","display":true,"warn":["ok"]}
+{"source":"\\mintB{x}","display":false,"warn":["ok"]}
+{"source":"\\mintB{x}","display":true,"warn":["ok"]}
+{"source":"\\mintC{x}","display":false,"warn":["ok"]}
+{"source":"\\mintC{x}","display":true,"warn":["ok"]}
+{"source":"\\minuscolon","display":false,"warn":["ok"]}
+{"source":"\\minuscolon","display":true,"warn":["ok"]}
+{"source":"\\minuscoloncolon","display":false,"warn":["ok"]}
+{"source":"\\minuscoloncolon","display":true,"warn":["ok"]}
+{"source":"\\minuso","display":false,"warn":["ok"]}
+{"source":"\\minuso","display":true,"warn":["ok"]}
+{"source":"x \\mkern1mu y","display":false,"warn":["ok"]}
+{"source":"x \\mkern1mu y","display":true,"warn":["ok"]}
+{"source":"\\mod{x}","display":false,"warn":["ok"]}
+{"source":"\\mod{x}","display":true,"warn":["ok"]}
+{"source":"\\models","display":false,"warn":["ok"]}
+{"source":"\\models","display":true,"warn":["ok"]}
+{"source":"\\mp","display":false,"warn":["ok"]}
+{"source":"\\mp","display":true,"warn":["ok"]}
+{"source":"x \\mskip1mu y","display":false,"warn":["ok"]}
+{"source":"x \\mskip1mu y","display":true,"warn":["ok"]}
+{"source":"\\mu","display":false,"warn":["ok"]}
+{"source":"\\mu","display":true,"warn":["ok"]}
+{"source":"\\Mu","display":false,"warn":["ok"]}
+{"source":"\\Mu","display":true,"warn":["ok"]}
+{"source":"\\multimap","display":false,"warn":["ok"]}
+{"source":"\\multimap","display":true,"warn":["ok"]}
+{"source":"\\N","display":false,"warn":["ok"]}
+{"source":"\\N","display":true,"warn":["ok"]}
+{"source":"\\nabla","display":false,"warn":["ok"]}
+{"source":"\\nabla","display":true,"warn":["ok"]}
+{"source":"\\natnums","display":false,"warn":["ok"]}
+{"source":"\\natnums","display":true,"warn":["ok"]}
+{"source":"\\natural","display":false,"warn":["ok"]}
+{"source":"\\natural","display":true,"warn":["ok"]}
+{"source":"\\ncong","display":false,"warn":["ok"]}
+{"source":"\\ncong","display":true,"warn":["ok"]}
+{"source":"\\ne","display":false,"warn":["ok"]}
+{"source":"\\ne","display":true,"warn":["ok"]}
+{"source":"\\nearrow","display":false,"warn":["ok"]}
+{"source":"\\nearrow","display":true,"warn":["ok"]}
+{"source":"\\neg","display":false,"warn":["ok"]}
+{"source":"\\neg","display":true,"warn":["ok"]}
+{"source":"\\negmedspace","display":false,"warn":["ok"]}
+{"source":"\\negmedspace","display":true,"warn":["ok"]}
+{"source":"\\negthickspace","display":false,"warn":["ok"]}
+{"source":"\\negthickspace","display":true,"warn":["ok"]}
+{"source":"\\negthinspace","display":false,"warn":["ok"]}
+{"source":"\\negthinspace","display":true,"warn":["ok"]}
+{"source":"\\neq","display":false,"warn":["ok"]}
+{"source":"\\neq","display":true,"warn":["ok"]}
+{"source":"\\newcommand{\\foo}{x} \\foo","display":false,"warn":["ok"]}
+{"source":"\\newcommand{\\foo}{x} \\foo","display":true,"warn":["ok"]}
+{"source":"\\newline","display":false,"warn":["ok"]}
+{"source":"\\newline","display":true,"warn":["ok"]}
+{"source":"\\nexists","display":false,"warn":["ok"]}
+{"source":"\\nexists","display":true,"warn":["ok"]}
+{"source":"\\ngeq","display":false,"warn":["ok"]}
+{"source":"\\ngeq","display":true,"warn":["ok"]}
+{"source":"\\ngeqq","display":false,"warn":["ok"]}
+{"source":"\\ngeqq","display":true,"warn":["ok"]}
+{"source":"\\ngeqslant","display":false,"warn":["ok"]}
+{"source":"\\ngeqslant","display":true,"warn":["ok"]}
+{"source":"\\ngtr","display":false,"warn":["ok"]}
+{"source":"\\ngtr","display":true,"warn":["ok"]}
+{"source":"\\ni","display":false,"warn":["ok"]}
+{"source":"\\ni","display":true,"warn":["ok"]}
+{"source":"\\nleftarrow","display":false,"warn":["ok"]}
+{"source":"\\nleftarrow","display":true,"warn":["ok"]}
+{"source":"\\nLeftarrow","display":false,"warn":["ok"]}
+{"source":"\\nLeftarrow","display":true,"warn":["ok"]}
+{"source":"\\nleftrightarrow","display":false,"warn":["ok"]}
+{"source":"\\nleftrightarrow","display":true,"warn":["ok"]}
+{"source":"\\nLeftrightarrow","display":false,"warn":["ok"]}
+{"source":"\\nLeftrightarrow","display":true,"warn":["ok"]}
+{"source":"\\nleq","display":false,"warn":["ok"]}
+{"source":"\\nleq","display":true,"warn":["ok"]}
+{"source":"\\nleqq","display":false,"warn":["ok"]}
+{"source":"\\nleqq","display":true,"warn":["ok"]}
+{"source":"\\nleqslant","display":false,"warn":["ok"]}
+{"source":"\\nleqslant","display":true,"warn":["ok"]}
+{"source":"\\nless","display":false,"warn":["ok"]}
+{"source":"\\nless","display":true,"warn":["ok"]}
+{"source":"\\nmid","display":false,"warn":["ok"]}
+{"source":"\\nmid","display":true,"warn":["ok"]}
+{"source":"\\nobreak","display":false,"warn":["ok"]}
+{"source":"\\nobreak","display":true,"warn":["ok"]}
+{"source":"\\nobreakspace","display":false,"warn":["ok"]}
+{"source":"\\nobreakspace","display":true,"warn":["ok"]}
+{"source":"\\noexpand","display":false,"warn":["ok"]}
+{"source":"\\noexpand","display":true,"warn":["ok"]}
+{"source":"\\sum\\nolimits_{i}","display":false,"warn":["ok"]}
+{"source":"\\sum\\nolimits_{i}","display":true,"warn":["ok"]}
+{"source":"\\nonumber","display":false,"warn":["ok"]}
+{"source":"\\nonumber","display":true,"warn":["ok"]}
+{"source":"\\normalsize","display":false,"warn":["ok"]}
+{"source":"\\normalsize","display":true,"warn":["ok"]}
+{"source":"\\not","display":false,"warn":["ok"]}
+{"source":"\\not","display":true,"warn":["ok"]}
+{"source":"\\notag","display":false,"warn":["ok"]}
+{"source":"\\notag","display":true,"warn":["ok"]}
+{"source":"\\notin","display":false,"warn":["ok"]}
+{"source":"\\notin","display":true,"warn":["ok"]}
+{"source":"\\notni","display":false,"warn":["ok"]}
+{"source":"\\notni","display":true,"warn":["ok"]}
+{"source":"\\nparallel","display":false,"warn":["ok"]}
+{"source":"\\nparallel","display":true,"warn":["ok"]}
+{"source":"\\nprec","display":false,"warn":["ok"]}
+{"source":"\\nprec","display":true,"warn":["ok"]}
+{"source":"\\npreceq","display":false,"warn":["ok"]}
+{"source":"\\npreceq","display":true,"warn":["ok"]}
+{"source":"\\nrightarrow","display":false,"warn":["ok"]}
+{"source":"\\nrightarrow","display":true,"warn":["ok"]}
+{"source":"\\nRightarrow","display":false,"warn":["ok"]}
+{"source":"\\nRightarrow","display":true,"warn":["ok"]}
+{"source":"\\nshortmid","display":false,"warn":["ok"]}
+{"source":"\\nshortmid","display":true,"warn":["ok"]}
+{"source":"\\nshortparallel","display":false,"warn":["ok"]}
+{"source":"\\nshortparallel","display":true,"warn":["ok"]}
+{"source":"\\nsim","display":false,"warn":["ok"]}
+{"source":"\\nsim","display":true,"warn":["ok"]}
+{"source":"\\nsubseteq","display":false,"warn":["ok"]}
+{"source":"\\nsubseteq","display":true,"warn":["ok"]}
+{"source":"\\nsubseteqq","display":false,"warn":["ok"]}
+{"source":"\\nsubseteqq","display":true,"warn":["ok"]}
+{"source":"\\nsucc","display":false,"warn":["ok"]}
+{"source":"\\nsucc","display":true,"warn":["ok"]}
+{"source":"\\nsucceq","display":false,"warn":["ok"]}
+{"source":"\\nsucceq","display":true,"warn":["ok"]}
+{"source":"\\nsupseteq","display":false,"warn":["ok"]}
+{"source":"\\nsupseteq","display":true,"warn":["ok"]}
+{"source":"\\nsupseteqq","display":false,"warn":["ok"]}
+{"source":"\\nsupseteqq","display":true,"warn":["ok"]}
+{"source":"\\ntriangleleft","display":false,"warn":["ok"]}
+{"source":"\\ntriangleleft","display":true,"warn":["ok"]}
+{"source":"\\ntrianglelefteq","display":false,"warn":["ok"]}
+{"source":"\\ntrianglelefteq","display":true,"warn":["ok"]}
+{"source":"\\ntriangleright","display":false,"warn":["ok"]}
+{"source":"\\ntriangleright","display":true,"warn":["ok"]}
+{"source":"\\ntrianglerighteq","display":false,"warn":["ok"]}
+{"source":"\\ntrianglerighteq","display":true,"warn":["ok"]}
+{"source":"\\nu","display":false,"warn":["ok"]}
+{"source":"\\nu","display":true,"warn":["ok"]}
+{"source":"\\Nu","display":false,"warn":["ok"]}
+{"source":"\\Nu","display":true,"warn":["ok"]}
+{"source":"\\nvdash","display":false,"warn":["ok"]}
+{"source":"\\nvdash","display":true,"warn":["ok"]}
+{"source":"\\nvDash","display":false,"warn":["ok"]}
+{"source":"\\nvDash","display":true,"warn":["ok"]}
+{"source":"\\nVdash","display":false,"warn":["ok"]}
+{"source":"\\nVdash","display":true,"warn":["ok"]}
+{"source":"\\nVDash","display":false,"warn":["ok"]}
+{"source":"\\nVDash","display":true,"warn":["ok"]}
+{"source":"\\nwarrow","display":false,"warn":["ok"]}
+{"source":"\\nwarrow","display":true,"warn":["ok"]}
+{"source":"\\text{\\o}","display":false,"warn":["ok"]}
+{"source":"\\text{\\o}","display":true,"warn":["ok"]}
+{"source":"\\text{\\O}","display":false,"warn":["ok"]}
+{"source":"\\text{\\O}","display":true,"warn":["ok"]}
+{"source":"\\odot","display":false,"warn":["ok"]}
+{"source":"\\odot","display":true,"warn":["ok"]}
+{"source":"\\text{\\oe}","display":false,"warn":["ok"]}
+{"source":"\\text{\\oe}","display":true,"warn":["ok"]}
+{"source":"\\text{\\OE}","display":false,"warn":["ok"]}
+{"source":"\\text{\\OE}","display":true,"warn":["ok"]}
+{"source":"\\oiiint","display":false,"warn":["ok"]}
+{"source":"\\oiiint","display":true,"warn":["ok"]}
+{"source":"\\oiint","display":false,"warn":["ok"]}
+{"source":"\\oiint","display":true,"warn":["ok"]}
+{"source":"\\oint","display":false,"warn":["ok"]}
+{"source":"\\oint","display":true,"warn":["ok"]}
+{"source":"\\omega","display":false,"warn":["ok"]}
+{"source":"\\omega","display":true,"warn":["ok"]}
+{"source":"\\Omega","display":false,"warn":["ok"]}
+{"source":"\\Omega","display":true,"warn":["ok"]}
+{"source":"\\omicron","display":false,"warn":["ok"]}
+{"source":"\\omicron","display":true,"warn":["ok"]}
+{"source":"\\Omicron","display":false,"warn":["ok"]}
+{"source":"\\Omicron","display":true,"warn":["ok"]}
+{"source":"\\ominus","display":false,"warn":["ok"]}
+{"source":"\\ominus","display":true,"warn":["ok"]}
+{"source":"\\operatorname{x}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{x}","display":true,"warn":["ok"]}
+{"source":"\\operatornamewithlimits{x}","display":false,"warn":["ok"]}
+{"source":"\\operatornamewithlimits{x}","display":true,"warn":["ok"]}
+{"source":"\\oplus","display":false,"warn":["ok"]}
+{"source":"\\oplus","display":true,"warn":["ok"]}
+{"source":"\\orange{x}","display":false,"warn":["ok"]}
+{"source":"\\orange{x}","display":true,"warn":["ok"]}
+{"source":"\\ordinarycolon","display":false,"warn":["ok"]}
+{"source":"\\ordinarycolon","display":true,"warn":["ok"]}
+{"source":"\\origof","display":false,"warn":["ok"]}
+{"source":"\\origof","display":true,"warn":["ok"]}
+{"source":"\\oslash","display":false,"warn":["ok"]}
+{"source":"\\oslash","display":true,"warn":["ok"]}
+{"source":"\\otimes","display":false,"warn":["ok"]}
+{"source":"\\otimes","display":true,"warn":["ok"]}
+{"source":"\\over","display":false,"warn":["ok"]}
+{"source":"\\over","display":true,"warn":["ok"]}
+{"source":"\\overbrace{x}","display":false,"warn":["ok"]}
+{"source":"\\overbrace{x}","display":true,"warn":["ok"]}
+{"source":"\\overbracket{x}","display":false,"warn":["ok"]}
+{"source":"\\overbracket{x}","display":true,"warn":["ok"]}
+{"source":"\\overgroup{x}","display":false,"warn":["ok"]}
+{"source":"\\overgroup{x}","display":true,"warn":["ok"]}
+{"source":"\\overleftarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\overleftarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\overleftharpoon{x}","display":false,"warn":["ok"]}
+{"source":"\\overleftharpoon{x}","display":true,"warn":["ok"]}
+{"source":"\\overleftrightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\overleftrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\overline{x}","display":false,"warn":["ok"]}
+{"source":"\\overline{x}","display":true,"warn":["ok"]}
+{"source":"\\overlinesegment{x}","display":false,"warn":["ok"]}
+{"source":"\\overlinesegment{x}","display":true,"warn":["ok"]}
+{"source":"\\overrightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\overrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\Overrightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\Overrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\overrightharpoon{x}","display":false,"warn":["ok"]}
+{"source":"\\overrightharpoon{x}","display":true,"warn":["ok"]}
+{"source":"\\overset{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\overset{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\owns","display":false,"warn":["ok"]}
+{"source":"\\owns","display":true,"warn":["ok"]}
+{"source":"\\P","display":false,"warn":["ok"]}
+{"source":"\\P","display":true,"warn":["ok"]}
+{"source":"\\parallel","display":false,"warn":["ok"]}
+{"source":"\\parallel","display":true,"warn":["ok"]}
+{"source":"\\partial","display":false,"warn":["ok"]}
+{"source":"\\partial","display":true,"warn":["ok"]}
+{"source":"\\perp","display":false,"warn":["ok"]}
+{"source":"\\perp","display":true,"warn":["ok"]}
+{"source":"\\phantom{x}","display":false,"warn":["ok"]}
+{"source":"\\phantom{x}","display":true,"warn":["ok"]}
+{"source":"\\phase{x}","display":false,"warn":["ok"]}
+{"source":"\\phase{x}","display":true,"warn":["ok"]}
+{"source":"\\phi","display":false,"warn":["ok"]}
+{"source":"\\phi","display":true,"warn":["ok"]}
+{"source":"\\Phi","display":false,"warn":["ok"]}
+{"source":"\\Phi","display":true,"warn":["ok"]}
+{"source":"\\pi","display":false,"warn":["ok"]}
+{"source":"\\pi","display":true,"warn":["ok"]}
+{"source":"\\Pi","display":false,"warn":["ok"]}
+{"source":"\\Pi","display":true,"warn":["ok"]}
+{"source":"\\pink{x}","display":false,"warn":["ok"]}
+{"source":"\\pink{x}","display":true,"warn":["ok"]}
+{"source":"\\pitchfork","display":false,"warn":["ok"]}
+{"source":"\\pitchfork","display":true,"warn":["ok"]}
+{"source":"\\plim","display":false,"warn":["ok"]}
+{"source":"\\plim","display":true,"warn":["ok"]}
+{"source":"\\plusmn","display":false,"warn":["ok"]}
+{"source":"\\plusmn","display":true,"warn":["ok"]}
+{"source":"\\pm","display":false,"warn":["ok"]}
+{"source":"\\pm","display":true,"warn":["ok"]}
+{"source":"\\pmb{x}","display":false,"warn":["ok"]}
+{"source":"\\pmb{x}","display":true,"warn":["ok"]}
+{"source":"\\pmod{x}","display":false,"warn":["ok"]}
+{"source":"\\pmod{x}","display":true,"warn":["ok"]}
+{"source":"\\pod{x}","display":false,"warn":["ok"]}
+{"source":"\\pod{x}","display":true,"warn":["ok"]}
+{"source":"\\pounds","display":false,"warn":["ok"]}
+{"source":"\\pounds","display":true,"warn":["ok"]}
+{"source":"\\Pr","display":false,"warn":["ok"]}
+{"source":"\\Pr","display":true,"warn":["ok"]}
+{"source":"\\prec","display":false,"warn":["ok"]}
+{"source":"\\prec","display":true,"warn":["ok"]}
+{"source":"\\precapprox","display":false,"warn":["ok"]}
+{"source":"\\precapprox","display":true,"warn":["ok"]}
+{"source":"\\preccurlyeq","display":false,"warn":["ok"]}
+{"source":"\\preccurlyeq","display":true,"warn":["ok"]}
+{"source":"\\preceq","display":false,"warn":["ok"]}
+{"source":"\\preceq","display":true,"warn":["ok"]}
+{"source":"\\precnapprox","display":false,"warn":["ok"]}
+{"source":"\\precnapprox","display":true,"warn":["ok"]}
+{"source":"\\precneqq","display":false,"warn":["ok"]}
+{"source":"\\precneqq","display":true,"warn":["ok"]}
+{"source":"\\precnsim","display":false,"warn":["ok"]}
+{"source":"\\precnsim","display":true,"warn":["ok"]}
+{"source":"\\precsim","display":false,"warn":["ok"]}
+{"source":"\\precsim","display":true,"warn":["ok"]}
+{"source":"\\prime","display":false,"warn":["ok"]}
+{"source":"\\prime","display":true,"warn":["ok"]}
+{"source":"\\prod","display":false,"warn":["ok"]}
+{"source":"\\prod","display":true,"warn":["ok"]}
+{"source":"\\projlim","display":false,"warn":["ok"]}
+{"source":"\\projlim","display":true,"warn":["ok"]}
+{"source":"\\propto","display":false,"warn":["ok"]}
+{"source":"\\propto","display":true,"warn":["ok"]}
+{"source":"\\providecommand{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\providecommand{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\psi","display":false,"warn":["ok"]}
+{"source":"\\psi","display":true,"warn":["ok"]}
+{"source":"\\Psi","display":false,"warn":["ok"]}
+{"source":"\\Psi","display":true,"warn":["ok"]}
+{"source":"\\purple{x}","display":false,"warn":["ok"]}
+{"source":"\\purple{x}","display":true,"warn":["ok"]}
+{"source":"\\purpleA{x}","display":false,"warn":["ok"]}
+{"source":"\\purpleA{x}","display":true,"warn":["ok"]}
+{"source":"\\purpleB{x}","display":false,"warn":["ok"]}
+{"source":"\\purpleB{x}","display":true,"warn":["ok"]}
+{"source":"\\purpleC{x}","display":false,"warn":["ok"]}
+{"source":"\\purpleC{x}","display":true,"warn":["ok"]}
+{"source":"\\purpleD{x}","display":false,"warn":["ok"]}
+{"source":"\\purpleD{x}","display":true,"warn":["ok"]}
+{"source":"\\purpleE{x}","display":false,"warn":["ok"]}
+{"source":"\\purpleE{x}","display":true,"warn":["ok"]}
+{"source":"\\qquad","display":false,"warn":["ok"]}
+{"source":"\\qquad","display":true,"warn":["ok"]}
+{"source":"\\quad","display":false,"warn":["ok"]}
+{"source":"\\quad","display":true,"warn":["ok"]}
+{"source":"\\text{\\r{x}}","display":false,"warn":["ok"]}
+{"source":"\\text{\\r{x}}","display":true,"warn":["ok"]}
+{"source":"\\R","display":false,"warn":["ok"]}
+{"source":"\\R","display":true,"warn":["ok"]}
+{"source":"\\raisebox{1em}{1em}","display":false,"warn":["ok"]}
+{"source":"\\raisebox{1em}{1em}","display":true,"warn":["ok"]}
+{"source":"\\rang","display":false,"warn":["ok"]}
+{"source":"\\rang","display":true,"warn":["ok"]}
+{"source":"\\rangle","display":false,"warn":["ok"]}
+{"source":"\\rangle","display":true,"warn":["ok"]}
+{"source":"\\rarr","display":false,"warn":["ok"]}
+{"source":"\\rarr","display":true,"warn":["ok"]}
+{"source":"\\rArr","display":false,"warn":["ok"]}
+{"source":"\\rArr","display":true,"warn":["ok"]}
+{"source":"\\Rarr","display":false,"warn":["ok"]}
+{"source":"\\Rarr","display":true,"warn":["ok"]}
+{"source":"\\ratio","display":false,"warn":["ok"]}
+{"source":"\\ratio","display":true,"warn":["ok"]}
+{"source":"\\rbrace","display":false,"warn":["ok"]}
+{"source":"\\rbrace","display":true,"warn":["ok"]}
+{"source":"\\rBrace","display":false,"warn":["ok"]}
+{"source":"\\rBrace","display":true,"warn":["ok"]}
+{"source":"\\rbrack","display":false,"warn":["ok"]}
+{"source":"\\rbrack","display":true,"warn":["ok"]}
+{"source":"\\rceil","display":false,"warn":["ok"]}
+{"source":"\\rceil","display":true,"warn":["ok"]}
+{"source":"\\Re","display":false,"warn":["ok"]}
+{"source":"\\Re","display":true,"warn":["ok"]}
+{"source":"\\real","display":false,"warn":["ok"]}
+{"source":"\\real","display":true,"warn":["ok"]}
+{"source":"\\reals","display":false,"warn":["ok"]}
+{"source":"\\reals","display":true,"warn":["ok"]}
+{"source":"\\Reals","display":false,"warn":["ok"]}
+{"source":"\\Reals","display":true,"warn":["ok"]}
+{"source":"\\red{x}","display":false,"warn":["ok"]}
+{"source":"\\red{x}","display":true,"warn":["ok"]}
+{"source":"\\redA{x}","display":false,"warn":["ok"]}
+{"source":"\\redA{x}","display":true,"warn":["ok"]}
+{"source":"\\redB{x}","display":false,"warn":["ok"]}
+{"source":"\\redB{x}","display":true,"warn":["ok"]}
+{"source":"\\redC{x}","display":false,"warn":["ok"]}
+{"source":"\\redC{x}","display":true,"warn":["ok"]}
+{"source":"\\redD{x}","display":false,"warn":["ok"]}
+{"source":"\\redD{x}","display":true,"warn":["ok"]}
+{"source":"\\redE{x}","display":false,"warn":["ok"]}
+{"source":"\\redE{x}","display":true,"warn":["ok"]}
+{"source":"\\relax","display":false,"warn":["ok"]}
+{"source":"\\relax","display":true,"warn":["ok"]}
+{"source":"\\renewcommand{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\renewcommand{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\restriction","display":false,"warn":["ok"]}
+{"source":"\\restriction","display":true,"warn":["ok"]}
+{"source":"\\rfloor","display":false,"warn":["ok"]}
+{"source":"\\rfloor","display":true,"warn":["ok"]}
+{"source":"\\rgroup","display":false,"warn":["ok"]}
+{"source":"\\rgroup","display":true,"warn":["ok"]}
+{"source":"\\rhd","display":false,"warn":["ok"]}
+{"source":"\\rhd","display":true,"warn":["ok"]}
+{"source":"\\rho","display":false,"warn":["ok"]}
+{"source":"\\rho","display":true,"warn":["ok"]}
+{"source":"\\Rho","display":false,"warn":["ok"]}
+{"source":"\\Rho","display":true,"warn":["ok"]}
+{"source":"\\rightarrow","display":false,"warn":["ok"]}
+{"source":"\\rightarrow","display":true,"warn":["ok"]}
+{"source":"\\Rightarrow","display":false,"warn":["ok"]}
+{"source":"\\Rightarrow","display":true,"warn":["ok"]}
+{"source":"\\rightarrowtail","display":false,"warn":["ok"]}
+{"source":"\\rightarrowtail","display":true,"warn":["ok"]}
+{"source":"\\rightharpoondown","display":false,"warn":["ok"]}
+{"source":"\\rightharpoondown","display":true,"warn":["ok"]}
+{"source":"\\rightharpoonup","display":false,"warn":["ok"]}
+{"source":"\\rightharpoonup","display":true,"warn":["ok"]}
+{"source":"\\rightleftarrows","display":false,"warn":["ok"]}
+{"source":"\\rightleftarrows","display":true,"warn":["ok"]}
+{"source":"\\rightleftharpoons","display":false,"warn":["ok"]}
+{"source":"\\rightleftharpoons","display":true,"warn":["ok"]}
+{"source":"\\rightrightarrows","display":false,"warn":["ok"]}
+{"source":"\\rightrightarrows","display":true,"warn":["ok"]}
+{"source":"\\rightsquigarrow","display":false,"warn":["ok"]}
+{"source":"\\rightsquigarrow","display":true,"warn":["ok"]}
+{"source":"\\rightthreetimes","display":false,"warn":["ok"]}
+{"source":"\\rightthreetimes","display":true,"warn":["ok"]}
+{"source":"\\risingdotseq","display":false,"warn":["ok"]}
+{"source":"\\risingdotseq","display":true,"warn":["ok"]}
+{"source":"\\rlap{x}","display":false,"warn":["ok"]}
+{"source":"\\rlap{x}","display":true,"warn":["ok"]}
+{"source":"\\rm","display":false,"warn":["ok"]}
+{"source":"\\rm","display":true,"warn":["ok"]}
+{"source":"\\rmoustache","display":false,"warn":["ok"]}
+{"source":"\\rmoustache","display":true,"warn":["ok"]}
+{"source":"\\rparen","display":false,"warn":["ok"]}
+{"source":"\\rparen","display":true,"warn":["ok"]}
+{"source":"\\rq","display":false,"warn":["ok"]}
+{"source":"\\rq","display":true,"warn":["ok"]}
+{"source":"\\rrbracket","display":false,"warn":["ok"]}
+{"source":"\\rrbracket","display":true,"warn":["ok"]}
+{"source":"\\Rrightarrow","display":false,"warn":["ok"]}
+{"source":"\\Rrightarrow","display":true,"warn":["ok"]}
+{"source":"\\Rsh","display":false,"warn":["ok"]}
+{"source":"\\Rsh","display":true,"warn":["ok"]}
+{"source":"\\rtimes","display":false,"warn":["ok"]}
+{"source":"\\rtimes","display":true,"warn":["ok"]}
+{"source":"\\rule{1em}{1em}","display":false,"warn":["ok"]}
+{"source":"\\rule{1em}{1em}","display":true,"warn":["ok"]}
+{"source":"\\rvert","display":false,"warn":["ok"]}
+{"source":"\\rvert","display":true,"warn":["ok"]}
+{"source":"\\rVert","display":false,"warn":["ok"]}
+{"source":"\\rVert","display":true,"warn":["ok"]}
+{"source":"\\S","display":false,"warn":["ok"]}
+{"source":"\\S","display":true,"warn":["ok"]}
+{"source":"\\scriptscriptstyle","display":false,"warn":["ok"]}
+{"source":"\\scriptscriptstyle","display":true,"warn":["ok"]}
+{"source":"\\scriptsize","display":false,"warn":["ok"]}
+{"source":"\\scriptsize","display":true,"warn":["ok"]}
+{"source":"\\scriptstyle","display":false,"warn":["ok"]}
+{"source":"\\scriptstyle","display":true,"warn":["ok"]}
+{"source":"\\sdot","display":false,"warn":["ok"]}
+{"source":"\\sdot","display":true,"warn":["ok"]}
+{"source":"\\searrow","display":false,"warn":["ok"]}
+{"source":"\\searrow","display":true,"warn":["ok"]}
+{"source":"\\sec","display":false,"warn":["ok"]}
+{"source":"\\sec","display":true,"warn":["ok"]}
+{"source":"\\sect","display":false,"warn":["ok"]}
+{"source":"\\sect","display":true,"warn":["ok"]}
+{"source":"\\set{x}","display":false,"warn":["ok"]}
+{"source":"\\set{x}","display":true,"warn":["ok"]}
+{"source":"\\Set{x}","display":false,"warn":["ok"]}
+{"source":"\\Set{x}","display":true,"warn":["ok"]}
+{"source":"\\setminus","display":false,"warn":["ok"]}
+{"source":"\\setminus","display":true,"warn":["ok"]}
+{"source":"\\sf","display":false,"warn":["ok"]}
+{"source":"\\sf","display":true,"warn":["ok"]}
+{"source":"\\sh","display":false,"warn":["ok"]}
+{"source":"\\sh","display":true,"warn":["ok"]}
+{"source":"\\sharp","display":false,"warn":["ok"]}
+{"source":"\\sharp","display":true,"warn":["ok"]}
+{"source":"\\shortmid","display":false,"warn":["ok"]}
+{"source":"\\shortmid","display":true,"warn":["ok"]}
+{"source":"\\shortparallel","display":false,"warn":["ok"]}
+{"source":"\\shortparallel","display":true,"warn":["ok"]}
+{"source":"\\show","display":false,"warn":["ok"]}
+{"source":"\\show","display":true,"warn":["ok"]}
+{"source":"\\sigma","display":false,"warn":["ok"]}
+{"source":"\\sigma","display":true,"warn":["ok"]}
+{"source":"\\Sigma","display":false,"warn":["ok"]}
+{"source":"\\Sigma","display":true,"warn":["ok"]}
+{"source":"\\sim","display":false,"warn":["ok"]}
+{"source":"\\sim","display":true,"warn":["ok"]}
+{"source":"\\simcolon","display":false,"warn":["ok"]}
+{"source":"\\simcolon","display":true,"warn":["ok"]}
+{"source":"\\simcoloncolon","display":false,"warn":["ok"]}
+{"source":"\\simcoloncolon","display":true,"warn":["ok"]}
+{"source":"\\simeq","display":false,"warn":["ok"]}
+{"source":"\\simeq","display":true,"warn":["ok"]}
+{"source":"\\sin","display":false,"warn":["ok"]}
+{"source":"\\sin","display":true,"warn":["ok"]}
+{"source":"\\sinh","display":false,"warn":["ok"]}
+{"source":"\\sinh","display":true,"warn":["ok"]}
+{"source":"\\sixptsize","display":false,"warn":["ok"]}
+{"source":"\\sixptsize","display":true,"warn":["ok"]}
+{"source":"\\small","display":false,"warn":["ok"]}
+{"source":"\\small","display":true,"warn":["ok"]}
+{"source":"\\smallfrown","display":false,"warn":["ok"]}
+{"source":"\\smallfrown","display":true,"warn":["ok"]}
+{"source":"\\smallint","display":false,"warn":["ok"]}
+{"source":"\\smallint","display":true,"warn":["ok"]}
+{"source":"\\smallsetminus","display":false,"warn":["ok"]}
+{"source":"\\smallsetminus","display":true,"warn":["ok"]}
+{"source":"\\smallsmile","display":false,"warn":["ok"]}
+{"source":"\\smallsmile","display":true,"warn":["ok"]}
+{"source":"\\smash{x}","display":false,"warn":["ok"]}
+{"source":"\\smash{x}","display":true,"warn":["ok"]}
+{"source":"\\smile","display":false,"warn":["ok"]}
+{"source":"\\smile","display":true,"warn":["ok"]}
+{"source":"\\text{\\sout{x}}","display":false,"warn":["ok"]}
+{"source":"\\text{\\sout{x}}","display":true,"warn":["ok"]}
+{"source":"\\space","display":false,"warn":["ok"]}
+{"source":"\\space","display":true,"warn":["ok"]}
+{"source":"\\spades","display":false,"warn":["ok"]}
+{"source":"\\spades","display":true,"warn":["ok"]}
+{"source":"\\spadesuit","display":false,"warn":["ok"]}
+{"source":"\\spadesuit","display":true,"warn":["ok"]}
+{"source":"\\sphericalangle","display":false,"warn":["ok"]}
+{"source":"\\sphericalangle","display":true,"warn":["ok"]}
+{"source":"\\sqcap","display":false,"warn":["ok"]}
+{"source":"\\sqcap","display":true,"warn":["ok"]}
+{"source":"\\sqcup","display":false,"warn":["ok"]}
+{"source":"\\sqcup","display":true,"warn":["ok"]}
+{"source":"\\sqrt{x}","display":false,"warn":["ok"]}
+{"source":"\\sqrt{x}","display":true,"warn":["ok"]}
+{"source":"\\sqsubset","display":false,"warn":["ok"]}
+{"source":"\\sqsubset","display":true,"warn":["ok"]}
+{"source":"\\sqsubseteq","display":false,"warn":["ok"]}
+{"source":"\\sqsubseteq","display":true,"warn":["ok"]}
+{"source":"\\sqsupset","display":false,"warn":["ok"]}
+{"source":"\\sqsupset","display":true,"warn":["ok"]}
+{"source":"\\sqsupseteq","display":false,"warn":["ok"]}
+{"source":"\\sqsupseteq","display":true,"warn":["ok"]}
+{"source":"\\square","display":false,"warn":["ok"]}
+{"source":"\\square","display":true,"warn":["ok"]}
+{"source":"\\text{\\ss}","display":false,"warn":["ok"]}
+{"source":"\\text{\\ss}","display":true,"warn":["ok"]}
+{"source":"\\stackrel{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\stackrel{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\star","display":false,"warn":["ok"]}
+{"source":"\\star","display":true,"warn":["ok"]}
+{"source":"\\sub","display":false,"warn":["ok"]}
+{"source":"\\sub","display":true,"warn":["ok"]}
+{"source":"\\sube","display":false,"warn":["ok"]}
+{"source":"\\sube","display":true,"warn":["ok"]}
+{"source":"\\subset","display":false,"warn":["ok"]}
+{"source":"\\subset","display":true,"warn":["ok"]}
+{"source":"\\Subset","display":false,"warn":["ok"]}
+{"source":"\\Subset","display":true,"warn":["ok"]}
+{"source":"\\subseteq","display":false,"warn":["ok"]}
+{"source":"\\subseteq","display":true,"warn":["ok"]}
+{"source":"\\subseteqq","display":false,"warn":["ok"]}
+{"source":"\\subseteqq","display":true,"warn":["ok"]}
+{"source":"\\subsetneq","display":false,"warn":["ok"]}
+{"source":"\\subsetneq","display":true,"warn":["ok"]}
+{"source":"\\subsetneqq","display":false,"warn":["ok"]}
+{"source":"\\subsetneqq","display":true,"warn":["ok"]}
+{"source":"\\substack{x}","display":false,"warn":["ok"]}
+{"source":"\\substack{x}","display":true,"warn":["ok"]}
+{"source":"\\succ","display":false,"warn":["ok"]}
+{"source":"\\succ","display":true,"warn":["ok"]}
+{"source":"\\succapprox","display":false,"warn":["ok"]}
+{"source":"\\succapprox","display":true,"warn":["ok"]}
+{"source":"\\succcurlyeq","display":false,"warn":["ok"]}
+{"source":"\\succcurlyeq","display":true,"warn":["ok"]}
+{"source":"\\succeq","display":false,"warn":["ok"]}
+{"source":"\\succeq","display":true,"warn":["ok"]}
+{"source":"\\succnapprox","display":false,"warn":["ok"]}
+{"source":"\\succnapprox","display":true,"warn":["ok"]}
+{"source":"\\succneqq","display":false,"warn":["ok"]}
+{"source":"\\succneqq","display":true,"warn":["ok"]}
+{"source":"\\succnsim","display":false,"warn":["ok"]}
+{"source":"\\succnsim","display":true,"warn":["ok"]}
+{"source":"\\succsim","display":false,"warn":["ok"]}
+{"source":"\\succsim","display":true,"warn":["ok"]}
+{"source":"\\sum","display":false,"warn":["ok"]}
+{"source":"\\sum","display":true,"warn":["ok"]}
+{"source":"\\sup","display":false,"warn":["ok"]}
+{"source":"\\sup","display":true,"warn":["ok"]}
+{"source":"\\supe","display":false,"warn":["ok"]}
+{"source":"\\supe","display":true,"warn":["ok"]}
+{"source":"\\supset","display":false,"warn":["ok"]}
+{"source":"\\supset","display":true,"warn":["ok"]}
+{"source":"\\Supset","display":false,"warn":["ok"]}
+{"source":"\\Supset","display":true,"warn":["ok"]}
+{"source":"\\supseteq","display":false,"warn":["ok"]}
+{"source":"\\supseteq","display":true,"warn":["ok"]}
+{"source":"\\supseteqq","display":false,"warn":["ok"]}
+{"source":"\\supseteqq","display":true,"warn":["ok"]}
+{"source":"\\supsetneq","display":false,"warn":["ok"]}
+{"source":"\\supsetneq","display":true,"warn":["ok"]}
+{"source":"\\supsetneqq","display":false,"warn":["ok"]}
+{"source":"\\supsetneqq","display":true,"warn":["ok"]}
+{"source":"\\surd","display":false,"warn":["ok"]}
+{"source":"\\surd","display":true,"warn":["ok"]}
+{"source":"\\swarrow","display":false,"warn":["ok"]}
+{"source":"\\swarrow","display":true,"warn":["ok"]}
+{"source":"\\tan","display":false,"warn":["ok"]}
+{"source":"\\tan","display":true,"warn":["ok"]}
+{"source":"\\tanh","display":false,"warn":["ok"]}
+{"source":"\\tanh","display":true,"warn":["ok"]}
+{"source":"\\tau","display":false,"warn":["ok"]}
+{"source":"\\tau","display":true,"warn":["ok"]}
+{"source":"\\Tau","display":false,"warn":["ok"]}
+{"source":"\\Tau","display":true,"warn":["ok"]}
+{"source":"\\tbinom{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\tbinom{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\tealA{x}","display":false,"warn":["ok"]}
+{"source":"\\tealA{x}","display":true,"warn":["ok"]}
+{"source":"\\tealB{x}","display":false,"warn":["ok"]}
+{"source":"\\tealB{x}","display":true,"warn":["ok"]}
+{"source":"\\tealC{x}","display":false,"warn":["ok"]}
+{"source":"\\tealC{x}","display":true,"warn":["ok"]}
+{"source":"\\tealD{x}","display":false,"warn":["ok"]}
+{"source":"\\tealD{x}","display":true,"warn":["ok"]}
+{"source":"\\tealE{x}","display":false,"warn":["ok"]}
+{"source":"\\tealE{x}","display":true,"warn":["ok"]}
+{"source":"\\TeX","display":false,"warn":["ok"]}
+{"source":"\\TeX","display":true,"warn":["ok"]}
+{"source":"\\text{x}","display":false,"warn":["ok"]}
+{"source":"\\text{x}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textasciicircum}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textasciicircum}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textasciitilde}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textasciitilde}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textbackslash}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textbackslash}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textbar}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textbar}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textbardbl}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textbardbl}","display":true,"warn":["ok"]}
+{"source":"\\textbf{x}","display":false,"warn":["ok"]}
+{"source":"\\textbf{x}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textbraceleft}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textbraceleft}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textbraceright}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textbraceright}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textcircled{x}}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textcircled{x}}","display":true,"warn":["ok"]}
+{"source":"\\textcolor{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\textcolor{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textcopyright}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textcopyright}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textdagger}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textdagger}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textdaggerdbl}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textdaggerdbl}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textdegree}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textdegree}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textdollar}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textdollar}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textellipsis}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textellipsis}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textemdash}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textemdash}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textendash}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textendash}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textgreater}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textgreater}","display":true,"warn":["ok"]}
+{"source":"\\textit{x}","display":false,"warn":["ok"]}
+{"source":"\\textit{x}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textless}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textless}","display":true,"warn":["ok"]}
+{"source":"\\textmd{x}","display":false,"warn":["ok"]}
+{"source":"\\textmd{x}","display":true,"warn":["ok"]}
+{"source":"\\textnormal{x}","display":false,"warn":["ok"]}
+{"source":"\\textnormal{x}","display":true,"warn":["ok"]}
+{"source":"\\TextOrMath{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\TextOrMath{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textquotedblleft}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textquotedblleft}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textquotedblright}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textquotedblright}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textquoteleft}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textquoteleft}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textquoteright}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textquoteright}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textregistered}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textregistered}","display":true,"warn":["ok"]}
+{"source":"\\textrm{x}","display":false,"warn":["ok"]}
+{"source":"\\textrm{x}","display":true,"warn":["ok"]}
+{"source":"\\textsf{x}","display":false,"warn":["ok"]}
+{"source":"\\textsf{x}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textsterling}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textsterling}","display":true,"warn":["ok"]}
+{"source":"\\textstyle","display":false,"warn":["ok"]}
+{"source":"\\textstyle","display":true,"warn":["ok"]}
+{"source":"\\texttt{x}","display":false,"warn":["ok"]}
+{"source":"\\texttt{x}","display":true,"warn":["ok"]}
+{"source":"\\text{\\textunderscore}","display":false,"warn":["ok"]}
+{"source":"\\text{\\textunderscore}","display":true,"warn":["ok"]}
+{"source":"\\textup{x}","display":false,"warn":["ok"]}
+{"source":"\\textup{x}","display":true,"warn":["ok"]}
+{"source":"\\tfrac{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\tfrac{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\tg","display":false,"warn":["ok"]}
+{"source":"\\tg","display":true,"warn":["ok"]}
+{"source":"\\th","display":false,"warn":["ok"]}
+{"source":"\\th","display":true,"warn":["ok"]}
+{"source":"\\therefore","display":false,"warn":["ok"]}
+{"source":"\\therefore","display":true,"warn":["ok"]}
+{"source":"\\theta","display":false,"warn":["ok"]}
+{"source":"\\theta","display":true,"warn":["ok"]}
+{"source":"\\Theta","display":false,"warn":["ok"]}
+{"source":"\\Theta","display":true,"warn":["ok"]}
+{"source":"\\thetasym","display":false,"warn":["ok"]}
+{"source":"\\thetasym","display":true,"warn":["ok"]}
+{"source":"\\thickapprox","display":false,"warn":["ok"]}
+{"source":"\\thickapprox","display":true,"warn":["ok"]}
+{"source":"\\thicksim","display":false,"warn":["ok"]}
+{"source":"\\thicksim","display":true,"warn":["ok"]}
+{"source":"\\thickspace","display":false,"warn":["ok"]}
+{"source":"\\thickspace","display":true,"warn":["ok"]}
+{"source":"\\thinspace","display":false,"warn":["ok"]}
+{"source":"\\thinspace","display":true,"warn":["ok"]}
+{"source":"\\tilde{x}","display":false,"warn":["ok"]}
+{"source":"\\tilde{x}","display":true,"warn":["ok"]}
+{"source":"\\times","display":false,"warn":["ok"]}
+{"source":"\\times","display":true,"warn":["ok"]}
+{"source":"\\tiny","display":false,"warn":["ok"]}
+{"source":"\\tiny","display":true,"warn":["ok"]}
+{"source":"\\to","display":false,"warn":["ok"]}
+{"source":"\\to","display":true,"warn":["ok"]}
+{"source":"\\top","display":false,"warn":["ok"]}
+{"source":"\\top","display":true,"warn":["ok"]}
+{"source":"\\triangle","display":false,"warn":["ok"]}
+{"source":"\\triangle","display":true,"warn":["ok"]}
+{"source":"\\triangledown","display":false,"warn":["ok"]}
+{"source":"\\triangledown","display":true,"warn":["ok"]}
+{"source":"\\triangleleft","display":false,"warn":["ok"]}
+{"source":"\\triangleleft","display":true,"warn":["ok"]}
+{"source":"\\trianglelefteq","display":false,"warn":["ok"]}
+{"source":"\\trianglelefteq","display":true,"warn":["ok"]}
+{"source":"\\triangleq","display":false,"warn":["ok"]}
+{"source":"\\triangleq","display":true,"warn":["ok"]}
+{"source":"\\triangleright","display":false,"warn":["ok"]}
+{"source":"\\triangleright","display":true,"warn":["ok"]}
+{"source":"\\trianglerighteq","display":false,"warn":["ok"]}
+{"source":"\\trianglerighteq","display":true,"warn":["ok"]}
+{"source":"\\tt","display":false,"warn":["ok"]}
+{"source":"\\tt","display":true,"warn":["ok"]}
+{"source":"\\twoheadleftarrow","display":false,"warn":["ok"]}
+{"source":"\\twoheadleftarrow","display":true,"warn":["ok"]}
+{"source":"\\twoheadrightarrow","display":false,"warn":["ok"]}
+{"source":"\\twoheadrightarrow","display":true,"warn":["ok"]}
+{"source":"\\text{\\u{x}}","display":false,"warn":["ok"]}
+{"source":"\\text{\\u{x}}","display":true,"warn":["ok"]}
+{"source":"\\uarr","display":false,"warn":["ok"]}
+{"source":"\\uarr","display":true,"warn":["ok"]}
+{"source":"\\uArr","display":false,"warn":["ok"]}
+{"source":"\\uArr","display":true,"warn":["ok"]}
+{"source":"\\Uarr","display":false,"warn":["ok"]}
+{"source":"\\Uarr","display":true,"warn":["ok"]}
+{"source":"\\ulcorner","display":false,"warn":["ok"]}
+{"source":"\\ulcorner","display":true,"warn":["ok"]}
+{"source":"\\underbar{x}","display":false,"warn":["ok"]}
+{"source":"\\underbar{x}","display":true,"warn":["ok"]}
+{"source":"\\underbrace{x}","display":false,"warn":["ok"]}
+{"source":"\\underbrace{x}","display":true,"warn":["ok"]}
+{"source":"\\underbracket{x}","display":false,"warn":["ok"]}
+{"source":"\\underbracket{x}","display":true,"warn":["ok"]}
+{"source":"\\undergroup{x}","display":false,"warn":["ok"]}
+{"source":"\\undergroup{x}","display":true,"warn":["ok"]}
+{"source":"\\underleftarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\underleftarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\underleftrightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\underleftrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\underline{x}","display":false,"warn":["ok"]}
+{"source":"\\underline{x}","display":true,"warn":["ok"]}
+{"source":"\\underlinesegment{x}","display":false,"warn":["ok"]}
+{"source":"\\underlinesegment{x}","display":true,"warn":["ok"]}
+{"source":"\\underrightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\underrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\underset{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\underset{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\unlhd","display":false,"warn":["ok"]}
+{"source":"\\unlhd","display":true,"warn":["ok"]}
+{"source":"\\unrhd","display":false,"warn":["ok"]}
+{"source":"\\unrhd","display":true,"warn":["ok"]}
+{"source":"\\uparrow","display":false,"warn":["ok"]}
+{"source":"\\uparrow","display":true,"warn":["ok"]}
+{"source":"\\Uparrow","display":false,"warn":["ok"]}
+{"source":"\\Uparrow","display":true,"warn":["ok"]}
+{"source":"\\updownarrow","display":false,"warn":["ok"]}
+{"source":"\\updownarrow","display":true,"warn":["ok"]}
+{"source":"\\Updownarrow","display":false,"warn":["ok"]}
+{"source":"\\Updownarrow","display":true,"warn":["ok"]}
+{"source":"\\upharpoonleft","display":false,"warn":["ok"]}
+{"source":"\\upharpoonleft","display":true,"warn":["ok"]}
+{"source":"\\upharpoonright","display":false,"warn":["ok"]}
+{"source":"\\upharpoonright","display":true,"warn":["ok"]}
+{"source":"\\uplus","display":false,"warn":["ok"]}
+{"source":"\\uplus","display":true,"warn":["ok"]}
+{"source":"\\upsilon","display":false,"warn":["ok"]}
+{"source":"\\upsilon","display":true,"warn":["ok"]}
+{"source":"\\Upsilon","display":false,"warn":["ok"]}
+{"source":"\\Upsilon","display":true,"warn":["ok"]}
+{"source":"\\upuparrows","display":false,"warn":["ok"]}
+{"source":"\\upuparrows","display":true,"warn":["ok"]}
+{"source":"\\urcorner","display":false,"warn":["ok"]}
+{"source":"\\urcorner","display":true,"warn":["ok"]}
+{"source":"\\utilde{x}","display":false,"warn":["ok"]}
+{"source":"\\utilde{x}","display":true,"warn":["ok"]}
+{"source":"\\text{\\v{x}}","display":false,"warn":["ok"]}
+{"source":"\\text{\\v{x}}","display":true,"warn":["ok"]}
+{"source":"\\varDelta","display":false,"warn":["ok"]}
+{"source":"\\varDelta","display":true,"warn":["ok"]}
+{"source":"\\varepsilon","display":false,"warn":["ok"]}
+{"source":"\\varepsilon","display":true,"warn":["ok"]}
+{"source":"\\varGamma","display":false,"warn":["ok"]}
+{"source":"\\varGamma","display":true,"warn":["ok"]}
+{"source":"\\varinjlim","display":false,"warn":["ok"]}
+{"source":"\\varinjlim","display":true,"warn":["ok"]}
+{"source":"\\varkappa","display":false,"warn":["ok"]}
+{"source":"\\varkappa","display":true,"warn":["ok"]}
+{"source":"\\varLambda","display":false,"warn":["ok"]}
+{"source":"\\varLambda","display":true,"warn":["ok"]}
+{"source":"\\varliminf","display":false,"warn":["ok"]}
+{"source":"\\varliminf","display":true,"warn":["ok"]}
+{"source":"\\varlimsup","display":false,"warn":["ok"]}
+{"source":"\\varlimsup","display":true,"warn":["ok"]}
+{"source":"\\varnothing","display":false,"warn":["ok"]}
+{"source":"\\varnothing","display":true,"warn":["ok"]}
+{"source":"\\varOmega","display":false,"warn":["ok"]}
+{"source":"\\varOmega","display":true,"warn":["ok"]}
+{"source":"\\varphi","display":false,"warn":["ok"]}
+{"source":"\\varphi","display":true,"warn":["ok"]}
+{"source":"\\varPhi","display":false,"warn":["ok"]}
+{"source":"\\varPhi","display":true,"warn":["ok"]}
+{"source":"\\varpi","display":false,"warn":["ok"]}
+{"source":"\\varpi","display":true,"warn":["ok"]}
+{"source":"\\varPi","display":false,"warn":["ok"]}
+{"source":"\\varPi","display":true,"warn":["ok"]}
+{"source":"\\varprojlim","display":false,"warn":["ok"]}
+{"source":"\\varprojlim","display":true,"warn":["ok"]}
+{"source":"\\varpropto","display":false,"warn":["ok"]}
+{"source":"\\varpropto","display":true,"warn":["ok"]}
+{"source":"\\varPsi","display":false,"warn":["ok"]}
+{"source":"\\varPsi","display":true,"warn":["ok"]}
+{"source":"\\varrho","display":false,"warn":["ok"]}
+{"source":"\\varrho","display":true,"warn":["ok"]}
+{"source":"\\varsigma","display":false,"warn":["ok"]}
+{"source":"\\varsigma","display":true,"warn":["ok"]}
+{"source":"\\varSigma","display":false,"warn":["ok"]}
+{"source":"\\varSigma","display":true,"warn":["ok"]}
+{"source":"\\varsubsetneq","display":false,"warn":["ok"]}
+{"source":"\\varsubsetneq","display":true,"warn":["ok"]}
+{"source":"\\varsubsetneqq","display":false,"warn":["ok"]}
+{"source":"\\varsubsetneqq","display":true,"warn":["ok"]}
+{"source":"\\varsupsetneq","display":false,"warn":["ok"]}
+{"source":"\\varsupsetneq","display":true,"warn":["ok"]}
+{"source":"\\varsupsetneqq","display":false,"warn":["ok"]}
+{"source":"\\varsupsetneqq","display":true,"warn":["ok"]}
+{"source":"\\vartheta","display":false,"warn":["ok"]}
+{"source":"\\vartheta","display":true,"warn":["ok"]}
+{"source":"\\varTheta","display":false,"warn":["ok"]}
+{"source":"\\varTheta","display":true,"warn":["ok"]}
+{"source":"\\vartriangle","display":false,"warn":["ok"]}
+{"source":"\\vartriangle","display":true,"warn":["ok"]}
+{"source":"\\vartriangleleft","display":false,"warn":["ok"]}
+{"source":"\\vartriangleleft","display":true,"warn":["ok"]}
+{"source":"\\vartriangleright","display":false,"warn":["ok"]}
+{"source":"\\vartriangleright","display":true,"warn":["ok"]}
+{"source":"\\varUpsilon","display":false,"warn":["ok"]}
+{"source":"\\varUpsilon","display":true,"warn":["ok"]}
+{"source":"\\varvdots","display":false,"warn":["ok"]}
+{"source":"\\varvdots","display":true,"warn":["ok"]}
+{"source":"\\varXi","display":false,"warn":["ok"]}
+{"source":"\\varXi","display":true,"warn":["ok"]}
+{"source":"\\vcentcolon","display":false,"warn":["ok"]}
+{"source":"\\vcentcolon","display":true,"warn":["ok"]}
+{"source":"\\vcenter{x}","display":false,"warn":["ok"]}
+{"source":"\\vcenter{x}","display":true,"warn":["ok"]}
+{"source":"\\vdash","display":false,"warn":["ok"]}
+{"source":"\\vdash","display":true,"warn":["ok"]}
+{"source":"\\vDash","display":false,"warn":["ok"]}
+{"source":"\\vDash","display":true,"warn":["ok"]}
+{"source":"\\Vdash","display":false,"warn":["ok"]}
+{"source":"\\Vdash","display":true,"warn":["ok"]}
+{"source":"\\vdots","display":false,"warn":["ok"]}
+{"source":"\\vdots","display":true,"warn":["ok"]}
+{"source":"\\vec{x}","display":false,"warn":["ok"]}
+{"source":"\\vec{x}","display":true,"warn":["ok"]}
+{"source":"\\vee","display":false,"warn":["ok"]}
+{"source":"\\vee","display":true,"warn":["ok"]}
+{"source":"\\veebar","display":false,"warn":["ok"]}
+{"source":"\\veebar","display":true,"warn":["ok"]}
+{"source":"\\begin{array}{c} x \\verb y \\end{array}","display":false,"warn":["ok"]}
+{"source":"\\begin{array}{c} x \\verb y \\end{array}","display":true,"warn":["ok"]}
+{"source":"\\vert","display":false,"warn":["ok"]}
+{"source":"\\vert","display":true,"warn":["ok"]}
+{"source":"\\Vert","display":false,"warn":["ok"]}
+{"source":"\\Vert","display":true,"warn":["ok"]}
+{"source":"\\vphantom{x}","display":false,"warn":["ok"]}
+{"source":"\\vphantom{x}","display":true,"warn":["ok"]}
+{"source":"\\Vvdash","display":false,"warn":["ok"]}
+{"source":"\\Vvdash","display":true,"warn":["ok"]}
+{"source":"\\wedge","display":false,"warn":["ok"]}
+{"source":"\\wedge","display":true,"warn":["ok"]}
+{"source":"\\weierp","display":false,"warn":["ok"]}
+{"source":"\\weierp","display":true,"warn":["ok"]}
+{"source":"\\widecheck{x}","display":false,"warn":["ok"]}
+{"source":"\\widecheck{x}","display":true,"warn":["ok"]}
+{"source":"\\widehat{x}","display":false,"warn":["ok"]}
+{"source":"\\widehat{x}","display":true,"warn":["ok"]}
+{"source":"\\widetilde{x}","display":false,"warn":["ok"]}
+{"source":"\\widetilde{x}","display":true,"warn":["ok"]}
+{"source":"\\wp","display":false,"warn":["ok"]}
+{"source":"\\wp","display":true,"warn":["ok"]}
+{"source":"\\wr","display":false,"warn":["ok"]}
+{"source":"\\wr","display":true,"warn":["ok"]}
+{"source":"\\xcancel{x}","display":false,"warn":["ok"]}
+{"source":"\\xcancel{x}","display":true,"warn":["ok"]}
+{"source":"\\xdef[x]{x}","display":false,"warn":["ok"]}
+{"source":"\\xdef[x]{x}","display":true,"warn":["ok"]}
+{"source":"\\xhookleftarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\xhookleftarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\xhookrightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\xhookrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\xi","display":false,"warn":["ok"]}
+{"source":"\\xi","display":true,"warn":["ok"]}
+{"source":"\\Xi","display":false,"warn":["ok"]}
+{"source":"\\Xi","display":true,"warn":["ok"]}
+{"source":"\\xleftarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\xleftarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\xLeftarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\xLeftarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\xleftequilibrium{x}","display":false,"warn":["ok"]}
+{"source":"\\xleftequilibrium{x}","display":true,"warn":["ok"]}
+{"source":"\\xleftharpoondown{x}","display":false,"warn":["ok"]}
+{"source":"\\xleftharpoondown{x}","display":true,"warn":["ok"]}
+{"source":"\\xleftharpoonup{x}","display":false,"warn":["ok"]}
+{"source":"\\xleftharpoonup{x}","display":true,"warn":["ok"]}
+{"source":"\\xleftrightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\xleftrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\xLeftrightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\xLeftrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\xleftrightharpoons{x}","display":false,"warn":["ok"]}
+{"source":"\\xleftrightharpoons{x}","display":true,"warn":["ok"]}
+{"source":"\\xlongequal{x}","display":false,"warn":["ok"]}
+{"source":"\\xlongequal{x}","display":true,"warn":["ok"]}
+{"source":"\\xmapsto{x}","display":false,"warn":["ok"]}
+{"source":"\\xmapsto{x}","display":true,"warn":["ok"]}
+{"source":"\\xrightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\xrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\xRightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\xRightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\xrightequilibrium{x}","display":false,"warn":["ok"]}
+{"source":"\\xrightequilibrium{x}","display":true,"warn":["ok"]}
+{"source":"\\xrightharpoondown{x}","display":false,"warn":["ok"]}
+{"source":"\\xrightharpoondown{x}","display":true,"warn":["ok"]}
+{"source":"\\xrightharpoonup{x}","display":false,"warn":["ok"]}
+{"source":"\\xrightharpoonup{x}","display":true,"warn":["ok"]}
+{"source":"\\xrightleftarrows{x}","display":false,"warn":["ok"]}
+{"source":"\\xrightleftarrows{x}","display":true,"warn":["ok"]}
+{"source":"\\xrightleftharpoons{x}","display":false,"warn":["ok"]}
+{"source":"\\xrightleftharpoons{x}","display":true,"warn":["ok"]}
+{"source":"\\xtofrom{x}","display":false,"warn":["ok"]}
+{"source":"\\xtofrom{x}","display":true,"warn":["ok"]}
+{"source":"\\xtwoheadleftarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\xtwoheadleftarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\xtwoheadrightarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\xtwoheadrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\yen","display":false,"warn":["ok"]}
+{"source":"\\yen","display":true,"warn":["ok"]}
+{"source":"\\Z","display":false,"warn":["ok"]}
+{"source":"\\Z","display":true,"warn":["ok"]}
+{"source":"\\zeta","display":false,"warn":["ok"]}
+{"source":"\\zeta","display":true,"warn":["ok"]}
+{"source":"\\Zeta","display":false,"warn":["ok"]}
+{"source":"\\Zeta","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} x \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} x \\end{aligned}","display":true,"warn":["ok"]}
+{"source":"\\begin{alignedat}{1} x \\end{alignedat}","display":false,"warn":["ok"]}
+{"source":"\\begin{alignedat}{1} x \\end{alignedat}","display":true,"warn":["ok"]}
+{"source":"\\begin{array}{c} x \\end{array}","display":false,"warn":["ok"]}
+{"source":"\\begin{array}{c} x \\end{array}","display":true,"warn":["ok"]}
+{"source":"\\begin{bmatrix} x \\end{bmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{bmatrix} x \\end{bmatrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{Bmatrix} x \\end{Bmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{Bmatrix} x \\end{Bmatrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{bmatrix*} x \\end{bmatrix*}","display":false,"warn":["ok"]}
+{"source":"\\begin{bmatrix*} x \\end{bmatrix*}","display":true,"warn":["ok"]}
+{"source":"\\begin{Bmatrix*} x \\end{Bmatrix*}","display":false,"warn":["ok"]}
+{"source":"\\begin{Bmatrix*} x \\end{Bmatrix*}","display":true,"warn":["ok"]}
+{"source":"\\begin{cases} x \\end{cases}","display":false,"warn":["ok"]}
+{"source":"\\begin{cases} x \\end{cases}","display":true,"warn":["ok"]}
+{"source":"\\begin{darray}{c} x \\end{darray}","display":false,"warn":["ok"]}
+{"source":"\\begin{darray}{c} x \\end{darray}","display":true,"warn":["ok"]}
+{"source":"\\begin{dcases} x \\end{dcases}","display":false,"warn":["ok"]}
+{"source":"\\begin{dcases} x \\end{dcases}","display":true,"warn":["ok"]}
+{"source":"\\begin{drcases} x \\end{drcases}","display":false,"warn":["ok"]}
+{"source":"\\begin{drcases} x \\end{drcases}","display":true,"warn":["ok"]}
+{"source":"\\begin{gathered} x \\end{gathered}","display":false,"warn":["ok"]}
+{"source":"\\begin{gathered} x \\end{gathered}","display":true,"warn":["ok"]}
+{"source":"\\begin{matrix} x \\end{matrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{matrix} x \\end{matrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{matrix*} x \\end{matrix*}","display":false,"warn":["ok"]}
+{"source":"\\begin{matrix*} x \\end{matrix*}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} x \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} x \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix*} x \\end{pmatrix*}","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix*} x \\end{pmatrix*}","display":true,"warn":["ok"]}
+{"source":"\\begin{rcases} x \\end{rcases}","display":false,"warn":["ok"]}
+{"source":"\\begin{rcases} x \\end{rcases}","display":true,"warn":["ok"]}
+{"source":"\\begin{smallmatrix} x \\end{smallmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{smallmatrix} x \\end{smallmatrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{subarray}{c} x \\end{subarray}","display":false,"warn":["ok"]}
+{"source":"\\begin{subarray}{c} x \\end{subarray}","display":true,"warn":["ok"]}
+{"source":"\\begin{vmatrix} x \\end{vmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{vmatrix} x \\end{vmatrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{Vmatrix} x \\end{Vmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{Vmatrix} x \\end{Vmatrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{vmatrix*} x \\end{vmatrix*}","display":false,"warn":["ok"]}
+{"source":"\\begin{vmatrix*} x \\end{vmatrix*}","display":true,"warn":["ok"]}
+{"source":"\\begin{Vmatrix*} x \\end{Vmatrix*}","display":false,"warn":["ok"]}
+{"source":"\\begin{Vmatrix*} x \\end{Vmatrix*}","display":true,"warn":["ok"]}
+{"source":"\\mathcal{L}=\\sum_{i=1}^{n} x_i","display":false,"warn":["ok"]}
+{"source":"\\mathcal{L}=\\sum_{i=1}^{n} x_i","display":true,"warn":["ok"]}
+{"source":"\\frac{}{}","display":false,"warn":["ok"]}
+{"source":"\\frac{}{}","display":true,"warn":["ok"]}
+{"source":"x+y","display":false,"warn":["ok"]}
+{"source":"x+y","display":true,"warn":["ok"]}
+{"source":"(x+y)","display":false,"warn":["ok"]}
+{"source":"(x+y)","display":true,"warn":["ok"]}
+{"source":"\\mathcal{L}","display":false,"warn":["ok"]}
+{"source":"\\mathcal{L}","display":true,"warn":["ok"]}
+{"source":"\\sqrt{}","display":false,"warn":["ok"]}
+{"source":"\\sqrt{}","display":true,"warn":["ok"]}
+{"source":"\\dfrac{}{}","display":false,"warn":["ok"]}
+{"source":"\\dfrac{}{}","display":true,"warn":["ok"]}
+{"source":"\\sum_{}^{}","display":false,"warn":["ok"]}
+{"source":"\\sum_{}^{}","display":true,"warn":["ok"]}
+{"source":"x \\in \\R","display":false,"warn":["ok"]}
+{"source":"x \\in \\R","display":true,"warn":["ok"]}
+{"source":"_{}","display":false,"warn":["ok"]}
+{"source":"_{}","display":true,"warn":["ok"]}
+{"source":"\\mathcal{L}_{total}","display":false,"warn":["ok"]}
+{"source":"\\mathcal{L}_{total}","display":true,"warn":["ok"]}
+{"source":"\\\\sq","display":false,"warn":["ok"]}
+{"source":"\\\\sq","display":true,"warn":["ok"]}
+{"source":"x^{\\frac{a}{b}}","display":false,"warn":["ok"]}
+{"source":"x^{\\frac{a}{b}}","display":true,"warn":["ok"]}
+{"source":"e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}","display":false,"warn":["ok"]}
+{"source":"e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}","display":true,"warn":["ok"]}
+{"source":"\\frac{1}{\\sqrt{2\\pi\\sigma^2}} \\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)","display":false,"warn":["ok"]}
+{"source":"\\frac{1}{\\sqrt{2\\pi\\sigma^2}} \\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)","display":true,"warn":["ok"]}
+{"source":"a_{i_{j_{k}}}^{b^{c^{d}}}","display":false,"warn":["ok"]}
+{"source":"a_{i_{j_{k}}}^{b^{c^{d}}}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\substack{0 \\le i \\le m \\\\ 0 < j < n}} P(i,j)","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\substack{0 \\le i \\le m \\\\ 0 < j < n}} P(i,j)","display":true,"warn":["ok"]}
+{"source":"x_{\\frac12}^\\frac34","display":false,"warn":["ok"]}
+{"source":"x_{\\frac12}^\\frac34","display":true,"warn":["ok"]}
+{"source":"\\frac{\\frac{\\frac{a}{b}}{c}}{d}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\frac{\\frac{a}{b}}{c}}{d}","display":true,"warn":["ok"]}
+{"source":"\\cfrac{1}{1+\\cfrac{1}{1+\\cfrac{1}{1+x}}}","display":false,"warn":["ok"]}
+{"source":"\\cfrac{1}{1+\\cfrac{1}{1+\\cfrac{1}{1+x}}}","display":true,"warn":["ok"]}
+{"source":"\\dfrac{\\partial^2 u}{\\partial x^2} + \\tfrac{1}{c^2}\\frac{\\partial^2 u}{\\partial t^2}","display":false,"warn":["ok"]}
+{"source":"\\dfrac{\\partial^2 u}{\\partial x^2} + \\tfrac{1}{c^2}\\frac{\\partial^2 u}{\\partial t^2}","display":true,"warn":["ok"]}
+{"source":"\\frac\\sum1 + \\frac'1 + \\frac\\bf x + \\frac\\over x + \\frac\\,x","display":false,"warn":["ok"]}
+{"source":"\\frac\\sum1 + \\frac'1 + \\frac\\bf x + \\frac\\over x + \\frac\\,x","display":true,"warn":["ok"]}
+{"source":"\\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!}","display":false,"warn":["ok"]}
+{"source":"\\binom{n}{k} = \\frac{n!}{k!\\,(n-k)!}","display":true,"warn":["ok"]}
+{"source":"\\dbinom{a_{1}}{b^{2}} \\tbinom{\\binom{c}{d}}{e}","display":false,"warn":["ok"]}
+{"source":"\\dbinom{a_{1}}{b^{2}} \\tbinom{\\binom{c}{d}}{e}","display":true,"warn":["ok"]}
+{"source":"x^\\frac12 + x^\\mathbf{a} + x^{\\sqrt{2}} \\cdot 0","display":false,"warn":["ok"]}
+{"source":"x^\\frac12 + x^\\mathbf{a} + x^{\\sqrt{2}} \\cdot 0","display":true,"warn":["ok"]}
+{"source":"{}^{14}_{6}\\mathrm{C}","display":false,"warn":["ok"]}
+{"source":"{}^{14}_{6}\\mathrm{C}","display":true,"warn":["ok"]}
+{"source":"a^{\\text{if $x > 0$}}","display":false,"warn":["ok"]}
+{"source":"a^{\\text{if $x > 0$}}","display":true,"warn":["ok"]}
+{"source":"x^\\relax2 + y_\\relax{i}","display":false,"warn":["ok"]}
+{"source":"x^\\relax2 + y_\\relax{i}","display":true,"warn":["ok"]}
+{"source":"x^\\bgroup a\\egroup + \\sqrt\\bgroup b\\egroup","display":false,"warn":["ok"]}
+{"source":"x^\\bgroup a\\egroup + \\sqrt\\bgroup b\\egroup","display":true,"warn":["ok"]}
+{"source":"x_\\begingroup i \\endgroup","display":false,"warn":["ok"]}
+{"source":"x_\\begingroup i \\endgroup","display":true,"warn":["ok"]}
+{"source":"{}^{a}_{b}{c}","display":false,"warn":["ok"]}
+{"source":"{}^{a}_{b}{c}","display":true,"warn":["ok"]}
+{"source":"\\sqrt[n]{1 + x^n}","display":false,"warn":["ok"]}
+{"source":"\\sqrt[n]{1 + x^n}","display":true,"warn":["ok"]}
+{"source":"\\sqrt[3]{\\frac{a^3 + b^3}{\\sqrt[4]{c^4 - d^4}}}","display":false,"warn":["ok"]}
+{"source":"\\sqrt[3]{\\frac{a^3 + b^3}{\\sqrt[4]{c^4 - d^4}}}","display":true,"warn":["ok"]}
+{"source":"\\sqrt[\\frac{p}{q}]{\\sqrt[r]{s}}","display":false,"warn":["ok"]}
+{"source":"\\sqrt[\\frac{p}{q}]{\\sqrt[r]{s}}","display":true,"warn":["ok"]}
+{"source":"\\sqrt\\frac12 + \\sqrt\\pi + \\sqrt2","display":false,"warn":["ok"]}
+{"source":"\\sqrt\\frac12 + \\sqrt\\pi + \\sqrt2","display":true,"warn":["ok"]}
+{"source":"\\sqrt[{[a]}]{x}","display":false,"warn":["ok"]}
+{"source":"\\sqrt[{[a]}]{x}","display":true,"warn":["ok"]}
+{"source":"\\sqrt[[]{y} + \\sqrt[\\left[x\\right.]{z}","display":false,"warn":["ok"]}
+{"source":"\\sqrt[[]{y} + \\sqrt[\\left[x\\right.]{z}","display":true,"warn":["ok"]}
+{"source":"\\sqrt{\\sqrt{\\sqrt{\\sqrt{1+\\sqrt{x}}}}}","display":false,"warn":["ok"]}
+{"source":"\\sqrt{\\sqrt{\\sqrt{\\sqrt{1+\\sqrt{x}}}}}","display":true,"warn":["ok"]}
+{"source":"\\left( \\frac{a}{b} \\middle| \\frac{c}{d} \\right)","display":false,"warn":["ok"]}
+{"source":"\\left( \\frac{a}{b} \\middle| \\frac{c}{d} \\right)","display":true,"warn":["ok"]}
+{"source":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < \\left\\lceil \\frac{1}{\\varepsilon} \\right\\rceil \\right\\}","display":false,"warn":["ok"]}
+{"source":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < \\left\\lceil \\frac{1}{\\varepsilon} \\right\\rceil \\right\\}","display":true,"warn":["ok"]}
+{"source":"\\left[ \\left( \\left\\{ \\left\\langle \\psi \\middle| \\hat{H} \\middle| \\phi \\right\\rangle \\right\\} \\right) \\right]","display":false,"warn":["ok"]}
+{"source":"\\left[ \\left( \\left\\{ \\left\\langle \\psi \\middle| \\hat{H} \\middle| \\phi \\right\\rangle \\right\\} \\right) \\right]","display":true,"warn":["ok"]}
+{"source":"\\left. \\frac{d}{dx} f(x) \\right|_{x=0}^{x=1}","display":false,"warn":["ok"]}
+{"source":"\\left. \\frac{d}{dx} f(x) \\right|_{x=0}^{x=1}","display":true,"warn":["ok"]}
+{"source":"\\left\\lfloor \\frac{n}{2} \\right\\rfloor + \\left\\Vert {a \\middle\\vert b} \\right\\Vert","display":false,"warn":["ok"]}
+{"source":"\\left\\lfloor \\frac{n}{2} \\right\\rfloor + \\left\\Vert {a \\middle\\vert b} \\right\\Vert","display":true,"warn":["ok"]}
+{"source":"\\left\\uparrow \\begin{matrix} a \\\\ b \\end{matrix} \\right\\Downarrow","display":false,"warn":["ok"]}
+{"source":"\\left\\uparrow \\begin{matrix} a \\\\ b \\end{matrix} \\right\\Downarrow","display":true,"warn":["ok"]}
+{"source":"\\left\\lgroup \\left\\lmoustache x \\right\\rmoustache \\right\\rgroup","display":false,"warn":["ok"]}
+{"source":"\\left\\lgroup \\left\\lmoustache x \\right\\rmoustache \\right\\rgroup","display":true,"warn":["ok"]}
+{"source":"\\left < \\left [ \\left ( x \\right ) \\right ] \\right >","display":false,"warn":["ok"]}
+{"source":"\\left < \\left [ \\left ( x \\right ) \\right ] \\right >","display":true,"warn":["ok"]}
+{"source":"\\bigl( \\Bigl[ \\biggl\\{ \\Biggl\\langle x \\Biggr\\rangle \\biggr\\} \\Bigr] \\bigr)","display":false,"warn":["ok"]}
+{"source":"\\bigl( \\Bigl[ \\biggl\\{ \\Biggl\\langle x \\Biggr\\rangle \\biggr\\} \\Bigr] \\bigr)","display":true,"warn":["ok"]}
+{"source":"a \\big| b \\Big\\| c \\bigg/ d \\Bigg\\backslash e \\bigm| f","display":false,"warn":["ok"]}
+{"source":"a \\big| b \\Big\\| c \\bigg/ d \\Bigg\\backslash e \\bigm| f","display":true,"warn":["ok"]}
+{"source":"\\left( a \\\\ b \\right)","display":false,"warn":["ok"]}
+{"source":"\\left( a \\\\ b \\right)","display":true,"warn":["ok"]}
+{"source":"\\Braket{\\phi | \\frac{\\partial^2}{\\partial t^2} | \\psi} + \\Set{ x | x < \\tfrac12 }","display":false,"warn":["ok"]}
+{"source":"\\Braket{\\phi | \\frac{\\partial^2}{\\partial t^2} | \\psi} + \\Set{ x | x < \\tfrac12 }","display":true,"warn":["ok"]}
+{"source":"\\Bra{\\alpha} \\Ket{\\beta} \\bra{\\gamma} \\ket{\\delta} \\braket{a|b} \\set{y}","display":false,"warn":["ok"]}
+{"source":"\\Bra{\\alpha} \\Ket{\\beta} \\bra{\\gamma} \\ket{\\delta} \\braket{a|b} \\set{y}","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} f(x) &= (x+1)^2 \\\\ &= x^2 + 2x + 1 \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} f(x) &= (x+1)^2 \\\\ &= x^2 + 2x + 1 \\end{aligned}","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mathbf{B} &= 0 \\\\[2pt]\n  \\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\[1em]\n  \\nabla \\times \\mathbf{B} &= \\mu_0 \\mathbf{J}\n\\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mathbf{B} &= 0 \\\\[2pt]\n  \\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\[1em]\n  \\nabla \\times \\mathbf{B} &= \\mu_0 \\mathbf{J}\n\\end{aligned}","display":true,"warn":["ok"]}
+{"source":"\\begin{array}{c|c:c} a & b & c \\\\ \\hline d & e & f \\\\ \\hdashline g & h & i \\end{array}","display":false,"warn":["ok"]}
+{"source":"\\begin{array}{c|c:c} a & b & c \\\\ \\hline d & e & f \\\\ \\hdashline g & h & i \\end{array}","display":true,"warn":["ok"]}
+{"source":"\\left[\\begin{array}{cc|c} 1 & 0 & \\frac12 \\\\[2pt] 0 & 1 & \\sqrt{2} \\end{array}\\right]","display":false,"warn":["ok"]}
+{"source":"\\left[\\begin{array}{cc|c} 1 & 0 & \\frac12 \\\\[2pt] 0 & 1 & \\sqrt{2} \\end{array}\\right]","display":true,"warn":["ok"]}
+{"source":"\\begin{darray}{l|r} \\sum_i x_i & \\int_0^1 f \\\\ \\hline \\prod_j y_j & \\lim_{n \\to \\infty} a_n \\end{darray}","display":false,"warn":["ok"]}
+{"source":"\\begin{darray}{l|r} \\sum_i x_i & \\int_0^1 f \\\\ \\hline \\prod_j y_j & \\lim_{n \\to \\infty} a_n \\end{darray}","display":true,"warn":["ok"]}
+{"source":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{cases}","display":false,"warn":["ok"]}
+{"source":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{cases}","display":true,"warn":["ok"]}
+{"source":"\\begin{dcases} \\int_0^\\infty e^{-x}\\,dx & x > 0 \\\\ \\begin{cases} 1 & y \\\\ 0 & z \\end{cases} & \\text{otherwise} \\end{dcases}","display":false,"warn":["ok"]}
+{"source":"\\begin{dcases} \\int_0^\\infty e^{-x}\\,dx & x > 0 \\\\ \\begin{cases} 1 & y \\\\ 0 & z \\end{cases} & \\text{otherwise} \\end{dcases}","display":true,"warn":["ok"]}
+{"source":"\\begin{rcases} a &= b \\\\ c &= d \\end{rcases} \\implies e","display":false,"warn":["ok"]}
+{"source":"\\begin{rcases} a &= b \\\\ c &= d \\end{rcases} \\implies e","display":true,"warn":["ok"]}
+{"source":"\\begin{drcases} x \\\\ y \\end{drcases} \\Rightarrow z","display":false,"warn":["ok"]}
+{"source":"\\begin{drcases} x \\\\ y \\end{drcases} \\Rightarrow z","display":true,"warn":["ok"]}
+{"source":"\\begin{matrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} & \\begin{bmatrix} e \\end{bmatrix} \\\\ \\begin{vmatrix} f \\end{vmatrix} & \\begin{Vmatrix} g \\end{Vmatrix} \\end{matrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{matrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} & \\begin{bmatrix} e \\end{bmatrix} \\\\ \\begin{vmatrix} f \\end{vmatrix} & \\begin{Vmatrix} g \\end{Vmatrix} \\end{matrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{Bmatrix} x & \\vdots & \\ddots \\\\ \\cdots & y & \\end{Bmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{Bmatrix} x & \\vdots & \\ddots \\\\ \\cdots & y & \\end{Bmatrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix*}[r] -1 & 3 \\\\ 2 & -4 \\end{pmatrix*}","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix*}[r] -1 & 3 \\\\ 2 & -4 \\end{pmatrix*}","display":true,"warn":["ok"]}
+{"source":"\\begin{bmatrix*}[l] \\begin{matrix*} a \\end{matrix*} \\\\ b \\end{bmatrix*}","display":false,"warn":["ok"]}
+{"source":"\\begin{bmatrix*}[l] \\begin{matrix*} a \\end{matrix*} \\\\ b \\end{bmatrix*}","display":true,"warn":["ok"]}
+{"source":"\\begin{smallmatrix} a & b \\\\ c & d \\end{smallmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{smallmatrix} a & b \\\\ c & d \\end{smallmatrix}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\begin{subarray}{c} i < m \\\\ j < n \\end{subarray}} a_{ij}","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\begin{subarray}{c} i < m \\\\ j < n \\end{subarray}} a_{ij}","display":true,"warn":["ok"]}
+{"source":"\\begin{alignedat}{2} 10x &+ 3 &y &= 2 \\\\ 3x &+ 13&y &= 4 \\end{alignedat}","display":false,"warn":["ok"]}
+{"source":"\\begin{alignedat}{2} 10x &+ 3 &y &= 2 \\\\ 3x &+ 13&y &= 4 \\end{alignedat}","display":true,"warn":["ok"]}
+{"source":"\\begin{gathered} a + b = c \\\\ d = \\frac{e}{f} \\end{gathered}","display":false,"warn":["ok"]}
+{"source":"\\begin{gathered} a + b = c \\\\ d = \\frac{e}{f} \\end{gathered}","display":true,"warn":["ok"]}
+{"source":"\\begin{matrix} a \\cr b \\cr[1em] c \\end{matrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{matrix} a \\cr b \\cr[1em] c \\end{matrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{matrix} a\\\\ [x] \\end{matrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{matrix} a\\\\ [x] \\end{matrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{matrix} \\relax \\hline \\hline a \\end{matrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{matrix} \\relax \\hline \\hline a \\end{matrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{matrix} a \\newline b \\end{matrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{matrix} a \\newline b \\end{matrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{array}{} a & b & c & d \\end{array}","display":false,"warn":["ok"]}
+{"source":"\\begin{array}{} a & b & c & d \\end{array}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( \\begin{matrix} b \\end{matrix} \\right) \\end{aligned} \\end{cases} \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( \\begin{matrix} b \\end{matrix} \\right) \\end{aligned} \\end{cases} \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array}","display":false,"warn":["ok"]}
+{"source":"\\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array}","display":true,"warn":["ok"]}
+{"source":"\\begin{equation} E = mc^2 \\end{equation}","display":true,"warn":["ok"]}
+{"source":"\\begin{equation*} \\begin{split} a &= b + c \\\\ &= d \\end{split} \\end{equation*}","display":true,"warn":["ok"]}
+{"source":"\\begin{align} a &= b \\tag{1} \\\\ c &= d \\tag*{$\\star$} \\end{align}","display":true,"warn":["ok"]}
+{"source":"\\begin{align*} \\frac{d}{dt} \\int_{a(t)}^{b(t)} f(x,t)\\,dx &= f(b(t),t)\\,b'(t) \\\\ &\\quad - f(a(t),t)\\,a'(t) \\end{align*}","display":true,"warn":["ok"]}
+{"source":"\\begin{gather} x^2 \\tag{A} \\\\ y^2 \\tag{B} \\end{gather}","display":true,"warn":["ok"]}
+{"source":"\\begin{gather*} \\sum_{k=1}^{n} k \\\\ \\prod_{k=1}^{n} k \\end{gather*}","display":true,"warn":["ok"]}
+{"source":"\\begin{alignat}{2} x &= 1 & y &= 2 \\tag{i} \\\\ z &= 3 & w &= 4 \\end{alignat}","display":true,"warn":["ok"]}
+{"source":"\\begin{alignat*}{} a & b & c & d \\end{alignat*}","display":true,"warn":["ok"]}
+{"source":"\\begin{split} H &= -\\sum_i p_i \\log p_i \\\\ &\\ge 0 \\end{split}","display":true,"warn":["ok"]}
+{"source":"\\begin{CD} A @>a>> B \\\\ @VbVV @AAcA \\\\ C @= D \\end{CD}","display":true,"warn":["ok"]}
+{"source":"\\begin{CD} X @<{f^{-1}}<< Y @| Z \\\\ @. @VV{\\text{id}}V \\end{CD}","display":true,"warn":["ok"]}
+{"source":"e^{i\\pi} + 1 = 0 \\tag{Euler}","display":true,"warn":["ok"]}
+{"source":"\\tag*{($\\dagger$)} \\int_M d\\omega = \\int_{\\partial M} \\omega","display":true,"warn":["ok"]}
+{"source":"\\text{for all $x \\in \\mathbb{R}$ and \\(y > 0\\)}","display":false,"warn":["ok"]}
+{"source":"\\text{for all $x \\in \\mathbb{R}$ and \\(y > 0\\)}","display":true,"warn":["ok"]}
+{"source":"\\text{outer {inner $a^2$ \\textbf{bold \\textit{italic $\\frac{1}{2}$}}}}","display":false,"warn":["ok"]}
+{"source":"\\text{outer {inner $a^2$ \\textbf{bold \\textit{italic $\\frac{1}{2}$}}}}","display":true,"warn":["ok"]}
+{"source":"x = 1 \\quad \\text{where } \\textrm{rm} \\textsf{sf} \\texttt{tt} \\textmd{md} \\textup{up} \\textnormal{n}","display":false,"warn":["ok"]}
+{"source":"x = 1 \\quad \\text{where } \\textrm{rm} \\textsf{sf} \\texttt{tt} \\textmd{md} \\textup{up} \\textnormal{n}","display":true,"warn":["ok"]}
+{"source":"\\text{100\\% \\& \\$5 \\# \\_ \\{ \\} ~ -- --- `quoted'}","display":false,"warn":["ok"]}
+{"source":"\\text{100\\% \\& \\$5 \\# \\_ \\{ \\} ~ -- --- `quoted'}","display":true,"warn":["ok"]}
+{"source":"\\text{café naïve 中文}","display":false,"warn":["ok"]}
+{"source":"\\text{café naïve 中文}","display":true,"warn":["ok"]}
+{"source":"\\text{Caf\\'e \\\"o \\`a \\^i \\~n \\=u \\.z \\u{g} \\v{s} \\H{o} \\r{a}}","display":false,"warn":["ok"]}
+{"source":"\\text{Caf\\'e \\\"o \\`a \\^i \\~n \\=u \\.z \\u{g} \\v{s} \\H{o} \\r{a}}","display":true,"warn":["ok"]}
+{"source":"\\text{\\ss\\ \\o\\ \\ae\\ \\oe\\ \\AA\\ \\textdagger\\ \\textellipsis}","display":false,"warn":["ok"]}
+{"source":"\\text{\\ss\\ \\o\\ \\ae\\ \\oe\\ \\AA\\ \\textdagger\\ \\textellipsis}","display":true,"warn":["ok"]}
+{"source":"\\hbox{a $b$ c} + \\text{d}","display":false,"warn":["ok"]}
+{"source":"\\hbox{a $b$ c} + \\text{d}","display":true,"warn":["ok"]}
+{"source":"\\textcolor{blue}{\\text{colored $x_{\\text{sub}}$}}","display":false,"warn":["ok"]}
+{"source":"\\textcolor{blue}{\\text{colored $x_{\\text{sub}}$}}","display":true,"warn":["ok"]}
+{"source":"\\colorbox{yellow}{a $\\frac{b}{c}$ d} \\fcolorbox{red}{#ff0}{e}","display":false,"warn":["ok"]}
+{"source":"\\colorbox{yellow}{a $\\frac{b}{c}$ d} \\fcolorbox{red}{#ff0}{e}","display":true,"warn":["ok"]}
+{"source":"\\raisebox{0.25em}{\\text{up $y^2$}} \\raisebox{-2pt}{down}","display":false,"warn":["ok"]}
+{"source":"\\raisebox{0.25em}{\\text{up $y^2$}} \\raisebox{-2pt}{down}","display":true,"warn":["ok"]}
+{"source":"\\boxed{\\text{Theorem: } a^2 + b^2 = c^2}","display":false,"warn":["ok"]}
+{"source":"\\boxed{\\text{Theorem: } a^2 + b^2 = c^2}","display":true,"warn":["ok"]}
+{"source":"\\vcenter{\\hbox{v}} + \\fbox{framed $z$}","display":false,"warn":["ok"]}
+{"source":"\\vcenter{\\hbox{v}} + \\fbox{framed $z$}","display":true,"warn":["ok"]}
+{"source":"\\text{\\small small \\large large \\footnotesize foot}","display":false,"warn":["ok"]}
+{"source":"\\text{\\small small \\large large \\footnotesize foot}","display":true,"warn":["ok"]}
+{"source":"\\textbf\\relax{b} \\text{\\char\"41 B}","display":false,"warn":["ok"]}
+{"source":"\\textbf\\relax{b} \\text{\\char\"41 B}","display":true,"warn":["ok"]}
+{"source":"\\color{red} x + y","display":false,"warn":["ok"]}
+{"source":"\\color{red} x + y","display":true,"warn":["ok"]}
+{"source":"{\\color{#0f0} a} {\\color{#00ff00} b} {\\color{#abcd} c} {\\color{aabbcc} d} \\color{Blue} e","display":false,"warn":["ok"]}
+{"source":"{\\color{#0f0} a} {\\color{#00ff00} b} {\\color{#abcd} c} {\\color{aabbcc} d} \\color{Blue} e","display":true,"warn":["ok"]}
+{"source":"\\left( \\color{red} a \\middle| b \\right) c","display":false,"warn":["ok"]}
+{"source":"\\left( \\color{red} a \\middle| b \\right) c","display":true,"warn":["ok"]}
+{"source":"\\textcolor{#228B22}{\\frac{\\color{red}{a}}{b}}","display":false,"warn":["ok"]}
+{"source":"\\textcolor{#228B22}{\\frac{\\color{red}{a}}{b}}","display":true,"warn":["ok"]}
+{"source":"\\large a {\\Huge b} {\\tiny c} \\normalsize d","display":false,"warn":["ok"]}
+{"source":"\\large a {\\Huge b} {\\tiny c} \\normalsize d","display":true,"warn":["ok"]}
+{"source":"\\displaystyle\\sum_{i} \\textstyle\\sum_{j} \\scriptstyle\\sum_{k} \\scriptscriptstyle\\sum_{l}","display":false,"warn":["ok"]}
+{"source":"\\displaystyle\\sum_{i} \\textstyle\\sum_{j} \\scriptstyle\\sum_{k} \\scriptscriptstyle\\sum_{l}","display":true,"warn":["ok"]}
+{"source":"{\\rm roman} {\\bf bold} {\\it italic} {\\sf sans} {\\tt mono} {\\cal C}","display":false,"warn":["ok"]}
+{"source":"{\\rm roman} {\\bf bold} {\\it italic} {\\sf sans} {\\tt mono} {\\cal C}","display":true,"warn":["ok"]}
+{"source":"a \\over \\large b \\over c","display":false,"warn":["ok"]}
+{"source":"a \\over \\large b \\over c","display":true,"warn":["ok"]}
+{"source":"\\mathrm{a} \\mathbf{b} \\mathit{c} \\mathsf{d} \\mathtt{e} \\mathbb{R} \\mathcal{L} \\mathfrak{g} \\mathscr{F} \\boldsymbol{\\alpha} \\bm{\\beta}","display":false,"warn":["ok"]}
+{"source":"\\mathrm{a} \\mathbf{b} \\mathit{c} \\mathsf{d} \\mathtt{e} \\mathbb{R} \\mathcal{L} \\mathfrak{g} \\mathscr{F} \\boldsymbol{\\alpha} \\bm{\\beta}","display":true,"warn":["ok"]}
+{"source":"a \\over b","display":false,"warn":["ok"]}
+{"source":"a \\over b","display":true,"warn":["ok"]}
+{"source":"{n \\choose k} + {a \\atop b} + {c \\brace d} + {e \\brack f}","display":false,"warn":["ok"]}
+{"source":"{n \\choose k} + {a \\atop b} + {c \\brace d} + {e \\brack f}","display":true,"warn":["ok"]}
+{"source":"{p \\above 1pt q}","display":false,"warn":["ok"]}
+{"source":"{p \\above 1pt q}","display":true,"warn":["ok"]}
+{"source":"x^{a \\over b}_{c \\choose d}","display":false,"warn":["ok"]}
+{"source":"x^{a \\over b}_{c \\choose d}","display":true,"warn":["ok"]}
+{"source":"\\left( 1 \\over 1 + {x \\over y} \\right)","display":false,"warn":["ok"]}
+{"source":"\\left( 1 \\over 1 + {x \\over y} \\right)","display":true,"warn":["ok"]}
+{"source":"{\\displaystyle a \\over b \\large c}","display":false,"warn":["ok"]}
+{"source":"{\\displaystyle a \\over b \\large c}","display":true,"warn":["ok"]}
+{"source":"\\begin{matrix} a \\over b & c \\atop d \\\\ \\over & e \\end{matrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{matrix} a \\over b & c \\atop d \\\\ \\over & e \\end{matrix}","display":true,"warn":["ok"]}
+{"source":"\\sqrt{n \\choose 2} + \\sqrt[a \\over b]{c}","display":false,"warn":["ok"]}
+{"source":"\\sqrt{n \\choose 2} + \\sqrt[a \\over b]{c}","display":true,"warn":["ok"]}
+{"source":"\\frac{a \\over b}{c \\brace d}","display":false,"warn":["ok"]}
+{"source":"\\frac{a \\over b}{c \\brace d}","display":true,"warn":["ok"]}
+{"source":"f'(x) + f''(y) + f'''^{2}(z)","display":false,"warn":["ok"]}
+{"source":"f'(x) + f''(y) + f'''^{2}(z)","display":true,"warn":["ok"]}
+{"source":"x'_i + y_j'' + {z'}^2","display":false,"warn":["ok"]}
+{"source":"x'_i + y_j'' + {z'}^2","display":true,"warn":["ok"]}
+{"source":"g'^\\circ \\circ h_{n}'","display":false,"warn":["ok"]}
+{"source":"g'^\\circ \\circ h_{n}'","display":true,"warn":["ok"]}
+{"source":"x^2² + x'² + x²²","display":false,"warn":["ok"]}
+{"source":"x^2² + x'² + x²²","display":true,"warn":["ok"]}
+{"source":"{}² + {}_{a}{}^{b}","display":false,"warn":["ok"]}
+{"source":"{}² + {}_{a}{}^{b}","display":true,"warn":["ok"]}
+{"source":"a₁ + a₂ⁿ","display":false,"warn":["ok"]}
+{"source":"a₁ + a₂ⁿ","display":true,"warn":["ok"]}
+{"source":"^2 + _3","display":false,"warn":["ok"]}
+{"source":"^2 + _3","display":true,"warn":["ok"]}
+{"source":"\\sum\\limits_{i=1}^{n} \\prod\\nolimits_{j} \\int\\limits_0^1 \\lim\\limits_{x\\to 0}","display":false,"warn":["ok"]}
+{"source":"\\sum\\limits_{i=1}^{n} \\prod\\nolimits_{j} \\int\\limits_0^1 \\lim\\limits_{x\\to 0}","display":true,"warn":["ok"]}
+{"source":"\\sum_{i}\\limits^{n} x_i","display":false,"warn":["ok"]}
+{"source":"\\sum_{i}\\limits^{n} x_i","display":true,"warn":["ok"]}
+{"source":"\\mathop{\\rm max}\\limits_{a \\in A} \\mathop{f}\\nolimits^2","display":false,"warn":["ok"]}
+{"source":"\\mathop{\\rm max}\\limits_{a \\in A} \\mathop{f}\\nolimits^2","display":true,"warn":["ok"]}
+{"source":"\\operatorname*{arg\\,max}_{\\theta \\in \\Theta} \\mathcal{L}(\\theta)","display":false,"warn":["ok"]}
+{"source":"\\operatorname*{arg\\,max}_{\\theta \\in \\Theta} \\mathcal{L}(\\theta)","display":true,"warn":["ok"]}
+{"source":"\\operatorname{Tr}\\left(\\rho A\\right) + \\operatorname*{ess\\,sup}\\limits_{x} f","display":false,"warn":["ok"]}
+{"source":"\\operatorname{Tr}\\left(\\rho A\\right) + \\operatorname*{ess\\,sup}\\limits_{x} f","display":true,"warn":["ok"]}
+{"source":"\\operatorname *{lim}_{n} a_n","display":false,"warn":["ok"]}
+{"source":"\\operatorname *{lim}_{n} a_n","display":true,"warn":["ok"]}
+{"source":"\\overbrace{x+\\cdots+x}^{n \\text{ times}} + \\underbrace{y+\\cdots+y}_{m}","display":false,"warn":["ok"]}
+{"source":"\\overbrace{x+\\cdots+x}^{n \\text{ times}} + \\underbrace{y+\\cdots+y}_{m}","display":true,"warn":["ok"]}
+{"source":"\\overset{\\text{def}}{=} \\underset{x \\to 0}{\\lim} \\stackrel{f}{\\longrightarrow}","display":false,"warn":["ok"]}
+{"source":"\\overset{\\text{def}}{=} \\underset{x \\to 0}{\\lim} \\stackrel{f}{\\longrightarrow}","display":true,"warn":["ok"]}
+{"source":"\\xrightarrow[\\text{under}]{\\frac{over}{2}} \\xleftarrow{g} \\xleftrightarrow[a]{}","display":false,"warn":["ok"]}
+{"source":"\\xrightarrow[\\text{under}]{\\frac{over}{2}} \\xleftarrow{g} \\xleftrightarrow[a]{}","display":true,"warn":["ok"]}
+{"source":"\\overline{\\underline{\\widehat{\\widetilde{\\vec{\\hat{x}}}}}}","display":false,"warn":["ok"]}
+{"source":"\\overline{\\underline{\\widehat{\\widetilde{\\vec{\\hat{x}}}}}}","display":true,"warn":["ok"]}
+{"source":"\\mathrel{\\mathop{=}\\limits^{?}} \\mathbin{\\star} \\mathord{+} \\mathopen{(} \\mathclose{)}","display":false,"warn":["ok"]}
+{"source":"\\mathrel{\\mathop{=}\\limits^{?}} \\mathbin{\\star} \\mathord{+} \\mathopen{(} \\mathclose{)}","display":true,"warn":["ok"]}
+{"source":"\\not= \\ne \\iff \\implies \\impliedby \\notin","display":false,"warn":["ok"]}
+{"source":"\\not= \\ne \\iff \\implies \\impliedby \\notin","display":true,"warn":["ok"]}
+{"source":"\\cancel{x} + \\bcancel{y} + \\xcancel{\\frac{a}{b}} + \\text{\\sout{z}} + \\phase{-78^\\circ}","display":false,"warn":["ok"]}
+{"source":"\\cancel{x} + \\bcancel{y} + \\xcancel{\\frac{a}{b}} + \\text{\\sout{z}} + \\phase{-78^\\circ}","display":true,"warn":["ok"]}
+{"source":"\\phantom{\\frac{1}{2}} \\hphantom{ab} \\vphantom{\\int} \\smash[t]{y} \\mathstrut \\mathllap{a} \\mathrlap{b} \\mathclap{c}","display":false,"warn":["ok"]}
+{"source":"\\phantom{\\frac{1}{2}} \\hphantom{ab} \\vphantom{\\int} \\smash[t]{y} \\mathstrut \\mathllap{a} \\mathrlap{b} \\mathclap{c}","display":true,"warn":["ok"]}
+{"source":"\\llap{left} \\rlap{right} \\clap{mid} \\underbar{under}","display":false,"warn":["ok"]}
+{"source":"\\llap{left} \\rlap{right} \\clap{mid} \\underbar{under}","display":true,"warn":["ok"]}
+{"source":"\\mathchoice{D}{T}{S}{SS}","display":false,"warn":["ok"]}
+{"source":"\\mathchoice{D}{T}{S}{SS}","display":true,"warn":["ok"]}
+{"source":"\\verb|\\frac{a}{b}| + x","display":false,"warn":["ok"]}
+{"source":"\\verb|\\frac{a}{b}| + x","display":true,"warn":["ok"]}
+{"source":"\\text{\\verb*+a b+ and \\verb!{!}","display":false,"warn":["ok"]}
+{"source":"\\text{\\verb*+a b+ and \\verb!{!}","display":true,"warn":["ok"]}
+{"source":"\\verb*ab a + \\verb**a*","display":false,"warn":["ok"]}
+{"source":"\\verb*ab a + \\verb**a*","display":true,"warn":["ok"]}
+{"source":"\\frac{\\verb|a|}{2}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\verb|a|}{2}","display":true,"warn":["ok"]}
+{"source":"a + b % the sum\n+ c","display":false,"warn":["ok"]}
+{"source":"a + b % the sum\n+ c","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} % header\n  x &= 1 \\\\ % first row\n  y &= \\frac{% numerator\n    a}{b} % denominator\n\\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} % header\n  x &= 1 \\\\ % first row\n  y &= \\frac{% numerator\n    a}{b} % denominator\n\\end{aligned}","display":true,"warn":["ok"]}
+{"source":"x^% script\n2 + \\sqrt% index\n[3]% body\n{y}","display":false,"warn":["ok"]}
+{"source":"x^% script\n2 + \\sqrt% index\n[3]% body\n{y}","display":true,"warn":["ok"]}
+{"source":"\\left% delimiter\n( z \\right)","display":false,"warn":["ok"]}
+{"source":"\\left% delimiter\n( z \\right)","display":true,"warn":["ok"]}
+{"source":"a \\kern1em b \\kern{-.5ex} c \\mkern18mu d \\mskip{3mu} e \\hskip 2pt f","display":false,"warn":["ok"]}
+{"source":"a \\kern1em b \\kern{-.5ex} c \\mkern18mu d \\mskip{3mu} e \\hskip 2pt f","display":true,"warn":["ok"]}
+{"source":"a\\kern1.5 em b\\kern + 2mm c \\kern{ 1 cm } d","display":false,"warn":["ok"]}
+{"source":"a\\kern1.5 em b\\kern + 2mm c \\kern{ 1 cm } d","display":true,"warn":["ok"]}
+{"source":"\\rule{1em}{2em} \\rule[-1ex]{2pt}{3ex} \\rule1em2em","display":false,"warn":["ok"]}
+{"source":"\\rule{1em}{2em} \\rule[-1ex]{2pt}{3ex} \\rule1em2em","display":true,"warn":["ok"]}
+{"source":"\\hspace{1em} x \\hspace*{2ex} y","display":false,"warn":["ok"]}
+{"source":"\\hspace{1em} x \\hspace*{2ex} y","display":true,"warn":["ok"]}
+{"source":"\\genfrac{(}{]}{0pt}{1}{a}{b} + \\genfrac{}{}{}{}{c}{d} + \\genfrac{}{}{1pt}{0}{e}{f}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{(}{]}{0pt}{1}{a}{b} + \\genfrac{}{}{}{}{c}{d} + \\genfrac{}{}{1pt}{0}{e}{f}","display":true,"warn":["ok"]}
+{"source":"a \\, b \\: c \\; d \\! e \\ f ~ g \\quad h \\qquad i \\enspace j \\thinspace k \\negthinspace l","display":false,"warn":["ok"]}
+{"source":"a \\, b \\: c \\; d \\! e \\ f ~ g \\quad h \\qquad i \\enspace j \\thinspace k \\negthinspace l","display":true,"warn":["ok"]}
+{"source":"\\kern{}x \\mkern{0mu} \\hspace{0em} \\rule{}{}","display":false,"warn":["ok"]}
+{"source":"\\kern{}x \\mkern{0mu} \\hspace{0em} \\rule{}{}","display":true,"warn":["ok"]}
+{"source":"\\char\"41 + \\char'101 + \\char65 + \\char`a","display":false,"warn":["ok"]}
+{"source":"\\char\"41 + \\char'101 + \\char65 + \\char`a","display":true,"warn":["ok"]}
+{"source":"\\char\"263A x^{\\char\"32}","display":false,"warn":["ok"]}
+{"source":"\\char\"263A x^{\\char\"32}","display":true,"warn":["ok"]}
+{"source":"\\# \\$ \\% \\& \\_ \\{ \\} \\backslash","display":false,"warn":["ok"]}
+{"source":"\\# \\$ \\% \\& \\_ \\{ \\} \\backslash","display":true,"warn":["ok"]}
+{"source":"α + β ≤ γ → ∞","display":false,"warn":["ok"]}
+{"source":"α + β ≤ γ → ∞","display":true,"warn":["ok"]}
+{"source":"\\def\\foo{x^2} \\foo + \\foo","display":false,"warn":["ok"]}
+{"source":"\\def\\foo{x^2} \\foo + \\foo","display":true,"warn":["ok"]}
+{"source":"\\def\\a{bc} \\frac\\a d","display":false,"warn":["ok"]}
+{"source":"\\def\\a{bc} \\frac\\a d","display":true,"warn":["ok"]}
+{"source":"\\def\\a{\\left(} \\a x \\right)","display":false,"warn":["ok"]}
+{"source":"\\def\\a{\\left(} \\a x \\right)","display":true,"warn":["ok"]}
+{"source":"\\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}}","display":false,"warn":["ok"]}
+{"source":"\\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}}","display":true,"warn":["ok"]}
+{"source":"\\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d}","display":false,"warn":["ok"]}
+{"source":"\\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d}","display":true,"warn":["ok"]}
+{"source":"\\def\\d[#1]{(#1)} \\d[x+1]","display":false,"warn":["ok"]}
+{"source":"\\def\\d[#1]{(#1)} \\d[x+1]","display":true,"warn":["ok"]}
+{"source":"\\gdef\\R{\\mathbb{R}} f\\colon \\R^n \\to \\R","display":false,"warn":["ok"]}
+{"source":"\\gdef\\R{\\mathbb{R}} f\\colon \\R^n \\to \\R","display":true,"warn":["ok"]}
+{"source":"\\def\\t#1{\\text{#1}} \\t{words $x$}","display":false,"warn":["ok"]}
+{"source":"\\def\\t#1{\\text{#1}} \\t{words $x$}","display":true,"warn":["ok"]}
+{"source":"\\newcommand{\\norm}[1]{\\left\\lVert #1 \\right\\rVert} \\norm{x} \\le \\norm{y}","display":false,"warn":["ok"]}
+{"source":"\\newcommand{\\norm}[1]{\\left\\lVert #1 \\right\\rVert} \\norm{x} \\le \\norm{y}","display":true,"warn":["ok"]}
+{"source":"\\newcommand\\vect[2]{\\begin{bmatrix} #1 \\\\ #2 \\end{bmatrix}} \\vect{u}{v}","display":false,"warn":["ok"]}
+{"source":"\\newcommand\\vect[2]{\\begin{bmatrix} #1 \\\\ #2 \\end{bmatrix}} \\vect{u}{v}","display":true,"warn":["ok"]}
+{"source":"\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v}","display":false,"warn":["ok"]}
+{"source":"\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v}","display":true,"warn":["ok"]}
+{"source":"\\providecommand{\\half}{\\tfrac12} \\half x","display":false,"warn":["ok"]}
+{"source":"\\providecommand{\\half}{\\tfrac12} \\half x","display":true,"warn":["ok"]}
+{"source":"{\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a}","display":false,"warn":["ok"]}
+{"source":"{\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a}","display":true,"warn":["ok"]}
+{"source":"\\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12","display":false,"warn":["ok"]}
+{"source":"\\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12","display":true,"warn":["ok"]}
+{"source":"\\def\\foo{F} \\futurelet\\nx\\foo x y","display":false,"warn":["ok"]}
+{"source":"\\def\\foo{F} \\futurelet\\nx\\foo x y","display":true,"warn":["ok"]}
+{"source":"\\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}","display":false,"warn":["ok"]}
+{"source":"\\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}","display":true,"warn":["ok"]}
+{"source":"\\edef\\e{y} \\xdef\\f{z} \\e\\f","display":false,"warn":["ok"]}
+{"source":"\\edef\\e{y} \\xdef\\f{z} \\e\\f","display":true,"warn":["ok"]}
+{"source":"\\def\\x#1{} \\let\\y\\relax \\x{a}\\y","display":false,"warn":["ok"]}
+{"source":"\\def\\x#1{} \\let\\y\\relax \\x{a}\\y","display":true,"warn":["ok"]}
+{"source":"\\href{https://example.com/a%20b}{link}","display":false,"warn":["ok"]}
+{"source":"\\href{https://example.com/a%20b}{link}","display":true,"warn":["ok"]}
+{"source":"\\url{https://example.com/x_y#z}","display":false,"warn":["ok"]}
+{"source":"\\url{https://example.com/x_y#z}","display":true,"warn":["ok"]}
+{"source":"{\\url{a%b}} + \\includegraphics[width=1em]{a.png}","display":false,"warn":["ok"]}
+{"source":"{\\url{a%b}} + \\includegraphics[width=1em]{a.png}","display":true,"warn":["ok"]}
+{"source":"\\mathcal{L}(\\theta) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left[ y_i \\log \\hat{y}_i + (1-y_i) \\log\\left(1-\\hat{y}_i\\right) \\right]","display":false,"warn":["ok"]}
+{"source":"\\mathcal{L}(\\theta) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left[ y_i \\log \\hat{y}_i + (1-y_i) \\log\\left(1-\\hat{y}_i\\right) \\right]","display":true,"warn":["ok"]}
+{"source":"\\operatorname{softmax}(z)_j = \\frac{e^{z_j}}{\\sum_{k=1}^{K} e^{z_k}} \\quad \\text{for $j = 1, \\dots, K$}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{softmax}(z)_j = \\frac{e^{z_j}}{\\sum_{k=1}^{K} e^{z_k}} \\quad \\text{for $j = 1, \\dots, K$}","display":true,"warn":["ok"]}
+{"source":"\\mathrm{Attention}(Q,K,V) = \\mathrm{softmax}\\!\\left( \\frac{QK^{\\top}}{\\sqrt{d_k}} \\right) V","display":false,"warn":["ok"]}
+{"source":"\\mathrm{Attention}(Q,K,V) = \\mathrm{softmax}\\!\\left( \\frac{QK^{\\top}}{\\sqrt{d_k}} \\right) V","display":true,"warn":["ok"]}
+{"source":"\\oint_{\\partial \\Sigma} \\mathbf{B} \\cdot d\\boldsymbol{\\ell} = \\mu_0 \\iint_{\\Sigma} \\left( \\mathbf{J} + \\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t} \\right) \\cdot d\\mathbf{S}","display":false,"warn":["ok"]}
+{"source":"\\oint_{\\partial \\Sigma} \\mathbf{B} \\cdot d\\boldsymbol{\\ell} = \\mu_0 \\iint_{\\Sigma} \\left( \\mathbf{J} + \\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t} \\right) \\cdot d\\mathbf{S}","display":true,"warn":["ok"]}
+{"source":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(\\mathbf{r},t) = \\left[ -\\frac{\\hbar^2}{2m} \\nabla^2 + V(\\mathbf{r},t) \\right] \\Psi(\\mathbf{r},t)","display":false,"warn":["ok"]}
+{"source":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(\\mathbf{r},t) = \\left[ -\\frac{\\hbar^2}{2m} \\nabla^2 + V(\\mathbf{r},t) \\right] \\Psi(\\mathbf{r},t)","display":true,"warn":["ok"]}
+{"source":"P\\left( A \\,\\middle\\vert\\, B \\right) = \\frac{P(B \\mid A)\\, P(A)}{\\sum_{A' \\in \\mathcal{A}} P(B \\mid A')\\, P(A')}","display":false,"warn":["ok"]}
+{"source":"P\\left( A \\,\\middle\\vert\\, B \\right) = \\frac{P(B \\mid A)\\, P(A)}{\\sum_{A' \\in \\mathcal{A}} P(B \\mid A')\\, P(A')}","display":true,"warn":["ok"]}
+{"source":"\\det\\begin{pmatrix} a_{11} - \\lambda & \\cdots & a_{1n} \\\\ \\vdots & \\ddots & \\vdots \\\\ a_{n1} & \\cdots & a_{nn} - \\lambda \\end{pmatrix} = 0","display":false,"warn":["ok"]}
+{"source":"\\det\\begin{pmatrix} a_{11} - \\lambda & \\cdots & a_{1n} \\\\ \\vdots & \\ddots & \\vdots \\\\ a_{n1} & \\cdots & a_{nn} - \\lambda \\end{pmatrix} = 0","display":true,"warn":["ok"]}
+{"source":"\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^{s}} = \\prod_{p \\text{ prime}} \\frac{1}{1 - p^{-s}}","display":false,"warn":["ok"]}
+{"source":"\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^{s}} = \\prod_{p \\text{ prime}} \\frac{1}{1 - p^{-s}}","display":true,"warn":["ok"]}
+{"source":"\\iiint_V \\left( \\nabla \\cdot \\mathbf{F} \\right) dV = \\oiint_{\\partial V} \\mathbf{F} \\cdot d\\mathbf{S}","display":false,"warn":["ok"]}
+{"source":"\\iiint_V \\left( \\nabla \\cdot \\mathbf{F} \\right) dV = \\oiint_{\\partial V} \\mathbf{F} \\cdot d\\mathbf{S}","display":true,"warn":["ok"]}

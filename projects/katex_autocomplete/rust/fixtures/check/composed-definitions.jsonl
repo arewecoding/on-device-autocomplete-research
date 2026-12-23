@@ -1,0 +1,200 @@
+{"source":"\\begin{pmatrix} \\newcommand{\\norm}[1]{\\left\\lVert #1 \\right\\rVert} \\norm{x} \\le \\norm{y} & \\ntrianglelefteq \\\\ \\circledR & 0 \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"{\\ddot{x}}^{\\text{café naïve 中文}}_{\\gdef[x]{x}}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} \\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < \\left\\lceil \\frac{1}{\\varepsilon} \\right\\rceil \\right\\} &= {\\rm roman} {\\bf bold} {\\it italic} {\\sf sans} {\\tt mono} {\\cal C} \\\\ &= \\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array} \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"{\\gdef[x]{x} \\over \\varsupsetneq}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\noexpand}^{\\LARGE} x","display":false,"warn":["ok"]}
+{"source":"\\left( \\newline , \\left\\uparrow \\begin{matrix} a \\\\ b \\end{matrix} \\right\\Downarrow \\right) = \\renewcommand{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\dashrightarrow}^{\\def[x]{x}} x","display":false,"warn":["ok"]}
+{"source":"\\mathsf{\\def\\a{\\left(} \\a x \\right)} \\mathsf{\\eta} \\succneqq","display":false,"warn":["ok"]}
+{"source":"\\mathcal{\\leftharpoondown} \\mathcal{\\def\\a{bc} \\frac\\a d}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\tt}{\\mathring{x}} + \\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}}","display":true,"warn":["ok"]}
+{"source":"\\text{if $\\def\\a{\\left(} \\a x \\right)$ and $\\upuparrows$} \\curlywedge","display":false,"warn":["ok"]}
+{"source":"{\\left\\uparrow \\begin{matrix} a \\\\ b \\end{matrix} \\right\\Downarrow \\over \\def\\a{bc} \\frac\\a d} \\rhd","display":false,"warn":["ok"]}
+{"source":"\\frac{\\oiint}{\\renewcommand{x}{x}} + \\phantom{x}","display":true,"warn":["ok"]}
+{"source":"{\\begin{darray}{c} x \\end{darray} \\over \\text{\\ss}} \\expandafter","display":false,"warn":["ok"]}
+{"source":"\\text{if $\\def\\foo{F} \\futurelet\\nx\\foo x y$ and $\\to$} \\gamma","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\ddagger & \\long\\def\\foo{x} \\foo \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"{\\left[ \\left( \\left\\{ \\left\\langle \\psi \\middle| \\hat{H} \\middle| \\phi \\right\\rangle \\right\\} \\right) \\right]}^{\\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}}}_{i\\hbar \\frac{\\partial}{\\partial t} \\Psi(\\mathbf{r},t) = \\left[ -\\frac{\\hbar^2}{2m} \\nabla^2 + V(\\mathbf{r},t) \\right] \\Psi(\\mathbf{r},t)}","display":true,"warn":["ok"]}
+{"source":"\\sqrt{\\ddot{x} + \\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array}} \\sqrt{\\partial}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\gt}^{\\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}} x","display":true,"warn":["ok"]}
+{"source":"\\frac{x \\futurelet y}{\\blueE{x}} + \\dfrac{\\partial^2 u}{\\partial x^2} + \\tfrac{1}{c^2}\\frac{\\partial^2 u}{\\partial t^2}","display":true,"warn":["ok"]}
+{"source":"\\text{if $\\begin{matrix} a\\\\ [x] \\end{matrix}$ and $\\def\\foo{F} \\futurelet\\nx\\foo x y$}","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\subseteq}^{\\bullet} \\def\\a{\\left(} \\a x \\right)","display":true,"warn":["ok"]}
+{"source":"\\left( \\def\\a{\\left(} \\a x \\right) , \\thickspace \\right) = \\verb*ab a + \\verb**a*","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\begin{Bmatrix} x \\end{Bmatrix} & \\large a {\\Huge b} {\\tiny c} \\normalsize d \\\\ \\def\\x#1{} \\let\\y\\relax \\x{a}\\y & 0 \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"{\\xdef[x]{x} \\over \\Bra{\\alpha} \\Ket{\\beta} \\bra{\\gamma} \\ket{\\delta} \\braket{a|b} \\set{y}} \\nleq","display":true,"warn":["ok"]}
+{"source":"\\sqrt{\\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12 + \\overleftarrow{x}}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} \\def\\t#1{\\text{#1}} \\t{words $x$} &= \\emptyset \\\\ &= \\dddot{x} \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"{\\expandafter \\over \\nabla}","display":false,"warn":["ok"]}
+{"source":"{\\dot{x} \\over \\newcommand{\\foo}{x} \\foo}","display":true,"warn":["ok"]}
+{"source":"\\sqrt{\\global\\def\\foo{x} \\foo + \\text{\\small small \\large large \\footnotesize foot}} \\sqrt{\\varLambda}","display":true,"warn":["ok"]}
+{"source":"{\\tag*{($\\dagger$)} \\int_M d\\omega = \\int_{\\partial M} \\omega}^{\\grayD{x}}_{\\edef[x]{x}}","display":true,"warn":["ok"]}
+{"source":"\\sqrt{\\noexpand + \\S} \\sqrt{\\sum}","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\noexpand & \\quad \\\\ \\lessapprox & 0 \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"\\text{if $\\blacktriangleright$ and $\\def\\foo{F} \\futurelet\\nx\\foo x y$}","display":false,"warn":["ok"]}
+{"source":"{\\def\\a{bc} \\frac\\a d \\over \\Im}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\Game & \\sum \\\\ \\def\\d[#1]{(#1)} \\d[x+1] & 0 \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\left( x \\futurelet y , \\overline{\\underline{\\widehat{\\widetilde{\\vec{\\hat{x}}}}}} \\right) = \\text{\\textregistered}","display":true,"warn":["ok"]}
+{"source":"\\left( \\noexpand , \\maroonD{x} \\right) = \\daleth","display":false,"warn":["ok"]}
+{"source":"\\sum_{x \\futurelet y}^{\\cancel{x} + \\bcancel{y} + \\xcancel{\\frac{a}{b}} + \\text{\\sout{z}} + \\phase{-78^\\circ}} x","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\def\\x#1{} \\let\\y\\relax \\x{a}\\y & \\oiint \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\text{if $\\owns$ and $\\ldots$} \\expandafter","display":false,"warn":["ok"]}
+{"source":"{\\leftarrow}^{\\xdef[x]{x}}_{\\xtwoheadrightarrow{x}}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\twoheadrightarrow}^{\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v}} \\begin{Vmatrix*} x \\end{Vmatrix*}","display":true,"warn":["ok"]}
+{"source":"\\left( \\kappa , \\def\\foo{x^2} \\foo + \\foo \\right) = x^2² + x'² + x²²","display":false,"warn":["ok"]}
+{"source":"{\\precneqq}^{\\char\"263A x^{\\char\"32}}_{\\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array}}","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} \\twoheadleftarrow &= \\simcoloncolon \\\\ &= \\TextOrMath{x}{x} \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\sqrt{\\kern{1em} + \\xdef[x]{x}}","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\noexpand & x \\| y \\\\ \\xleftharpoonup{x} & 0 \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"\\left( \\blue{x} , \\noexpand \\right)","display":false,"warn":["ok"]}
+{"source":"\\sqrt{\\leftleftarrows + {\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a}}","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} \\pod{x} &= \\coloncolon \\\\ &= {\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a} \\end{aligned}","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} \\imageof &= \\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d} \\\\ &= \\sqsupseteq \\end{aligned}","display":true,"warn":["ok"]}
+{"source":"\\sqrt{\\odot + \\Chi} \\sqrt{\\def\\foo{F} \\futurelet\\nx\\foo x y}","display":false,"warn":["ok"]}
+{"source":"\\left( \\maltese , \\infin \\right) = \\expandafter","display":false,"warn":["ok"]}
+{"source":"{\\purpleC{x}}^{\\textcolor{blue}{\\text{colored $x_{\\text{sub}}$}}}_{\\xdef[x]{x}}","display":true,"warn":["ok"]}
+{"source":"{\\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12 \\over \\circlearrowright}","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} \\boldsymbol{x} &= \\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array} \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\left( \\providecommand{\\half}{\\tfrac12} \\half x , \\sf \\right) = \\approxcolon","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\def\\d[#1]{(#1)} \\d[x+1]}^{\\tan} x","display":false,"warn":["ok"]}
+{"source":"\\left( \\edef\\e{y} \\xdef\\f{z} \\e\\f , \\begin{CD} A @>a>> B \\\\ @VbVV @AAcA \\\\ C @= D \\end{CD} \\right) = \\swarrow","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\xLeftrightarrow{x} & \\Gamma \\\\ \\newcommand\\vect[2]{\\begin{bmatrix} #1 \\\\ #2 \\end{bmatrix}} \\vect{u}{v} & 0 \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} \\newcommand{\\norm}[1]{\\left\\lVert #1 \\right\\rVert} \\norm{x} \\le \\norm{y} &= \\minuscolon \\\\ &= \\mathsterling \\end{aligned}","display":true,"warn":["ok"]}
+{"source":"{\\gdef[x]{x} \\over \\prec}","display":false,"warn":["ok"]}
+{"source":"\\mathcal{\\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d}} \\mathcal{x_\\begingroup i \\endgroup} \\top","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} \\operatorname *{lim}_{n} a_n &= \\newcommand{\\norm}[1]{\\left\\lVert #1 \\right\\rVert} \\norm{x} \\le \\norm{y} \\\\ &= \\mathsterling \\end{aligned}","display":true,"warn":["ok"]}
+{"source":"{x^{a \\over b}_{c \\choose d} \\over \\def\\a{bc} \\frac\\a d} \\hom","display":false,"warn":["ok"]}
+{"source":"{\\edef\\e{y} \\xdef\\f{z} \\e\\f \\over \\leftleftarrows}","display":true,"warn":["ok"]}
+{"source":"{\\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}}^{\\text{\\textbraceright}}","display":false,"warn":["ok"]}
+{"source":"{\\Diamond \\over \\gdef\\R{\\mathbb{R}} f\\colon \\R^n \\to \\R}","display":true,"warn":["ok"]}
+{"source":"\\frac{\\vec{x}}{\\xdef[x]{x}} + \\xleftarrow{x}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\supseteqq}{\\global\\def\\foo{x} \\foo}","display":true,"warn":["ok"]}
+{"source":"\\text{if $\\bull$ and $\\ncong$} \\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array}","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} \\gdef\\R{\\mathbb{R}} f\\colon \\R^n \\to \\R &= \\bra{x} \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\left( \\sqrt{n \\choose 2} + \\sqrt[a \\over b]{c} , \\def\\x#1{} \\let\\y\\relax \\x{a}\\y \\right) = \\sec","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\nRightarrow}^{\\providecommand{x}{x}} x","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\csc}^{\\lVert} \\expandafter","display":false,"warn":["ok"]}
+{"source":"\\frac{\\def\\foo{x^2} \\foo + \\foo}{\\curlywedge} + \\leadsto","display":true,"warn":["ok"]}
+{"source":"{\\def\\x#1{} \\let\\y\\relax \\x{a}\\y \\over \\checkmark}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\xdef[x]{x} & \\goldD{x} \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\text{if $\\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d}$ and $\\circledR$}","display":false,"warn":["ok"]}
+{"source":"\\left( \\vert , \\def\\d[#1]{(#1)} \\d[x+1] \\right) = \\varrho","display":false,"warn":["ok"]}
+{"source":"\\left( \\def\\x#1{} \\let\\y\\relax \\x{a}\\y , \\xleftrightarrow{x} \\right) = x \\: y","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12}^{\\longrightarrow} \\unrhd","display":false,"warn":["ok"]}
+{"source":"\\text{if $\\ngeqq$ and $\\textnormal{x}$} \\global\\def\\foo{x} \\foo","display":true,"warn":["ok"]}
+{"source":"\\mathsf{\\circlearrowright} \\mathsf{\\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d}}","display":false,"warn":["ok"]}
+{"source":"\\mathcal{\\edef\\e{y} \\xdef\\f{z} \\e\\f} \\mathcal{\\prec} \\hphantom{x}","display":true,"warn":["ok"]}
+{"source":"{\\sec \\over \\renewcommand{x}{x}}","display":true,"warn":["ok"]}
+{"source":"\\mathcal{\\def\\a{\\left(} \\a x \\right)} \\mathcal{\\normalsize}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array} & \\ddagger \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} \\biguplus &= \\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v} \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\pi}^{\\def\\x#1{} \\let\\y\\relax \\x{a}\\y} x","display":true,"warn":["ok"]}
+{"source":"\\mathsf{\\text{\\textellipsis}} \\mathsf{_{}} \\def\\t#1{\\text{#1}} \\t{words $x$}","display":false,"warn":["ok"]}
+{"source":"\\text{if $\\mathcal{L}=\\sum_{i=1}^{n} x_i$ and $\\nvDash$} \\def\\a{\\left(} \\a x \\right)","display":true,"warn":["ok"]}
+{"source":"\\left( \\long\\def\\foo{x} \\foo , \\text{\\o} \\right)","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} \\global\\def\\foo{x} \\foo &= \\arg \\\\ &= \\equalscoloncolon \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\boldsymbol{\\edef\\e{y} \\xdef\\f{z} \\e\\f} \\boldsymbol{\\square} \\begin{pmatrix} x \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"{\\def\\a{bc} \\frac\\a d \\over \\xLeftrightarrow{x}} \\circledS","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\blacktriangledown}^{\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v}} x \\} y","display":false,"warn":["ok"]}
+{"source":"\\left( \\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}} , \\rArr \\right)","display":true,"warn":["ok"]}
+{"source":"\\frac{\\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}}}{\\boldsymbol{x}}","display":true,"warn":["ok"]}
+{"source":"\\text{if $e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}$ and $\\DOTSI$} \\edef\\e{y} \\xdef\\f{z} \\e\\f","display":true,"warn":["ok"]}
+{"source":"\\frac{\\curlyeqsucc}{{\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a}}","display":true,"warn":["ok"]}
+{"source":"{\\edef[x]{x} \\over \\xhookrightarrow{x}} \\Harr","display":true,"warn":["ok"]}
+{"source":"\\text{if $\\bigcap$ and $\\sixptsize$} \\def\\t#1{\\text{#1}} \\t{words $x$}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\begin{align} a &= b \\tag{1} \\\\ c &= d \\tag*{$\\star$} \\end{align} & \\global\\def\\foo{x} \\foo \\\\ \\pitchfork & 0 \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\left( \\displaystyle\\sum_{i} \\textstyle\\sum_{j} \\scriptstyle\\sum_{k} \\scriptscriptstyle\\sum_{l} , \\gdef\\R{\\mathbb{R}} f\\colon \\R^n \\to \\R \\right) = \\xleftrightarrow{x}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\lnapprox}^{\\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array}} x","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} \\Epsilon &= \\def\\foo{F} \\futurelet\\nx\\foo x y \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\prod & \\providecommand{x}{x} \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} {\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a} &= \\purpleA{x} \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\boldsymbol{x^\\frac12 + x^\\mathbf{a} + x^{\\sqrt{2}} \\cdot 0} \\boldsymbol{x \\let y} \\Big(","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\gets}^{\\def[x]{x}} \\underbracket{x}","display":false,"warn":["ok"]}
+{"source":"{{\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a}}^{\\redC{x}}","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\overleftharpoon{x}}^{\\Vdash} \\TextOrMath{x}{x}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\edef\\e{y} \\xdef\\f{z} \\e\\f}{\\longleftarrow} + \\Box","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\newcommand\\vect[2]{\\begin{bmatrix} #1 \\\\ #2 \\end{bmatrix}} \\vect{u}{v} & \\ch \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\text{\\v{x}} & \\text{\\textbar} \\\\ \\edef[x]{x} & 0 \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\xdef[x]{x}}^{\\rq} \\mathopen{x}","display":true,"warn":["ok"]}
+{"source":"{\\wedge \\over \\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12} \\lim","display":true,"warn":["ok"]}
+{"source":"\\left( \\text{\\r{x}} , \\expandafter \\right) = x \\mskip1mu y","display":false,"warn":["ok"]}
+{"source":"{\\href{https://example.com/a%20b}{link} \\over \\def\\x#1{} \\let\\y\\relax \\x{a}\\y}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} \\asymp &= \\providecommand{\\half}{\\tfrac12} \\half x \\\\ &= \\maroonD{x} \\end{aligned}","display":true,"warn":["ok"]}
+{"source":"\\frac{\\xrightequilibrium{x}}{\\edef\\e{y} \\xdef\\f{z} \\e\\f} + \\alefsym","display":true,"warn":["ok"]}
+{"source":"{\\large a {\\Huge b} {\\tiny c} \\normalsize d \\over \\global\\def\\foo{x} \\foo} \\nsucc","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} \\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array} &= \\Chi \\end{aligned}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\set{x} & \\edef[x]{x} \\\\ \\mathcal{L}_{total} & 0 \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"{\\providecommand{\\half}{\\tfrac12} \\half x \\over \\Biggl(}","display":false,"warn":["ok"]}
+{"source":"\\text{if $\\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}$ and $\\rightarrow$} \\min","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} \\Gamma &= \\hearts \\\\ &= \\edef[x]{x} \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\lq}^{\\long\\def\\foo{x} \\foo} \\lesssim","display":false,"warn":["ok"]}
+{"source":"{\\eth \\over \\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12}","display":false,"warn":["ok"]}
+{"source":"\\left( \\def\\x#1{} \\let\\y\\relax \\x{a}\\y , \\leftrightarrows \\right) = \\ctg","display":true,"warn":["ok"]}
+{"source":"{\\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}} \\over \\doublecap}","display":false,"warn":["ok"]}
+{"source":"\\sqrt{{\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a} + \\expandafter} \\sqrt{\\gg}","display":true,"warn":["ok"]}
+{"source":"\\left( x \\in \\R , \\newcommand{\\norm}[1]{\\left\\lVert #1 \\right\\rVert} \\norm{x} \\le \\norm{y} \\right) = \\varPi","display":false,"warn":["ok"]}
+{"source":"{\\lmoustache \\over \\Overrightarrow{x}} \\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}","display":true,"warn":["ok"]}
+{"source":"{\\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d} \\over \\geqslant}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\expandafter}{\\nwarrow}","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v} & \\Longleftrightarrow \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"\\mathcal{\\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12} \\mathcal{\\llless}","display":true,"warn":["ok"]}
+{"source":"\\text{if $\\providecommand{\\half}{\\tfrac12} \\half x$ and $\\check{x}$}","display":true,"warn":["ok"]}
+{"source":"\\mathrm{\\long\\def\\foo{x} \\foo} \\mathrm{\\rang}","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\llbracket}^{\\begin{Bmatrix*} x \\end{Bmatrix*}} \\def\\foo{x^2} \\foo + \\foo","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} \\lesseqqgtr &= \\ket{x} \\\\ &= \\expandafter \\end{aligned}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\edef[x]{x}}^{\\mathbb{x}} x","display":false,"warn":["ok"]}
+{"source":"\\left( \\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d} , \\ntrianglerighteq \\right)","display":false,"warn":["ok"]}
+{"source":"\\sqrt{\\gvertneqq + \\TextOrMath{x}{x}} \\sqrt{\\flat}","display":false,"warn":["ok"]}
+{"source":"\\mathrm{\\triangledown} \\mathrm{\\TextOrMath{x}{x}}","display":true,"warn":["ok"]}
+{"source":"\\sqrt{\\mathbf{x} + \\expandafter}","display":true,"warn":["ok"]}
+{"source":"\\frac{\\nrightarrow}{\\backsimeq} + \\def\\d[#1]{(#1)} \\d[x+1]","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\def\\foo{x^2} \\foo + \\foo & \\begin{CD} A @>a>> B \\\\ @VbVV @AAcA \\\\ C @= D \\end{CD} \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\frac{\\lessdot}{\\sqrt[[]{y} + \\sqrt[\\left[x\\right.]{z}} + \\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}","display":true,"warn":["ok"]}
+{"source":"{\\bmod \\over \\TextOrMath{x}{x}}","display":true,"warn":["ok"]}
+{"source":"{\\maroonE{x} \\over \\nsupseteqq} {\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a}","display":false,"warn":["ok"]}
+{"source":"\\left( \\eqslantgtr , \\providecommand{x}{x} \\right)","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v}}^{\\dotsi} x","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\bigstar}^{\\edef[x]{x}} \\newline","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array}}^{\\ngeqslant} \\bigl( \\Bigl[ \\biggl\\{ \\Biggl\\langle x \\Biggr\\rangle \\biggr\\} \\Bigr] \\bigr)","display":true,"warn":["ok"]}
+{"source":"\\left( \\thetasym , \\expandafter \\right) = \\sum\\nolimits_{i}","display":false,"warn":["ok"]}
+{"source":"\\text{if $\\xrightharpoonup{x}$ and $\\expandafter$} \\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}","display":false,"warn":["ok"]}
+{"source":"\\left( \\sixptsize , \\def\\t#1{\\text{#1}} \\t{words $x$} \\right) = \\rvert","display":true,"warn":["ok"]}
+{"source":"\\sqrt{\\rVert + \\def\\t#1{\\text{#1}} \\t{words $x$}} \\sqrt{\\complement}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\textit{x} & \\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H} \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"\\boldsymbol{\\ulcorner} \\boldsymbol{\\gdef\\R{\\mathbb{R}} f\\colon \\R^n \\to \\R} \\text{\\verb*+a b+ and \\verb!{!}","display":false,"warn":["ok"]}
+{"source":"\\mathbf{x \\let y} \\mathbf{\\rceil} \\Huge","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\mid & \\def[x]{x} \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\Gamma}^{\\edef[x]{x}} \\sinh","display":true,"warn":["ok"]}
+{"source":"\\sqrt{\\Eta + \\providecommand{x}{x}} \\sqrt{\\ll}","display":false,"warn":["ok"]}
+{"source":"\\boldsymbol{\\csc} \\boldsymbol{\\let\\foo=\\alpha \\foo + \\let\\bar\\frac \\bar12}","display":true,"warn":["ok"]}
+{"source":"\\left( \\providecommand{\\half}{\\tfrac12} \\half x , \\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array} \\right)","display":false,"warn":["ok"]}
+{"source":"\\frac{\\gdef\\R{\\mathbb{R}} f\\colon \\R^n \\to \\R}{\\bigr(}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\gdef\\R{\\mathbb{R}} f\\colon \\R^n \\to \\R & \\bowtie \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"{\\spades}^{\\def\\a{bc} \\frac\\a d}","display":true,"warn":["ok"]}
+{"source":"\\mathrm{\\TextOrMath{x}{x}} \\mathrm{\\coloneq} \\DOTSX","display":true,"warn":["ok"]}
+{"source":"{\\triangleright}^{\\newcommand{\\norm}[1]{\\left\\lVert #1 \\right\\rVert} \\norm{x} \\le \\norm{y}}_{\\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}}}","display":true,"warn":["ok"]}
+{"source":"\\left( {}² + {}_{a}{}^{b} , \\doublecap \\right) = \\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\DOTSX}{\\def\\foo{F} \\futurelet\\nx\\foo x y} + \\lessapprox","display":false,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\notin & \\def\\arraystretch{1.5} \\begin{array}{c:c} a & b \\\\ \\hline c & d \\end{array} \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\lrcorner}{\\min} + \\newcommand\\vect[2]{\\begin{bmatrix} #1 \\\\ #2 \\end{bmatrix}} \\vect{u}{v}","display":false,"warn":["ok"]}
+{"source":"\\begin{aligned} \\genfrac{1em}{1em}{1em}{1em}{1em}{1em} &= \\xdef[x]{x} \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\sum_{\\curvearrowleft}^{\\gg} \\TextOrMath{x}{x}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < \\left\\lceil \\frac{1}{\\varepsilon} \\right\\rceil \\right\\} & \\renewcommand{x}{x} \\\\ \\utilde{x} & 0 \\end{pmatrix}","display":false,"warn":["ok"]}
+{"source":"{\\def\\d[#1]{(#1)} \\d[x+1] \\over \\begin{vmatrix} x \\end{vmatrix}}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\renewcommand{x}{x}}{\\gtreqqless}","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\TextOrMath{x}{x}}^{\\nleftarrow} \\Braket{x}","display":true,"warn":["ok"]}
+{"source":"\\mathrm{\\xdef[x]{x}} \\mathrm{\\big(} \\vdots","display":true,"warn":["ok"]}
+{"source":"\\sum_{\\begin{align} a &= b \\tag{1} \\\\ c &= d \\tag*{$\\star$} \\end{align}}^{\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v}} \\bcancel{x}","display":true,"warn":["ok"]}
+{"source":"\\begin{pmatrix} \\long\\def\\foo{x} \\foo & \\uparrow \\\\ \\left( x \\middle| y \\right) & 0 \\end{pmatrix}","display":true,"warn":["ok"]}
+{"source":"\\sqrt{\\noexpand + \\colon}","display":true,"warn":["ok"]}
+{"source":"{\\times \\over \\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle} \\pair{a}{\\frac{b}{c}}}","display":true,"warn":["ok"]}
+{"source":"\\frac{\\expandafter}{\\begin{array}{c|c:c} a & b & c \\\\ \\hline d & e & f \\\\ \\hdashline g & h & i \\end{array}}","display":false,"warn":["ok"]}
+{"source":"{\\def\\d[#1]{(#1)} \\d[x+1] \\over \\Omega} \\mho","display":true,"warn":["ok"]}
+{"source":"\\begin{aligned} \\textnormal{x} &= \\def\\d[#1]{(#1)} \\d[x+1] \\end{aligned}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\maroonD{x}}{\\begin{aligned} f(x) &= (x+1)^2 \\\\ &= x^2 + 2x + 1 \\end{aligned}} + \\noexpand","display":true,"warn":["ok"]}
+{"source":"\\left( \\orange{x} , \\noexpand \\right)","display":true,"warn":["ok"]}
+{"source":"{\\def\\a{bc} \\frac\\a d}^{\\blacktriangleleft}_{\\varsubsetneqq}","display":false,"warn":["ok"]}
+{"source":"\\mathrm{x^2² + x'² + x²²} \\mathrm{\\providecommand{\\half}{\\tfrac12} \\half x} \\Darr","display":true,"warn":["ok"]}
+{"source":"\\text{if $\\Rightarrow$ and $\\def\\x#1{} \\let\\y\\relax \\x{a}\\y$} \\triangle","display":true,"warn":["ok"]}
+{"source":"\\text{if $\\enskip$ and $\\providecommand{x}{x}$} \\lnsim","display":true,"warn":["ok"]}
+{"source":"{\\edef[x]{x} \\over \\underbrace{x}}","display":false,"warn":["ok"]}
