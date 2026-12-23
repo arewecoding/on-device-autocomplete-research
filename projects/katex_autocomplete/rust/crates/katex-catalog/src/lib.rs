@@ -280,6 +280,13 @@ pub struct GrammarFacts {
     /// Where the command, with its arguments, can stand unbraced as a script
     /// (`math`) or as the operand of a text accent (`text`).
     pub operand: Modes,
+    /// Its expansion starts with one atom that a script or a primitive takes in
+    /// math, and the rest follows in the list (`x^\colon`). Not set where
+    /// [`operand`](Self::operand) holds the whole command in math.
+    pub operand_head: bool,
+    /// A token follows its argument, which a `^` or `_` at the end of the
+    /// argument takes as its operand (`\pmod{_}`).
+    pub argument_script: bool,
     /// `\limits` and `\nolimits` may follow it.
     pub limits: bool,
     /// Set if the command takes the rest of the enclosing expression.

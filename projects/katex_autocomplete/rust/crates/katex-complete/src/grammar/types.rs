@@ -377,6 +377,10 @@ impl AtomFlags {
     pub(super) const ATOM: u8 = 1 << 5;
     /// A part of a `CD` arrow, which a script would hide from `KaTeX`.
     pub(super) const SEALED: u8 = 1 << 6;
+    /// Set on what an argument or an operand hands on when its flags are those
+    /// of the last atom around the command: a script in the argument took the
+    /// token after it, or the rest of a macro follows the atom an operand took.
+    pub(super) const TAIL: u8 = 1 << 7;
 
     pub(super) fn has(self, flag: u8) -> bool {
         self.0 & flag != 0
@@ -422,6 +426,9 @@ impl Ctx {
     /// The body of an operator name in bold or italic text: ASCII and commands
     /// that draw no glyph.
     pub(super) const PLAIN: u16 = 1 << 14;
+    /// Inside the argument of `\Set` or `\Braket`, where a bar is a
+    /// `\middle` delimiter.
+    pub(super) const MIDDLE_BAR: u16 = 1 << 15;
     /// The bits of the family; none is set until a command names one.
     pub(super) const FAMILY: u16 = Self::ROMAN | Self::SANS | Self::MONO;
 
@@ -688,6 +695,8 @@ pub enum ErrorKind {
     WrongMode,
     DisplayOnly,
     BlockedByStrict,
+    /// Also a command or character that this library does not follow once a
+    /// character has been given a meaning, wherever it stands.
     NotAllowedAsArgument,
     MissingArgument,
     UnmatchedCloser,

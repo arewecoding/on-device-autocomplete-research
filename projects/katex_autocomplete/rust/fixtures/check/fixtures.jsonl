@@ -35,6 +35,86 @@
 {"source":"\\hbox{\\set{\\(\\copyright\\)}}","display":false,"strict":"error","error":["none",null,null,"strict-math-vs-text-accents"]}
 {"source":"\\text{\\set{$a|b$}}","display":false,"warn":["ok"]}
 {"source":"\\set{\\text{$©$}}","display":false,"warn":["ok"]}
+{"source":"x_\\pmod{x}","display":false,"warn":["ok"]}
+{"source":"x^\\colon","display":false,"warn":["ok"]}
+{"source":"x_\\pod{x}","display":false,"warn":["ok"]}
+{"source":"a_\\mod{x}","display":false,"warn":["ok"]}
+{"source":"x^\\dotsx","display":false,"warn":["ok"]}
+{"source":"\\pmod{_}","display":false,"warn":["ok"]}
+{"source":"x^\\bmod","display":false,"warn":["foreign",null,null,"function-no-arguments"]}
+{"source":"x_\\sin","display":false,"warn":["token",2,4,"function-no-arguments"]}
+{"source":"x^\\set{x}","display":false,"warn":["ok"]}
+{"source":"x^\\colon^2","display":false,"warn":["ok"]}
+{"source":"x_\\pmod{x}_2","display":false,"warn":["ok"]}
+{"source":"x^\\colon\\limits","display":false,"warn":["token",8,7,"limits"]}
+{"source":"x^2^\\colon","display":false,"warn":["token",3,1,"double-superscript"]}
+{"source":"\\sum^\\colon\\limits","display":false,"warn":["token",11,7,"limits"]}
+{"source":"x^\\dotsi","display":false,"warn":["foreign",null,null,"function-no-arguments"]}
+{"source":"\\sqrt\\colon","display":false,"warn":["ok"]}
+{"source":"\\pod{x^}","display":false,"warn":["ok"]}
+{"source":"\\pmod_","display":false,"warn":["ok"]}
+{"source":"\\pmod{_}^2","display":false,"warn":["ok"]}
+{"source":"\\pmod{x_}_2","display":false,"warn":["token",9,1,"double-subscript"]}
+{"source":"\\pmod{x^}'","display":false,"warn":["token",9,1,"double-superscript"]}
+{"source":"\\pmod{{x^}}","display":false,"warn":["token",8,1,"expected-script-group"]}
+{"source":"\\mod{_}","display":false,"warn":["token",5,1,"expected-script-group"]}
+{"source":"\\boxed{x^}","display":false,"warn":["token",8,1,"expected-script-group"]}
+{"source":"x^\\pmod{x_}_2","display":false,"warn":["token",11,1,"double-subscript"]}
+{"source":"x^\\pmod{_}^2","display":false,"warn":["ok"]}
+{"source":"x^\\pmod{\\sum_}\\limits","display":false,"warn":["ok"]}
+{"source":"\\sqrt\\pmod{x^}^2","display":false,"warn":["token",14,1,"double-superscript"]}
+{"source":"\\mathchoice a\\set{}{}{}","display":false,"warn":["foreign",null,null,"function-no-arguments"]}
+{"source":"\\mathchoice{}{}{}\\set{x}","display":false,"warn":["ok"]}
+{"source":"\\mathchoice\\colon{}{}{}","display":false,"warn":["foreign",null,null,"function-no-arguments"]}
+{"source":"\\mathop\\colon\\limits","display":false,"warn":["token",13,7,"limits"]}
+{"source":"x^\\mod{y^2}^3","display":false,"warn":["token",11,1,"double-superscript"]}
+{"source":"x_\\mod{y_2}_3","display":false,"warn":["token",11,1,"double-subscript"]}
+{"source":"x^\\mod{y^2}'","display":false,"warn":["token",11,1,"double-superscript"]}
+{"source":"x^\\mod y^2^3","display":false,"warn":["token",10,1,"double-superscript"]}
+{"source":"\\sqrt\\mod{y^2}^3","display":false,"warn":["token",14,1,"double-superscript"]}
+{"source":"\\mathchoice{}{}{}\\mod{y^2}^3","display":false,"warn":["token",26,1,"double-superscript"]}
+{"source":"x^\\colon²","display":false,"strict":"error","error":["token",8,1,"strict-unknown-symbol"]}
+{"source":"x^\\dotsx²","display":false,"strict":"error","error":["token",8,1,"strict-unknown-symbol"]}
+{"source":"x^\\mod{}²","display":false,"strict":"error","error":["token",8,1,"strict-unknown-symbol"]}
+{"source":"\\sqrt\\colon²","display":false,"strict":"error","error":["token",11,1,"strict-unknown-symbol"]}
+{"source":"\\def\\a{\\colon}x^\\a₃","display":false,"strict":"error","error":["token",18,1,"strict-unknown-symbol"]}
+{"source":"x^\\mod{\\sum}\\limits","display":false,"warn":["ok"]}
+{"source":"\\sqrt\\mod{\\sum}\\limits","display":false,"warn":["ok"]}
+{"source":"x^\\mod{y}^3","display":false,"warn":["ok"]}
+{"source":"x^\\mod{y^2}_3","display":false,"warn":["ok"]}
+{"source":"x^\\mod{y}²","display":false,"warn":["ok"]}
+{"source":"x^\\colon^3","display":false,"warn":["ok"]}
+{"source":"x^\\pod{x}²","display":false,"warn":["ok"]}
+{"source":"x^\\set{x}²","display":false,"warn":["ok"]}
+{"source":"\\sqrt\\colon^2","display":false,"warn":["ok"]}
+{"source":"\\begin{CD} A @>x^\\mod{\\color{red}y}>> B \\end{CD}","display":true,"warn":["token",14,1,"cd-arrow"]}
+{"source":"\\begin{CD} A @>\\sqrt\\mod{\\color{red}y}>> B \\end{CD}","display":true,"warn":["token",14,1,"cd-arrow"]}
+{"source":"\\begin{CD} A @>\\mathbin\\pmod{\\color{red}y}>> B \\end{CD}","display":true,"warn":["token",14,1,"cd-arrow"]}
+{"source":"\\begin{CD} A @>x_\\mod{\\Huge}>> B \\end{CD}","display":true,"warn":["token",14,1,"cd-arrow"]}
+{"source":"\\begin{CD} A @>x^\\mod @ >> B \\end{CD}","display":true,"warn":["token",22,1,"cd-arrow"]}
+{"source":"\\begin{CD} x^\\pmod @>>> B \\end{CD}","display":true,"warn":["foreign",null,null,"cd-arrow"]}
+{"source":"\\begin{CD} A @>x^\\mod{y}>> B \\end{CD}","display":true,"warn":["ok"]}
+{"source":"\\set{x|₃_y}","display":false,"warn":["token",8,1,"double-subscript"]}
+{"source":"\\set{{|₃_y}}","display":false,"warn":["token",8,1,"double-subscript"]}
+{"source":"\\set{{|₃_\\mod{y}}}","display":false,"warn":["token",8,1,"double-subscript"]}
+{"source":"\\set{a||₃_y}","display":false,"warn":["token",9,1,"double-subscript"]}
+{"source":"\\Set{x|₃_y}","display":false,"strict":"default","warn":["ok"]}
+{"source":"\\Braket{a||₃_y}","display":false,"strict":"default","warn":["ok"]}
+{"source":"\\begin{CD} A@>\\set{\\\\}>>B \\end{CD}","display":true,"warn":["token",13,1,"cd-arrow"]}
+{"source":"\\begin{CD} A@>\\set{\\\\1}>>B \\end{CD}","display":true,"warn":["token",13,1,"cd-arrow"]}
+{"source":"\\begin{CD} A@>\\set{\\newline}>>B \\end{CD}","display":true,"warn":["token",13,1,"cd-arrow"]}
+{"source":"\\begin{CD} A@>\\set{\\set{\\\\}}>>B \\end{CD}","display":true,"warn":["token",13,1,"cd-arrow"]}
+{"source":"\\begin{CD} A@>x^\\set{\\\\}>>B \\end{CD}","display":true,"warn":["token",13,1,"cd-arrow"]}
+{"source":"\\begin{CD} A@>\\set{{\\\\}}>>B \\end{CD}","display":true,"warn":["ok"]}
+{"source":"\\begin{CD} A@>\\set{y}>>B \\end{CD}","display":true,"warn":["ok"]}
+{"source":"\\big{\\futurelet\\s}","display":false,"warn":["token",4,14,"invalid-delimiter"]}
+{"source":"\\left{\\futurelet\\s}","display":false,"warn":["token",5,14,"invalid-delimiter"]}
+{"source":"x\\left{\\futurelet\\s}","display":true,"warn":["token",6,14,"invalid-delimiter"]}
+{"source":"\\left{\\futurelet\\s\\egroup","display":false,"warn":["none",null,null,"invalid-delimiter"]}
+{"source":"\\big{\\futurelet\\s}\\kern1em","display":false,"warn":["token",4,14,"invalid-delimiter"]}
+{"source":"\\left{\\futurelet\\s}{x","display":false,"warn":["token",5,14,"invalid-delimiter"]}
+{"source":"\\begingroup\\def\\a#1{\\endgroup}\\a}","display":false,"warn":["token",32,1,"extra-brace"]}
+{"source":"\\begin{matrix}\\renewcommand=[2]\\\\={","display":false,"warn":["eof",35,0,"end-in-argument",{"scan":34}]}
 {"source":"{x}","display":false,"warn":["ok"]}
 {"source":"\\bgroup x\\egroup","display":false,"warn":["ok"]}
 {"source":"\\begingroup x\\endgroup","display":false,"warn":["ok"]}

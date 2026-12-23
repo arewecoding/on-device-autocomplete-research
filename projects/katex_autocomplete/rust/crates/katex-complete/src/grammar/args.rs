@@ -126,7 +126,7 @@ pub(super) fn literal(tx: &Tx<'_>, call: Call, slot: Slot) -> Option<Literal> {
 }
 
 /// One argument of the call on top is complete.
-pub(super) fn advance(tx: &mut Tx<'_>, mut call: Call, carried: Carried) {
+pub(super) fn advance(tx: &mut Tx<'_>, mut call: Call, mut carried: Carried) {
     let Some(id) = callee(call) else {
         debug_assert!(false, "user macros are not called yet");
         return;
@@ -137,10 +137,24 @@ pub(super) fn advance(tx: &mut Tx<'_>, mut call: Call, carried: Carried) {
         return;
     }
     tx.pop();
-    match tx.top() {
+    let top = tx.top();
+    // A macro that was an operand: what follows its first atom ends the list.
+    let command = id.command();
+    if !matches!(top, Frame::Expr(_))
+        && carried.atom & AtomFlags::TAIL == 0
+        && tx.mode() == Mode::Math
+        && command.facts_for(tx.strictness()).operand_head
+    {
+        carried.atom = expr::head_tail(command.name, carried.atom) | AtomFlags::TAIL;
+    }
+    match top {
         Frame::Expr(expression) => expr::deliver(tx, expression, Some(id), carried),
         // The command was the operand of a script or of a primitive.
-        Frame::Script(_) => tx.pop(),
+        Frame::Script(_) => script::after_call(tx, carried),
+        // So the last atom there is the last one of the primitive too.
+        Frame::Call(outer) if carried.atom & AtomFlags::TAIL != 0 => {
+            advance(tx, outer, carried);
+        }
         Frame::Call(outer) => advance(tx, outer, Carried::default()),
         Frame::Literal(_) | Frame::Def(_) => debug_assert!(false, "no call is inside these"),
     }
@@ -200,7 +214,9 @@ fn argument(tx: &Tx<'_>, call: Call, mode: Mode, end: End) -> Expr {
     }
     match name {
         // They expand their argument before it is parsed.
-        Some("\\set" | "\\Set" | "\\Braket") => ctx = ctx.with(Ctx::WALKED),
+        // `\set` makes `\mid` of its first bar only, which takes scripts.
+        Some("\\set") => ctx = ctx.with(Ctx::WALKED).without(Ctx::MIDDLE_BAR),
+        Some("\\Set" | "\\Braket") => ctx = ctx.with(Ctx::WALKED | Ctx::MIDDLE_BAR),
         // It is a `subarray`, which defines `\cr`.
         Some("\\substack") => ctx = ctx.with(Ctx::HAS_CR),
         // The tag is read again after the environments around it have ended.
@@ -374,6 +390,10 @@ pub(super) fn scanned_with<'a>(
     }
     let splices = tx.splice_len;
     read(tx)?;
+    // `\pmod^`: the operand is what the macro puts after its argument.
+    if matches!(tx.top(), Frame::Script(_)) && script::takes_argument_script(call) {
+        script::end_argument_script(tx);
+    }
     let Frame::Expr(contents) = tx.top() else {
         return Err(refused);
     };

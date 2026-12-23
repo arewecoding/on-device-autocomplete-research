@@ -6378,6 +6378,7 @@
           "math"
         ],
         "operand": [],
+        "operandHead": true,
         "expansionCost": 1,
         "walkedCost": 37
       }
@@ -8358,6 +8359,7 @@
         "operand": [
           "text"
         ],
+        "operandHead": true,
         "expansionCost": 4,
         "walkedCost": 12
       }
@@ -15330,6 +15332,7 @@
           "math"
         ],
         "operand": [],
+        "operandHead": true,
         "expansionCost": 7,
         "walkedCost": 58
       }
@@ -18170,6 +18173,8 @@
           "math"
         ],
         "operand": [],
+        "operandHead": true,
+        "argumentScript": true,
         "expansionCost": 2,
         "walkedCost": 44
       }
@@ -18198,6 +18203,8 @@
           "math"
         ],
         "operand": [],
+        "operandHead": true,
+        "argumentScript": true,
         "expansionCost": 1,
         "walkedCost": 33
       }
@@ -20262,6 +20269,7 @@
         "operand": [
           "text"
         ],
+        "operandHead": true,
         "expansionCost": 31,
         "argTokenCost": 1,
         "argBarCost": 1,

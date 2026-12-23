@@ -35,3 +35,83 @@
 {"source":"\\hbox{\\set{\\(\\copyright\\)}}","display":false,"valid":false,"strict":"error"}
 {"source":"\\text{\\set{$a|b$}}","display":false,"valid":true}
 {"source":"\\set{\\text{$©$}}","display":false,"valid":true}
+{"source":"x_\\pmod{x}","display":false,"valid":true}
+{"source":"x^\\colon","display":false,"valid":true}
+{"source":"x_\\pod{x}","display":false,"valid":true}
+{"source":"a_\\mod{x}","display":false,"valid":true}
+{"source":"x^\\dotsx","display":false,"valid":true}
+{"source":"\\pmod{_}","display":false,"valid":true}
+{"source":"x^\\bmod","display":false,"valid":false}
+{"source":"x_\\sin","display":false,"valid":false}
+{"source":"x^\\set{x}","display":false,"valid":true}
+{"source":"x^\\colon^2","display":false,"valid":true}
+{"source":"x_\\pmod{x}_2","display":false,"valid":true}
+{"source":"x^\\colon\\limits","display":false,"valid":false}
+{"source":"x^2^\\colon","display":false,"valid":false}
+{"source":"\\sum^\\colon\\limits","display":false,"valid":false}
+{"source":"x^\\dotsi","display":false,"valid":false}
+{"source":"\\sqrt\\colon","display":false,"valid":true}
+{"source":"\\pod{x^}","display":false,"valid":true}
+{"source":"\\pmod_","display":false,"valid":true}
+{"source":"\\pmod{_}^2","display":false,"valid":true}
+{"source":"\\pmod{x_}_2","display":false,"valid":false}
+{"source":"\\pmod{x^}'","display":false,"valid":false}
+{"source":"\\pmod{{x^}}","display":false,"valid":false}
+{"source":"\\mod{_}","display":false,"valid":false}
+{"source":"\\boxed{x^}","display":false,"valid":false}
+{"source":"x^\\pmod{x_}_2","display":false,"valid":false}
+{"source":"x^\\pmod{_}^2","display":false,"valid":true}
+{"source":"x^\\pmod{\\sum_}\\limits","display":false,"valid":true}
+{"source":"\\sqrt\\pmod{x^}^2","display":false,"valid":false}
+{"source":"\\mathchoice a\\set{}{}{}","display":false,"valid":false}
+{"source":"\\mathchoice{}{}{}\\set{x}","display":false,"valid":true}
+{"source":"\\mathchoice\\colon{}{}{}","display":false,"valid":false}
+{"source":"\\mathop\\colon\\limits","display":false,"valid":false}
+{"source":"x^\\mod{y^2}^3","display":false,"valid":false}
+{"source":"x_\\mod{y_2}_3","display":false,"valid":false}
+{"source":"x^\\mod{y^2}'","display":false,"valid":false}
+{"source":"x^\\mod y^2^3","display":false,"valid":false}
+{"source":"\\sqrt\\mod{y^2}^3","display":false,"valid":false}
+{"source":"\\mathchoice{}{}{}\\mod{y^2}^3","display":false,"valid":false}
+{"source":"x^\\colon²","display":false,"valid":false,"strict":"error"}
+{"source":"x^\\dotsx²","display":false,"valid":false,"strict":"error"}
+{"source":"x^\\mod{}²","display":false,"valid":false,"strict":"error"}
+{"source":"\\sqrt\\colon²","display":false,"valid":false,"strict":"error"}
+{"source":"\\def\\a{\\colon}x^\\a₃","display":false,"valid":false,"strict":"error"}
+{"source":"x^\\mod{\\sum}\\limits","display":false,"valid":true}
+{"source":"\\sqrt\\mod{\\sum}\\limits","display":false,"valid":true}
+{"source":"x^\\mod{y}^3","display":false,"valid":true}
+{"source":"x^\\mod{y^2}_3","display":false,"valid":true}
+{"source":"x^\\mod{y}²","display":false,"valid":true}
+{"source":"x^\\colon^3","display":false,"valid":true}
+{"source":"x^\\pod{x}²","display":false,"valid":true}
+{"source":"x^\\set{x}²","display":false,"valid":true}
+{"source":"\\sqrt\\colon^2","display":false,"valid":true}
+{"source":"\\begin{CD} A @>x^\\mod{\\color{red}y}>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>\\sqrt\\mod{\\color{red}y}>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>\\mathbin\\pmod{\\color{red}y}>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>x_\\mod{\\Huge}>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>x^\\mod @ >> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} x^\\pmod @>>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>x^\\mod{y}>> B \\end{CD}","display":true,"valid":true}
+{"source":"\\set{x|₃_y}","display":false,"valid":false}
+{"source":"\\set{{|₃_y}}","display":false,"valid":false}
+{"source":"\\set{{|₃_\\mod{y}}}","display":false,"valid":false}
+{"source":"\\set{a||₃_y}","display":false,"valid":false}
+{"source":"\\Set{x|₃_y}","display":false,"valid":true,"strict":"default"}
+{"source":"\\Braket{a||₃_y}","display":false,"valid":true,"strict":"default"}
+{"source":"\\begin{CD} A@>\\set{\\\\}>>B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A@>\\set{\\\\1}>>B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A@>\\set{\\newline}>>B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A@>\\set{\\set{\\\\}}>>B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A@>x^\\set{\\\\}>>B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A@>\\set{{\\\\}}>>B \\end{CD}","display":true,"valid":true}
+{"source":"\\begin{CD} A@>\\set{y}>>B \\end{CD}","display":true,"valid":true}
+{"source":"\\big{\\futurelet\\s}","display":false,"valid":false}
+{"source":"\\left{\\futurelet\\s}","display":false,"valid":false}
+{"source":"x\\left{\\futurelet\\s}","display":true,"valid":false}
+{"source":"\\left{\\futurelet\\s\\egroup","display":false,"valid":false}
+{"source":"\\big{\\futurelet\\s}\\kern1em","display":false,"valid":false}
+{"source":"\\left{\\futurelet\\s}{x","display":false,"valid":false}
+{"source":"\\begingroup\\def\\a#1{\\endgroup}\\a}","display":false,"valid":false}
+{"source":"\\begin{matrix}\\renewcommand=[2]\\\\={","display":false,"valid":false}

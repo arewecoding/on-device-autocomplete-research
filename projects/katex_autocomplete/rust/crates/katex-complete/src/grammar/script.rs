@@ -6,7 +6,7 @@ use super::args::{self, Carried};
 use super::check::Flow;
 use super::expr;
 use super::state::Tx;
-use super::types::{AtomFlags, Ctx, End, Expr, Frame, Reject, ScriptKind, StateFlags};
+use super::types::{AtomFlags, Call, Ctx, End, Expr, Frame, Reject, ScriptKind, StateFlags};
 use super::{ErrorKind, Mode};
 use crate::{CmdId, Terminal};
 
@@ -137,12 +137,47 @@ pub(super) fn limits(tx: &mut Tx<'_>, mut expression: Expr) -> Result<(), Reject
     Ok(())
 }
 
+/// The command that was the operand of the script on top has its arguments.
+pub(super) fn after_call(tx: &mut Tx<'_>, carried: Carried) {
+    tx.pop();
+    if carried.atom & AtomFlags::TAIL == 0 {
+        return;
+    }
+    // The last atom is not the one the script is on.
+    if let Frame::Expr(mut expression) = tx.top() {
+        expression.atom = AtomFlags(carried.atom & !AtomFlags::TAIL);
+        tx.set_top(Frame::Expr(expression));
+    }
+}
+
 /// The operand is complete.
-fn deliver(tx: &mut Tx<'_>) {
+fn deliver(tx: &mut Tx<'_>, carried: Carried) {
     match tx.top() {
-        Frame::Script(_) => tx.pop(),
-        Frame::Call(call) => args::advance(tx, call, Carried::default()),
+        Frame::Script(_) => after_call(tx, carried),
+        Frame::Call(call) => args::advance(tx, call, carried),
         _ => debug_assert!(false, "only scripts and commands take operands"),
+    }
+}
+
+/// Whether a script at the end of the argument of `call` takes the token that
+/// follows the argument.
+pub(super) fn takes_argument_script(call: Call) -> bool {
+    args::callee(call).is_some_and(|id| id.command().facts.argument_script)
+}
+
+/// Whether the script on top ends such an argument here.
+fn ends_argument(tx: &Tx<'_>) -> bool {
+    matches!(tx.peek(1), Some(Frame::Expr(e)) if e.end == End::Argument)
+        && matches!(tx.peek(2), Some(Frame::Call(call)) if takes_argument_script(call))
+}
+
+/// Drops the script on top, whose operand comes after the argument.
+pub(super) fn end_argument_script(tx: &mut Tx<'_>) {
+    tx.pop();
+    tx.flags.0 &= !StateFlags::SCRIPT_RELAXED;
+    if let Frame::Expr(mut argument) = tx.top() {
+        argument.atom.0 |= AtomFlags::TAIL;
+        tx.set_top(Frame::Expr(argument));
     }
 }
 
@@ -168,18 +203,22 @@ pub(super) fn operand(
     match terminal {
         // A primitive in math does not skip a space: `\big %\n (` fails.
         Terminal::Space if script => {}
-        Terminal::Space if mode == Mode::Text => deliver(tx),
+        Terminal::Space if mode == Mode::Text => deliver(tx, Carried::default()),
+        Terminal::EndGroup if script && ends_argument(tx) => {
+            end_argument_script(tx);
+            return Ok(Flow::Again);
+        }
         Terminal::BeginGroup => expr::open_group(tx, End::Group { bgroup: false }, true)?,
         Terminal::Char { c, marks } => {
             if c == ']' && marks.is_empty() && tx.ctx().has(Ctx::IN_BRACKET) {
                 return Err(ErrorKind::UnreachableClose);
             }
             character(tx, c, marks)?;
-            deliver(tx);
+            deliver(tx, Carried::default());
         }
         Terminal::Command(id) => command(tx, id, script)?,
         Terminal::ControlSpace => command(tx, expr::control_space()?, script)?,
-        Terminal::Verb { .. } => deliver(tx),
+        Terminal::Verb { .. } => deliver(tx, Carried::default()),
         Terminal::Name("\\begingroup") => expr::open_group(tx, End::SemiSimple, true)?,
         Terminal::Name(_) => return Err(ErrorKind::UnknownCommand),
         _ => return Err(refused),
@@ -213,7 +252,7 @@ fn character(tx: &mut Tx<'_>, c: char, marks: &str) -> Result<(), Reject> {
         }
         // The body of the macro would read the new meaning.
         if super::macros::characters_redefined(tx) {
-            return Err(ErrorKind::BlockedByStrict);
+            return Err(ErrorKind::NotAllowedAsArgument);
         }
         return tx.expand(entry.expansion_cost);
     }
@@ -243,6 +282,15 @@ fn in_choice(tx: &Tx<'_>) -> bool {
         .is_some_and(|id| id.command().name == "\\mathchoice"))
 }
 
+/// Whether the operand is the last argument of the command that takes it, and
+/// that command does not take `\limits`, which would then follow the rest of
+/// the expansion.
+fn takes_last(tx: &Tx<'_>) -> bool {
+    matches!(tx.top(), Frame::Call(call) if args::callee(call)
+        .is_some_and(|id| usize::from(call.next_arg) + 1 == args::count(id.command())
+            && !id.command().facts_for(tx.strictness()).limits))
+}
+
 fn command(tx: &mut Tx<'_>, id: CmdId, script: bool) -> Result<(), Reject> {
     let command = id.command();
     let refused = ErrorKind::NotAllowedAsArgument;
@@ -259,10 +307,15 @@ fn command(tx: &mut Tx<'_>, id: CmdId, script: bool) -> Result<(), Reject> {
         _ => {}
     }
     let facts = command.facts_for(tx.strictness());
-    let operand = match tx.mode() {
-        Mode::Math => facts.operand.math,
-        Mode::Text => facts.operand.text,
-    };
+    let math = tx.mode() == Mode::Math;
+    // What follows the atom would be the next argument of a primitive.
+    let head = math && facts.operand_head && (script || takes_last(tx));
+    let operand = head
+        || if math {
+            facts.operand.math
+        } else {
+            facts.operand.text
+        };
     // `\dots` looks ahead: before an integral it starts with a space, which
     // cannot be an operand.
     // The other dots add `\,` before some characters, which `\mathchoice`
@@ -273,7 +326,13 @@ fn command(tx: &mut Tx<'_>, id: CmdId, script: bool) -> Result<(), Reject> {
     }
     expr::admit(tx, command)?;
     if args::count(command) == 0 {
-        deliver(tx);
+        // `args::advance` does this for a command with arguments.
+        let atom = if head {
+            expr::head_tail(command.name, 0) | AtomFlags::TAIL
+        } else {
+            0
+        };
+        deliver(tx, Carried { atom });
         Ok(())
     } else {
         tx.push(Frame::Call(expr::new_call(id)))

@@ -72,6 +72,8 @@ fn joined(tx: &Tx<'_>, mut below: usize) -> Option<End> {
                 below += 2;
             }
             (Some(Frame::Expr(e)), _) => return (below > 0).then_some(e.end),
+            // An operand has no list of its own.
+            (Some(Frame::Script(_) | Frame::Call(_)), _) => below += 1,
             _ => return None,
         }
     }

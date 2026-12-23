@@ -670,6 +670,18 @@ fn read_part(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reject> {
 /// infix command to that list: the rest of the body was checked against it.
 pub(super) fn floors(tx: &Tx<'_>) -> Result<(), Reject> {
     for call in tx.splices() {
+        // A call reads the definition by its place until the last argument,
+        // so no group that holds it, or one before it, may end.
+        let index = usize::from(call.definition.index);
+        if !call.definition.host
+            && tx
+                .defs
+                .iter()
+                .take(index + 1)
+                .any(|b| b.depth >= tx.scope_end)
+        {
+            return Err(ErrorKind::NotAllowedAsArgument);
+        }
         if call.floor == 0 || matches!(call.phase, Phase::Prefix | Phase::Start) {
             continue;
         }

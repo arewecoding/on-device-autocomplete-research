@@ -569,6 +569,36 @@ const operandModes = (name, calls) => {
   return ["math", "text"].filter((mode) => isOperand(mode, own));
 };
 
+// A macro whose expansion only starts with an atom: in math the script takes
+// that atom and the rest of the expansion follows in the list, so a further
+// script or a prime goes to the last atom of the rest.
+const isOperandHead = (name, calls) =>
+  !NEVER_OPERANDS.has(name) &&
+  !operandModes(name, calls).includes("math") &&
+  calls
+    .filter((call) => call.startsWith(name))
+    .some((call) =>
+      [
+        `x^${call}`,
+        `x_${call}`,
+        `x^${call}^2`,
+        `x_${call}_2`,
+        `x^${call}'`,
+      ].every(rendersAnywhere),
+    );
+
+// A macro that puts a token after its argument, as \pod puts `)`: a script
+// operator at the end of the argument takes it, and so belongs to the atom
+// before it.
+const takesArgumentScript = (entry) =>
+  entry.source === "macro" &&
+  entry.args.length === 1 &&
+  !CALLS.has(entry.name) &&
+  ["{_}", "{x^}", "{x_}"].every((argument) =>
+    rendersAnywhere(callOf(entry, { 0: argument })),
+  ) &&
+  !rendersAnywhere(`${callOf(entry, { 0: "{x_}" })}_2`);
+
 // \limits is accepted after an operator. The parse tree tells it apart from a
 // command such as \show, which swallows the next token.
 const takesLimits = (name, calls) =>
@@ -817,6 +847,8 @@ const commandFacts = (name, entry, refineArgs) => {
     facts: {
       modes,
       operand: operandModes(name, calls),
+      ...(isOperandHead(name, calls) ? { operandHead: true } : {}),
+      ...(takesArgumentScript(entry) ? { argumentScript: true } : {}),
       ...(takesLimits(name, calls) ? { limits: true } : {}),
       ...(declaration === undefined ? {} : { declaration }),
       ...(body === undefined ? {} : { body }),

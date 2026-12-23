@@ -60,6 +60,17 @@ fn leaves_no_atom(name: &str) -> bool {
     )
 }
 
+/// The flags of the last atom of a macro that was an operand. The script or
+/// primitive took only the first atom of the expansion, so the rest ends the
+/// list as it would in list position. `argument` is what `\mod` splices in.
+pub(super) fn head_tail(name: &str, argument: u8) -> u8 {
+    match name {
+        "\\mod" => argument,
+        name if leaves_no_atom(name) => 0,
+        _ => AtomFlags::ATOM,
+    }
+}
+
 /// Whether the grammar knows enough about the command to accept it.
 pub(super) fn supported(command: &Command) -> bool {
     !UNSUPPORTED.contains(&command.name)
@@ -94,7 +105,7 @@ pub(super) fn admit(tx: &mut Tx<'_>, command: &Command) -> Result<(), Reject> {
         return Err(ErrorKind::DisplayOnly);
     }
     if macros::reads_redefined(tx, command) {
-        return Err(ErrorKind::BlockedByStrict);
+        return Err(ErrorKind::NotAllowedAsArgument);
     }
     if budget::walks(tx, command) {
         budget::room_for_walker(tx)?;
@@ -121,10 +132,14 @@ pub(super) fn deliver(tx: &mut Tx<'_>, mut expression: Expr, id: Option<CmdId>, 
             match command.name {
                 name if leaves_no_atom(name) => atom = 0,
                 // As for `|`: a walker makes `\middle\Vert` of it.
-                "\\|" if expression.ctx.has(Ctx::WALKED) => atom = 0,
+                "\\|" if expression.ctx.has(Ctx::MIDDLE_BAR) => atom = 0,
                 "\\\\" => tx.flags.0 |= StateFlags::AFTER_CR,
                 // The argument is spliced in, with the atom it ends with.
                 "\\mod" => atom = carried.atom,
+                // The last atom is not the command's own.
+                _ if carried.atom & AtomFlags::TAIL != 0 => {
+                    atom = carried.atom & !AtomFlags::TAIL;
+                }
                 _ => {}
             }
             if facts.limits {
@@ -142,7 +157,7 @@ pub(super) fn open_row_size(tx: &mut Tx<'_>) -> Result<(), Reject> {
         return Err(ErrorKind::UnreachableClose);
     }
     if macros::characters_redefined(tx) {
-        return Err(ErrorKind::BlockedByStrict);
+        return Err(ErrorKind::NotAllowedAsArgument);
     }
     tx.push(Frame::Literal(Literal::Size(Size::new(
         Form::Bracket,
@@ -322,6 +337,12 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
         }
         if c == '$' {
             return if math {
+                // With no `$` to end, `KaTeX` has no use for one in math.
+                if (0..tx.depth()).all(
+                    |below| !matches!(tx.peek(below), Some(Frame::Expr(e)) if e.end == End::Dollar),
+                ) {
+                    return Err(ErrorKind::WrongMode);
+                }
                 text::close(tx, expression, End::Dollar)
             } else {
                 text::open(tx, End::Dollar)
@@ -341,7 +362,7 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
             return Err(ErrorKind::NotAllowedAsArgument);
         }
         if math && script::unicode(c).is_some() && macros::characters_redefined(tx) {
-            return Err(ErrorKind::BlockedByStrict);
+            return Err(ErrorKind::NotAllowedAsArgument);
         }
         if math && expression.atom.has(AtomFlags::ATOM | AtomFlags::INFIX_JUST) {
             if let Some(kind) = script::unicode(c) {
@@ -370,7 +391,7 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
             return Err(ErrorKind::InvalidCharacter);
         }
         if macros::characters_redefined(tx) {
-            return Err(ErrorKind::BlockedByStrict);
+            return Err(ErrorKind::NotAllowedAsArgument);
         }
         tx.expand(entry.expansion_cost)?;
         limits = entry.limits;
@@ -382,7 +403,7 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
     }
     let mut atom = AtomFlags::ATOM;
     // A walker makes `\middle` of a bar, with a space after it.
-    if expression.ctx.has(Ctx::WALKED) && c == '|' {
+    if expression.ctx.has(Ctx::MIDDLE_BAR) && c == '|' {
         atom = 0;
     }
     if limits {
@@ -399,7 +420,10 @@ fn command(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<Flow, Reject>
     let declaration = command.facts_for(tx.strictness()).declaration.is_some();
     // `\char64` is an `@` too.
     let forges = matches!(command.name, "\\char" | "\\@char") && cd::joins_arrows(tx);
+    // `\set` hands on its argument, and a label has no rows.
+    let breaks = matches!(command.name, "\\\\" | "\\cr" | "\\newline") && cd::joins_label(tx);
     if forges
+        || breaks
         || cd::forbids(expression.end, command, declaration)
         || declaration && cd::joins_label(tx)
     {

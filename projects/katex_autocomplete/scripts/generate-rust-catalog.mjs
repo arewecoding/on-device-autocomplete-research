@@ -228,6 +228,8 @@ const grammarFacts = (name, facts) => {
   assertKeys(`${name} facts`, facts, [
     "modes",
     "operand",
+    "operandHead",
+    "argumentScript",
     "limits",
     "declaration",
     "body",
@@ -243,6 +245,8 @@ const grammarFacts = (name, facts) => {
   const fields = {
     modes: modes(name, facts.modes),
     operand: modes(name, facts.operand),
+    operand_head: flag(facts.operandHead),
+    argument_script: flag(facts.argumentScript),
     limits: flag(facts.limits),
     declaration: option(facts.declaration, declaration),
     body: bodyKind(facts.body ?? "plain"),
