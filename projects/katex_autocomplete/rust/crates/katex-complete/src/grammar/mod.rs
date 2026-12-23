@@ -244,8 +244,28 @@ impl GrammarState {
 
 #[cfg(test)]
 mod tests {
-    use super::{ClassSet, Grammar, Mode, Strictness, TokenClass};
+    use super::{ClassSet, Grammar, Mode, Strictness, TokenClass, feed_source};
     use crate::{MathMode, Terminal};
+
+    /// Reading a token looks through the definitions, so defining a name again
+    /// must not add one.
+    #[test]
+    fn a_name_defined_again_keeps_one_binding() {
+        let grammar = Grammar::new(MathMode::Display, Strictness::Default, &[])
+            .unwrap_or_else(|e| panic!("{e:?}"));
+        for (unit, kept) in [
+            ("\\def\\a{x}", 1),
+            ("\\let\\a=x ", 1),
+            ("\\gdef\\a{x}", 1),
+            // One for each group that is open.
+            ("\\def\\a{x}{", 3),
+        ] {
+            let mut state = grammar.start();
+            let source = unit.repeat(3);
+            assert!(feed_source(&mut state, &source).is_ok(), "{source}");
+            assert_eq!(state.defs.as_ref().map_or(0, |d| d.len()), kept, "{source}");
+        }
+    }
 
     #[test]
     fn a_refused_terminal_changes_nothing() {

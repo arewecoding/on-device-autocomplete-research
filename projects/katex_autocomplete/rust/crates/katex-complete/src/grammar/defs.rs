@@ -798,15 +798,24 @@ pub(super) fn record(state: &mut GrammarState, record: Record, terminal: Termina
     }
 }
 
-/// Adds a binding; a global one replaces every other of its name.
+/// Adds a binding. A global one replaces every other of its name, a local one
+/// the one of its name that ends where it does, so that defining a name again
+/// and again keeps one binding.
 fn bind(state: &mut GrammarState, key: Key, meaning: Meaning, scope: u16, global: bool) {
+    let depth = if global { 0 } else { scope };
+    // A macro call reads its definition by its place.
+    let in_call = state.splice_len > 0;
     let defs = Arc::make_mut(state.defs.get_or_insert_default());
     if global {
         defs.retain(|b| b.key != key);
+    } else if !in_call
+        && let Some(old) = defs.iter().rposition(|b| b.depth == depth && b.key == key)
+    {
+        defs.remove(old);
     }
     defs.push(Binding {
         key,
         meaning,
-        depth: if global { 0 } else { scope },
+        depth,
     });
 }
