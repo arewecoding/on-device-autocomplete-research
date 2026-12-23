@@ -124,6 +124,12 @@ pub(super) fn step(
     let (arrow, second) = if arrow == 0 {
         match c {
             _ if terminal == Terminal::Space => return Ok(Flow::Done),
+            // A walker reads a `|` as its bar, not as the arrow. `\set` and
+            // `\Set` do so for the first one only; which one that is is not
+            // tracked.
+            Some(b'|') if expression.ctx.has(Ctx::WALKED) => {
+                return Err(ErrorKind::NotAllowedAsArgument);
+            }
             Some(b'=' | b'|' | b'.') => {
                 close(tx);
                 return Ok(Flow::Done);

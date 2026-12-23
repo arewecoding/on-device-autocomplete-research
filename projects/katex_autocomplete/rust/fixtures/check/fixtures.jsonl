@@ -131,6 +131,11 @@
 {"source":"\\def\\a{x}{a\\above 1pt\\a}","display":false,"warn":["ok"]}
 {"source":"\\Set{\\kern 1em |x}","display":false,"warn":["ok"]}
 {"source":"\\set{\\kern 1em |x}","display":false,"warn":["ok"]}
+{"source":"\\set{\\begin{CD}@|\\end{CD}}","display":true,"warn":["foreign",null,null,"cd-arrow"]}
+{"source":"\\Set{\\begin{CD}@|\\end{CD}}","display":true,"warn":["crash",null,null,"crash"]}
+{"source":"\\Braket{\\begin{CD}A@|B\\end{CD}}","display":true,"warn":["crash",null,null,"crash"]}
+{"source":"\\Braket{x|\\begin{CD}@|\\end{CD}}","display":true,"warn":["crash",null,null,"crash"]}
+{"source":"\\set{\\begin{CD}@=\\end{CD}}","display":true,"warn":["ok"]}
 {"source":"{x}","display":false,"warn":["ok"]}
 {"source":"\\bgroup x\\egroup","display":false,"warn":["ok"]}
 {"source":"\\begingroup x\\endgroup","display":false,"warn":["ok"]}

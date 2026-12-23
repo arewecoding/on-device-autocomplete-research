@@ -131,3 +131,8 @@
 {"source":"\\def\\a{x}{a\\above 1pt\\a}","display":false,"valid":true}
 {"source":"\\Set{\\kern 1em |x}","display":false,"valid":true}
 {"source":"\\set{\\kern 1em |x}","display":false,"valid":true}
+{"source":"\\set{\\begin{CD}@|\\end{CD}}","display":true,"valid":false}
+{"source":"\\Set{\\begin{CD}@|\\end{CD}}","display":true,"valid":false}
+{"source":"\\Braket{\\begin{CD}A@|B\\end{CD}}","display":true,"valid":false}
+{"source":"\\Braket{x|\\begin{CD}@|\\end{CD}}","display":true,"valid":false}
+{"source":"\\set{\\begin{CD}@=\\end{CD}}","display":true,"valid":true}
