@@ -25,6 +25,10 @@ fn scriptable(expression: Expr, kind: ScriptKind) -> Result<(), Reject> {
     if expression.atom.has(AtomFlags::INFIX_JUST) {
         return Err(double(kind));
     }
+    // A scripted part of a `CD` arrow is no part of it.
+    if expression.atom.has(AtomFlags::SEALED) {
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
     Ok(())
 }
 
@@ -208,6 +212,20 @@ fn character(tx: &mut Tx<'_>, c: char, marks: &str) -> Result<(), Reject> {
     }
 }
 
+/// The dots that look at what follows them.
+fn is_dots(name: &str) -> bool {
+    matches!(
+        name,
+        "\\cdots" | "\\dotsb" | "\\dotsc" | "\\dotsm" | "\\dotso"
+    )
+}
+
+/// Whether the operand is an argument of `\mathchoice`.
+fn in_choice(tx: &Tx<'_>) -> bool {
+    matches!(tx.top(), Frame::Call(call) if args::callee(call)
+        .is_some_and(|id| id.command().name == "\\mathchoice"))
+}
+
 fn command(tx: &mut Tx<'_>, id: CmdId, script: bool) -> Result<(), Reject> {
     let command = id.command();
     let refused = ErrorKind::NotAllowedAsArgument;
@@ -227,7 +245,9 @@ fn command(tx: &mut Tx<'_>, id: CmdId, script: bool) -> Result<(), Reject> {
     };
     // `\dots` looks ahead: before an integral it starts with a space, which
     // cannot be an operand.
-    let looks_ahead = command.name == "\\dots";
+    // The other dots add `\,` before some characters, which `\mathchoice`
+    // would take as its next argument.
+    let looks_ahead = command.name == "\\dots" || !script && is_dots(command.name) && in_choice(tx);
     if !operand || looks_ahead || command.infix || facts.declaration.is_some() {
         return Err(refused);
     }

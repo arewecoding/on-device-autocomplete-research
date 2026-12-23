@@ -2,20 +2,25 @@
 //!
 //! `check` decides what a terminal does and `apply` writes it, so a refused
 //! terminal leaves no trace and `permits` needs no copy of the state.
-//! Environments, math shifts in text and tags (task T6), definitions and user
-//! macros (T7), closers (T8) and `allowed_next` (T9) of
-//! `docs/rust-grammar-design.md` are still missing; what needs them is refused.
+//! Closers (task T8) and `allowed_next` (T9) of
+//! `docs/rust-grammar-design.md` are still missing.
 
 mod apply;
 mod args;
+mod budget;
+mod cd;
 mod check;
+mod defs;
 mod drive;
+mod env;
 mod expr;
 mod infix;
 mod leftright;
 mod literal;
+mod macros;
 mod script;
 mod state;
+mod text;
 // Some frames are declared here for later tasks to build.
 #[allow(dead_code)]
 mod types;
@@ -29,7 +34,7 @@ pub use types::{
     Allowed, ClassSet, CloserPiece, Closers, Diagnostic, ErrorKind, Grammar, GrammarState, Macro,
     MacroError, Mode, OpenConstruct, Strictness, TokenClass,
 };
-use types::{End, Frame, Literal};
+use types::{End, Frame, Key, Literal, Phase, Splice};
 
 use crate::MathMode;
 use crate::token::Terminal;
@@ -39,10 +44,14 @@ impl Grammar {
     /// settings ([`Strictness::default`] is `KaTeX`'s own) and a set of host
     /// macros.
     ///
+    /// A host macro works as the same entry of `KaTeX`'s `macros` option. A
+    /// definition in the formula replaces it. A macro that does not use its
+    /// arguments at most once each and in order is stored, and its use is
+    /// refused.
+    ///
     /// # Errors
     ///
-    /// Stub until T7: never fails, and the macros are stored without being
-    /// used, so their names are refused.
+    /// The first macro that cannot be compiled.
     pub fn new(
         mode: MathMode,
         strictness: Strictness,
@@ -51,7 +60,7 @@ impl Grammar {
         Ok(Arc::new(Self {
             mode,
             strictness,
-            macros: macros.to_vec(),
+            macros: macros::compile(macros, strictness)?,
         }))
     }
 
@@ -70,7 +79,7 @@ impl GrammarState {
     /// Why the terminal cannot follow.
     pub fn feed(&mut self, terminal: Terminal<'_>) -> Result<(), ErrorKind> {
         let action = check(self, terminal)?;
-        apply(self, action);
+        apply(self, &action, terminal);
         Ok(())
     }
 
@@ -90,6 +99,10 @@ impl GrammarState {
     /// [`next_token`](crate::next_token).
     #[must_use]
     pub fn lex_mode(&self) -> bool {
+        // The arguments of a macro are read before the macro is run.
+        if self.splice_len > 0 {
+            return false;
+        }
         // Only a URL, outside every scanned argument.
         let url = match self.stack.as_slice() {
             [.., Frame::Call(call), Frame::Literal(Literal::Verbatim(_))]
@@ -136,28 +149,75 @@ impl GrammarState {
     /// The unfinished constructs, innermost first. An argument counts as part
     /// of its command.
     pub fn open_constructs(&self) -> impl Iterator<Item = OpenConstruct> {
-        self.stack.iter().rev().filter_map(|frame| {
-            let (command, argument) = match *frame {
-                Frame::Call(call) => (
-                    args::callee(call).map(|id| id.command().name),
-                    Some(call.next_arg),
-                ),
-                Frame::Script(types::ScriptKind::Sup) => (Some("^"), None),
-                Frame::Script(types::ScriptKind::Sub) => (Some("_"), None),
-                Frame::Expr(e) => match e.end {
-                    End::Group { .. } => (None, None),
-                    End::SemiSimple => (Some("\\begingroup"), None),
-                    End::LeftRight { .. } => (Some("\\left"), None),
-                    _ => return None,
-                },
-                Frame::Literal(_) | Frame::Def(_) => return None,
-            };
-            Some(OpenConstruct {
-                command: command.map(str::to_owned),
-                argument,
-                row: None,
-                column: None,
-            })
+        let frames = self.stack.iter().enumerate().rev();
+        let mut calls = self.splices().iter().rev().peekable();
+        // A call of a macro stands between the list its argument is read in
+        // and what the argument has opened.
+        let mut items = Vec::new();
+        for (index, frame) in frames {
+            while let Some(call) = calls.next_if(|call| {
+                let read = matches!(call.phase, Phase::Braced | Phase::Delimited);
+                !read || usize::from(call.floor) > index
+            }) {
+                items.push(self.open_call(call));
+            }
+            items.extend(Self::open_frame(frame));
+        }
+        items.extend(calls.map(|call| self.open_call(call)));
+        items.into_iter()
+    }
+
+    fn open_call(&self, call: &Splice) -> OpenConstruct {
+        let table = if call.definition.host {
+            &self.grammar.macros[..]
+        } else {
+            self.defs.as_deref().map_or(&[][..], Vec::as_slice)
+        };
+        let command = table
+            .get(usize::from(call.definition.index))
+            .map(|binding| match &binding.key {
+                Key::Name(name) => name.to_string(),
+                Key::Char(c) => c.to_string(),
+            });
+        OpenConstruct {
+            command,
+            argument: Some(call.param),
+            row: None,
+            column: None,
+        }
+    }
+
+    fn open_frame(frame: &Frame) -> Option<OpenConstruct> {
+        let (mut row, mut column) = (None, None);
+        let (command, argument) = match *frame {
+            Frame::Call(call) => (
+                args::callee(call).map(|id| id.command().name),
+                Some(call.next_arg),
+            ),
+            Frame::Script(types::ScriptKind::Sup) => (Some("^"), None),
+            Frame::Script(types::ScriptKind::Sub) => (Some("_"), None),
+            Frame::Expr(e) => match e.end {
+                End::Group { .. } => (None, None),
+                End::SemiSimple => (Some("\\begingroup"), None),
+                End::LeftRight { .. } => (Some("\\left"), None),
+                End::Dollar => (Some("$"), None),
+                End::Paren => (Some("\\("), None),
+                End::CdLabel { .. } => (Some("@"), None),
+                End::Cell(cell) => {
+                    row = Some(u32::from(cell.row));
+                    column = Some(cell.col);
+                    (env::environment(cell.env).map(|e| e.name), None)
+                }
+                End::Eof | End::Argument | End::Bracket(_) => return None,
+            },
+            Frame::Def(def) => (Some(defs::command(def.kind)), None),
+            Frame::Literal(_) => return None,
+        };
+        Some(OpenConstruct {
+            command: command.map(str::to_owned),
+            argument,
+            row,
+            column,
         })
     }
 }

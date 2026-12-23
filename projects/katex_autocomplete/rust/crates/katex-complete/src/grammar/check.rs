@@ -8,8 +8,8 @@ use katex_catalog::Strictness;
 use super::literal::number::CharNumber;
 use super::literal::{Automaton, Step};
 use super::state::Tx;
-use super::types::{Action, End, Frame, Literal, Reject, StateFlags};
-use super::{ErrorKind, GrammarState, args, expr, script};
+use super::types::{Action, Ctx, End, Frame, Literal, Reject, StateFlags};
+use super::{ErrorKind, GrammarState, args, budget, cd, defs, env, expr, macros, script};
 use crate::Terminal;
 
 /// Whether a terminal is finished with, or has to be read again because the
@@ -38,38 +38,105 @@ pub(super) fn check(state: &GrammarState, terminal: Terminal<'_>) -> Result<Acti
         Terminal::Verb { terminated: false } => return Err(ErrorKind::UnterminatedVerb),
         _ => {}
     }
+    read(&mut tx, terminal)?;
+    macros::floors(&tx)?;
+    Ok(tx.finish())
+}
 
+/// Reads a terminal of the input or of a macro body: as part of the argument
+/// of a macro call, as a use of a definition, or as itself.
+pub(super) fn read(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reject> {
+    if tx.splice_len > tx.level {
+        return macros::argument(tx, terminal);
+    }
+    // Definitions read their tokens unexpanded.
+    if !matches!(tx.top(), Frame::Def(_)) {
+        let (defs, host, scope_end) = (tx.defs, tx.host(), tx.scope_end);
+        if (!defs.is_empty() || !host.is_empty()) && !peeked(tx, terminal) {
+            if let Some((reference, meaning)) = macros::find(defs, host, scope_end, terminal) {
+                may_follow(tx, terminal)?;
+                tx.flags.0 &= !(StateFlags::AFTER_CR | StateFlags::AFTER_CLOSE_BRACE);
+                return macros::invoke(tx, reference, meaning);
+            }
+        }
+    }
     let after_cr = tx.flags.has(StateFlags::AFTER_CR);
-    tx.flags.0 &= !StateFlags::AFTER_CR;
-    if after_cr && is_char(terminal, '[') {
-        expr::open_row_size(&mut tx)?;
+    plain(tx, terminal, after_cr)
+}
+
+/// Whether `KaTeX` looks for this `*` or `[` without expanding it, so that it
+/// stands for itself whatever it has been defined as.
+fn peeked(tx: &Tx<'_>, terminal: Terminal<'_>) -> bool {
+    let bracket = is_char(terminal, '[');
+    if bracket && tx.flags.has(StateFlags::AFTER_CR) {
+        return true;
+    }
+    match tx.top() {
+        Frame::Call(call) if call.star_pending && is_char(terminal, '*') => true,
+        Frame::Call(call) => bracket && args::slot(call, tx.mode()).is_some_and(|(_, o)| o),
+        _ => false,
+    }
+}
+
+/// Before a relation or a binary operator `\dots` becomes `\@cdots`, which
+/// text does not have.
+fn may_follow(tx: &Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reject> {
+    if tx.flags.has(StateFlags::AFTER_DOTS) && !may_follow_text_dots(terminal) {
+        return Err(ErrorKind::WrongMode);
+    }
+    Ok(())
+}
+
+/// Reads a terminal that no definition changes. `after_cr`: it follows `\\`
+/// directly.
+pub(super) fn plain(tx: &mut Tx<'_>, terminal: Terminal<'_>, after_cr: bool) -> Result<(), Reject> {
+    may_follow(tx, terminal)?;
+    tx.flags.0 &= !(StateFlags::AFTER_CR | StateFlags::AFTER_DOTS);
+    if after_cr && is_char(terminal, '[') && !matches!(tx.top(), Frame::Def(_)) {
+        expr::open_row_size(tx)?;
+    }
+    let walked = tx.walked;
+    if tx.ctx().has(Ctx::WALKED) {
+        budget::charge(tx, terminal)?;
+        tx.walked = true;
     }
     // Each round either consumes the terminal or ends a frame before it, so
     // the stack depth bounds the rounds.
     let mut rounds = tx.depth() * 2 + 8;
-    while step(&mut tx, terminal)? == Flow::Again {
+    while step(tx, terminal)? == Flow::Again {
         rounds -= 1;
         if rounds == 0 {
             debug_assert!(false, "a terminal is read without end");
             return Err(ErrorKind::TooDeep);
         }
     }
+    tx.walked = walked;
+    budget::reserve(tx)?;
     // Read by the step above, so set for the next terminal only now.
     tx.flags.0 &= !StateFlags::AFTER_CLOSE_BRACE;
     if terminal == Terminal::EndGroup {
         tx.flags.0 |= StateFlags::AFTER_CLOSE_BRACE;
     }
-    Ok(tx.finish())
+    Ok(())
+}
+
+/// The terminals that are known to leave `\dots` an ellipsis in text.
+fn may_follow_text_dots(terminal: Terminal<'_>) -> bool {
+    match terminal {
+        Terminal::EndGroup | Terminal::Space => true,
+        Terminal::Char { c, marks: "" } => c.is_ascii_alphanumeric() || c == '$',
+        _ => false,
+    }
 }
 
 fn step(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<Flow, Reject> {
     match tx.top() {
-        Frame::Expr(expression) => expr::step(tx, expression, terminal),
+        // `cd` reads the arrow and passes the labels on to `expr`.
+        Frame::Expr(expression) => cd::step(tx, expression, terminal),
         Frame::Call(call) => args::step(tx, call, terminal),
         Frame::Script(_) => script::operand(tx, terminal, true),
         Frame::Literal(literal) => read_literal(tx, literal, terminal),
-        // T7 reads definitions here.
-        Frame::Def(_) => Err(ErrorKind::UnknownCommand),
+        Frame::Def(def) => defs::step(tx, def, terminal).map(|()| Flow::Done),
     }
 }
 
@@ -86,6 +153,8 @@ fn push_literal(literal: &mut Literal, terminal: Terminal<'_>) -> Result<Step, R
         Literal::Verbatim(a) => a.push(terminal),
         Literal::HtmlData(a) => a.push(terminal),
         Literal::Include(a) => a.push(terminal),
+        Literal::Begin(a) | Literal::End(a) => a.push(terminal),
+        Literal::Preamble { preamble, .. } => preamble.push(terminal),
     }
 }
 
@@ -98,11 +167,20 @@ pub(super) fn literal_accepting(literal: &Literal) -> bool {
         Literal::Verbatim(a) => a.accepting(),
         Literal::HtmlData(a) => a.accepting(),
         Literal::Include(a) => a.accepting(),
+        Literal::Begin(a) | Literal::End(a) => a.accepting(),
+        Literal::Preamble { preamble, .. } => preamble.accepting(),
     }
 }
 
 /// Removes a finished literal and tells the command that was waiting for it.
 pub(super) fn end_literal(tx: &mut Tx<'_>, literal: Literal) {
+    // These belong to an environment, not to a command.
+    match literal {
+        Literal::Begin(name) => return env::named(tx, name),
+        Literal::Preamble { env, preamble } => return env::open(tx, env, preamble.columns()),
+        Literal::End(_) => return env::close(tx),
+        _ => {}
+    }
     tx.pop();
     // The size after `\\` belongs to no command.
     if let Frame::Call(mut call) = tx.top() {
@@ -122,7 +200,7 @@ fn read_literal(
     // In a scanned argument `KaTeX` counts the brace after a backtick.
     if literal == Literal::Number(CharNumber::Backtick)
         && matches!(terminal, Terminal::BeginGroup | Terminal::EndGroup)
-        && tx.ctx().has(super::types::Ctx::SCANNED)
+        && tx.ctx().has(Ctx::SCANNED)
     {
         return Err(ErrorKind::InvalidNumber);
     }
@@ -135,11 +213,22 @@ fn read_literal(
             return Err(ErrorKind::InvalidNumber);
         }
     }
-    // A `]` in a literal ends the enclosing option first.
-    if step != Step::Release
-        && is_char(terminal, ']')
-        && tx.ctx().has(super::types::Ctx::IN_BRACKET)
+    // `matrix*` looks for its `[` before it has defined `\cr`.
+    if matches!(literal, Literal::Preamble { .. })
+        && matches!(terminal, Terminal::Command(id) if id.command().name == "\\cr")
+        && !tx.ctx().has(Ctx::HAS_CR)
     {
+        return Err(ErrorKind::UnknownCommand);
+    }
+    // The `[` of `matrix*` would need a `]`, which ends the enclosing option.
+    if matches!(literal, Literal::Preamble { .. })
+        && is_char(terminal, '[')
+        && tx.ctx().has(Ctx::IN_BRACKET)
+    {
+        return Err(ErrorKind::UnreachableClose);
+    }
+    // A `]` in a literal ends the enclosing option first.
+    if step != Step::Release && is_char(terminal, ']') && tx.ctx().has(Ctx::IN_BRACKET) {
         return Err(ErrorKind::UnreachableClose);
     }
     tx.set_top(Frame::Literal(literal));
@@ -182,7 +271,17 @@ pub(super) fn is_complete(state: &GrammarState) -> bool {
     if state.flags.has(StateFlags::OPEN_COMMENT) && state.grammar.strictness == Strictness::Error {
         return false;
     }
-    let mut tx = Tx::new(state);
+    ends_here(Tx::new(state))
+}
+
+/// Whether the stack of `tx` is complete.
+pub(super) fn ends_here(mut tx: Tx<'_>) -> bool {
+    if tx.splice_len > 0 {
+        return false;
+    }
+    if let Frame::Def(def) = tx.top() {
+        return defs::is_complete(tx, def);
+    }
     if let Frame::Literal(literal) = tx.top() {
         if !literal_accepting(&literal) {
             return false;

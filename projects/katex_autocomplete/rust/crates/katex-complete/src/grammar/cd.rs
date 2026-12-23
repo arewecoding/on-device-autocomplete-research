@@ -1,0 +1,111 @@
+//! The arrows of `CD` (design section 5).
+//!
+//! `KaTeX` parses a row of `CD` as one list and then looks for `@` among the
+//! nodes at its top level. The arrow character, and for `<>AV` the two copies
+//! that end the labels, must be bare nodes of that list. So nothing that wraps
+//! or splices nodes is accepted at that level: no infix, no declaration, no
+//! script on a part of an arrow, and none of the macros that hand on their
+//! argument unbraced.
+
+use katex_catalog::Command;
+
+use super::check::Flow;
+use super::state::Tx;
+use super::types::{AtomFlags, Ctx, End, Expr, Frame, Reject};
+use super::{ErrorKind, Mode, env, expr};
+use crate::Terminal;
+
+/// Whether the list is read by `CD` itself: a cell or a label of an arrow.
+pub(super) fn is_top(end: End) -> bool {
+    match end {
+        End::Cell(cell) => env::is_cd(cell.env),
+        End::CdLabel { .. } => true,
+        _ => false,
+    }
+}
+
+/// Whether the command would hide or forge a part of an arrow here.
+pub(super) fn forbids(end: End, command: &Command, declaration: bool) -> bool {
+    if !is_top(end) {
+        return false;
+    }
+    // `\mod` and its kin splice their argument; `\char` can make an `@`.
+    command.infix
+        || declaration
+        || matches!(
+            command.name,
+            "\\mod" | "\\pod" | "\\pmod" | "\\char" | "\\@char"
+        )
+        // A row cannot end inside a label.
+        || matches!(end, End::CdLabel { .. })
+            && matches!(command.name, "\\\\" | "\\cr" | "\\newline")
+}
+
+/// `@` in a cell: the arrow character comes next.
+pub(super) fn arrow(tx: &mut Tx<'_>, expression: Expr) -> Result<(), Reject> {
+    if matches!(expression.end, End::CdLabel { .. }) {
+        return Err(ErrorKind::InvalidCharacter);
+    }
+    tx.push(Frame::Expr(Expr {
+        end: End::CdLabel {
+            arrow: 0,
+            second: false,
+        },
+        mode: Mode::Math,
+        atom: AtomFlags::default(),
+        infix_seen: false,
+        ctx: expression.ctx.without(Ctx::STYLE),
+    }))
+}
+
+/// The arrow is complete; no script may follow its last character.
+fn close(tx: &mut Tx<'_>) {
+    tx.pop();
+    match tx.top() {
+        Frame::Expr(mut cell) => {
+            cell.atom = AtomFlags(AtomFlags::SEALED);
+            tx.set_top(Frame::Expr(cell));
+        }
+        _ => debug_assert!(false, "an arrow stands in a cell"),
+    }
+}
+
+/// A terminal after `@`: the arrow character, or what a label holds.
+pub(super) fn step(
+    tx: &mut Tx<'_>,
+    mut expression: Expr,
+    terminal: Terminal<'_>,
+) -> Result<Flow, Reject> {
+    let End::CdLabel { arrow, second } = expression.end else {
+        return expr::step(tx, expression, terminal);
+    };
+    let c = match terminal {
+        Terminal::Char { c, marks: "" } => u8::try_from(c).ok(),
+        _ => None,
+    };
+    let (arrow, second) = if arrow == 0 {
+        match c {
+            _ if terminal == Terminal::Space => return Ok(Flow::Done),
+            Some(b'=' | b'|' | b'.') => {
+                close(tx);
+                return Ok(Flow::Done);
+            }
+            Some(c @ (b'<' | b'>' | b'A' | b'V')) => (c, false),
+            _ => return Err(ErrorKind::InvalidCharacter),
+        }
+    } else if c == Some(arrow) {
+        if second {
+            close(tx);
+            return Ok(Flow::Done);
+        }
+        (arrow, true)
+    } else {
+        return expr::step(tx, expression, terminal);
+    };
+    // The next label starts after a character that takes no script.
+    expression.end = End::CdLabel { arrow, second };
+    expression.atom = AtomFlags(AtomFlags::SEALED);
+    expression.infix_seen = false;
+    tx.set_top(Frame::Expr(expression));
+    Ok(Flow::Done)
+}

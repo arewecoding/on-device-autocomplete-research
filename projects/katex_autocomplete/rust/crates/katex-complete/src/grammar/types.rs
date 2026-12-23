@@ -4,30 +4,48 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use super::literal::color::Color;
+use super::literal::envname::EnvName;
 use super::literal::number::CharNumber;
+use super::literal::preamble::Preamble;
 use super::literal::size::Size;
 use super::literal::verbatim::{HtmlData, IncludeOptions, Verbatim};
+use super::macros::DefRef;
 use crate::MathMode;
 use crate::token::{CmdId, Span};
 /// Which of `KaTeX`'s `strict` settings the grammar follows. The default is
 /// `strict: "warn"`; the other setting is `strict: "error"`.
 pub use katex_catalog::Strictness;
 
-/// A macro that the host defines, such as `\RR` as `\mathbb{R}`.
+/// A macro that the host defines, such as `\RR` as `\mathbb{R}`, with the
+/// meaning `KaTeX`'s `macros` option gives the same name and text.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Macro {
-    /// The name, including the backslash.
+    /// One control sequence, including the backslash.
     pub name: String,
-    /// The replacement text.
+    /// The replacement text, with `#1` to `#9` for the arguments and `##` for
+    /// `#`. Its braces must pair up.
     pub expansion: String,
+    /// How many arguments it takes: the highest `n` for which `#1` to `#n` all
+    /// stand in the text, as `KaTeX` counts them.
+    pub parameters: u8,
 }
 
-/// Why a host macro cannot be compiled. Stub until T7: nothing returns it yet.
+/// Why a host macro cannot be compiled. Each variant carries the name.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum MacroError {
-    /// The macro with this name is not valid.
-    Invalid(String),
+    /// The name is not one control sequence, or stands twice.
+    Name(String),
+    /// `KaTeX` uses the name itself, in its parser, its environments or its
+    /// own macros (such as `\smash`, `\phantom` and
+    /// `\operatornamewithlimits`), or the name has an `@`, so it cannot be
+    /// given a new meaning.
+    Reserved(String),
+    /// The text has a token that cannot be read, unpaired braces or a `#` that
+    /// names no argument.
+    Body(String),
+    /// [`Macro::parameters`] is not what the text says.
+    Parameters(String),
 }
 
 /// What the grammar is fixed to for a whole input.
@@ -35,7 +53,8 @@ pub enum MacroError {
 pub struct Grammar {
     pub(super) mode: MathMode,
     pub(super) strictness: Strictness,
-    pub(super) macros: Vec<Macro>,
+    /// The host's macros.
+    pub(super) macros: Vec<Binding>,
 }
 
 /// Whether tokens are read as math or as text.
@@ -57,8 +76,12 @@ pub struct GrammarState {
     pub(super) expansions: u16,
     pub(super) flags: StateFlags,
     /// Definitions made in the formula; almost always `None`.
-    pub(super) defs: Option<Arc<Defs>>,
-    pub(super) saved_defs: Vec<(u16, Option<Arc<Defs>>)>,
+    pub(super) defs: Option<Arc<Vec<Binding>>>,
+    /// The definition that is being read.
+    pub(super) pending: Option<Arc<Pending>>,
+    /// The calls of macros whose arguments are being read, outermost first.
+    pub(super) splices: [Splice; MAX_SPLICES],
+    pub(super) splice_len: u8,
     /// Not part of equality or hashing.
     pub(super) grammar: Arc<Grammar>,
 }
@@ -79,7 +102,9 @@ impl GrammarState {
             expansions: 0,
             flags: StateFlags::default(),
             defs: None,
-            saved_defs: Vec::new(),
+            pending: None,
+            splices: [Splice::default(); MAX_SPLICES],
+            splice_len: 0,
             grammar,
         }
     }
@@ -92,7 +117,8 @@ impl PartialEq for GrammarState {
             && self.expansions == other.expansions
             && self.flags == other.flags
             && self.defs == other.defs
-            && self.saved_defs == other.saved_defs
+            && self.pending == other.pending
+            && self.splices() == other.splices()
     }
 }
 
@@ -105,16 +131,191 @@ impl Hash for GrammarState {
         self.expansions.hash(state);
         self.flags.hash(state);
         self.defs.hash(state);
-        self.saved_defs.hash(state);
+        self.pending.hash(state);
+        self.splices().hash(state);
     }
 }
 
-/// A definition made in the formula, as a persistent list. T7 adds the body
-/// and the argument modes.
-#[derive(Debug, PartialEq, Eq, Hash)]
-pub(super) struct Defs {
-    pub(super) name: String,
-    pub(super) previous: Option<Arc<Defs>>,
+impl GrammarState {
+    pub(super) fn splices(&self) -> &[Splice] {
+        self.splices
+            .get(..usize::from(self.splice_len))
+            .unwrap_or_default()
+    }
+}
+
+/// One token of a stored body.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(super) enum Tok {
+    Command(CmdId),
+    Name(Box<str>),
+    Char(char, Box<str>),
+    BeginGroup,
+    EndGroup,
+    Sup,
+    Sub,
+    Amp,
+    Hash,
+    Space,
+    ControlSpace,
+    Verb,
+    /// `#n` in a body.
+    Param(u8),
+}
+
+/// What a definition gives a name.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(super) struct Definition {
+    /// The tokens a use reads before the first argument.
+    pub(super) prefix: Vec<Tok>,
+    /// For each parameter, the token that ends its argument, if it has one.
+    pub(super) delimiters: Vec<Option<Tok>>,
+    pub(super) body: Vec<Tok>,
+    pub(super) params: u8,
+    /// Whether a use can be read; otherwise it is refused.
+    pub(super) usable: bool,
+}
+
+/// What a name stands for.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(super) enum Meaning {
+    Macro(Arc<Definition>),
+    /// A token that `\let` copied; `is_macro` if it is one of `KaTeX`'s macros.
+    Alias {
+        target: Tok,
+        is_macro: bool,
+    },
+    /// Something whose use the grammar does not read.
+    Unusable,
+}
+
+/// The name of a definition.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(super) enum Key {
+    Name(Box<str>),
+    Char(char),
+}
+
+/// A name, its meaning and the stack index of the list it is local to.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(super) struct Binding {
+    pub(super) key: Key,
+    pub(super) meaning: Meaning,
+    pub(super) depth: u16,
+}
+
+/// The parts of the definition that is being read.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub(super) struct Pending {
+    pub(super) key: Key,
+    pub(super) prefix: Vec<Tok>,
+    pub(super) delimiters: Vec<Option<Tok>>,
+    pub(super) body: Vec<Tok>,
+    /// The first token after the name of `\futurelet`.
+    pub(super) first: Option<Tok>,
+    pub(super) unusable: bool,
+}
+
+impl Pending {
+    pub(super) fn new(key: Key) -> Self {
+        Self {
+            key,
+            prefix: Vec::new(),
+            delimiters: Vec::new(),
+            body: Vec::new(),
+            first: None,
+            unusable: false,
+        }
+    }
+}
+
+/// What `apply` does to the definition that is being read, with the terminal.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) enum Record {
+    #[default]
+    Nothing,
+    Name,
+    Delimiter,
+    Parameter,
+    Unusable,
+    Body,
+    First,
+    /// The body is complete; `token` if the terminal is all of it.
+    Define {
+        scope: u16,
+        global: bool,
+        params: u8,
+        token: bool,
+    },
+    /// The terminal is what `\let` or `\futurelet` copies.
+    Let {
+        scope: u16,
+        global: bool,
+    },
+}
+
+/// The most calls that can read arguments at once.
+pub(super) const MAX_SPLICES: usize = 4;
+
+/// Where a call of a macro is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub(super) enum Phase {
+    /// Reading the delimiters before the first argument.
+    #[default]
+    Prefix,
+    /// Before an argument.
+    Start,
+    /// Inside the braces of an argument.
+    Braced,
+    /// Inside an argument that a delimiter ends.
+    Delimited,
+}
+
+/// A macro whose name has been read and which still reads input.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) struct Splice {
+    pub(super) definition: DefRef,
+    pub(super) phase: Phase,
+    /// The argument being read, from zero.
+    pub(super) param: u8,
+    /// How many tokens of the prefix have been read.
+    pub(super) matched: u16,
+    /// Braces open inside the argument.
+    pub(super) braces: u16,
+    /// A delimiter ends this argument.
+    pub(super) delimited: bool,
+    /// The depth of the stack where the argument began, zero if it is not
+    /// read, and that list, which the argument must leave in place.
+    pub(super) floor: u16,
+    pub(super) end: End,
+    pub(super) infix: bool,
+    /// The depth of the stack where the call began: an option opened above it
+    /// is the body's own.
+    pub(super) base: u16,
+    /// What the rest of the body costs, already counted.
+    pub(super) reserve: u16,
+    /// The body ends the environment right after this argument, so the
+    /// argument may go on to other cells of it.
+    pub(super) cells: bool,
+}
+
+impl Default for Splice {
+    fn default() -> Self {
+        Self {
+            definition: DefRef::default(),
+            phase: Phase::default(),
+            param: 0,
+            matched: 0,
+            braces: 0,
+            delimited: false,
+            floor: 0,
+            end: End::Eof,
+            infix: false,
+            base: 0,
+            reserve: 0,
+            cells: false,
+        }
+    }
 }
 
 /// Flags of the whole state.
@@ -123,11 +324,16 @@ pub(super) struct StateFlags(pub(super) u8);
 
 impl StateFlags {
     pub(super) const TAG_SET: u8 = 1;
+    /// The formula has a `\tag`, ever. It is parsed after the rest, without
+    /// the definitions that were local, so there are none beside it.
+    pub(super) const TAGGED: u8 = 1 << 5;
     pub(super) const OPEN_COMMENT: u8 = 1 << 1;
     /// The last terminal was `\\`, so an adjacent `[` opens its size.
     pub(super) const AFTER_CR: u8 = 1 << 2;
     /// The last terminal was `}`.
     pub(super) const AFTER_CLOSE_BRACE: u8 = 1 << 3;
+    /// The last terminal was `\dots` in text, which looks at what follows.
+    pub(super) const AFTER_DOTS: u8 = 1 << 4;
 
     pub(super) fn has(self, flag: u8) -> bool {
         self.0 & flag != 0
@@ -146,6 +352,8 @@ impl AtomFlags {
     pub(super) const INFIX_JUST: u8 = 1 << 4;
     /// There is an atom that scripts attach to.
     pub(super) const ATOM: u8 = 1 << 5;
+    /// A part of a `CD` arrow, which a script would hide from `KaTeX`.
+    pub(super) const SEALED: u8 = 1 << 6;
 
     pub(super) fn has(self, flag: u8) -> bool {
         self.0 & flag != 0
@@ -179,6 +387,12 @@ impl Ctx {
     pub(super) const MONO: u16 = 1 << 8;
     /// The text family was set to roman.
     pub(super) const ROMAN: u16 = 1 << 9;
+    /// Inside the argument of `\tag`, which `KaTeX` reads again later.
+    pub(super) const IN_TAG: u16 = 1 << 10;
+    /// A delimiter argument of `\genfrac`, outside any braces nested in it.
+    pub(super) const DELIMITER: u16 = 1 << 11;
+    /// Inside the argument of `\set`, `\Set` or `\Braket`.
+    pub(super) const WALKED: u16 = 1 << 12;
     /// The bits of the family; none is set until a command names one.
     pub(super) const FAMILY: u16 = Self::ROMAN | Self::SANS | Self::MONO;
 
@@ -218,7 +432,7 @@ pub(super) enum Frame {
     Call(Call),
     Script(ScriptKind),
     Literal(Literal),
-    Def(DefStage),
+    Def(Def),
 }
 
 /// A list of atoms and what ends it.
@@ -279,7 +493,9 @@ pub(super) struct EnvId(pub(super) u16);
 pub(super) struct Cell {
     pub(super) env: EnvId,
     pub(super) col: u16,
+    /// The most cells of a row; zero for no limit.
     pub(super) max_cols: u16,
+    pub(super) row: u16,
     pub(super) row_start: bool,
     pub(super) relax_seen: bool,
 }
@@ -312,7 +528,6 @@ pub(super) enum ScriptKind {
 }
 
 /// An argument that is not parsed as math, with the state of its automaton.
-/// T6 adds the environment name and the preamble.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) enum Literal {
     Color(Color),
@@ -321,24 +536,85 @@ pub(super) enum Literal {
     Verbatim(Verbatim),
     HtmlData(HtmlData),
     Include(IncludeOptions),
+    /// The name after `\begin`.
+    Begin(EnvName),
+    /// The argument of an environment.
+    Preamble {
+        env: EnvId,
+        preamble: Preamble,
+    },
+    /// The name after `\end`.
+    End(EnvName),
+}
+
+/// Which command a definition frame reads.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) enum DefKind {
+    /// `\global` or `\long`, before the command.
+    Prefix,
+    Def,
+    Edef,
+    Let,
+    Futurelet,
+    New,
+    Renew,
+    Provide,
+    Message,
+    Show,
 }
 
 /// How far a definition has been read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) enum DefStage {
+    /// The command after a prefix.
+    Command,
     Name,
-    ParameterText,
+    Parameters,
+    /// The number after `#`.
+    Parameter,
     Body,
-    ArgumentCount,
-    LetName,
+    NewName,
+    BracedName,
+    NameEnd,
+    /// `[` or the body of `\newcommand`.
+    Count,
+    Digit,
+    DigitEnd,
+    NewBody,
+    BracedBody,
     LetTarget,
-    FutureletName,
-    FutureletFirst,
-    FutureletSecond,
+    LetValue,
+    LetSpace,
+    /// The two tokens of `\futurelet`.
+    First,
+    Second,
+    /// The argument of `\message`, and inside its braces.
+    Argument,
+    Swallow,
+    /// The token of `\show`.
+    Token,
 }
 
-/// The most frames one terminal can push.
-pub(super) const MAX_PUSH: usize = 4;
+/// A definition that is being read.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) struct Def {
+    pub(super) kind: DefKind,
+    pub(super) stage: DefStage,
+    pub(super) global: bool,
+    /// Nothing is defined: the name of `\providecommand` exists.
+    pub(super) skip: bool,
+    pub(super) params: u8,
+    /// Braces open in the body.
+    pub(super) braces: u16,
+    /// `\arraystretch`, whose body must be a positive number; `params` then
+    /// holds what has been read of it.
+    pub(super) stretch: bool,
+    /// The stack index of the list the definition is local to.
+    pub(super) scope: u16,
+}
+
+/// The most frames one terminal can add, through all it splices.
+pub(super) const MAX_PUSH: usize = 16;
 
 /// What `check` decided to do: keep the lowest `keep` frames, put
 /// `added[..len]` on them and take over the counters. `apply` only writes it.
@@ -350,6 +626,11 @@ pub(super) struct Action {
     pub(super) leftright_depth: u16,
     pub(super) expansions: u16,
     pub(super) flags: StateFlags,
+    pub(super) splices: [Splice; MAX_SPLICES],
+    pub(super) splice_len: u8,
+    /// Definitions local to a list at this stack index or above have ended.
+    pub(super) scope_end: u16,
+    pub(super) record: Record,
 }
 
 /// Why `check` refused a terminal.

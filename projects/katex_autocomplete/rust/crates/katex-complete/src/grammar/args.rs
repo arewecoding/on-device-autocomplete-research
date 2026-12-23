@@ -9,7 +9,7 @@ use super::literal::size::{Form, Size, Units};
 use super::literal::verbatim::{HtmlData, IncludeOptions, Verbatim};
 use super::state::Tx;
 use super::types::{AtomFlags, Brace, Call, CmdRef, Ctx, End, Expr, Frame, Literal, Reject};
-use super::{ErrorKind, Mode, expr, leftright, script};
+use super::{ErrorKind, Mode, budget, expr, leftright, script};
 use crate::{CmdId, Terminal};
 
 /// What an argument hands on to the atom its command becomes.
@@ -164,7 +164,10 @@ fn is_delimited(call: Call) -> bool {
 
 /// The expression of an argument of the call on top.
 fn argument(tx: &Tx<'_>, call: Call, mode: Mode, end: End) -> Expr {
-    let mut ctx = tx.ctx().without(Ctx::STYLE).with(Ctx::SCANNED);
+    let mut ctx = tx
+        .ctx()
+        .without(Ctx::STYLE | Ctx::DELIMITER)
+        .with(Ctx::SCANNED);
     ctx = if matches!(end, End::Bracket(_)) {
         ctx.with(Ctx::IN_BRACKET)
     } else {
@@ -173,6 +176,17 @@ fn argument(tx: &Tx<'_>, call: Call, mode: Mode, end: End) -> Expr {
     let name = callee(call).map(|id| id.command().name);
     if let Some(name) = name {
         ctx = expr::font_inside(ctx, name);
+    }
+    match name {
+        // They expand their argument before it is parsed.
+        Some("\\set" | "\\Set" | "\\Braket") => ctx = ctx.with(Ctx::WALKED),
+        // It is a `subarray`, which defines `\cr`.
+        Some("\\substack") => ctx = ctx.with(Ctx::HAS_CR),
+        // The tag is read again after the environments around it have ended.
+        Some("\\tag") => ctx = ctx.with(Ctx::IN_TAG).without(Ctx::HAS_CR),
+        // The first two arguments are the delimiters.
+        Some("\\genfrac") if call.next_arg < 2 => ctx = ctx.with(Ctx::DELIMITER),
+        _ => {}
     }
     // Their argument is spliced into the expression around them.
     if matches!(name, Some("\\mod" | "\\pod" | "\\pmod")) {
@@ -221,8 +235,10 @@ pub(super) fn step(
         Slot::Style => style(tx, call, terminal),
         Slot::Operand => script::operand(tx, terminal, false),
         Slot::Delimiter => leftright::delimiter(tx, call, terminal),
-        // `\char` reads through macros, which drop spaces.
-        Slot::Number if terminal == Terminal::Space => Ok(Flow::Done),
+        // `\char` takes the very next token. The lexer folds the space after
+        // the word into it, so a space that is left, as after a comment, is
+        // one that `KaTeX` reads as a digit.
+        Slot::Number if terminal == Terminal::Space => Err(ErrorKind::InvalidNumber),
         _ => {
             let literal = literal(tx, call, slot).ok_or(ErrorKind::UnknownCommand)?;
             tx.push_argument(Frame::Literal(literal))?;
@@ -296,26 +312,52 @@ fn scanned(
         }
         _ => {}
     }
-    // Read the token as the contents of braces that close right after it.
+    scanned_with(tx, call, mode, |tx| {
+        if tx.ctx().has(Ctx::WALKED) {
+            // Expanded already, a macro would give its first token only.
+            // A walker takes its own argument before it expands it.
+            let own = matches!(tx.peek(1), Some(Frame::Call(c)) if budget::is_walker(tx, c));
+            if !own && budget::expands(tx, terminal) {
+                return Err(ErrorKind::NotAllowedAsArgument);
+            }
+            budget::charge(tx, terminal)?;
+        }
+        expr::step(tx, tx.expr(), terminal).map(|_| ())
+    })?;
+    Ok(Flow::Done)
+}
+
+/// Reads an argument without braces: what `read` reads is the contents of
+/// braces that close right after it.
+pub(super) fn scanned_with<'a>(
+    tx: &mut Tx<'a>,
+    call: Call,
+    mode: Mode,
+    read: impl FnOnce(&mut Tx<'a>) -> Result<(), Reject>,
+) -> Result<(), Reject> {
+    let refused = ErrorKind::NotAllowedAsArgument;
     let frame = argument(tx, call, mode, End::Argument);
     tx.push_argument(Frame::Expr(frame))?;
     let depth = tx.depth();
     if is_delimited(call) {
         tx.leftright_depth = tx.leftright_depth.saturating_add(1);
     }
-    expr::step(tx, frame, terminal)?;
-    let Frame::Expr(read) = tx.top() else {
+    let splices = tx.splice_len;
+    read(tx)?;
+    let Frame::Expr(contents) = tx.top() else {
         return Err(refused);
     };
-    if tx.depth() != depth || read.end != End::Argument {
+    if tx.depth() != depth || contents.end != End::Argument || tx.splice_len != splices {
         return Err(refused);
     }
     // Nothing follows the token, so `\\` cannot take a size.
     tx.flags.0 &= !super::types::StateFlags::AFTER_CR;
     tx.pop();
-    let carried = Carried { atom: read.atom.0 };
+    let carried = Carried {
+        atom: contents.atom.0,
+    };
     close_argument(tx, call, carried);
-    Ok(Flow::Done)
+    Ok(())
 }
 
 /// The math style of `\genfrac`: nothing, or a word of letters and digits.

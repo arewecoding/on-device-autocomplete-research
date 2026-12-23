@@ -10,42 +10,18 @@ use super::state::Tx;
 use super::types::{
     AtomFlags, Brace, Call, CmdRef, Ctx, End, Expr, Frame, Literal, Reject, StateFlags,
 };
-use super::{ErrorKind, Mode, infix, leftright, script};
+use super::{ErrorKind, Mode, budget, cd, defs, env, infix, leftright, macros, script, text};
 use crate::{CmdId, MathMode, Terminal};
 
-/// `KaTeX` expands macros into commands the grammar does not read yet, or does
-/// more with these than parse their arguments. Environments and tags are T6,
-/// definitions, the braket walkers and token tricks T7.
-const UNSUPPORTED: [&str; 29] = [
-    "\\(",
-    "\\)",
+/// Commands that the grammar does not read: token tricks, and what `KaTeX`
+/// expands into commands the grammar does not read.
+const UNSUPPORTED: [&str; 6] = [
     "\\[",
     "\\]",
-    "\\Braket",
-    "\\Set",
     "\\TextOrMath",
-    "\\begin",
-    "\\cr",
-    "\\def",
-    "\\edef",
-    "\\end",
-    "\\errmessage",
     "\\expandafter",
-    "\\futurelet",
-    "\\gdef",
-    "\\global",
-    "\\hdashline",
-    "\\hline",
-    "\\let",
-    "\\long",
-    "\\message",
-    "\\newcommand",
     "\\noexpand",
-    "\\providecommand",
-    "\\renewcommand",
-    "\\set",
-    "\\show",
-    "\\tag",
+    "\\tmspace",
 ];
 
 /// Macros that end in `\relax` or expand to nothing, so no atom is left that a
@@ -55,6 +31,8 @@ fn leaves_no_atom(name: &str) -> bool {
         name,
         "\\relax"
             | "\\newline"
+            | "\\cr"
+            | "\\tag"
             | "\\nonumber"
             | "\\notag"
             | "\\!"
@@ -84,7 +62,7 @@ fn leaves_no_atom(name: &str) -> bool {
 
 /// Whether the grammar knows enough about the command to accept it.
 pub(super) fn supported(command: &Command) -> bool {
-    !UNSUPPORTED.contains(&command.name) && !matches!(command.name, "\\tmspace" | "\\xdef")
+    !UNSUPPORTED.contains(&command.name)
 }
 
 /// The command `\ ` that the lexer names [`Terminal::ControlSpace`].
@@ -115,6 +93,12 @@ pub(super) fn admit(tx: &mut Tx<'_>, command: &Command) -> Result<(), Reject> {
     if command.display_only && tx.math_mode() != MathMode::Display {
         return Err(ErrorKind::DisplayOnly);
     }
+    if macros::reads_redefined(tx, command) {
+        return Err(ErrorKind::BlockedByStrict);
+    }
+    if budget::walks(tx, command) {
+        budget::room_for_walker(tx)?;
+    }
     tx.expand(facts.expansion_cost)
 }
 
@@ -136,6 +120,8 @@ pub(super) fn deliver(tx: &mut Tx<'_>, mut expression: Expr, id: Option<CmdId>, 
         } else {
             match command.name {
                 name if leaves_no_atom(name) => atom = 0,
+                // As for `|`: a walker makes `\middle\Vert` of it.
+                "\\|" if expression.ctx.has(Ctx::WALKED) => atom = 0,
                 "\\\\" => tx.flags.0 |= StateFlags::AFTER_CR,
                 // The argument is spliced in, with the atom it ends with.
                 "\\mod" => atom = carried.atom,
@@ -155,6 +141,9 @@ pub(super) fn open_row_size(tx: &mut Tx<'_>) -> Result<(), Reject> {
     if tx.ctx().has(Ctx::IN_BRACKET) {
         return Err(ErrorKind::UnreachableClose);
     }
+    if macros::characters_redefined(tx) {
+        return Err(ErrorKind::BlockedByStrict);
+    }
     tx.push(Frame::Literal(Literal::Size(Size::new(
         Form::Bracket,
         Units::Any,
@@ -164,7 +153,7 @@ pub(super) fn open_row_size(tx: &mut Tx<'_>) -> Result<(), Reject> {
 /// Pushes the expression of a `{`, `\bgroup` or `\begingroup`.
 pub(super) fn open_group(tx: &mut Tx<'_>, end: End, argument: bool) -> Result<(), Reject> {
     let outer = tx.expr();
-    let mut ctx = outer.ctx.without(Ctx::STYLE);
+    let mut ctx = outer.ctx.without(Ctx::STYLE | Ctx::DELIMITER);
     // Braces hide a `]` from the option around them; `\bgroup` does not.
     if end == (End::Group { bgroup: false }) {
         ctx = ctx.without(Ctx::IN_BRACKET).without(Ctx::NO_INFIX);
@@ -246,6 +235,7 @@ pub(super) fn step(
     if expression.ctx.has(Ctx::STYLE) && !is_style(terminal) {
         return Err(ErrorKind::InvalidCharacter);
     }
+    env::leave_row_start(tx, &mut expression, terminal);
     match terminal {
         Terminal::Space => {
             if !draws_character(expression.ctx, expression.mode, ' ') {
@@ -275,10 +265,10 @@ pub(super) fn step(
             }
             close_group(tx);
         }
-        // User and host macros are T7.
+        // A name that nothing defines.
         Terminal::Name(_) => return Err(ErrorKind::UnknownCommand),
-        // `&` ends a cell (T6); `#` is only read by definitions (T7).
-        Terminal::Amp => return Err(ErrorKind::AmpersandOutsideAlignment),
+        Terminal::Amp => env::ampersand(tx, expression)?,
+        // `#` is only read by definitions.
         _ => return Err(ErrorKind::InvalidCharacter),
     }
     Ok(Flow::Done)
@@ -295,6 +285,11 @@ fn is_style(terminal: Terminal<'_>) -> bool {
 fn close_bracket(tx: &mut Tx<'_>, brace: Brace) -> Result<Flow, Reject> {
     if brace == Brace::More && tx.flags.has(StateFlags::AFTER_CLOSE_BRACE) {
         return Err(ErrorKind::UnmatchedCloser);
+    }
+    // `KaTeX` looks for this `]` without expanding, so a body or an alias only
+    // ends an option that it opened itself.
+    if tx.depth() <= tx.body_floor {
+        return Err(ErrorKind::UnreachableClose);
     }
     tx.pop();
     match tx.top() {
@@ -326,19 +321,35 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
         if c == ']' && expression.ctx.has(Ctx::IN_BRACKET) {
             return Err(ErrorKind::UnreachableClose);
         }
-        // Math shifts are T6.
         if c == '$' {
-            return Err(ErrorKind::InvalidCharacter);
+            return if math {
+                text::close(tx, expression, End::Dollar)
+            } else {
+                text::open(tx, End::Dollar)
+            };
+        }
+        if c == '@' && cd::is_top(expression.end) {
+            return cd::arrow(tx, expression);
         }
         if math && c == '\'' {
             return script::prime(tx, expression);
         }
         // With nothing to attach to, a Unicode script is an ordinary symbol.
+        if math && expression.atom.has(AtomFlags::SEALED) && script::unicode(c).is_some() {
+            return Err(ErrorKind::NotAllowedAsArgument);
+        }
+        if math && script::unicode(c).is_some() && macros::characters_redefined(tx) {
+            return Err(ErrorKind::BlockedByStrict);
+        }
         if math && expression.atom.has(AtomFlags::ATOM | AtomFlags::INFIX_JUST) {
             if let Some(kind) = script::unicode(c) {
                 return script::attach_unicode(tx, expression, kind);
             }
         }
+    }
+    if expression.ctx.has(Ctx::DELIMITER) && matches!(c, '!' | '?' | '┌' | '┐' | '└' | '┘')
+    {
+        return Err(ErrorKind::InvalidDelimiter);
     }
     let mut utf8 = [0; 4];
     let text: &str = c.encode_utf8(&mut utf8);
@@ -356,6 +367,9 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
         if !allowed || (!marks.is_empty() && !is_symbol(tx, c, marks)) {
             return Err(ErrorKind::InvalidCharacter);
         }
+        if macros::characters_redefined(tx) {
+            return Err(ErrorKind::BlockedByStrict);
+        }
         tx.expand(entry.expansion_cost)?;
         limits = entry.limits;
     } else if !is_symbol(tx, c, marks) {
@@ -365,6 +379,10 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
         limits |= katex_catalog::is_function_character(text);
     }
     let mut atom = AtomFlags::ATOM;
+    // A walker makes `\middle` of a bar, with a space after it.
+    if expression.ctx.has(Ctx::WALKED) && c == '|' {
+        atom = 0;
+    }
     if limits {
         atom |= AtomFlags::OP;
     }
@@ -376,6 +394,10 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
 /// A command in list position.
 fn command(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<Flow, Reject> {
     let command = id.command();
+    let declaration = command.facts_for(tx.strictness()).declaration.is_some();
+    if cd::forbids(expression.end, command, declaration) {
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
     match command.name {
         "\\bgroup" => {
             admit(tx, command)?;
@@ -385,10 +407,16 @@ fn command(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<Flow, Reject>
             admit(tx, command)?;
             return end_brace(tx, expression, false);
         }
-        // Spliced into the expression around `\mod`, it could take a size there.
-        "\\\\" if expression.ctx.has(Ctx::NO_INFIX) => {
-            return Err(ErrorKind::NotAllowedAsArgument);
+        "\\begin" => env::begin(tx, id)?,
+        "\\end" => env::end(tx, expression, id)?,
+        "\\hline" | "\\hdashline" => env::hline(tx, expression)?,
+        "\\(" => {
+            admit(tx, command)?;
+            text::open(tx, End::Paren)?;
         }
+        "\\)" => text::close(tx, expression, End::Paren)?,
+        "\\tag" => tag(tx, id)?,
+        "\\\\" | "\\newline" | "\\cr" => line_break(tx, expression, id)?,
         "\\left" => leftright::left(tx, id)?,
         "\\right" => leftright::right(tx, expression, id)?,
         "\\middle" => leftright::middle(tx, id)?,
@@ -398,17 +426,14 @@ fn command(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<Flow, Reject>
             admit(tx, command)?;
             script::prime(tx, expression)?;
         }
+        name if defs::kind(name).is_some() => defs::start(tx, expression, id)?,
         _ if command.infix => infix::open(tx, expression, id)?,
         _ => {
             admit(tx, command)?;
-            if command.name == "\\\\" && separates_rows(tx, expression) {
-                // A new cell: nothing for a script to attach to.
-                let mut cell = expression;
-                cell.atom = AtomFlags::default();
-                cell.infix_seen = false;
-                tx.set_top(Frame::Expr(cell));
-                tx.flags.0 |= StateFlags::AFTER_CR;
-            } else if args::count(command) == 0 {
+            if command.name == "\\dots" && expression.mode == Mode::Text {
+                tx.flags.0 |= StateFlags::AFTER_DOTS;
+            }
+            if args::count(command) == 0 {
                 deliver(tx, expression, Some(id), Carried::default());
             } else {
                 tx.push(Frame::Call(new_call(id)))?;
@@ -416,6 +441,65 @@ fn command(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<Flow, Reject>
         }
     }
     Ok(Flow::Done)
+}
+
+/// `\\`, `\newline` and `\cr`, which end a row of a cell or break a line.
+fn line_break(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<(), Reject> {
+    let command = id.command();
+    // Spliced into the expression around `\mod`, it could take a size or end
+    // a row there.
+    if expression.ctx.has(Ctx::NO_INFIX) {
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
+    // Only `\cr` needs an environment to define it.
+    if command.name == "\\cr" && !expression.ctx.has(Ctx::HAS_CR) {
+        return Err(ErrorKind::UnknownCommand);
+    }
+    // `\\cr` stands for `\\\\\\relax`, which text takes as well; the facts of
+    // `\\newline`, the same two tokens, say so.
+    match CmdId::from_name("\\newline") {
+        Some(newline) if command.name == "\\cr" => admit(tx, newline.command())?,
+        _ => admit(tx, command)?,
+    }
+    let size = command.name == "\\\\";
+    match expression.end {
+        // In `equation` they only break the line.
+        End::Cell(cell) if env::environment(cell.env).is_some_and(|e| e.has_cr) => {
+            env::row_break(tx, expression, cell, !size);
+            if size && !env::is_cd(cell.env) {
+                tx.flags.0 |= StateFlags::AFTER_CR;
+            }
+        }
+        _ if separates_rows(tx, expression) => {
+            // A new cell: nothing for a script to attach to.
+            let mut cell = expression;
+            cell.atom = AtomFlags::default();
+            cell.infix_seen = false;
+            tx.set_top(Frame::Expr(cell));
+            if size {
+                tx.flags.0 |= StateFlags::AFTER_CR;
+            }
+        }
+        _ => deliver(tx, expression, Some(id), Carried::default()),
+    }
+    Ok(())
+}
+
+/// `\tag`, of which one may wait for the end of its row or of the formula.
+fn tag(tx: &mut Tx<'_>, id: CmdId) -> Result<(), Reject> {
+    admit(tx, id.command())?;
+    // Inside its own argument the tag is pending too. The body of a macro call
+    // was checked without one in its arguments.
+    if !tx.defs.is_empty() {
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
+    if tx.flags.has(StateFlags::TAG_SET) || tx.ctx().has(Ctx::IN_TAG) || tx.splice_len > 0 {
+        return Err(ErrorKind::MultipleTag);
+    }
+    // `KaTeX` expands the stored tag once more when it takes it.
+    tx.expand(1)?;
+    tx.flags.0 |= StateFlags::TAG_SET | StateFlags::TAGGED;
+    tx.push(Frame::Call(new_call(id)))
 }
 
 /// Whether `\\` here ends a row of `\substack`.
@@ -431,8 +515,7 @@ pub(super) fn new_call(id: CmdId) -> Call {
     Call {
         callee: CmdRef::Catalog(id),
         next_arg: 0,
-        // `\tag` also takes a star, and is not supported.
-        star_pending: matches!(command.name, "\\operatorname" | "\\hspace"),
+        star_pending: matches!(command.name, "\\operatorname" | "\\hspace" | "\\tag"),
         skipped: false,
         unbraced: false,
     }
@@ -488,6 +571,8 @@ fn draws_no_glyph(name: &str) -> bool {
     matches!(
         name,
         "\\text"
+            // `$` and `\(` draw nothing themselves.
+            | "\\("
             | "\\textrm"
             | "\\textsf"
             | "\\texttt"

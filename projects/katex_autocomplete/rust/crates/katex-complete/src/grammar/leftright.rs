@@ -30,7 +30,8 @@ pub(super) fn right(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<(), 
 /// `\middle`, at any depth inside `\left ... \right`.
 pub(super) fn middle(tx: &mut Tx<'_>, id: CmdId) -> Result<(), Reject> {
     expr::admit(tx, id.command())?;
-    if tx.leftright_depth == 0 {
+    // A tag is read again where no `\left` is open.
+    if tx.leftright_depth == 0 || tx.ctx().has(Ctx::IN_TAG) {
         return Err(ErrorKind::MiddleWithoutLeft);
     }
     tx.push(Frame::Call(expr::new_call(id)))

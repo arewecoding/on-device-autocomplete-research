@@ -4,7 +4,8 @@
 use katex_catalog::Strictness;
 
 use super::types::{
-    Action, Ctx, Expr, Frame, Grammar, GrammarState, MAX_PUSH, Reject, ScriptKind, StateFlags,
+    Action, Binding, Ctx, Expr, Frame, Grammar, GrammarState, MAX_PUSH, MAX_SPLICES, Pending,
+    Record, Reject, ScriptKind, Splice, StateFlags,
 };
 use super::{ErrorKind, Mode};
 use crate::MathMode;
@@ -15,10 +16,11 @@ const MAX_DEPTH: usize = 256;
 /// stack can still be filled.
 const HEADROOM: usize = 8;
 /// `KaTeX`'s `maxExpand`.
-const MAX_EXPAND: u16 = 1000;
+pub(super) const MAX_EXPAND: u16 = 1000;
 
 /// The stack as it will be: the lowest `keep` frames of the state, then
 /// `added[..len]`.
+#[derive(Clone, Copy)]
 pub(super) struct Tx<'a> {
     base: &'a [Frame],
     grammar: &'a Grammar,
@@ -26,8 +28,25 @@ pub(super) struct Tx<'a> {
     added: [Frame; MAX_PUSH],
     len: usize,
     pub(super) leftright_depth: u16,
-    expansions: u16,
+    pub(super) expansions: u16,
     pub(super) flags: StateFlags,
+    /// The definitions made before this terminal.
+    pub(super) defs: &'a [Binding],
+    pub(super) pending: Option<&'a Pending>,
+    splices: [Splice; MAX_SPLICES],
+    pub(super) splice_len: u8,
+    /// Calls below this one do not read the token at hand.
+    pub(super) level: u8,
+    /// How deep the token at hand is spliced, and how many have been.
+    pub(super) nesting: u8,
+    pub(super) spliced: u16,
+    /// While a body or an alias is read, the depth of the stack where it
+    /// began; zero for a token of the input.
+    pub(super) body_floor: usize,
+    /// The token at hand has been paid for by a walker.
+    pub(super) walked: bool,
+    pub(super) scope_end: u16,
+    pub(super) record: Record,
 }
 
 impl<'a> Tx<'a> {
@@ -41,6 +60,17 @@ impl<'a> Tx<'a> {
             leftright_depth: state.leftright_depth,
             expansions: state.expansions,
             flags: state.flags,
+            defs: state.defs.as_deref().map_or(&[], Vec::as_slice),
+            pending: state.pending.as_deref(),
+            splices: state.splices,
+            splice_len: state.splice_len,
+            level: 0,
+            nesting: 0,
+            spliced: 0,
+            body_floor: 0,
+            walked: false,
+            scope_end: u16::MAX,
+            record: Record::Nothing,
         }
     }
 
@@ -52,7 +82,49 @@ impl<'a> Tx<'a> {
             leftright_depth: self.leftright_depth,
             expansions: self.expansions,
             flags: self.flags,
+            splices: self.splices,
+            splice_len: self.splice_len,
+            scope_end: self.scope_end,
+            record: self.record,
         }
+    }
+
+    pub(super) fn host(&self) -> &'a [Binding] {
+        &self.grammar.macros
+    }
+
+    pub(super) fn splices(&self) -> &[Splice] {
+        self.splices
+            .get(..usize::from(self.splice_len))
+            .unwrap_or_default()
+    }
+
+    pub(super) fn splice(&self, index: u8) -> Splice {
+        self.splices
+            .get(usize::from(index))
+            .copied()
+            .unwrap_or_default()
+    }
+
+    pub(super) fn set_splice(&mut self, index: u8, splice: Splice) {
+        if let Some(slot) = self.splices.get_mut(usize::from(index)) {
+            *slot = splice;
+        }
+    }
+
+    pub(super) fn push_splice(&mut self, splice: Splice) -> Result<(), Reject> {
+        if usize::from(self.splice_len) >= MAX_SPLICES {
+            return Err(ErrorKind::TooDeep);
+        }
+        self.set_splice(self.splice_len, splice);
+        self.splice_len += 1;
+        Ok(())
+    }
+
+    /// Ends the definitions that are local to the list on top.
+    pub(super) fn end_scope(&mut self) {
+        let top = u16::try_from(self.depth().saturating_sub(1)).unwrap_or(u16::MAX);
+        self.scope_end = self.scope_end.min(top);
     }
 
     pub(super) fn strictness(&self) -> Strictness {
@@ -68,7 +140,7 @@ impl<'a> Tx<'a> {
     }
 
     /// The frame `below` levels under the top.
-    fn peek(&self, below: usize) -> Option<Frame> {
+    pub(super) fn peek(&self, below: usize) -> Option<Frame> {
         let index = self.depth().checked_sub(below + 1)?;
         match index.checked_sub(self.keep) {
             Some(added) => self.added.get(added).copied(),
@@ -122,7 +194,10 @@ impl<'a> Tx<'a> {
     pub(super) fn pop(&mut self) {
         if self.depth() <= 1 {
             debug_assert!(false, "the root cannot be popped");
-        } else if self.len > 0 {
+            return;
+        }
+        self.end_scope();
+        if self.len > 0 {
             self.len -= 1;
         } else {
             self.keep -= 1;
@@ -151,6 +226,9 @@ impl<'a> Tx<'a> {
 
     /// Counts macro expansions against `KaTeX`'s budget.
     pub(super) fn expand(&mut self, cost: u16) -> Result<(), Reject> {
+        if self.walked {
+            return Ok(());
+        }
         self.expansions = self.expansions.saturating_add(cost);
         if self.expansions > MAX_EXPAND {
             return Err(ErrorKind::ExpansionLimit);

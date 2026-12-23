@@ -4,6 +4,10 @@ use super::{Automaton, Step, is_comment, plain_char};
 use crate::Terminal;
 use crate::grammar::ErrorKind;
 
+/// The largest number `alignat` takes here. `KaTeX` builds that many columns,
+/// and runs out of memory on a large enough number.
+const MAX_ALIGNAT: u16 = 512;
+
 /// Which environment the preamble belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Kind {
@@ -32,7 +36,7 @@ enum Phase {
 pub(crate) struct Preamble {
     kind: Kind,
     phase: Phase,
-    /// The entries of `array`, or the braced number of `alignat`, saturating.
+    /// The entries of `array`, saturating, or the number of `alignat`.
     count: u16,
 }
 
@@ -63,7 +67,8 @@ impl Preamble {
             Kind::Subarray => (matches!(c, 'l' | 'c') && self.count == 0).then_some(one),
             Kind::Alignat => {
                 let digit = u16::try_from(c.to_digit(10)?).ok()?;
-                Some(self.count.saturating_mul(10).saturating_add(digit))
+                let number = self.count.saturating_mul(10).saturating_add(digit);
+                (number <= MAX_ALIGNAT).then_some(number)
             }
             Kind::Matrix => None,
         }
@@ -88,11 +93,10 @@ impl Preamble {
         if terminal == Terminal::BeginGroup {
             return Ok((open, Step::Taken));
         }
-        // A bare token. For `alignat` KaTeX then sets no column limit.
+        // A bare token.
         let count = c
             .and_then(|c| self.entry(c))
             .ok_or(ErrorKind::InvalidCharacter)?;
-        let count = if self.kind == Kind::Alignat { 0 } else { count };
         let done = Self {
             phase: Phase::Done,
             count,
@@ -211,7 +215,7 @@ mod tests {
             assert!(rejects(alignat, source), "{source}");
         }
         assert_eq!(state(alignat, "{ 1 2 }").columns(), 24);
-        assert_eq!(state(alignat, "2").columns(), 0);
+        assert_eq!(state(alignat, "2").columns(), 4);
     }
 
     #[test]
