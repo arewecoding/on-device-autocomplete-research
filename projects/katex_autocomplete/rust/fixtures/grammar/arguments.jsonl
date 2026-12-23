@@ -21,3 +21,17 @@
 {"source":"\\mathchoice{\\cdots}]]]","display":false,"valid":true}
 {"source":"\\mathchoice\\dotsb{}{}{}","display":false,"valid":true}
 {"source":"x^\\cdots","display":false,"valid":true}
+{"source":"_\\relax%\n x","display":false,"valid":false}
+{"source":"x^\\relax%\n y","display":false,"valid":false}
+{"source":"x^\\relax\\relax%\n 2","display":false,"valid":false}
+{"source":"_\\relax%\n{x}","display":false,"valid":true}
+{"source":"\\frac\\relax%\n x y","display":false,"valid":true}
+{"source":"\\set{\\url©}","display":false,"valid":false,"strict":"error"}
+{"source":"\\Set{\\href©x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\Braket{\\includegraphics®}","display":false,"valid":false,"strict":"error"}
+{"source":"\\set{\\url{©}}","display":false,"valid":true}
+{"source":"\\url©","display":false,"valid":true}
+{"source":"\\text{\\set{$©$}}","display":false,"valid":false,"strict":"error"}
+{"source":"\\hbox{\\set{\\(\\copyright\\)}}","display":false,"valid":false,"strict":"error"}
+{"source":"\\text{\\set{$a|b$}}","display":false,"valid":true}
+{"source":"\\set{\\text{$©$}}","display":false,"valid":true}

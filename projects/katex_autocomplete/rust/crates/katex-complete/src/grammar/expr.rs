@@ -330,6 +330,9 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
         if c == '@' && cd::is_top(expression.end) {
             return cd::arrow(tx, expression);
         }
+        if c == '@' && cd::joins_arrows(tx) {
+            return Err(ErrorKind::InvalidCharacter);
+        }
         if math && c == '\'' {
             return script::prime(tx, expression);
         }
@@ -394,7 +397,12 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
 fn command(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<Flow, Reject> {
     let command = id.command();
     let declaration = command.facts_for(tx.strictness()).declaration.is_some();
-    if cd::forbids(expression.end, command, declaration) || declaration && cd::joins_label(tx) {
+    // `\char64` is an `@` too.
+    let forges = matches!(command.name, "\\char" | "\\@char") && cd::joins_arrows(tx);
+    if forges
+        || cd::forbids(expression.end, command, declaration)
+        || declaration && cd::joins_label(tx)
+    {
         return Err(ErrorKind::NotAllowedAsArgument);
     }
     match command.name {

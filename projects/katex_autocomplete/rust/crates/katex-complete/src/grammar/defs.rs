@@ -499,11 +499,11 @@ fn copies(tx: &mut Tx<'_>, def: &mut Def, terminal: Terminal<'_>) -> Result<bool
                 return Err(invalid);
             }
             // The name may not be read again, and a character must be followed
-            // by characters (see below).
+            // by plain characters (see below).
             let unreadable = tx.pending.is_some_and(|p| {
                 p.key.is(terminal)
                     || reaches(tx, terminal, &p.key)
-                    || matches!(p.key, Key::Char(_)) && !matches!(terminal, Terminal::Char { .. })
+                    || matches!(p.key, Key::Char(_)) && !plain_character(terminal)
             });
             if unreadable {
                 return Err(ErrorKind::NotAllowedAsArgument);
@@ -529,11 +529,10 @@ fn copies(tx: &mut Tx<'_>, def: &mut Def, terminal: Terminal<'_>) -> Result<bool
                 .and_then(Tok::terminal)
                 .ok_or(invalid)?;
             // The new meaning is not known until `apply`. A character with a
-            // new meaning changes how literals are read, so only characters,
-            // which open none, may follow it.
-            let character = |t: Terminal<'_>| matches!(t, Terminal::Char { .. });
-            let opens =
-                matches!(pending.key, Key::Char(_)) && !(character(first) && character(terminal));
+            // new meaning changes how literals and `KaTeX`'s own macros are
+            // read, so only characters that open neither may follow it.
+            let opens = matches!(pending.key, Key::Char(_))
+                && !(plain_character(first) && plain_character(terminal));
             if opens
                 || pending.key.is(first)
                 || pending.key.is(terminal)
@@ -553,6 +552,16 @@ fn copies(tx: &mut Tx<'_>, def: &mut Def, terminal: Terminal<'_>) -> Result<bool
         _ => {}
     }
     Ok(true)
+}
+
+/// A character that is no macro of `KaTeX`'s and no Unicode script, so that
+/// reading it reads no other character.
+fn plain_character(terminal: Terminal<'_>) -> bool {
+    let Terminal::Char { c, .. } = terminal else {
+        return false;
+    };
+    katex_catalog::character_macro(c.encode_utf8(&mut [0; 4])).is_none()
+        && super::script::unicode(c).is_none()
 }
 
 /// The argument of `\message`, `\errmessage` and `\show`.

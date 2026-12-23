@@ -6,7 +6,7 @@ use super::args::{self, Carried};
 use super::check::Flow;
 use super::expr;
 use super::state::Tx;
-use super::types::{AtomFlags, Ctx, End, Expr, Frame, Reject, ScriptKind};
+use super::types::{AtomFlags, Ctx, End, Expr, Frame, Reject, ScriptKind, StateFlags};
 use super::{ErrorKind, Mode};
 use crate::{CmdId, Terminal};
 
@@ -155,6 +155,16 @@ pub(super) fn operand(
 ) -> Result<Flow, Reject> {
     let refused = ErrorKind::NotAllowedAsArgument;
     let mode = tx.mode();
+    if script {
+        // `KaTeX` skips spaces before the operand, but not after a `\relax`;
+        // one is left there if a comment stands between.
+        if terminal == Terminal::Space && tx.flags.has(StateFlags::SCRIPT_RELAXED) {
+            return Err(refused);
+        }
+        if terminal != Terminal::Space {
+            tx.flags.0 &= !StateFlags::SCRIPT_RELAXED;
+        }
+    }
     match terminal {
         // A primitive in math does not skip a space: `\big %\n (` fails.
         Terminal::Space if script => {}
@@ -182,6 +192,9 @@ fn character(tx: &mut Tx<'_>, c: char, marks: &str) -> Result<(), Reject> {
     if c == '$' {
         return Err(refused);
     }
+    if c == '@' && super::cd::joins_arrows(tx) {
+        return Err(ErrorKind::InvalidCharacter);
+    }
     let strictness = tx.strictness();
     let math = tx.mode() == Mode::Math;
     if !expr::draws_character(tx.ctx(), tx.mode(), c) {
@@ -197,6 +210,10 @@ fn character(tx: &mut Tx<'_>, c: char, marks: &str) -> Result<(), Reject> {
         };
         if !operand || (!marks.is_empty() && !expr::is_symbol(tx, c, marks)) {
             return Err(refused);
+        }
+        // The body of the macro would read the new meaning.
+        if super::macros::characters_redefined(tx) {
+            return Err(ErrorKind::BlockedByStrict);
         }
         return tx.expand(entry.expansion_cost);
     }
@@ -231,7 +248,10 @@ fn command(tx: &mut Tx<'_>, id: CmdId, script: bool) -> Result<(), Reject> {
     let refused = ErrorKind::NotAllowedAsArgument;
     match command.name {
         // `KaTeX` passes over it in a script, and nowhere else.
-        "\\relax" if script => return Ok(()),
+        "\\relax" if script => {
+            tx.flags.0 |= StateFlags::SCRIPT_RELAXED;
+            return Ok(());
+        }
         "\\bgroup" => {
             expr::admit(tx, command)?;
             return expr::open_group(tx, End::Group { bgroup: true }, true);

@@ -354,6 +354,9 @@ impl StateFlags {
     pub(super) const AFTER_BLANK: u16 = 1 << 7;
     /// The last terminal was `\ `, which may or may not have taken a newline.
     pub(super) const AFTER_CONTROL_SPACE: u16 = 1 << 8;
+    /// A script has passed over `\relax` and still waits for its operand,
+    /// which no space may come before.
+    pub(super) const SCRIPT_RELAXED: u16 = 1 << 9;
 
     pub(super) fn has(self, flag: u16) -> bool {
         self.0 & flag != 0

@@ -184,3 +184,10 @@
 {"source":"\\def\\foo{F} \\futurelet\\nx\\foo x y","display":true,"valid":true}
 {"source":"\\def\\b{}\\futurelet\\a x\\b","display":true,"valid":true}
 {"source":"\\def\\b{\\c}\\def\\c{\\b}\\futurelet\\a\\b x","display":true,"valid":false}
+{"source":"\\def u){}\\sqrt⟦","display":false,"valid":false}
+{"source":"\\def u){}x^⟦","display":false,"valid":false}
+{"source":"\\def u){}\\mathop⟦","display":false,"valid":false}
+{"source":"\\def[^{}\\mathchoice{}⟦{}{}","display":false,"valid":false}
+{"source":"\\futurelet-⟦%\n`","display":false,"valid":false}
+{"source":"{{}}\\futurelet-⟦","display":false,"valid":false}
+{"source":"\\futurelet[]⟦","display":false,"valid":false}

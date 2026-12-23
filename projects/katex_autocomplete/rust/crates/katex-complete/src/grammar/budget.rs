@@ -70,15 +70,24 @@ pub(super) fn charge(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reje
         }
         _ => {}
     }
-    // Text is expanded with the definitions of math.
-    if tx.mode() == Mode::Text && (expansion > 0 || walked > 1) {
+    let (count, outermost) = walkers(tx);
+    // Text is expanded with the definitions of math. A walker that is called in
+    // text expands its whole argument there, so math in it gets the definitions
+    // of text: `\text{\set{$©$}}` puts `\textcircled` into math.
+    let called_in_text = count > 0
+        && (outermost + 1..tx.depth())
+            .find_map(|below| match tx.peek(below) {
+                Some(Frame::Expr(around)) => Some(around.mode),
+                _ => None,
+            })
+            .is_some_and(|mode| mode == Mode::Text);
+    if (tx.mode() == Mode::Text || called_in_text) && (expansion > 0 || walked > 1) {
         return Err(ErrorKind::NotAllowedAsArgument);
     }
     // `|` and `\|` become `\middle` in a list, and break any other place.
     if bar > 0 && (tx.mode() == Mode::Text || !matches!(tx.top(), Frame::Expr(_))) {
         return Err(ErrorKind::NotAllowedAsArgument);
     }
-    let (count, _) = walkers(tx);
     let cost = usize::from(walked.max(1) + 20 * bar) * count.max(1);
     tx.expansions = tx
         .expansions

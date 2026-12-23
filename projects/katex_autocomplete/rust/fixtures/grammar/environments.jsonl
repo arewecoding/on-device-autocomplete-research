@@ -236,3 +236,14 @@
 {"source":"\\begin{CD}A@_a>b>B\\end{CD}","display":true,"valid":true}
 {"source":"\\begin{CD}A@'a>b>B\\end{CD}","display":true,"valid":true}
 {"source":"\\begin{CD}A@²a>b>B\\end{CD}","display":true,"valid":true}
+{"source":"\\begin{CD}\\set{@}\\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD}\\set @\\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD}\\set{\\char64}\\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD}\\set{\\mod{@}}\\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD}\\set{\\relax @}\\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD}@>\\set{@}>>\\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD}\\set{{@}}\\end{CD}","display":true,"valid":true}
+{"source":"\\begin{CD}\\set{\\mathbf @}\\end{CD}","display":true,"valid":true}
+{"source":"\\substack{a\\\\[x}","display":false,"valid":false}
+{"source":"\\substack{a\\\\[1em]b}","display":false,"valid":true}
+{"source":"\\substack{a\\over b\\\\c\\over d}","display":false,"valid":true}

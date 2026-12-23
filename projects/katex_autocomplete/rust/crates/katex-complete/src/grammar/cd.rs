@@ -11,7 +11,7 @@ use katex_catalog::Command;
 
 use super::check::Flow;
 use super::state::Tx;
-use super::types::{AtomFlags, Ctx, End, Expr, Frame, Reject};
+use super::types::{AtomFlags, Call, Ctx, End, Expr, Frame, Reject};
 use super::{ErrorKind, Mode, args, env, expr};
 use crate::Terminal;
 
@@ -44,21 +44,35 @@ pub(super) fn forbids(end: End, command: &Command, declaration: bool) -> bool {
 /// Whether the list is an argument that joins a label of an arrow without its
 /// braces, so that a declaration in it takes the arrow characters that follow.
 pub(super) fn joins_label(tx: &Tx<'_>) -> bool {
-    let mut below = 0;
+    matches!(joined(tx, 0), Some(End::CdLabel { .. }))
+}
+
+/// Whether what is read now joins a list of `CD` without braces, where an `@`
+/// would start an arrow that the state does not know of.
+pub(super) fn joins_arrows(tx: &Tx<'_>) -> bool {
+    // A bare argument has no list of its own.
+    let bare = matches!(tx.peek(0), Some(Frame::Call(call)) if splices(call));
+    joined(tx, usize::from(bare)).is_some_and(is_top)
+}
+
+/// Whether the command puts its argument into the list around it.
+fn splices(call: Call) -> bool {
+    args::callee(call)
+        .is_some_and(|id| matches!(id.command().name, "\\set" | "\\mod" | "\\pod" | "\\pmod"))
+}
+
+/// The end of the list that takes over what is in the frame `below` the top,
+/// if that frame is, or stands in, an argument that is spliced.
+fn joined(tx: &Tx<'_>, mut below: usize) -> Option<End> {
     loop {
         match (tx.peek(below), tx.peek(below + 1)) {
             (Some(Frame::Expr(e)), Some(Frame::Call(call)))
-                if e.end == End::Argument
-                    && args::callee(call).is_some_and(|id| {
-                        matches!(id.command().name, "\\set" | "\\mod" | "\\pod" | "\\pmod")
-                    }) =>
+                if e.end == End::Argument && splices(call) =>
             {
                 below += 2;
             }
-            (Some(Frame::Expr(e)), _) => {
-                return below > 0 && matches!(e.end, End::CdLabel { .. });
-            }
-            _ => return false,
+            (Some(Frame::Expr(e)), _) => return (below > 0).then_some(e.end),
+            _ => return None,
         }
     }
 }

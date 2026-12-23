@@ -6,6 +6,7 @@
 use katex_catalog::{Command, MacroBody, Strictness};
 
 use super::literal::number::CharNumber;
+use super::literal::verbatim::Verbatim;
 use super::literal::{Automaton, Step};
 use super::state::Tx;
 use super::types::{Action, Ctx, End, Frame, Literal, OpenVerb, Reject, StateFlags};
@@ -271,6 +272,15 @@ fn read_literal(
         && tx.ctx().has(Ctx::SCANNED)
     {
         return Err(ErrorKind::InvalidNumber);
+    }
+    // A walker takes the braces off what a token expands to, so a URL without
+    // its own would be the first token of that only, and the rest would be read
+    // as math: `\set{\url©}`.
+    if matches!(literal, Literal::Verbatim(Verbatim::Start))
+        && tx.ctx().has(Ctx::WALKED)
+        && budget::expands(tx, terminal)
+    {
+        return Err(ErrorKind::NotAllowedAsArgument);
     }
     let before = literal;
     let step = push_literal(&mut literal, terminal)?;
