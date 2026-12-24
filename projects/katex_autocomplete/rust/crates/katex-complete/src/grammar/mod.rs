@@ -30,6 +30,9 @@ mod vocab;
 // Some frames are declared here for later tasks to build.
 #[allow(dead_code)]
 mod types;
+// The engine (M4) is the user of all of it.
+#[allow(dead_code)]
+pub(crate) mod view;
 
 use std::sync::Arc;
 

@@ -23,7 +23,7 @@ const UNICODE: [char; 8] = ['é', 'α', '中', 'ℝ', '∑', '→', '²', '₁']
 
 /// What reads a terminal that is not structural.
 #[derive(Clone, Copy)]
-enum Role {
+pub(super) enum Role {
     List,
     /// An argument or operand of one kind.
     Slot(TokenClass),
@@ -228,7 +228,7 @@ impl GrammarState {
         }
     }
 
-    fn role(&self) -> Role {
+    pub(super) fn role(&self) -> Role {
         match self.splices().last().map(|splice| splice.phase) {
             Some(Phase::Prefix) => return Role::Slot(TokenClass::Verbatim),
             Some(Phase::Start) => return Role::Slot(TokenClass::BareArgument),
@@ -273,7 +273,7 @@ impl GrammarState {
     }
 }
 
-fn literal_class(literal: Literal) -> TokenClass {
+pub(super) fn literal_class(literal: Literal) -> TokenClass {
     match literal {
         Literal::Color(_) => TokenClass::ColorChar,
         Literal::Size(_) => TokenClass::SizeChar,
