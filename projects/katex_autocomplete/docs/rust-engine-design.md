@@ -270,6 +270,10 @@ name, else at the selection start. `state` is the state before it.
 No built-in candidates and no providers when the cursor is in a `%` comment or
 an open `\verb`, or `position()` is `Verbatim`, `Color`, `Size`, `Number` or
 `DefName`. This matters: in `\url{\al‸` the grammar permits `\alpha`.
+It is also shut when no word is being replaced and a number is still being
+typed (`in_number()`, as in `\char6‸`). For a non-empty selection the comment
+and `\verb` test applies at both of its ends; the `position()` test applies at
+its start.
 
 ### 5.3 Triggers, first match wins
 
@@ -290,7 +294,7 @@ an open `\verb`, or `position()` is `Verbatim`, `Color`, `Size`, `Number` or
   is a command or a prefix of one, the range covers those letters too.
   Otherwise they stay (`\al‸x`).
 - **Script** (row 6) only if the text after the cursor, trimmed, is empty or
-  starts with `}`, `\right`, `&`, `\\` or `\end`. Otherwise `x^‸2` would become
+  starts with `}`, `\right`, `&`, `\\`, `\end` or `\endgroup`. Otherwise `x^‸2` would become
   `x^{}2`, which renders but changes the meaning.
 - Plain letters open nothing. Providers are still called (ghost text).
 
@@ -412,8 +416,11 @@ candidates):
 2. Feed the text after `r.end` to that clone and to a **baseline** (`state`
    without `new_text`, so the replaced text is deleted), in step. Reject if the
    candidate refuses a token before the baseline does. Stop when the baseline
-   refuses, the states are equal (`GrammarState: Eq`), the source ends, or 64
-   tokens have been read.
+   refuses, the states are equal (`GrammarState: Eq`), the source ends, or, if
+   `new_text` opens and closes nothing, 64 tokens have been read. A new text
+   that opens or closes a group, a `\left`, an environment or math is read to
+   the source end, because its refusal is only at the closer, however far that
+   is.
 3. Some shapes write their own closer or scripts and have a smaller shape:
 
    | Larger                         | Smaller        |
@@ -427,7 +434,7 @@ candidates):
    in `\left‸ x \right)` neither the pair nor the empty baseline accepts the
    `\right`. So also feed the text after `r.end` to each of the two alone, not
    stopping where the baseline does, and count the tokens each accepts (up to
-   the source end or 64). If the smaller accepts more, the larger is rejected.
+   the source end, or 64 when neither shape opens or closes anything). If the smaller accepts more, the larger is rejected.
    The smaller is then used only if it passes step 2 and also reads through the
    first `\right` and its delimiter, or `\end{name}`, whose opener is not in
    that text, if there is one. Otherwise neither is offered. On a tie the
@@ -724,23 +731,23 @@ Cargo runs from PowerShell, `--offline`, in the shared `rust/target`, one build
 at a time: disk C: is nearly full. No new target directory. Tasks in a
 wave own disjoint files; T1 creates every module as a stub.
 
-| Task | Files                                                                                                                                                                                  | Done when                                                                                            | Depends |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------- |
-| T1   | `engine/{mod,types}.rs`, engine stubs, `lib.rs`, `token.rs`, `position.rs`, `grammar/{types,checker}.rs`, `katex-catalog/src/lib.rs`, both `Cargo.toml`s, a stub `benches/complete.rs` | API of section 4 compiles with and without `serde`; `Macro::new`, error impls tested; bench declared | -       |
-| T2   | `grammar/{view,mod,recover,allowed}.rs`                                                                                                                                                | `position()`, `defined_names()`, recovering feed tested per gate case                                | -       |
-| T3   | `profile-source.json`, then regenerated `generated-profile.ts`, `katex-grammar.json`, `generated.rs` (`profile:generate`, `grammar:extract`, `grammar:rust`)                           | `\exp` is bare; `npm run profile:check` and `npm test` pass                                          | -       |
-| T4   | `engine/context.rs`                                                                                                                                                                    | one test per row of 5.3, the gate and the mid-word rule                                              | T1, T2  |
-| T5   | `engine/validate.rs`                                                                                                                                                                   | section 8 steps 1 to 3; double subscript, auto-pair, broken suffix and smaller shape tests           | T1      |
-| T6   | `engine/{rank,popular}.rs`                                                                                                                                                             | section 9 formula and order, unit tests                                                              | T1      |
-| T7   | `engine/commands.rs`                                                                                                                                                                   | 6.1 and 6.2 with shapes and tab stops; catalog sweep passes                                          | T3-T6   |
-| T8   | `engine/env.rs`                                                                                                                                                                        | 6.4 tests in both modes                                                                              | T4-T6   |
-| T9   | `engine/structure.rs`                                                                                                                                                                  | 6.3 and 6.5 tests                                                                                    | T4-T6   |
-| T10  | `engine/mod.rs`                                                                                                                                                                        | `complete`, `complete_with`, `context`, `analyze`, `check`; 8.1, 8.2, 9.1; positions                 | T7-T9   |
-| T11  | `katex-complete-cli/**`                                                                                                                                                                | the three commands print the JSON of section 11                                                      | T10     |
-| T12  | `tests/engine_ported.rs`, `tests/ranking.rs`, `fixtures/complete/**`                                                                                                                   | ported and ranking cases pass                                                                        | T10     |
-| T13  | `tests/engine_fuzz.rs`, `benches/complete.rs`                                                                                                                                          | 13.4 passes; section 12 budget met                                                                   | T10     |
-| T14  | `examples/completions.rs`, `oracle/completion-check.mjs`, `package.json`                                                                                                               | oracle gate passes                                                                                   | T11-T13 |
-| T15  | this file, the plan, `.github/workflows/katex-rust.yml`                                                                                                                                | status and results recorded; CI runs tests and oracle                                                | T14     |
+| Task | Files                                                                                                                                                                                  | Done when                                                                                                                     | Depends |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------- |
+| T1   | `engine/{mod,types}.rs`, engine stubs, `lib.rs`, `token.rs`, `position.rs`, `grammar/{types,checker}.rs`, `katex-catalog/src/lib.rs`, both `Cargo.toml`s, a stub `benches/complete.rs` | API of section 4 compiles with and without `serde`; `Macro::new`, error impls tested; bench declared                          | -       |
+| T2   | `grammar/{view,mod,recover,allowed}.rs`                                                                                                                                                | `position()`, `defined_names()`, recovering feed tested per gate case                                                         | -       |
+| T3   | `profile-source.json`, then regenerated `generated-profile.ts`, `katex-grammar.json`, `generated.rs` (`profile:generate`, `grammar:extract`, `grammar:rust`)                           | `\exp` is bare; `npm run profile:check` and `npm test` pass                                                                   | -       |
+| T4   | `engine/context.rs`                                                                                                                                                                    | one test per row of 5.3, the gate and the mid-word rule                                                                       | T1, T2  |
+| T5   | `engine/validate.rs`                                                                                                                                                                   | section 8 steps 1 to 3; double subscript, auto-pair, broken suffix and smaller shape tests                                    | T1      |
+| T6   | `engine/{rank,popular}.rs`                                                                                                                                                             | section 9 formula and order, unit tests                                                                                       | T1      |
+| T7   | `engine/commands.rs`                                                                                                                                                                   | 6.1 and 6.2 with shapes and tab stops; catalog sweep passes                                                                   | T3-T6   |
+| T8   | `engine/env.rs`                                                                                                                                                                        | 6.4 tests in both modes; before an unmatched `\end{name}` only `name` is tried (each rejection there reads to the source end) | T4-T6   |
+| T9   | `engine/structure.rs`                                                                                                                                                                  | 6.3 and 6.5 tests                                                                                                             | T4-T6   |
+| T10  | `engine/mod.rs`, the `RequestContext` constructor in `engine/types.rs`                                                                                                                 | `complete`, `complete_with`, `context`, `analyze`, `check`; 8.1, 8.2, 9.1; positions                                          | T7-T9   |
+| T11  | `katex-complete-cli/**`                                                                                                                                                                | the three commands print the JSON of section 11                                                                               | T10     |
+| T12  | `tests/engine_ported.rs`, `tests/ranking.rs`, `fixtures/complete/**`                                                                                                                   | ported and ranking cases pass                                                                                                 | T10     |
+| T13  | `tests/engine_fuzz.rs`, `benches/complete.rs`                                                                                                                                          | 13.4 passes; section 12 budget met                                                                                            | T10     |
+| T14  | `examples/completions.rs`, `oracle/completion-check.mjs`, `package.json`                                                                                                               | oracle gate passes                                                                                                            | T11-T13 |
+| T15  | this file, the plan, `.github/workflows/katex-rust.yml`                                                                                                                                | status and results recorded; CI runs tests and oracle                                                                         | T14     |
 
 Waves: (1) T1, T2, T3; (2) T4, T5, T6; (3) T7, T8, T9; (4) T10; (5) T11, T12,
 T13; (6) T14; (7) T15.
