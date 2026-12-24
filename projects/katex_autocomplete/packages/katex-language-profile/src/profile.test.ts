@@ -19,16 +19,20 @@ describe("KaTeX language profile", () => {
       maxExpand: 100,
       maxSize: 10,
       maxSourceLength: 4096,
-      singleLineOnly: true
+      singleLineOnly: true,
     });
   });
 
   it("keeps the generated profile in sync with its checked-in source catalog", () => {
     expect(() =>
-      execFileSync("node", ["./scripts/generate-katex-profile.mjs", "--check"], {
-        cwd: workspaceDirectory,
-        stdio: "pipe"
-      })
+      execFileSync(
+        "node",
+        ["./scripts/generate-katex-profile.mjs", "--check"],
+        {
+          cwd: workspaceDirectory,
+          stdio: "pipe",
+        },
+      ),
     ).not.toThrow();
   });
 
@@ -36,11 +40,13 @@ describe("KaTeX language profile", () => {
     const packageJson = JSON.parse(
       readFileSync(
         join(workspaceDirectory, "node_modules", "katex", "package.json"),
-        "utf8"
-      )
+        "utf8",
+      ),
     ) as { version: string };
 
-    expect(packageJson.version).toBe(KATEX_LANGUAGE_PROFILE.manifest.katexVersion);
+    expect(packageJson.version).toBe(
+      KATEX_LANGUAGE_PROFILE.manifest.katexVersion,
+    );
   });
 
   it("renders every enabled example under the strict validation policy", () => {
@@ -53,8 +59,8 @@ describe("KaTeX language profile", () => {
             trust: KATEX_LANGUAGE_PROFILE.validationPolicy.trust,
             strict: KATEX_LANGUAGE_PROFILE.validationPolicy.strict,
             maxExpand: KATEX_LANGUAGE_PROFILE.validationPolicy.maxExpand,
-            maxSize: KATEX_LANGUAGE_PROFILE.validationPolicy.maxSize
-          })
+            maxSize: KATEX_LANGUAGE_PROFILE.validationPolicy.maxSize,
+          }),
         ).not.toThrow();
       }
     }
@@ -77,7 +83,7 @@ describe("KaTeX language profile", () => {
       "bmatrix",
       "cases",
       "matrix",
-      "pmatrix"
+      "pmatrix",
     ]);
   });
 
@@ -94,13 +100,13 @@ describe("KaTeX language profile", () => {
       "\\equiv",
       "\\eta",
       "\\exists",
-      "\\exp"
+      "\\exp",
     ]);
   });
 
   it("extends the curated core with the full KaTeX catalog", () => {
     const byName = new Map(
-      KATEX_LANGUAGE_PROFILE.entries.map((entry) => [entry.name, entry])
+      KATEX_LANGUAGE_PROFILE.entries.map((entry) => [entry.name, entry]),
     );
 
     // Commonly used commands that the curated core does not list.
@@ -121,17 +127,21 @@ describe("KaTeX language profile", () => {
       "\\boxed",
       "array",
       "vmatrix",
-      "gathered"
+      "gathered",
     ]) {
       expect(byName.get(name)?.tier, name).toBe("extended");
     }
 
     expect(byName.get("\\dfrac")?.argumentSlots).toHaveLength(2);
-    expect(KATEX_LANGUAGE_PROFILE.manifest.entryCounts.extended).toBeGreaterThan(800);
+    expect(
+      KATEX_LANGUAGE_PROFILE.manifest.entryCounts.extended,
+    ).toBeGreaterThan(800);
   });
 
   it("never lets a blocked command back in through the generated catalog", () => {
-    const enabledNames = new Set(KATEX_LANGUAGE_PROFILE.entries.map((entry) => entry.name));
+    const enabledNames = new Set(
+      KATEX_LANGUAGE_PROFILE.entries.map((entry) => entry.name),
+    );
 
     for (const entry of KATEX_LANGUAGE_PROFILE.blockedEntries) {
       expect(enabledNames.has(entry.name), entry.name).toBe(false);
@@ -147,7 +157,7 @@ describe("KaTeX language profile", () => {
             trust: false,
             strict: "error",
             maxExpand: KATEX_LANGUAGE_PROFILE.validationPolicy.maxExpand,
-            maxSize: KATEX_LANGUAGE_PROFILE.validationPolicy.maxSize
+            maxSize: KATEX_LANGUAGE_PROFILE.validationPolicy.maxSize,
           });
           return true;
         } catch {
@@ -163,8 +173,9 @@ describe("KaTeX language profile", () => {
         entry.tier === "extended" &&
         entry.examples.some(
           (example) =>
-            example.input === entry.name || example.input.startsWith(`${entry.name}{`)
-        )
+            example.input === entry.name ||
+            example.input.startsWith(`${entry.name}{`),
+        ),
     );
 
     const failing = standaloneEntries
@@ -172,5 +183,15 @@ describe("KaTeX language profile", () => {
       .map((entry) => entry.name);
 
     expect(failing).toEqual([]);
+  });
+});
+
+describe("\\exp", () => {
+  it("is inserted bare, like \\sin", () => {
+    const exp = KATEX_LANGUAGE_PROFILE.entries.find(
+      (entry) => entry.name === "\\exp",
+    );
+    expect(exp).toMatchObject({ insertText: "\\exp", argumentSlots: [] });
+    expect(exp).not.toHaveProperty("snippetTemplate");
   });
 });

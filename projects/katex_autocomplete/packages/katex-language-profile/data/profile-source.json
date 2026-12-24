@@ -151,15 +151,8 @@
       "category": "functions",
       "completionEligible": true,
       "safety": "safe",
-      "insertText": "\\exp{}",
-      "snippetTemplate": "\\exp(${1})",
-      "argumentSlots": [
-        {
-          "name": "body",
-          "kind": "required",
-          "placeholder": "x"
-        }
-      ],
+      "insertText": "\\exp",
+      "argumentSlots": [],
       "examples": [
         {
           "input": "\\exp(x)"

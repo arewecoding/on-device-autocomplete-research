@@ -9167,8 +9167,7 @@
       "category": "functions",
       "completion": {
         "tier": "core",
-        "insertText": "\\exp{}",
-        "snippet": "\\exp(${1})"
+        "insertText": "\\exp"
       },
       "facts": {
         "modes": [

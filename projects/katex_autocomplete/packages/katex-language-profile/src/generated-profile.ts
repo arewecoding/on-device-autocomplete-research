@@ -4,7 +4,7 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
   manifest: {
     schemaVersion: 1,
     katexVersion: "0.17.0",
-    sourceChecksumSha256: "40bab1cf267e4375f0f5504da6f691725f4a2d5f39b0b03be1d009057d1e1904",
+    sourceChecksumSha256: "de286e6f26a42ec0ab3a18d7005376f5747d3e749be5f9de9e3663fc82a7a90e",
     generatedFrom: [
       {
         description: "Public KaTeX rendering API and error handling reference.",
@@ -4575,13 +4575,7 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       tier: "core"
     },
     {
-      argumentSlots: [
-        {
-          kind: "required",
-          name: "body",
-          placeholder: "x"
-        }
-      ],
+      argumentSlots: [],
       category: "functions",
       completionEligible: true,
       examples: [
@@ -4589,11 +4583,10 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
           input: "\\exp(x)"
         }
       ],
-      insertText: "\\exp{}",
+      insertText: "\\exp",
       kind: "command",
       name: "\\exp",
       safety: "safe",
-      snippetTemplate: "\\exp(${1})",
       tier: "core"
     },
     {
