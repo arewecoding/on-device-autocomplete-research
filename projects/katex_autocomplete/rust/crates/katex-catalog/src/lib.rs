@@ -613,6 +613,12 @@ pub fn commands_with_prefix(prefix: &str) -> &'static [Command] {
     &tail[..tail.partition_point(|entry| entry.name.starts_with(prefix))]
 }
 
+/// Every token that [`is_delimiter`] accepts, sorted.
+#[must_use]
+pub fn delimiters() -> &'static [&'static str] {
+    generated::DELIMITERS
+}
+
 /// Whether `token` can follow `\left`, `\right`, `\middle` or `\big`.
 #[must_use]
 pub fn is_delimiter(token: &str) -> bool {
