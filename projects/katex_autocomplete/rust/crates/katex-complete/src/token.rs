@@ -2,12 +2,21 @@
 
 use katex_catalog::{Command, commands};
 
-/// A range of UTF-8 bytes in the source.
+/// A range of text, from `start` up to `end`.
+///
+/// The lexer and the grammar count UTF-8 bytes. Where a request or a result of
+/// the public API says so, the offsets are in the caller's
+/// [`PositionEncoding`](crate::PositionEncoding) instead.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub struct Span {
-    /// First byte.
+    /// First offset.
     pub start: u32,
-    /// One past the last byte.
+    /// One past the last offset.
     pub end: u32,
 }
 

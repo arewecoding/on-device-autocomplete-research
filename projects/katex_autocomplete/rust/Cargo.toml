@@ -13,6 +13,7 @@ publish = false
 
 [workspace.dependencies]
 katex-catalog = { path = "crates/katex-catalog" }
+serde = { version = "1", features = ["derive"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

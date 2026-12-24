@@ -52,6 +52,11 @@ pub const KATEX_VERSION: &str = "0.17.0";
 /// KaTeX's `newLineInDisplayMode` only changes the layout of `\\`, never
 /// whether input is accepted.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub enum Strictness {
     /// KaTeX's default, `strict: "warn"`.
     #[default]

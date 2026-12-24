@@ -5,12 +5,21 @@
 //! KaTeX (M3) and the completion engine (M4). The M2 design is in
 //! `docs/rust-grammar-design.md`.
 
+mod engine;
 pub mod grammar;
 mod lexer;
 mod position;
 mod token;
 
+pub use engine::{
+    AnalyzeRequest, Candidate, CandidateKind, CandidateProvider, CandidateSource, CheckRequest,
+    CompletionContext, CompletionRequest, CompletionResponse, ContextKind, Engine, EngineConfig,
+    Proposal, RequestContext, TabStop, TextEdit, TriggerKind,
+};
 pub use grammar::checker::{CheckOptions, CheckResult, check};
+pub use grammar::{
+    Analysis, Diagnostic, ErrorKind, Grammar, GrammarState, Macro, MacroError, Strictness,
+};
 pub use katex_catalog::KATEX_VERSION;
 pub use lexer::next_token;
 pub use position::PositionEncoding;
@@ -21,6 +30,11 @@ pub use token::{CmdId, Span, Terminal, Token, TokenKind};
 /// Display mode allows display-only environments such as `align` and
 /// `equation`; newlines are whitespace in both modes, as in KaTeX.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub enum MathMode {
     /// Math inside running text.
     #[default]

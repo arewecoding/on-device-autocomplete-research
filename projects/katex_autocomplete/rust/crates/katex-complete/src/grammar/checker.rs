@@ -36,6 +36,11 @@ pub struct CheckOptions<'a> {
 /// What [`check`] found.
 #[derive(Clone, Debug)]
 #[non_exhaustive]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub struct CheckResult {
     /// Errors in the input, in the order they are met, then one for each
     /// construct that is still open at the end, innermost first. `\tag` in

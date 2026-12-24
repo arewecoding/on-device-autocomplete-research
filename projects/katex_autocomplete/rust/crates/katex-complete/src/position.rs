@@ -5,6 +5,11 @@
 /// The core works in UTF-8 bytes. Browsers, CodeMirror and the Language
 /// Server Protocol count UTF-16 code units, so their adapters use `Utf16`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub enum PositionEncoding {
     /// Byte offsets into the UTF-8 source.
     #[default]

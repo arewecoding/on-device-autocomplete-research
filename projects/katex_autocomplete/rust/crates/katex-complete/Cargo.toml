@@ -7,12 +7,23 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+# Serialization of requests, responses and results, with camelCase names.
+serde = ["dep:serde", "katex-catalog/serde"]
+
 [dependencies]
 katex-catalog.workspace = true
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 # 0.7 declares Rust 1.80; 0.8 needs a newer one than the workspace.
 criterion = { version = "0.7", default-features = false, features = ["cargo_bench_support"] }
+# For the serde round trip test.
+serde_json = "1"
+
+[[bench]]
+name = "complete"
+harness = false
 
 [[bench]]
 name = "grammar"

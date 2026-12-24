@@ -1,5 +1,6 @@
 //! The data of the grammar state (design sections 3, 6, 7 and 9).
 
+use std::fmt;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
@@ -19,6 +20,11 @@ pub use katex_catalog::Strictness;
 /// A macro that the host defines, such as `\RR` as `\mathbb{R}`, with the
 /// meaning `KaTeX`'s `macros` option gives the same name and text.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase", from = "MacroData")
+)]
 pub struct Macro {
     /// One control sequence, including the backslash.
     pub name: String,
@@ -26,8 +32,58 @@ pub struct Macro {
     /// `#`. Its braces must pair up.
     pub expansion: String,
     /// How many arguments it takes: the highest `n` for which `#1` to `#n` all
-    /// stand in the text, as `KaTeX` counts them.
+    /// stand in the text, as `KaTeX` counts them. Deserializing counts them if
+    /// the field is left out.
     pub parameters: u8,
+}
+
+/// What a [`Macro`] is deserialized from.
+#[cfg(feature = "serde")]
+#[derive(serde::Deserialize)]
+struct MacroData {
+    name: String,
+    expansion: String,
+    parameters: Option<u8>,
+}
+
+#[cfg(feature = "serde")]
+impl From<MacroData> for Macro {
+    fn from(data: MacroData) -> Self {
+        let mut read = Self::new(data.name, data.expansion);
+        if let Some(parameters) = data.parameters {
+            read.parameters = parameters;
+        }
+        read
+    }
+}
+
+impl Macro {
+    /// A macro that takes the arguments its text names: `#1` to `#n`, counted
+    /// as `KaTeX` counts them. `##` is a `#` and names none.
+    ///
+    /// Nothing is checked here; compiling the grammar does that.
+    ///
+    /// ```
+    /// use katex_complete::Macro;
+    ///
+    /// assert_eq!(Macro::new(r"\RR", r"\mathbb{R}").parameters, 0);
+    /// assert_eq!(Macro::new(r"\pair", "(#1, #2)").parameters, 2);
+    /// ```
+    #[must_use]
+    pub fn new(name: impl Into<String>, expansion: impl Into<String>) -> Self {
+        let expansion = expansion.into();
+        let text = expansion.replace("##", "");
+        let mut parameters = 0;
+        // Ten is one too many, which compiling reports.
+        while parameters < 10 && text.contains(&format!("#{}", parameters + 1)) {
+            parameters += 1;
+        }
+        Self {
+            name: name.into(),
+            expansion,
+            parameters,
+        }
+    }
 }
 
 /// Why a host macro cannot be compiled. Each variant carries the name.
@@ -47,6 +103,20 @@ pub enum MacroError {
     /// [`Macro::parameters`] is not what the text says.
     Parameters(String),
 }
+
+impl fmt::Display for MacroError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (name, reason) = match self {
+            Self::Name(name) => (name, "is not one control sequence, or is defined twice"),
+            Self::Reserved(name) => (name, "is a name that KaTeX uses itself"),
+            Self::Body(name) => (name, "has a replacement text that cannot be read"),
+            Self::Parameters(name) => (name, "has the wrong number of parameters"),
+        };
+        write!(f, "macro `{name}` {reason}")
+    }
+}
+
+impl std::error::Error for MacroError {}
 
 /// What the grammar is fixed to for a whole input.
 #[derive(Debug)]
@@ -675,6 +745,12 @@ pub(super) type Reject = ErrorKind;
 
 /// A problem found while reading the input.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
+#[non_exhaustive]
 pub struct Diagnostic {
     /// The token at fault.
     pub span: Span,
@@ -690,6 +766,11 @@ pub struct Diagnostic {
 #[allow(missing_docs)] // The names say it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub enum ErrorKind {
     UnknownCommand,
     WrongMode,
@@ -801,6 +882,12 @@ pub struct Allowed {
 
 /// One part of a [`Closers`] suffix, such as `\right)`.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
+#[non_exhaustive]
 pub struct CloserPiece {
     /// The text of this part.
     pub text: String,
@@ -808,6 +895,12 @@ pub struct CloserPiece {
 
 /// Text that completes an input. The default is empty and incomplete.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
+#[non_exhaustive]
 pub struct Closers {
     /// The text to append.
     pub suffix: String,
@@ -822,6 +915,11 @@ pub struct Closers {
 /// An unfinished construct around the cursor.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub struct OpenConstruct {
     /// The command or environment name, if the construct has one.
     pub command: Option<String>,
@@ -831,4 +929,56 @@ pub struct OpenConstruct {
     pub row: Option<u32>,
     /// The column of an environment, from zero.
     pub column: Option<u16>,
+}
+
+#[cfg(test)]
+mod macro_tests {
+    use super::{Grammar, Macro, MacroError};
+    use crate::{MathMode, Strictness};
+
+    #[test]
+    fn new_counts_parameters() {
+        for (expansion, parameters) in [
+            ("x", 0),
+            ("#1", 1),
+            ("#2 #1", 2),
+            ("##1", 0),
+            ("###1", 1),
+            // A gap ends the count.
+            ("#1 #3", 1),
+            ("#2", 0),
+            ("#1#2#3#4#5#6#7#8#9", 9),
+            ("#1#2#3#4#5#6#7#8#9#10", 10),
+        ] {
+            let found = Macro::new(r"\a", expansion).parameters;
+            assert_eq!(found, parameters, "{expansion}");
+        }
+    }
+
+    #[test]
+    fn new_agrees_with_the_compiler() {
+        for expansion in ["x", "#1+#2", "##", r"\def\b##1{##1}"] {
+            let macros = [Macro::new(r"\a", expansion)];
+            let compiled = Grammar::new(MathMode::Inline, Strictness::Default, &macros);
+            assert!(
+                !matches!(compiled, Err(MacroError::Parameters(_))),
+                "{expansion}"
+            );
+        }
+    }
+
+    #[test]
+    fn errors_name_the_macro() {
+        let name = || r"\a".to_owned();
+        for error in [
+            MacroError::Name(name()),
+            MacroError::Reserved(name()),
+            MacroError::Body(name()),
+            MacroError::Parameters(name()),
+        ] {
+            let error: Box<dyn std::error::Error + Send + Sync> = Box::new(error);
+            assert!(error.to_string().starts_with(r"macro `\a` "), "{error}");
+            assert!(error.source().is_none());
+        }
+    }
 }
