@@ -1,8 +1,5 @@
 //! The state at the replaced range and trigger detection (design section 5).
 
-// The orchestration in `mod.rs` is the caller, and is not written yet.
-#![allow(dead_code)]
-
 use std::sync::Arc;
 
 use katex_catalog::{commands_with_prefix, environments};
@@ -91,7 +88,11 @@ pub(super) fn locate<'a>(
     }
 
     // Row 3: the name of an environment.
-    if let Some((from, end)) = read.environment.name() {
+    if let Some((from, end, refused)) = read.environment.name() {
+        // The word itself may not stand there, as in text or after a `^`.
+        if refused {
+            return None;
+        }
         let reader = Read::new(grammar, &source[..from]).reader;
         let kind = ContextKind::EnvironmentName {
             prefix: &source[from..cursor],
@@ -161,7 +162,7 @@ impl<'a> Read<'a> {
         let mut at = 0;
         while let Some(token) = next_token(prefix, at, reader.state().lex_mode()) {
             at = token.span.end as usize;
-            environment = environment.after(&token);
+            environment = environment.after(&token, reader.state());
             let unfinished = match token.kind {
                 TokenKind::LoneBackslash => true,
                 // A space after the word would be part of its span.
@@ -191,38 +192,45 @@ enum Environment {
     /// `\begin` or `\end`.
     Command {
         end: bool,
+        /// Whether the grammar refuses the word where it stands.
+        refused: bool,
     },
     /// Its `{`, and letters or `*` from `from` on.
     Name {
         from: usize,
         end: bool,
+        refused: bool,
     },
 }
 
 impl Environment {
-    fn after(self, token: &Token<'_>) -> Self {
+    /// How much there is after `token`, which `state` is about to read.
+    fn after(self, token: &Token<'_>, state: &GrammarState) -> Self {
         match (self, token.kind) {
             (_, TokenKind::ControlWord) if matches!(token.text, "\\begin" | "\\end") => {
                 Self::Command {
                     end: token.text == "\\end",
+                    refused: !state.permits(token.terminal()),
                 }
             }
             (Self::Command { .. }, TokenKind::Space | TokenKind::Comment { terminated: true }) => {
                 self
             }
-            (Self::Command { end }, TokenKind::BeginGroup) => Self::Name {
+            (Self::Command { end, refused }, TokenKind::BeginGroup) => Self::Name {
                 from: token.span.end as usize,
                 end,
+                refused,
             },
             (Self::Name { .. }, TokenKind::Char) if is_environment_name(token.text) => self,
             _ => Self::None,
         }
     }
 
-    /// Where the name begins, and whether it is that of an `\end`.
-    fn name(self) -> Option<(usize, bool)> {
+    /// Where the name begins, whether it is that of an `\end`, and whether
+    /// its word was refused.
+    fn name(self) -> Option<(usize, bool, bool)> {
         match self {
-            Self::Name { from, end } => Some((from, end)),
+            Self::Name { from, end, refused } => Some((from, end, refused)),
             _ => None,
         }
     }

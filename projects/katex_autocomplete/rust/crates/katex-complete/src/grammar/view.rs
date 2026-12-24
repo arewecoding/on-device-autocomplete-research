@@ -5,13 +5,15 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use katex_catalog::{Environment, environments};
+
 use super::allowed::{Role, literal_class};
 use super::apply::apply;
 use super::check::{end_literal, push_literal};
 use super::literal::Step;
 use super::recover::Recovery;
 use super::state::Tx;
-use super::types::{Frame, Key, Literal, Meaning, ScriptKind, Tok, TokenClass};
+use super::types::{Delim, End, EnvId, Frame, Key, Literal, Meaning, ScriptKind, Tok, TokenClass};
 use super::{Grammar, GrammarState};
 use crate::{Terminal, Token, TokenKind};
 
@@ -142,6 +144,74 @@ impl GrammarState {
     /// typed next: where no word is replaced, ask this too.
     pub(crate) fn in_number(&self) -> bool {
         matches!(self.stack.last(), Some(Frame::Literal(Literal::Number(_))))
+    }
+
+    /// Whether `text` names no macro of the host or of the formula, so that
+    /// reading it calls none.
+    pub(crate) fn macros_unused_in(&self, text: &str) -> bool {
+        let defined = self.defs.iter().flat_map(|defs| defs.iter());
+        !self
+            .grammar
+            .macros
+            .iter()
+            .chain(defined)
+            .any(|binding| match &binding.key {
+                Key::Name(name) => text.contains(&**name),
+                Key::Char(c) => text.contains(*c),
+            })
+    }
+
+    /// Whether no macro is being called or defined, and none was defined
+    /// since `before`.
+    pub(crate) fn calls_nothing_since(&self, before: &Self) -> bool {
+        let same = match (&self.defs, &before.defs) {
+            (None, None) => true,
+            (Some(own), Some(old)) => Arc::ptr_eq(own, old),
+            _ => false,
+        };
+        same && self.splice_len == 0 && self.pending.is_none()
+    }
+
+    /// A state that reads alike, with what only closers and names tell apart
+    /// made equal: the delimiter of each open `\left`, and, where `names` may
+    /// be given up, each open environment replaced by the first one that is
+    /// read by the same rules. Without names the two read alike only what has
+    /// no `\end` and no definition. `None` where nothing changes. Only for a
+    /// state that [`calls_nothing_since`](Self::calls_nothing_since) and for
+    /// text that names no macro, which is what compares these.
+    pub(crate) fn reading_alike(&self, names: bool) -> Option<Self> {
+        let rules = |e: &Environment| {
+            let equation = e.name.starts_with("equation");
+            (e.name == "CD", e.has_cr, e.collects_tags, equation)
+        };
+        let mut changed: Option<Self> = None;
+        for (index, frame) in self.stack.iter().enumerate() {
+            let Frame::Expr(mut expression) = *frame else {
+                continue;
+            };
+            match expression.end {
+                End::LeftRight { open } if open != Delim::Char('(') => {
+                    expression.end = End::LeftRight {
+                        open: Delim::Char('('),
+                    };
+                }
+                End::Cell(mut cell) if names => {
+                    let Some(own) = environments().get(usize::from(cell.env.0)) else {
+                        continue;
+                    };
+                    let first = environments().iter().position(|e| rules(e) == rules(own));
+                    let first = first.and_then(|i| u16::try_from(i).ok());
+                    let Some(first) = first.filter(|&first| first != cell.env.0) else {
+                        continue;
+                    };
+                    cell.env = EnvId(first);
+                    expression.end = End::Cell(cell);
+                }
+                _ => continue,
+            }
+            changed.get_or_insert_with(|| self.clone()).stack[index] = Frame::Expr(expression);
+        }
+        changed
     }
 
     /// The `^` or `_` that waits for its operand.

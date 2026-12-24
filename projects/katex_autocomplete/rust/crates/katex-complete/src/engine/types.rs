@@ -470,7 +470,7 @@ pub enum CandidateSource {
 /// A source of proposals. The engine validates, scores and converts what it
 /// proposes.
 ///
-/// Not called yet: the engine does not complete anything so far.
+/// It is not called where completion does not apply, as in a comment or a URL.
 pub trait CandidateProvider: Send + Sync {
     /// Appends proposals for `context` to `out`.
     fn propose(&self, context: &CompletionContext<'_>, out: &mut Vec<Proposal>);
@@ -519,6 +519,22 @@ pub struct RequestContext {
 }
 
 impl RequestContext {
+    /// An owned copy of `context`.
+    pub(super) fn new(context: &CompletionContext<'_>) -> Self {
+        Self {
+            source: context.source.to_owned(),
+            selection: context.selection,
+            cursor: context.cursor,
+            replace: context.replace,
+            mode: context.mode,
+            trigger: context.trigger,
+            max_candidates: context.max_candidates,
+            kind: OwnedKind::new(context.kind),
+            state: context.state.clone(),
+            grammar: Arc::clone(context.grammar),
+        }
+    }
+
     /// The context, borrowed.
     #[must_use]
     pub fn view(&self) -> CompletionContext<'_> {
@@ -539,7 +555,6 @@ impl RequestContext {
 
 /// An owned [`ContextKind`].
 #[derive(Clone, Debug)]
-#[allow(dead_code)] // `Engine::context` does not build one yet.
 enum OwnedKind {
     Command { prefix: String },
     EnvironmentName { prefix: String, end: bool },
@@ -550,6 +565,26 @@ enum OwnedKind {
 }
 
 impl OwnedKind {
+    fn new(kind: ContextKind<'_>) -> Self {
+        match kind {
+            ContextKind::Command { prefix } => Self::Command {
+                prefix: prefix.to_owned(),
+            },
+            ContextKind::EnvironmentName { prefix, end } => Self::EnvironmentName {
+                prefix: prefix.to_owned(),
+                end,
+            },
+            ContextKind::Delimiter { prefix } => Self::Delimiter {
+                prefix: prefix.to_owned(),
+            },
+            ContextKind::Script { operator } => Self::Script { operator },
+            ContextKind::Selection { text } => Self::Selection {
+                text: text.to_owned(),
+            },
+            ContextKind::Other => Self::Other,
+        }
+    }
+
     fn view(&self) -> ContextKind<'_> {
         match self {
             Self::Command { prefix } => ContextKind::Command { prefix },

@@ -1,8 +1,5 @@
 //! The popularity and environment order lists (design sections 6.2 and 9).
 
-// Nothing outside the tests calls this until the engine is wired (M4 T7-T10).
-#![cfg_attr(not(test), allow(dead_code))]
-
 /// Command names, without the `\`, most popular first.
 #[rustfmt::skip]
 pub(super) const POPULAR: &[&str] = &[

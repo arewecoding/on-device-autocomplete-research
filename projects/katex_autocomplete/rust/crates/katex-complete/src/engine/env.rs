@@ -1,16 +1,13 @@
 //! Environment names and templates (design section 6.4, and the environment
 //! rows of 6.1).
 
-// Nothing outside the tests calls this until the engine is wired (M4 T10).
-#![cfg_attr(not(test), allow(dead_code))]
-
 use katex_catalog::{Environment, Tier, environment, environments};
 
 use super::context::Site;
 use super::popular::ENV_ORDER;
 use super::rank;
 use super::types::{Candidate, CandidateKind, CandidateSource, ContextKind, TabStop, TextEdit};
-use super::validate::{Shape, accepts, choose_shape};
+use super::validate::{Shape, Validator};
 use crate::grammar::GrammarState;
 use crate::{MathMode, Span, Token, TokenKind, next_token};
 
@@ -35,8 +32,8 @@ struct Prospect {
 /// The environment candidates at `site`, best first, and whether prospects
 /// were left untried because `limit` candidates had passed.
 ///
-/// `source` is what `site` was located in and `mode` that of the request: a
-/// template breaks its lines in display mode. Edits and tab stops are in
+/// `check` is the validator of the site's range and `mode` that of the request:
+/// a template breaks its lines in display mode. Edits and tab stops are in
 /// **bytes**, and every edit replaces `site.replace`.
 ///
 /// The contexts that give candidates are an environment's name after `\begin{`
@@ -44,11 +41,11 @@ struct Prospect {
 /// or more letters of an environment's name. Every candidate is validated.
 pub(super) fn candidates(
     site: &Site<'_>,
-    source: &str,
+    check: &Validator<'_>,
     mode: MathMode,
     limit: usize,
 ) -> (Vec<Candidate>, bool) {
-    let rest = &source[site.replace.end as usize..];
+    let rest = &check.source()[site.replace.end as usize..];
     let mut prospects = fitting(site, rest);
     prospects
         .sort_by(|a, b| rank::order((a.score, a.environment.name), (b.score, b.environment.name)));
@@ -60,7 +57,7 @@ pub(super) fn candidates(
         let Some(prospect) = left.next() else {
             break;
         };
-        found.extend(candidate(site, source, mode, compare, &prospect));
+        found.extend(candidate(site, check, mode, compare, &prospect));
     }
     (found, left.next().is_some())
 }
@@ -159,7 +156,7 @@ fn templates(word: &str) -> Vec<Prospect> {
 /// The candidate for `prospect`, if one of its shapes is valid.
 fn candidate(
     site: &Site<'_>,
-    source: &str,
+    check: &Validator<'_>,
     mode: MathMode,
     compare: bool,
     prospect: &Prospect,
@@ -167,9 +164,9 @@ fn candidate(
     let name = prospect.environment.name;
     let (new_text, tab_stops) = if prospect.writing == Writing::End {
         let text = format!("{name}}}");
-        accepts(&site.state, source, site.replace, &text).then_some((text, Vec::new()))?
+        check.accepts(&text).then_some((text, Vec::new()))?
     } else {
-        begin(site, source, mode, compare, prospect)?
+        begin(site, check, mode, compare, prospect)?
     };
     let filter_text = match (prospect.writing, site.kind) {
         (Writing::Template, ContextKind::Command { prefix }) if begins(prefix) => {
@@ -198,7 +195,7 @@ fn candidate(
 /// only its `\begin` where the text after the range has the `\end`.
 fn begin(
     site: &Site<'_>,
-    source: &str,
+    check: &Validator<'_>,
     mode: MathMode,
     compare: bool,
     prospect: &Prospect,
@@ -212,14 +209,14 @@ fn begin(
     };
     let bare = format!("{head}{name}}}");
     let (state, replace) = (&site.state, site.replace);
-    let rest = &source[replace.end as usize..];
+    let rest = &check.source()[replace.end as usize..];
     // An argument that is already there is not written again. `KaTeX` skips
     // space before it.
     let argument = after_space(rest);
     if !arguments.is_empty()
         && argument.starts_with('{')
         && reads(state, &[bare.as_str(), leading_group(argument)].concat())
-        && accepts(state, source, replace, &bare)
+        && check.accepts(&bare)
     {
         return Some((bare, Vec::new()));
     }
@@ -230,25 +227,27 @@ fn begin(
     };
     let larger = format!("{smaller}{before}{after}\\end{{{name}}}");
     let shape = if compare {
-        choose_shape(state, source, replace, &larger, &smaller)?
-    } else if accepts(state, source, replace, &larger) {
-        Shape::Larger
-    } else if accepts(state, source, replace, &smaller) {
-        Shape::Smaller
+        check.choose_shape(&larger, &smaller)
+    } else if check.accepts(&larger) {
+        Some(Shape::Larger)
     } else {
-        return None;
+        check.accepts(&smaller).then_some(Shape::Smaller)
     };
-    Some(match shape {
-        Shape::Smaller => (smaller, Vec::new()),
-        Shape::Larger => {
-            let caret = u32::try_from(smaller.len() + before.len()).unwrap_or(u32::MAX);
-            let stop = Span {
-                start: caret,
-                end: caret,
-            };
-            (larger, vec![TabStop::new(1, stop)])
+    let stop = |at: usize| {
+        let at = u32::try_from(at).unwrap_or(u32::MAX);
+        vec![TabStop::new(1, Span { start: at, end: at })]
+    };
+    let caret = smaller.len() + before.len();
+    match shape {
+        Some(Shape::Smaller) => Some((smaller, Vec::new())),
+        Some(Shape::Larger) => Some((larger, stop(caret))),
+        // A `^` or `_` takes the whole environment in braces (section 6.1).
+        None if prospect.writing == Writing::Template && state.pending_script().is_some() => {
+            let braced = format!("{{{larger}}}");
+            check.accepts(&braced).then(|| (braced, stop(caret + 1)))
         }
-    })
+        None => None,
+    }
 }
 
 /// The arguments that a template writes after `\begin{name}`: those of the
@@ -417,6 +416,7 @@ mod tests {
     use super::{arguments, candidates, fitting, leading_group, wants_comparison};
     use crate::engine::context::locate;
     use crate::engine::types::Candidate;
+    use crate::engine::validate::Validator;
     use crate::grammar::{Grammar, Strictness};
     use crate::{MathMode, PositionEncoding, Span};
 
@@ -434,7 +434,9 @@ mod tests {
         let utf8 = PositionEncoding::Utf8;
         let site = locate(&source, selection, utf8, &grammar, [&[], &[]]);
         let (found, untried) = site.map_or((Vec::new(), false), |site| {
-            candidates(&site, &source, mode, max)
+            let check = Validator::new(&site.state, &source, site.replace);
+            let check = check.unwrap_or_else(|| panic!("{marked}"));
+            candidates(&site, &check, mode, max)
         });
         (source, found, untried)
     }
@@ -659,7 +661,10 @@ mod tests {
             assert_eq!(labels("\\be\u{2038}", mode, 5), [""; 0]);
             assert_eq!(labels("\\p\u{2038}", mode, 5), [""; 0]);
             assert_eq!(labels("\\text{\\pma\u{2038}", mode, 5), [""; 0]);
-            assert_eq!(labels("x^\\pma\u{2038}", mode, 5), [""; 0]);
+            assert_eq!(
+                texts("x^\\beg\u{2038}", mode, 1)[0].get(..16),
+                Some("{\\begin{aligned}")
+            );
         }
         let (_, found, _) = run("\\pma\u{2038}", MathMode::Inline, 1);
         assert_eq!(found[0].filter_text, "\\pmatrix");

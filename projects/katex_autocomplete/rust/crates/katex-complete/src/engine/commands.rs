@@ -1,21 +1,18 @@
 //! Commands, macros and delimiters (design sections 6.1 and 6.2).
 
-// `Engine::complete` is what calls this, and it does not yet.
-#![cfg_attr(not(test), allow(dead_code))]
-
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashSet;
 
-use katex_catalog::{Command, Completion, Environment, Tier};
+use katex_catalog::{Command, Completion};
 
 use super::context::Site;
-use super::popular::{DELIMITER_ORDER, ENV_ORDER};
+use super::popular::DELIMITER_ORDER;
 use super::rank;
 use super::types::{Candidate, CandidateKind, CandidateSource, ContextKind, TabStop, TextEdit};
-use super::validate::{self, Shape};
+use super::validate::{Shape, Validator};
 use crate::grammar::{GrammarState, Macro};
-use crate::{MathMode, Span, Token, TokenKind, next_token};
+use crate::{Span, Token, TokenKind, next_token};
 
 /// The `\left` pairs, as opener and mate.
 const PAIRS: [(&str, &str); 4] = [("(", ")"), ("[", "]"), ("\\{", "\\}"), ("|", "|")];
@@ -46,11 +43,8 @@ const CLOSING: [&str; 21] = [
     "\u{27EF}",
 ];
 
-/// From this many bytes on, a prefix of `\begin` lists the `\beg` templates.
+/// From this many bytes on, a prefix of `\begin` is offered before a name.
 const BEGIN_TYPED: usize = "\\beg".len();
-
-/// How many templates `\beg` lists.
-const BEGIN_TEMPLATES: usize = 5;
 
 /// What [`candidates`] found.
 #[derive(Debug)]
@@ -62,29 +56,29 @@ pub(super) struct Found {
 }
 
 /// The built-in candidates of a command or delimiter context, at most `limit`
-/// of them, best first. Other kinds of context give none.
+/// of them, best first. Other kinds of context give none. The environment
+/// templates of a command word are [`env`](super::env)'s.
 ///
-/// `source` and `site` are those of [`locate`](super::context::locate), and
-/// `macros` its two lists: the config's, then the request's, which wins.
-/// `mode` is the request's; it only decides how environment templates are laid
-/// out.
+/// `site` is that of [`locate`](super::context::locate), `check` the validator
+/// of its range, and `macros` the two lists of `locate`: the config's, then the
+/// request's, which wins.
 ///
 /// Every edit replaces `site.replace`. Edit ranges and tab stops are in
 /// **bytes**: the caller converts them. Preselection, merging and positions are
 /// the caller's too.
 pub(super) fn candidates(
     site: &Site<'_>,
-    source: &str,
-    mode: MathMode,
+    check: &Validator<'_>,
     macros: [&[Macro]; 2],
     limit: usize,
 ) -> Found {
+    let source = check.source();
     let place = Place {
         state: &site.state,
+        check,
         source,
         replace: site.replace,
         script: site.state.pending_script().is_some(),
-        display: mode == MathMode::Display,
         judged: RefCell::new(Vec::new()),
     };
     let mut prospects = match site.kind {
@@ -129,16 +123,10 @@ enum What<'a> {
     Pair(usize),
     /// `\left` or `\begin` alone, for what already follows it.
     Opener(&'static str),
-    /// The template of an environment, offered for `filter` typed.
-    Environment {
-        environment: &'static Environment,
-        completion: Completion,
-        filter: String,
-    },
     Delimiter(&'static str),
 }
 
-/// The catalog commands, macros and environment templates that the word
+/// The catalog commands and macros that the word
 /// `typed`, with its `\`, may mean. `next` is the text of the token that
 /// follows the word.
 ///
@@ -222,9 +210,8 @@ fn command_prospects<'a>(
         }
     }
 
-    if next != Some("{") {
-        environment_prospects(typed, &mut list);
-    } else if begins(typed) {
+    // Where no name follows, `env` lists the templates of `\begin`.
+    if next == Some("{") && begins(typed) {
         list.push(Prospect {
             score: rank::begin_template(0),
             label: Cow::Borrowed("\\begin"),
@@ -243,43 +230,6 @@ fn opens(token: &str) -> bool {
 /// Whether enough of `\begin` is typed to offer it.
 fn begins(typed: &str) -> bool {
     typed.len() >= BEGIN_TYPED && "\\begin".starts_with(typed)
-}
-
-/// The `\beg` templates, and those of the environments whose name is typed as
-/// a command (`\pma`).
-fn environment_prospects(typed: &str, list: &mut Vec<Prospect<'_>>) {
-    let mut push = |score, environment: &'static Environment, filter| {
-        if let Some(completion) = environment.completion {
-            list.push(Prospect {
-                score,
-                label: Cow::Borrowed(environment.name),
-                what: What::Environment {
-                    environment,
-                    completion,
-                    filter,
-                },
-            });
-        }
-    };
-    if begins(typed) {
-        let core = ENV_ORDER
-            .iter()
-            .filter_map(|name| katex_catalog::environment(name))
-            .filter(|e| e.completion.is_some_and(|c| c.tier == Tier::Core));
-        for (index, environment) in core.take(BEGIN_TEMPLATES).enumerate() {
-            let filter = format!("\\begin{{{}}}", environment.name);
-            push(rank::begin_template(index), environment, filter);
-        }
-    }
-    let Some(name) = typed.strip_prefix('\\').filter(|name| name.len() >= 2) else {
-        return;
-    };
-    for environment in katex_catalog::environments() {
-        if environment.name.starts_with(name) {
-            let filter = format!("\\{}", environment.name);
-            push(rank::environment_shortcut(environment), environment, filter);
-        }
-    }
 }
 
 /// The delimiters that `typed`, which may be empty, fits (section 6.2).
@@ -376,22 +326,6 @@ impl Draft {
         draft
     }
 
-    /// The whole environment of a catalog snippet, and its `\begin` alone. In
-    /// display math the body stands on a line of its own.
-    fn environment(snippet: &str, display: bool) -> (Self, Self) {
-        let Some((begin, end)) = snippet.split_once(" ${1} ") else {
-            let whole = Self::stripped(snippet);
-            return (whole.clone(), whole);
-        };
-        let (before, after) = if display { ("\n  ", "\n") } else { (" ", " ") };
-        let at = begin.len() + before.len();
-        let whole = Self {
-            text: [begin, before, after, end].concat(),
-            stops: vec![span(at, at)],
-        };
-        (whole, Self::plain(begin))
-    }
-
     /// `\name{}…{}`, with a stop in each pair of braces.
     fn call(name: &str, parameters: u8) -> Self {
         let mut draft = Self::plain(name);
@@ -414,14 +348,15 @@ struct Shaped {
 }
 
 /// Where the shapes of one request are tried.
-struct Place<'a> {
+struct Place<'a, 's> {
     /// Has read `source[..replace.start]`.
     state: &'a GrammarState,
+    /// Judges what replaces `replace`.
+    check: &'a Validator<'s>,
     source: &'a str,
     replace: Span,
     /// A `^` or `_` waits for its operand.
     script: bool,
-    display: bool,
     /// What [`Place::choose_closing`] has found so far.
     judged: RefCell<Vec<Judged>>,
 }
@@ -429,23 +364,13 @@ struct Place<'a> {
 /// What is known of a larger shape that leaves one state.
 struct Judged {
     larger: GrammarState,
-    /// Whether it reads all that follows.
-    reads_all: bool,
-    /// The choices made against smaller shapes.
-    choices: Vec<(Smaller, Option<Shape>)>,
+    /// The choice against the opener of its `\left`, whose delimiter changes
+    /// nothing that is read later, only the mate that
+    /// [`GrammarState::closers`] writes.
+    choice: Option<Shape>,
 }
 
-/// What tells one smaller shape from another when what follows is read.
-#[derive(PartialEq, Eq)]
-enum Smaller {
-    /// The opener of a `\left`: its delimiter changes nothing that is read
-    /// later, only the mate that [`GrammarState::closers`] writes.
-    Left,
-    /// The state that it leaves, or `None` if it is refused.
-    State(Option<GrammarState>),
-}
-
-impl Place<'_> {
+impl Place<'_, '_> {
     /// The candidate of a prospect, in the first of its shapes that the
     /// validator takes.
     fn candidate(&self, prospect: Prospect<'_>, after_left: bool) -> Option<Candidate> {
@@ -459,11 +384,6 @@ impl Place<'_> {
             } => self.of_macro(name, parameters, source),
             What::Pair(index) => self.pair(index),
             What::Opener(name) => self.opener(name),
-            What::Environment {
-                environment,
-                completion,
-                filter,
-            } => self.environment(environment, completion, filter),
             What::Delimiter(delimiter) => self.delimiter(delimiter, after_left),
         }?;
         let tab_stops = shaped
@@ -538,7 +458,7 @@ impl Place<'_> {
         let smaller = Draft::plain(opener);
         Some(Shaped {
             draft: self
-                .choose_closing(&pair, &smaller, true)
+                .choose_closing(&pair, &smaller)
                 .or_else(|| self.operand(&pair))?,
             filter_text: "\\left".to_owned(),
             kind: CandidateKind::Snippet,
@@ -557,29 +477,11 @@ impl Place<'_> {
         })
     }
 
-    fn environment(
-        &self,
-        environment: &Environment,
-        completion: Completion,
-        filter_text: String,
-    ) -> Option<Shaped> {
-        let (whole, begin) = Draft::environment(completion.snippet?, self.display);
-        Some(Shaped {
-            draft: self
-                .choose_closing(&whole, &begin, false)
-                .or_else(|| self.operand(&whole))?,
-            filter_text,
-            kind: CandidateKind::Environment,
-            source: CandidateSource::Catalog,
-            detail: environment.category,
-        })
-    }
-
     fn delimiter(&self, delimiter: &str, after_left: bool) -> Option<Shaped> {
         let alone = Draft::plain(delimiter);
         let pair = after_left.then(|| self.with_mate(delimiter)).flatten();
         let draft = match pair {
-            Some(pair) => self.choose_closing(&pair, &alone, true),
+            Some(pair) => self.choose_closing(&pair, &alone),
             None => self.first([&alone]),
         }?;
         Some(Shaped {
@@ -649,7 +551,7 @@ impl Place<'_> {
         shapes
             .into_iter()
             .map(|d| self.glued(d))
-            .find(|d| validate::accepts(self.state, self.source, self.replace, &d.text))
+            .find(|d| self.check.accepts(&d.text))
     }
 
     /// Step 3 of section 8, for a shape that has a smaller one.
@@ -662,57 +564,37 @@ impl Place<'_> {
     }
 
     fn shape(&self, larger: &Draft, smaller: &Draft) -> Option<Shape> {
-        validate::choose_shape(
-            self.state,
-            self.source,
-            self.replace,
-            &larger.text,
-            &smaller.text,
-        )
+        self.check.choose_shape(&larger.text, &smaller.text)
     }
 
-    /// [`Place::choose`] for a larger shape that writes its own closer.
+    /// [`Place::choose`] for the pair of a `\left` and its opener alone.
     ///
-    /// Step 3 of section 8 then reads all that follows several times, and one
-    /// request asks it of up to five shapes. Two facts spare most of that
-    /// without changing the choice. A larger shape that reads all that follows
-    /// is taken, as no smaller one can read further. And the choice depends on
-    /// the shapes only through what they leave to be read, which the pairs of
-    /// `\left` share (`left`), and so do environments once closed.
-    fn choose_closing(&self, larger: &Draft, smaller: &Draft, left: bool) -> Option<Draft> {
-        let Some(large) = self.after(&self.glued(larger).text) else {
-            return self.choose(larger, smaller);
-        };
-        let small = if left {
-            Smaller::Left
-        } else {
-            Smaller::State(self.after(&self.glued(smaller).text))
+    /// One request asks this of up to five shapes, which differ only in their
+    /// delimiters, so the choice is made once for each state that a larger
+    /// shape leaves. One that reads all that follows is taken, as no smaller
+    /// one can read further.
+    fn choose_closing(&self, larger: &Draft, smaller: &Draft) -> Option<Draft> {
+        let (larger, smaller) = (self.glued(larger), self.glued(smaller));
+        let Some(large) = self.after(&larger.text) else {
+            return self.choose(&larger, &smaller);
         };
         let mut judged = self.judged.borrow_mut();
-        let index = judged
-            .iter()
-            .position(|j| j.larger == large)
-            .unwrap_or_else(|| {
-                judged.push(Judged {
-                    reads_all: self.reads_all(large.clone()),
-                    larger: large,
-                    choices: Vec::new(),
-                });
-                judged.len() - 1
+        let known = judged.iter().find(|j| j.larger == large).map(|j| j.choice);
+        let shape = known.unwrap_or_else(|| {
+            let choice = if self.check.reads_all(&large) && self.check.accepts(&larger.text) {
+                Some(Shape::Larger)
+            } else {
+                self.shape(&larger, &smaller)
+            };
+            judged.push(Judged {
+                larger: large,
+                choice,
             });
-        let known = &mut judged[index];
-        let shape = if known.reads_all {
-            Some(Shape::Larger)
-        } else if let Some((_, shape)) = known.choices.iter().find(|(s, _)| *s == small) {
-            *shape
-        } else {
-            let shape = self.shape(&self.glued(larger), &self.glued(smaller));
-            known.choices.push((small, shape));
-            shape
-        };
+            choice
+        });
         shape.map(|shape| match shape {
-            Shape::Larger => self.glued(larger),
-            Shape::Smaller => self.glued(smaller),
+            Shape::Larger => larger,
+            Shape::Smaller => smaller,
         })
     }
 
@@ -726,19 +608,6 @@ impl Place<'_> {
             at = token.span.end as usize;
         }
         Some(state)
-    }
-
-    /// Whether no token of what follows the range is refused.
-    fn reads_all(&self, mut state: GrammarState) -> bool {
-        let rest = &self.source[self.replace.end as usize..];
-        let mut at = 0;
-        while let Some(token) = next_token(rest, at, state.lex_mode()) {
-            if state.feed(token.terminal()).is_err() {
-                return false;
-            }
-            at = token.span.end as usize;
-        }
-        true
     }
 
     /// `{template}`, which only a waiting `^` or `_` asks for.
@@ -806,6 +675,7 @@ mod tests {
     use super::{Found, candidates};
     use crate::engine::context::locate;
     use crate::engine::types::{Candidate, CandidateKind, CandidateSource};
+    use crate::engine::validate::Validator;
     use crate::grammar::{Grammar, Macro, Strictness, feed_source};
     use crate::{MathMode, PositionEncoding, Span};
 
@@ -816,20 +686,18 @@ mod tests {
         Grammar::new(mode, strictness, macros).unwrap_or_else(|e| panic!("{e}"))
     }
 
-    fn run(
-        grammar: &Arc<Grammar>,
-        marked: &str,
-        mode: MathMode,
-        macros: &[Macro],
-        limit: usize,
-    ) -> Found {
+    fn run(grammar: &Arc<Grammar>, marked: &str, macros: &[Macro], limit: usize) -> Found {
         let cursor = marked.find(CURSOR).unwrap_or_else(|| panic!("{marked}"));
         let source = marked.replace(CURSOR, "");
         let at = u32::try_from(cursor).unwrap_or(0);
         let selection = Span { start: at, end: at };
         let utf8 = PositionEncoding::Utf8;
         match locate(&source, selection, utf8, grammar, [macros, &[]]) {
-            Some(site) => candidates(&site, &source, mode, [macros, &[]], limit),
+            Some(site) => {
+                let check = Validator::new(&site.state, &source, site.replace);
+                let check = check.unwrap_or_else(|| panic!("{marked}"));
+                candidates(&site, &check, [macros, &[]], limit)
+            }
             None => Found {
                 candidates: Vec::new(),
                 more: false,
@@ -839,7 +707,7 @@ mod tests {
 
     fn found_in(marked: &str, mode: MathMode, macros: &[Macro], limit: usize) -> Vec<Candidate> {
         let grammar = grammar(mode, Strictness::Default, macros);
-        run(&grammar, marked, mode, macros, limit).candidates
+        run(&grammar, marked, macros, limit).candidates
     }
 
     fn found(marked: &str) -> Vec<Candidate> {
@@ -1103,41 +971,9 @@ mod tests {
     }
 
     #[test]
-    fn environment_templates_from_a_command_word() {
-        let list = found("\\pma\u{2038}");
-        assert_eq!(labels(&list), ["pmatrix", "pmatrix*"]);
-        assert_eq!(list[0].edit.new_text, "\\begin{pmatrix}  \\end{pmatrix}");
-        assert_eq!(list[0].filter_text, "\\pmatrix");
-        assert_eq!(stops(&list[0]), [(1, 16, 16)]);
-        assert_eq!(list[0].kind, CandidateKind::Environment);
-        let list = found("\\beg\u{2038}");
-        assert_eq!(labels(&list), ["aligned", "pmatrix", "cases"]);
-        assert_eq!(list[0].filter_text, "\\begin{aligned}");
-        let five = found_in("\\begin\u{2038}", MathMode::Inline, &[], 9);
-        assert_eq!(five.len(), 5);
-        let display = found_in("\\beg\u{2038}", MathMode::Display, &[], 1);
-        assert_eq!(
-            display[0].edit.new_text,
-            "\\begin{aligned}\n  \n\\end{aligned}"
-        );
-        assert_eq!(stops(&display[0]), [(1, 18, 18)]);
-    }
-
-    #[test]
-    fn the_opener_alone_before_its_end() {
-        let list = found_in("\\beg\u{2038} x \\end{aligned}", MathMode::Inline, &[], 9);
-        assert_eq!(texts(&list), ["\\begin{aligned}"]);
-        let list = found("\\pma\u{2038} a & b \\end{pmatrix}");
-        assert_eq!(texts(&list), ["\\begin{pmatrix}"]);
-        // The `\end` there is the outer one's.
-        let list = found("\\begin{aligned} \\beg\u{2038} x \\end{aligned}");
-        assert_eq!(list[0].edit.new_text, "\\begin{aligned}  \\end{aligned}");
-    }
-
-    #[test]
     fn the_limit_says_whether_more_is_left() {
         let grammar = grammar(MathMode::Inline, Strictness::Default, &[]);
-        let ask = |marked, limit| run(&grammar, marked, MathMode::Inline, &[], limit);
+        let ask = |marked, limit| run(&grammar, marked, &[], limit);
         assert!(ask("\\al\u{2038}", 1).more);
         assert!(!ask("\\dfra\u{2038}", 1).more);
         let none = ask("\\al\u{2038}", 0);
@@ -1202,16 +1038,10 @@ mod tests {
         let lists = [&config[..], &request[..]];
         let site = locate(source, at, PositionEncoding::Utf8, &grammar, lists)
             .unwrap_or_else(|| panic!("{source}"));
-        let list = candidates(&site, source, MathMode::Inline, lists, 1).candidates;
+        let check = Validator::new(&site.state, source, site.replace);
+        let check = check.unwrap_or_else(|| panic!("{source}"));
+        let list = candidates(&site, &check, lists, 1).candidates;
         assert_eq!(texts(&list), ["\\zz"]);
-    }
-
-    #[test]
-    fn one_letter_lists_no_environment() {
-        let list = found_in("\\p\u{2038}", MathMode::Inline, &[], usize::MAX);
-        assert!(list.iter().all(|c| c.kind != CandidateKind::Environment));
-        let list = found_in("\\pm\u{2038}", MathMode::Inline, &[], usize::MAX);
-        assert!(list.iter().any(|c| c.kind == CandidateKind::Environment));
     }
 
     /// The source up to the replaced range, the candidate and its closers.
@@ -1243,7 +1073,7 @@ mod tests {
                 for before in ["", "x^", "x_", "\\text{"] {
                     let check = |typed: &str, limit| {
                         let marked = format!("{before}{typed}{CURSOR}");
-                        let list = run(&grammar, &marked, mode, &[], limit).candidates;
+                        let list = run(&grammar, &marked, &[], limit).candidates;
                         let source = [before, typed].concat();
                         for candidate in &list {
                             let text = completed(&grammar, &source, candidate);

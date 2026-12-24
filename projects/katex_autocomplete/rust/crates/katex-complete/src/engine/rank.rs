@@ -3,9 +3,6 @@
 //! A score is from 0 to 1. The functions that take a typed word return `None`
 //! for a name that the word does not fit.
 
-// Nothing outside the tests calls this until the engine is wired (M4 T7-T10).
-#![cfg_attr(not(test), allow(dead_code))]
-
 use std::cmp::Ordering;
 
 use katex_catalog::{Command, Environment, Tier};

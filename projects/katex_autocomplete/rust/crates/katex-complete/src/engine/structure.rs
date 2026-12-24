@@ -4,15 +4,12 @@
 //! is listed. Each is validated before it is returned, and their edits are in
 //! bytes.
 
-// `Engine::complete` is what calls this, and it does not yet.
-#![cfg_attr(not(test), allow(dead_code))]
-
 use super::context::Site;
 use super::rank;
 use super::types::{
     Candidate, CandidateKind, CandidateSource, ContextKind, TabStop, TextEdit, TriggerKind,
 };
-use super::validate::{Shape, accepts, choose_shape};
+use super::validate::{Shape, Validator};
 use crate::grammar::{GrammarState, OpenConstruct};
 use crate::{Span, Terminal, Token, TokenKind, next_token};
 
@@ -34,29 +31,34 @@ pub(super) struct Structure {
 }
 
 /// The structural candidates at `site`, which [`locate`](super::context::locate)
-/// found in `source`. Edit ranges and tab stops are in bytes.
-pub(super) fn candidates(site: &Site<'_>, source: &str, trigger: TriggerKind) -> Structure {
+/// found; `check` is the validator of its range. Edit ranges and tab stops are
+/// in bytes.
+pub(super) fn candidates(
+    site: &Site<'_>,
+    check: &Validator<'_>,
+    trigger: TriggerKind,
+) -> Structure {
     match site.kind {
         ContextKind::Script { operator } => Structure {
-            listed: script(site, source, operator),
+            listed: script(site, check, operator),
             close: None,
         },
         ContextKind::Selection { text } => Structure {
-            listed: wrap(site, source, text),
+            listed: wrap(site, check, text),
             close: None,
         },
         ContextKind::Command { prefix } | ContextKind::Delimiter { prefix } => {
-            closing(site, source, prefix, trigger)
+            closing(site, check, prefix, trigger)
         }
-        ContextKind::Other => closing(site, source, "", trigger),
+        ContextKind::Other => closing(site, check, "", trigger),
         // A closer of `\begin{` is never shown in a name position.
         ContextKind::EnvironmentName { .. } => Structure::default(),
     }
 }
 
 /// `{}` for a `^` or `_` that waits. The operator is left as it is.
-fn script(site: &Site<'_>, source: &str, operator: char) -> Option<Candidate> {
-    if !accepts(&site.state, source, site.replace, "{}") {
+fn script(site: &Site<'_>, check: &Validator<'_>, operator: char) -> Option<Candidate> {
+    if !check.accepts("{}") {
         return None;
     }
     let detail = if operator == '^' {
@@ -77,13 +79,13 @@ fn script(site: &Site<'_>, source: &str, operator: char) -> Option<Candidate> {
 }
 
 /// `(sel)`, for a selection that opens and closes nothing.
-fn wrap(site: &Site<'_>, source: &str, text: &str) -> Option<Candidate> {
+fn wrap(site: &Site<'_>, check: &Validator<'_>, text: &str) -> Option<Candidate> {
     let new_text = format!("({text})");
     // The selection is the shape to give way to: after `(\sum)` a `\limits`
     // is refused, which the validator's baseline, without the sum, refuses too.
     let fits = text.len() <= MAX_WRAP
-        && stands_alone(&site.state, source, site.replace, text)
-        && choose_shape(&site.state, source, site.replace, &new_text, text) == Some(Shape::Larger);
+        && stands_alone(&site.state, check.source(), site.replace, text)
+        && check.choose_shape(&new_text, text) == Some(Shape::Larger);
     fits.then(|| Candidate {
         label: "(sel)".to_owned(),
         // The replaced text, so that a client's filter keeps the item.
@@ -127,13 +129,26 @@ fn stands_alone(state: &GrammarState, source: &str, replace: Span, text: &str) -
     let mut at = 0;
     while let Some(token) = next_token(text, at, read.lex_mode()) {
         at = token.span.end as usize;
-        if read.feed(token.terminal()).is_err() || read.open_constructs().count() < open.len() {
+        if read.feed(token.terminal()).is_err()
+            || may_close(&token) && read.open_constructs().count() < open.len()
+        {
             return false;
         }
     }
     // The count alone does not see an argument list, as in `a}{b` between two
     // arguments.
     open_arguments(&read) == open
+}
+
+/// Whether `token` may end a construct that was open before it, where none
+/// waits for an argument: a space or an ordinary character cannot. Counting the
+/// constructs takes as long as they are deep, too long for every token.
+fn may_close(token: &Token<'_>) -> bool {
+    match token.kind {
+        TokenKind::Space | TokenKind::Comment { .. } => false,
+        TokenKind::Char => matches!(token.text, "]" | "$"),
+        _ => true,
+    }
 }
 
 /// The open constructs without their places in an environment, which a
@@ -159,8 +174,13 @@ fn first_token(text: &str) -> Option<Token<'_>> {
 
 /// The closer of the innermost open construct, where `prefix` is the word
 /// being typed, or empty.
-fn closing(site: &Site<'_>, source: &str, prefix: &str, trigger: TriggerKind) -> Structure {
-    let Some(close) = closer(site, source, prefix) else {
+fn closing(
+    site: &Site<'_>,
+    check: &Validator<'_>,
+    prefix: &str,
+    trigger: TriggerKind,
+) -> Structure {
+    let Some(close) = closer(site, check, prefix) else {
         return Structure::default();
     };
     let listed = if prefix.is_empty() {
@@ -178,7 +198,8 @@ fn closing(site: &Site<'_>, source: &str, prefix: &str, trigger: TriggerKind) ->
 
 /// The first step of the state's closers, if it may be offered and `prefix`
 /// starts it, with the braced arguments that are still needed.
-fn closer(site: &Site<'_>, source: &str, prefix: &str) -> Option<Candidate> {
+fn closer(site: &Site<'_>, check: &Validator<'_>, prefix: &str) -> Option<Candidate> {
+    let source = check.source();
     let step = site.state.closers().steps.into_iter().next()?.text;
     let offered = ["}", "]", "\\right", "\\end", "\\)", "$"]
         .iter()
@@ -221,7 +242,7 @@ fn closer(site: &Site<'_>, source: &str, prefix: &str) -> Option<Candidate> {
         if ends_in_control_word(&text) && after.starts_with(is_letter) {
             text.push(' ');
         }
-        if !accepts(&site.state, source, site.replace, &text) {
+        if !check.accepts(&text) {
             continue;
         }
         let score = if prefix.is_empty() {
@@ -377,6 +398,7 @@ mod tests {
     use super::{Structure, candidates};
     use crate::engine::context::locate;
     use crate::engine::types::{Candidate, CandidateKind, CandidateSource, TriggerKind};
+    use crate::engine::validate::Validator;
     use crate::grammar::{Grammar, Macro, Strictness};
     use crate::{MathMode, PositionEncoding, Span};
 
@@ -407,7 +429,8 @@ mod tests {
             [macros, &[]],
         );
         let found = site.map_or_else(Structure::default, |site| {
-            candidates(&site, &source, trigger)
+            let check = Validator::new(&site.state, &source, site.replace);
+            candidates(&site, &check.unwrap_or_else(|| panic!("{marked}")), trigger)
         });
         (source, found)
     }
