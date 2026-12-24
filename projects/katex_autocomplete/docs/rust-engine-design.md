@@ -317,8 +317,8 @@ one candidate.
 Rules:
 
 - **Argument reuse.** If the text after the replaced range starts with `{` (or
-  `[` for an optional argument) and the command takes arguments, try the bare
-  name first. `\sqrt{}{x}` renders, so validity alone would not catch it.
+  `[` for an optional argument), past spaces and comments, and the command
+  takes arguments, try the bare name first. `\sqrt{}{x}` renders, so validity alone would not catch it.
 - **Glue.** If the new text ends in a control word and the next source
   character is a letter, append a space (`\alpha x`, not `\alphax`).
 - **Refused empty slots.** The grammar refuses five stripped snippets:
@@ -330,9 +330,15 @@ Rules:
   catalog entry of the same name.
 - **`\left`** is offered as a pair, `\left(‸\right)`. When `\left` is typed in
   full, the pairs `()`, `[]`, `\{\}`, `||` are all listed. When a `\right`
-  already follows, the opener alone is used (section 8, step 3).
+  already follows, the opener alone is used (section 8, step 3). If an opening
+  delimiter already follows the word (past spaces and comments), bare `\left`
+  is offered with no pair; delimiters that only close (`)`, `]`, `\rangle`)
+  do not count, so `(\lef‸)` still gives `\left(\right)`.
 - **`\beg`**: `\begin` has no completion entry, so from 3 letters of `\begin`
-  the templates of the five core environments are listed.
+  the templates of the five core environments are listed. Before an unmatched
+  `\end{name}` of another environment, that environment's template is listed.
+  When a `{` follows the word (past spaces), no template or shortcut is
+  listed; bare `\begin` is, if it validates.
 - **Environment shortcut**: from 2 letters, `\pma` offers
   `\begin{pmatrix}…`, ranked below every command.
 - **`\exp`**: the catalog's snippet is `\exp(${1})` and its insert text
@@ -354,8 +360,11 @@ mate is read from `closers()` of a state that has read `d`, so the table in
 
 - Script: insert `{}` at the cursor with one stop. The `^` or `_` is not
   rewritten.
-- Selection: `(sel)`, if the selection opens and closes nothing
-  (`open_constructs` has the same length before and after it).
+- Selection: `(sel)`, if the selection opens and closes nothing: the open
+  constructs, with their argument indices, are the same before and after it.
+  Not wrapped: a selection over 1,024 bytes, one that is only whitespace or
+  comments, one that starts with `^`, `_` or `'`, or one standing where a
+  command or script waits for its argument (the `(` would be consumed).
 
 ### 6.4 Environments
 
@@ -392,6 +401,11 @@ that the text after the cursor already has.
   the construct while `\epsilon` or `\rho` is being typed.
 - Closers are never chained and `\begin{` closers (`array}{}\end{array}`) are
   never shown in a name position.
+- No closer after a lone `\` directly followed by a non-space character (it
+  would split `\}` or `\)`), and none for a typed word whose argument already
+  follows: `{` after an `\end` word, the mate delimiter after a partial
+  `\right` word, any delimiter after a complete one. Spaces and comments
+  before the argument are skipped.
 
 ## 7. Snippets and tab stops
 
@@ -662,7 +676,25 @@ So one call makes one pass over the prefix, never calls `check` or
 prefix. Measured by:
 
 - `benches/complete.rs` (criterion): lone `\`, `\al`, `\begin{`, `\s` in text,
-  each at 200 and 4,000 characters, plus a cursor at 0 of 4,000.
+  each at 200 and 4,000 characters, plus a cursor at 0 of 4,000. Also `\beg`
+  and `\left ` at cursor 0 and in the middle of 4,000 characters, `\beg`
+  before a stray `}` and before a real `\end{aligned}`, a stray `&` after the
+  cursor, and a 1,024-byte selection inside 2,000 open braces.
+
+Known slow cases after wave 3 (release, 4,000 characters, limit 5), all from
+step 3 of section 8 reading the rest of the source several times per shape
+pair in `validate.rs`:
+
+| Input                                     | Time     |
+| ----------------------------------------- | -------- |
+| `\beg‸` with a stray `}` later            | 6–15 ms  |
+| `\beg‸` with a real `\end{aligned}` later | 11–29 ms |
+| `\beg‸` with a stray `&` later            | 7–24 ms  |
+| 1,024 bytes selected inside 2,000 braces  | 6.7 ms   |
+
+The fix belongs in `validate.rs` (T10): read the baseline once per request and
+share it across candidates, and stop a pass once the two states converge.
+
 - An ignored release test that types every corpus formula one character at a
   time and reports p50, p99 and maximum. Gate: p99 under the budget.
 
@@ -778,6 +810,16 @@ Risks:
   direction.
 - KaTeX accepts some results nobody wants. Argument reuse and the script rule
   are heuristics that the oracle cannot check; they rely on their own tests.
+
+Decided after wave 3 (2026-12-24):
+
+- **A cut inside a word that opens a construct closed later.** `\le‸ft( x
+\right)` used to rank `\le` first, because the relative check of section 8
+  compares with the source minus the word, which is already broken. Rule for
+  step 2: if the whole word under the cursor is a command whose construct is
+  closed later in the source (`\left` … `\right`, `\begin{n}` … `\end{n}`), a
+  candidate must keep that closer matched, or it is dropped. T10 implements
+  it in `validate.rs`.
 
 Decided (2026-12-24, defaults the owner may overrule):
 
