@@ -820,6 +820,15 @@ Decided after wave 3 (2026-12-24):
   closed later in the source (`\left` … `\right`, `\begin{n}` … `\end{n}`), a
   candidate must keep that closer matched, or it is dropped. T10 implements
   it in `validate.rs`.
+- **Never break a formula that reads (after wave 4).** The rule above covers
+  openers only; cuts inside closer words (`\en‸d{matrix}`), inside commands
+  whose arguments follow (`\de‸f\x{1}\x`, `\c‸olorbox{red}{x}`) and after a
+  lone `\` before a brace still broke formulas that read. General rule for
+  step 2: if the source as it stands reads without error to its end (closers
+  allowed), the baseline is that source, and a candidate must also read
+  without error to the end; otherwise the relative rule applies. This is the
+  oracle's O2 gate applied inside the engine. The opener and closer rules
+  stay as fast paths.
 
 Decided (2026-12-24, defaults the owner may overrule):
 
