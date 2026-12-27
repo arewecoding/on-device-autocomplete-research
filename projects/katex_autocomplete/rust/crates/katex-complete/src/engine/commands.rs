@@ -375,6 +375,7 @@ impl Place<'_, '_> {
     /// validator takes.
     fn candidate(&self, prospect: Prospect<'_>, after_left: bool) -> Option<Candidate> {
         let Prospect { score, label, what } = prospect;
+        let is_pair = matches!(what, What::Pair(_));
         let shaped = match what {
             What::Command(command, completion) => self.command(command, completion),
             What::Macro {
@@ -393,8 +394,14 @@ impl Place<'_, '_> {
             .zip(1..)
             .map(|(&range, index)| TabStop::new(index, range))
             .collect();
+        // A pair that came out as its opener is named after what it inserts.
+        let label = if is_pair && !shaped.draft.text.contains("\\right") {
+            shaped.draft.text.clone()
+        } else {
+            label.into_owned()
+        };
         Some(Candidate {
-            label: label.into_owned(),
+            label,
             filter_text: shaped.filter_text,
             kind: shaped.kind,
             source: shaped.source,
@@ -968,6 +975,13 @@ mod tests {
         let all = found_in("\\big \u{2038}", MathMode::Inline, &[], usize::MAX);
         assert_eq!(all.len(), katex_catalog::delimiters().len());
         assert_eq!(texts(&all)[8], ".");
+    }
+
+    #[test]
+    fn a_left_that_is_offered_alone_is_labelled_as_its_opener() {
+        let list = found("\\left\u{2038} x \\right)");
+        assert_eq!(labels(&list), ["\\left(", "\\left[", "\\left\\{"]);
+        assert_eq!(labels(&list), texts(&list));
     }
 
     #[test]
