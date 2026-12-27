@@ -9,13 +9,41 @@ use katex_catalog::{Environment, environments};
 
 use super::allowed::{Role, literal_class};
 use super::apply::apply;
-use super::check::{end_literal, push_literal};
+use super::check::{check, end_literal, push_literal};
 use super::literal::Step;
 use super::recover::Recovery;
 use super::state::{MAX_EXPAND, Tx};
 use super::types::{Delim, End, EnvId, Frame, Key, Literal, Meaning, ScriptKind, Tok, TokenClass};
 use super::{Grammar, GrammarState};
 use crate::{Terminal, Token, TokenKind, next_token};
+
+/// What [`GrammarState::reading_alike`] may give up, each more than the one
+/// before it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Alike {
+    /// The delimiter of each open `\left`: any text is read alike.
+    Delimiters,
+    /// And which of the environments that are read by the same rules is open:
+    /// for text with no `\end`.
+    Names,
+    /// And every rule of an open environment but `CD`'s: for text with no
+    /// token that [`reads_the_environment`] names.
+    Cells,
+}
+
+/// Whether what `terminal` does depends on which environment is open: its
+/// name, its columns or its rows. `CD` reads its cells in its own way, and is
+/// left apart.
+pub(crate) fn reads_the_environment(terminal: Terminal<'_>) -> bool {
+    match terminal {
+        Terminal::Amp => true,
+        Terminal::Command(id) => matches!(
+            id.command().name,
+            "\\end" | "\\\\" | "\\newline" | "\\cr" | "\\hline" | "\\hdashline" | "\\tag"
+        ),
+        _ => false,
+    }
+}
 
 /// What reads the next token.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -97,6 +125,30 @@ impl Reader {
 }
 
 impl GrammarState {
+    /// A copy that has read `terminal`, or `None` where it is refused: what
+    /// [`feed`](GrammarState::feed) does to a clone, without the cost of one
+    /// for a refusal.
+    pub(crate) fn fed(&self, terminal: Terminal<'_>) -> Option<Self> {
+        let action = check(self, terminal).ok()?;
+        // Room for what is pushed, so that the stack is allocated once.
+        let mut stack = Vec::with_capacity(self.stack.len() + 8);
+        stack.extend_from_slice(&self.stack);
+        let mut state = Self {
+            stack,
+            leftright_depth: self.leftright_depth,
+            expansions: self.expansions,
+            flags: self.flags,
+            open_verb: self.open_verb,
+            defs: self.defs.clone(),
+            pending: self.pending.clone(),
+            splices: self.splices,
+            splice_len: self.splice_len,
+            grammar: Arc::clone(&self.grammar),
+        };
+        apply(&mut state, &action, terminal);
+        Some(state)
+    }
+
     /// The state once `source` is read from the start with the same grammar,
     /// going on after errors, and whether nothing was refused.
     pub(crate) fn reread(&self, source: &str) -> (Self, bool) {
@@ -109,8 +161,8 @@ impl GrammarState {
         (reader.state().clone(), reader.is_clean())
     }
 
-    /// A copy with the environments and the delimiters of each `\left` that
-    /// `own` has open in their places. For states that
+    /// A copy with the environments, their columns and the delimiters of each
+    /// `\left` that `own` has open in their places. For states that
     /// [`reading_alike`](Self::reading_alike) makes equal, or did up to a
     /// point from which no environment of `own` has been closed.
     pub(crate) fn named_as(&self, own: &Self) -> Self {
@@ -120,7 +172,10 @@ impl GrammarState {
                 continue;
             };
             match (&mut expression.end, own.end) {
-                (End::Cell(cell), End::Cell(own)) => cell.env = own.env,
+                (End::Cell(cell), End::Cell(own)) => {
+                    cell.env = own.env;
+                    cell.max_cols = own.max_cols;
+                }
                 (End::LeftRight { open }, End::LeftRight { open: own }) => *open = own,
                 _ => {}
             }
@@ -208,17 +263,33 @@ impl GrammarState {
         same && self.splice_len == 0 && self.pending.is_none()
     }
 
+    /// Whether [`reading_alike`](Self::reading_alike) and
+    /// [`named_as`](Self::named_as) could make this state and `other` equal:
+    /// they change no more than what stands in the frames. Asked first, this
+    /// spares the copies.
+    pub(crate) fn may_read_alike(&self, other: &Self) -> bool {
+        self.stack.len() == other.stack.len()
+            && self.expansions == other.expansions
+            && self.leftright_depth == other.leftright_depth
+            && self.flags == other.flags
+    }
+
     /// A state that reads alike, with what only closers and names tell apart
-    /// made equal: the delimiter of each open `\left`, and, where `names` may
-    /// be given up, each open environment replaced by the first one that is
-    /// read by the same rules. Without names the two read alike only what has
-    /// no `\end` and no definition. `None` where nothing changes. Only for a
-    /// state that [`calls_nothing_since`](Self::calls_nothing_since) and for
-    /// text that names no macro, which is what compares these.
-    pub(crate) fn reading_alike(&self, names: bool) -> Option<Self> {
+    /// made equal, as far as `alike` lets them: the delimiter of each open
+    /// `\left`, and each open environment replaced by the first one that is
+    /// read by the same rules, or by the first one there is. Without names the
+    /// two read alike only text with no definition, and only up to what
+    /// [`Alike`] says. `None` where nothing changes. Only for a state that
+    /// [`calls_nothing_since`](Self::calls_nothing_since) and for text that
+    /// names no macro, which is what compares these.
+    pub(crate) fn reading_alike(&self, alike: Alike) -> Option<Self> {
         let rules = |e: &Environment| {
+            let cd = e.name == "CD";
             let equation = e.name.starts_with("equation");
-            (e.name == "CD", e.has_cr, e.collects_tags, equation)
+            match alike {
+                Alike::Cells => (cd, false, false, false),
+                _ => (cd, e.has_cr, e.collects_tags, equation),
+            }
         };
         let mut changed: Option<Self> = None;
         for (index, frame) in self.stack.iter().enumerate() {
@@ -231,16 +302,22 @@ impl GrammarState {
                         open: Delim::Char('('),
                     };
                 }
-                End::Cell(mut cell) if names => {
+                End::Cell(mut cell) if alike != Alike::Delimiters => {
                     let Some(own) = environments().get(usize::from(cell.env.0)) else {
                         continue;
                     };
                     let first = environments().iter().position(|e| rules(e) == rules(own));
-                    let first = first.and_then(|i| u16::try_from(i).ok());
-                    let Some(first) = first.filter(|&first| first != cell.env.0) else {
+                    let Some(first) = first.and_then(|i| u16::try_from(i).ok()) else {
                         continue;
                     };
+                    // Only `&` asks how many columns there may be.
+                    let free = alike == Alike::Cells && own.name != "CD";
+                    let max_cols = if free { 0 } else { cell.max_cols };
+                    if first == cell.env.0 && max_cols == cell.max_cols {
+                        continue;
+                    }
                     cell.env = EnvId(first);
+                    cell.max_cols = max_cols;
                     expression.end = End::Cell(cell);
                 }
                 _ => continue,
@@ -317,7 +394,7 @@ impl GrammarState {
 
 #[cfg(test)]
 mod tests {
-    use super::{DefinedName, Position, Reader};
+    use super::{Alike, DefinedName, Position, Reader, reads_the_environment};
     use crate::grammar::{Grammar, Macro, Strictness};
     use crate::{MathMode, Terminal, next_token};
 
@@ -612,5 +689,76 @@ mod tests {
                 parameters: 0
             }]
         );
+    }
+
+    /// What [`Alike::Cells`] rests on: environments that it makes equal
+    /// accept the same tokens, and stay equal, until one asks which is open.
+    #[test]
+    fn environments_made_alike_read_alike_until_a_token_asks() {
+        let begins = katex_catalog::environments().iter().map(|e| {
+            let argument = match e.name {
+                "array" | "darray" => "{cc}",
+                "subarray" => "{c}",
+                "alignat" | "alignat*" | "alignedat" => "{2}",
+                _ => "",
+            };
+            format!("\\begin{{{}}}{argument} ", e.name)
+        });
+        let mut words: Vec<&str> = katex_catalog::commands().iter().map(|c| c.name).collect();
+        words.extend([
+            "x", "1", "{", "}", "[", "]", "^", "_", "'", "@", "*", "|", "~", "$", " ",
+        ]);
+        let mut groups: Vec<(
+            crate::grammar::GrammarState,
+            Vec<crate::grammar::GrammarState>,
+        )> = Vec::new();
+        for begin in begins {
+            // After some content too, where no row starts any more.
+            for source in [begin.clone(), format!("{begin}x {{y ")] {
+                let reader = read_with(&source, MathMode::Display, &[]);
+                if !reader.is_clean() {
+                    continue;
+                }
+                let state = reader.state().clone();
+                let key = state.reading_alike(Alike::Cells);
+                let key = key.unwrap_or_else(|| state.clone());
+                match groups.iter_mut().find(|(k, _)| *k == key) {
+                    Some((_, members)) => members.push(state),
+                    None => groups.push((key, vec![state])),
+                }
+            }
+        }
+        assert!(groups.iter().any(|(_, members)| members.len() > 10));
+        for (key, members) in &groups {
+            for word in &words {
+                let Some(token) = next_token(word, 0, false) else {
+                    continue;
+                };
+                // Definitions read the names of open environments; the validator
+                // shares nothing where the text has one.
+                let defines = ["def", "let", "command", "\\global", "\\long"];
+                if defines.iter().any(|d| word.contains(d)) {
+                    continue;
+                }
+                if reads_the_environment(token.terminal()) {
+                    continue;
+                }
+                let after = |state: &crate::grammar::GrammarState| {
+                    let mut state = state.fed(token.terminal())?;
+                    // A group is where an argument or a list is read.
+                    let mut inner = Vec::new();
+                    for then in ["{", "x", "\\sum", "\\limits", "}"] {
+                        let then = next_token(then, 0, false)?;
+                        inner.push(state.feed(then.terminal()).is_ok());
+                    }
+                    let state = state.reading_alike(Alike::Cells).unwrap_or(state);
+                    Some((inner, state))
+                };
+                let expected = after(&members[0]);
+                for member in &members[1..] {
+                    assert_eq!(after(member), expected, "{word} in {key:?}");
+                }
+            }
+        }
     }
 }

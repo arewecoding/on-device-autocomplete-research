@@ -38,17 +38,18 @@
 //! that differ only in the expansions counted, far from the budget, once the
 //! baseline is read to its end. Candidates that leave equal states are read
 //! once, and those that differ only in the names of open environments are read
-//! once up to the next `\end`. A validator for another range, which a proposal
-//! may have, does not read the whole source again.
+//! once up to the next `\end`, or, where they differ in their rules too, up to
+//! the next token that asks for the environment. A validator for another
+//! range, which a proposal may have, does not read the whole source again.
 //!
 //! Ordering and the lazy cut at `max_candidates` are the caller's.
 
 use std::borrow::Cow;
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::sync::LazyLock;
 
 use super::types::{CompletionContext, Proposal};
-use crate::grammar::view::Position;
+use crate::grammar::view::{Alike, Position, reads_the_environment};
 use crate::grammar::{DenySet, GrammarState};
 use crate::{CandidateSource, Span, Terminal, Token, TokenKind, next_token};
 
@@ -79,8 +80,8 @@ pub(crate) struct Validator<'a> {
     baseline: OnceCell<RefCell<Baseline>>,
     /// Whether nothing before the range was refused.
     clean: bool,
-    /// Whether the range starts inside a word, so that the validator starts at
-    /// that word and has read what stands before it itself.
+    /// Whether the range starts inside a token, so that the validator starts at
+    /// that token and has read what stands before it itself.
     moved: bool,
     /// Whether the source as it stands reads without error to its end.
     reads: OnceCell<bool>,
@@ -110,6 +111,9 @@ pub(crate) struct Validator<'a> {
     split: OnceCell<bool>,
     /// The index of the first `\end` of what follows, or `usize::MAX`.
     first_end: OnceCell<usize>,
+    /// How many tokens of what follows have been looked at for one that
+    /// [`reads_the_environment`], and whether that one is it.
+    asked: Cell<(usize, bool)>,
 }
 
 impl<'a> Validator<'a> {
@@ -146,6 +150,7 @@ impl<'a> Validator<'a> {
             limits: OnceCell::new(),
             split: OnceCell::new(),
             first_end: OnceCell::new(),
+            asked: Cell::default(),
             site,
         })
     }
@@ -201,7 +206,7 @@ impl<'a> Validator<'a> {
                         return reads;
                     }
                 }
-                known || reads_to(state, self.site.source, at)
+                known || reads_to(&state, self.site.source, at)
             });
             let _ = self.reads.set(reads);
             RefCell::new(shared.unwrap_or_else(|| {
@@ -470,9 +475,7 @@ impl<'a> Validator<'a> {
     /// The walk from `applied`, or from a state that reads all that follows as
     /// it does.
     fn walk(&self, applied: &GrammarState) -> usize {
-        // A walk is taken over for good only where no name is read later.
-        let names = self.first_end() == usize::MAX;
-        let key = self.key(applied, names);
+        let key = self.lasting_key(applied);
         let mut walks = self.walks.borrow_mut();
         if let Some(index) = walks.iter().position(|(k, _)| *k == key) {
             return index;
@@ -481,79 +484,106 @@ impl<'a> Validator<'a> {
         walks.len() - 1
     }
 
+    /// The [`key`](Self::key) by which a walk is taken over for good: names and
+    /// rules are given up only where nothing later asks for them.
+    fn lasting_key(&self, applied: &GrammarState) -> GrammarState {
+        let alike = if !may_ask(&self.site.source[self.site.end..]) {
+            Alike::Cells
+        } else if self.first_end() == usize::MAX {
+            Alike::Names
+        } else {
+            Alike::Delimiters
+        };
+        self.key(applied, alike)
+    }
+
     /// Takes the walk at `index` as far as another has come from a state that
     /// reads as its own does: from there on the two read alike. Where their
     /// states differ in the names of environments, that holds up to the next
-    /// `\end`, and the walk keeps its own names.
+    /// `\end`, and where they differ in their rules, up to the next token that
+    /// asks for them: the walk keeps its own environments.
     fn join(&self, walks: &mut [(GrammarState, Walk)], index: usize) {
         let walk = &walks[index].1;
         let count = walk.count;
-        if walk.refused || walk.converged || !is_shared(count) || walks.len() < 2 {
+        if walk.refused || walk.converged || count == 0 || !is_shared(count) || walks.len() < 2 {
             return;
         }
+        // Only a walk that is further on can be taken over. None has come
+        // further than the furthest, so no more of what follows is looked at.
+        let furthest = walks.iter().map(|(_, walk)| walk.count).max();
+        let Some(furthest) = furthest.filter(|&furthest| furthest > count) else {
+            return;
+        };
+        let asking = self.asks_from(furthest);
         let end = self.first_end();
-        let names = count < end;
+        // What may be given up, and the last count up to which that holds.
+        let (alike, until) = if count < asking {
+            (Alike::Cells, asking)
+        } else if count < end {
+            (Alike::Names, end)
+        } else {
+            (Alike::Delimiters, usize::MAX)
+        };
         // An environment that takes an argument is open only now.
-        let own = self.key(&walk.state, names);
+        let own = self.key(&walk.state, alike);
         let ahead = walks.iter().position(|(_, other)| {
             other.count > count
                 && other
                     .trail
                     .binary_search_by_key(&count, |(n, _)| *n)
-                    .is_ok_and(|i| self.key(&other.trail[i].1, names) == own)
+                    .is_ok_and(|i| {
+                        let state = &other.trail[i].1;
+                        state.may_read_alike(&own) && self.key(state, alike) == own
+                    })
         });
         let Some(ahead) = ahead else {
             return;
         };
         let other = &walks[ahead].1;
-        let from = other.trail.partition_point(|(n, _)| *n <= count);
         let renamed = |state: &GrammarState| {
-            if names {
-                state.named_as(&walks[index].1.state)
-            } else {
+            if alike == Alike::Delimiters {
                 state.clone()
+            } else {
+                state.named_as(&walks[index].1.state)
             }
         };
-        // Past the next `\end` the names tell, unless they are the same.
-        let whole = !names || end == usize::MAX || other.count <= end;
-        let to = if whole {
-            other.trail.len()
-        } else {
-            other.trail.partition_point(|(n, _)| *n <= end)
-        };
-        let trail: Vec<_> = other.trail[from..to]
-            .iter()
-            .map(|(n, state)| (*n, renamed(state)))
-            .collect();
+        // Past `until` the environments tell, unless they are the same.
+        let whole = until == usize::MAX || other.count <= until;
+        // The other walk stays for later ones to meet, so only where it has
+        // come to is taken, not its trail.
         let (state, reached, refused, converged) = if whole {
             let state = renamed(&other.state);
             // The baseline has the names of the other one.
             let converged = other.converged && state == other.state;
-            (state, other.count, other.refused, converged)
+            // Whether the token at `until` is refused is for each environment to
+            // say.
+            let refused = other.refused && other.count != until;
+            (state, other.count, refused, converged)
         } else {
-            let Some((reached, state)) = trail.last() else {
+            let held = other.trail.partition_point(|(n, _)| *n <= until);
+            let last = held.checked_sub(1).map(|i| &other.trail[i]);
+            let Some((reached, state)) = last.filter(|(n, _)| *n > count) else {
                 return;
             };
-            (state.clone(), *reached, false, false)
+            (renamed(state), *reached, false, false)
         };
         let walk = &mut walks[index].1;
         walk.state = state;
         walk.count = reached;
         walk.refused = refused;
         walk.converged = converged;
-        walk.trail.extend(trail);
     }
 
     /// What tells the walks apart: states that differ only in a `\left`'s
-    /// delimiter share one, as do, with `names`, environments that are read by
-    /// the same rules.
-    fn key(&self, applied: &GrammarState, names: bool) -> GrammarState {
+    /// delimiter share one, as do those whose environments differ only in what
+    /// `alike` gives up.
+    fn key(&self, applied: &GrammarState, alike: Alike) -> GrammarState {
         // `\end` reads the name with it. `plain` rules out a definition, whose
         // name may not be a character of it.
-        let alike = self
+        let made = self
             .is_plain_from(applied)
-            .then(|| applied.reading_alike(names));
-        alike.flatten().unwrap_or_else(|| applied.clone())
+            .then(|| applied.reading_alike(alike));
+        made.flatten().unwrap_or_else(|| applied.clone())
     }
 
     /// The index of the first `\end` of what follows, or `usize::MAX`.
@@ -569,6 +599,21 @@ impl<'a> Validator<'a> {
                 })
                 .unwrap_or(usize::MAX)
         })
+    }
+
+    /// The index of the first token of what follows that asks which
+    /// environment is open, or `limit` if none before that does.
+    fn asks_from(&self, limit: usize) -> usize {
+        let (mut count, mut found) = self.asked.get();
+        while !found && count < limit {
+            let Some(terminal) = self.rest.get(count) else {
+                break;
+            };
+            found = reads_the_environment(terminal);
+            count += usize::from(!found);
+        }
+        self.asked.set((count, found));
+        count.min(limit)
     }
 
     /// Whether what follows is read from `applied` without a macro.
@@ -591,7 +636,7 @@ impl<'a> Validator<'a> {
             }
         }
         if let Some(end) = *self.limits.get_or_init(|| site.limits_end()) {
-            if !reads_to(applied.clone(), &site.source[..end], site.end) {
+            if !reads_to(applied, &site.source[..end], site.end) {
                 return false;
             }
         }
@@ -677,7 +722,7 @@ impl<'a> Validator<'a> {
             at = token.span.end as usize;
             walk.count += 1;
         }
-        let key = self.key(from, self.first_end() == usize::MAX);
+        let key = self.lasting_key(from);
         let mut walks = self.walks.borrow_mut();
         if walks.iter().all(|(k, _)| *k != key) {
             walks.push((key, walk));
@@ -842,8 +887,32 @@ fn writes_opener(text: &str, opener: Opener<'_>) -> bool {
         }
 }
 
+/// Whether `text` may have a token that [`reads_the_environment`].
+fn may_ask(text: &str) -> bool {
+    [
+        "&",
+        "\\\\",
+        "\\end",
+        "\\newline",
+        "\\cr",
+        "\\hline",
+        "\\hdashline",
+        "\\tag",
+    ]
+    .iter()
+    .any(|word| text.contains(word))
+}
+
 /// Whether `state` accepts every token of `text` from `at`.
-fn reads_to(mut state: GrammarState, text: &str, mut at: usize) -> bool {
+fn reads_to(state: &GrammarState, text: &str, mut at: usize) -> bool {
+    let Some(token) = next_token(text, at, state.lex_mode()) else {
+        return true;
+    };
+    // Most refusals are of the first token, which needs no copy.
+    let Some(mut state) = state.fed(token.terminal()) else {
+        return false;
+    };
+    at = token.span.end as usize;
     while let Some(token) = next_token(text, at, state.lex_mode()) {
         if state.feed(token.terminal()).is_err() {
             return false;
@@ -1192,10 +1261,13 @@ impl<'a> Site<'a> {
         {
             return None;
         }
-        let mut state = GrammarState::clone(&self.state);
+        // Copied once the first token is accepted: most candidates that are
+        // refused are refused there.
+        let mut read: Option<GrammarState> = None;
         let mut at = 0;
         while at < length {
-            let token = next_token(&joined, at, state.lex_mode())?;
+            let lex_mode = read.as_ref().unwrap_or(&self.state).lex_mode();
+            let token = next_token(&joined, at, lex_mode)?;
             let text_end = at + token.text.len();
             if text_end > length && !joined[length..text_end].chars().all(is_space) {
                 return None;
@@ -1205,10 +1277,13 @@ impl<'a> Site<'a> {
             if text_end > kept.len() && !allow(terminal) {
                 return None;
             }
-            state.feed(terminal).ok()?;
+            match &mut read {
+                Some(state) => state.feed(terminal).ok()?,
+                None => read = Some(self.state.fed(terminal)?),
+            }
             at = token.span.end as usize;
         }
-        Some(state)
+        Some(read.unwrap_or_else(|| GrammarState::clone(&self.state)))
     }
 
     /// The source as it stands, read to the end of the range: the state, and
@@ -1419,13 +1494,7 @@ impl<'a> Site<'a> {
         // A word that is being typed is the operator. Anything else is asked
         // for no more than the source as it stands gives.
         let typed = !grouped && self.end > self.start;
-        (typed
-            || reads_to(
-                GrammarState::clone(&self.state),
-                &self.source[..at],
-                self.at,
-            ))
-        .then_some(at)
+        (typed || reads_to(&self.state, &self.source[..at], self.at)).then_some(at)
     }
 
     /// Whether the range is a lone `\` that makes a `\{` or `\}` with what
@@ -2189,7 +2258,7 @@ mod tests {
     /// Whether the whole of `source` reads from the start, with the macros
     /// of `state`.
     fn plain_reads(state: &GrammarState, source: &str) -> bool {
-        super::reads_to(state.reread("").0, source, 0)
+        super::reads_to(&state.reread("").0, source, 0)
     }
 
     /// Where the source reads as it stands, the whole edited source is read;
@@ -2491,6 +2560,64 @@ mod tests {
                         expected,
                         "{first} then {text} before {rest}"
                     );
+                }
+            }
+        }
+    }
+
+    /// Environments that differ in their rules and columns are walked as one
+    /// only up to the first token that asks which is open.
+    #[test]
+    fn walks_part_at_the_token_that_asks_for_the_environment() {
+        let many = "x ".repeat(70);
+        let asking = [
+            "& y",
+            "& y & z",
+            "& y & z & w",
+            "\\\\ y",
+            "\\cr y",
+            "\\newline y",
+            "\\hline",
+            "\\\\ \\hline",
+            "\\tag{1} \\\\ \\tag{2}",
+            "\\end{array}",
+            "\\end{matrix}",
+            "{a & b}",
+        ];
+        let begins = [
+            "\\begin{matrix}",
+            "\\begin{pmatrix}",
+            "\\begin{cases}",
+            "\\begin{aligned}",
+            "\\begin{gathered}",
+            "\\begin{gather}",
+            "\\begin{equation}",
+            "\\begin{split}",
+            "\\begin{array}{c}",
+            "\\begin{array}{cc}",
+            "\\begin{array}{ccc}",
+            "\\begin{subarray}{c}",
+            "\\begin{smallmatrix}",
+            "\\begin{CD}",
+        ];
+        let state = state_after("");
+        for tail in asking {
+            for rest in [tail.to_owned(), format!("{many}{tail}")] {
+                let source = format!(" {rest}");
+                for first in begins {
+                    let check = Validator::new(&state, &source, span(0, 0));
+                    let check = check.unwrap_or_else(|| panic!("range"));
+                    for text in [first].into_iter().chain(begins) {
+                        let Some(applied) = check.site.read(text, |_| true) else {
+                            continue;
+                        };
+                        let plain = !check.site.reach_in_step(&applied, usize::MAX).1;
+                        assert_eq!(
+                            check.reads_all(&applied),
+                            plain,
+                            "{first} then {text} before {rest}"
+                        );
+                    }
                 }
             }
         }
