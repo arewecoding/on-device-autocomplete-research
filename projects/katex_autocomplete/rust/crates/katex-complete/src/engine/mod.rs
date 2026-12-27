@@ -727,6 +727,17 @@ mod tests {
         assert!(!only.is_incomplete);
     }
 
+    /// Most names are refused at their first word in text, and are set aside
+    /// before the list is filled. Those still count as left untried.
+    #[test]
+    fn a_word_typed_in_full_is_kept_when_only_names_set_aside_remain() {
+        for marked in ["\\text{\\j‸", "\\text{\\j‸}"] {
+            let one = respond(&plain(), &request(marked).with_max_candidates(1));
+            assert_eq!(texts(&one), ["\\j"], "{marked}");
+            assert!(one.is_incomplete, "{marked}");
+        }
+    }
+
     #[test]
     fn a_single_candidate_that_changes_nothing_is_dropped() {
         // `\dfrac{}{}` changes it; `\end{aligned}`'s name is all there is.

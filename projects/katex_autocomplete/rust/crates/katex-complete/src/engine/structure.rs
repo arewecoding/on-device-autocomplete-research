@@ -200,7 +200,7 @@ fn closing(
 /// starts it, with the braced arguments that are still needed.
 fn closer(site: &Site<'_>, check: &Validator<'_>, prefix: &str) -> Option<Candidate> {
     let source = check.source();
-    let step = site.state.closers().steps.into_iter().next()?.text;
+    let step = site.state.first_closer()?;
     let offered = ["}", "]", "\\right", "\\end", "\\)", "$"]
         .iter()
         .any(|start| step.starts_with(start));
@@ -340,7 +340,7 @@ fn missing_arguments(state: &GrammarState) -> u8 {
     // `{` comes next it is for the command. No command takes more than nine.
     while count < 9
         && innermost(&read).is_some_and(|open| open.command.as_deref() == Some(&*command))
-        && read.closers().steps.first().is_some_and(|s| s.text == "{")
+        && read.first_closer().is_some_and(|s| s == "{")
         && read.feed(Terminal::BeginGroup).is_ok()
         && read.feed(Terminal::EndGroup).is_ok()
     {

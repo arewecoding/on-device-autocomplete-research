@@ -24,6 +24,14 @@ pub(super) fn closers(state: &GrammarState) -> Closers {
     Writer::new(state.clone()).finish()
 }
 
+/// The text of the first step of [`closers`], without writing the rest, which
+/// takes time that grows with the square of the depth.
+pub(super) fn first_closer(state: &GrammarState) -> Option<String> {
+    let mut writer = Writer::new(state.clone());
+    writer.write(true);
+    writer.out.steps.into_iter().next().map(|step| step.text)
+}
+
 /// Appends text that the state reads.
 pub(super) struct Writer {
     state: GrammarState,
@@ -89,6 +97,14 @@ impl Writer {
 
     /// Completes the state.
     pub(super) fn finish(mut self) -> Closers {
+        self.write(false);
+        self.out.complete = self.state.is_complete();
+        self.out
+    }
+
+    /// Writes steps until the state is complete, or, with `first`, until there
+    /// is one.
+    fn write(&mut self, first: bool) {
         // No terminal stands for the rest of a `\verb` or the end of a
         // comment, so these two are written directly.
         if let Some(delimiter) = self.state.open_verb.take() {
@@ -98,7 +114,7 @@ impl Writer {
             });
         }
         for _ in 0..MAX_STEPS {
-            if self.state.is_complete() {
+            if first && !self.out.steps.is_empty() || self.state.is_complete() {
                 break;
             }
             if self.state.flags.has(StateFlags::OPEN_COMMENT) {
@@ -119,8 +135,6 @@ impl Writer {
                 break;
             }
         }
-        self.out.complete = self.state.is_complete();
-        self.out
     }
 }
 

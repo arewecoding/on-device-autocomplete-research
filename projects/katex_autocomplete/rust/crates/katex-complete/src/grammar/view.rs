@@ -13,7 +13,9 @@ use super::check::{check, end_literal, push_literal};
 use super::literal::Step;
 use super::recover::Recovery;
 use super::state::{MAX_EXPAND, Tx};
-use super::types::{Delim, End, EnvId, Frame, Key, Literal, Meaning, ScriptKind, Tok, TokenClass};
+use super::types::{
+    Delim, End, EnvId, Frame, Key, Literal, Meaning, ScriptKind, StateFlags, Tok, TokenClass,
+};
 use super::{Grammar, GrammarState};
 use crate::{Terminal, Token, TokenKind, next_token};
 
@@ -147,6 +149,14 @@ impl GrammarState {
         };
         apply(&mut state, &action, terminal);
         Some(state)
+    }
+
+    /// Whether a [`Terminal::Space`] is accepted and changes nothing, as after
+    /// a control word.
+    pub(crate) fn absorbs_space(&self) -> bool {
+        self.flags.has(StateFlags::AFTER_BLANK)
+            && !self.flags.has(StateFlags::OPEN_COMMENT)
+            && self.open_verb.is_none()
     }
 
     /// The state once `source` is read from the start with the same grammar,

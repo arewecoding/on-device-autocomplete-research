@@ -11,8 +11,8 @@ use super::popular::DELIMITER_ORDER;
 use super::rank;
 use super::types::{Candidate, CandidateKind, CandidateSource, ContextKind, TabStop, TextEdit};
 use super::validate::{Shape, Validator};
-use crate::grammar::{GrammarState, Macro};
-use crate::{Span, Token, TokenKind, next_token};
+use crate::grammar::{GrammarState, Macro, Mode};
+use crate::{CmdId, Span, Token, TokenKind, next_token};
 
 /// The `\left` pairs, as opener and mate.
 const PAIRS: [(&str, &str); 4] = [("(", ")"), ("[", "]"), ("\\{", "\\}"), ("|", "|")];
@@ -81,10 +81,23 @@ pub(super) fn candidates(
         script: site.state.pending_script().is_some(),
         judged: RefCell::new(Vec::new()),
     };
+    // A lone `\` has a thousand names, of which a text takes few: there those
+    // refused at their first word are set aside before they are ranked. Math
+    // takes most, and the list is full long before they are all asked. The
+    // operand of a `^` or `_` does not start with the name.
+    let sifted = site.state.mode() == Mode::Text && !place.script;
+    let mut refused = Vec::new();
     let mut prospects = match site.kind {
         ContextKind::Command { prefix } => {
             let next = significant(&source[site.replace.end as usize..]).next();
-            command_prospects(&site.state, prefix, next.map(|t| t.text), macros)
+            let next = next.map(|t| t.text);
+            command_prospects(&site.state, prefix, next, macros, |id, command| {
+                let starts = !sifted || check.may_start(id);
+                if !starts {
+                    refused.push(command);
+                }
+                starts
+            })
         }
         ContextKind::Delimiter { prefix } => delimiter_prospects(prefix),
         _ => Vec::new(),
@@ -95,14 +108,26 @@ pub(super) fn candidates(
         && follows_left(&source[..site.replace.start as usize]);
     let mut left = prospects.into_iter();
     let mut candidates = Vec::new();
+    // The score and label of the last prospect tried.
+    let mut last = None;
     while candidates.len() < limit {
         let Some(prospect) = left.next() else { break };
+        last = Some((prospect.score, prospect.label.clone()));
         candidates.extend(place.candidate(prospect, after_left));
     }
-    Found {
-        candidates,
-        more: left.len() > 0,
-    }
+    // A refused name that ranks below the last one tried was left untried too.
+    let untried = |command: &&Command| {
+        let ContextKind::Command { prefix } = site.kind else {
+            return false;
+        };
+        rank::command(command, prefix, site.state.mode()).is_some_and(|score| {
+            last.as_ref().is_none_or(|(tried, label)| {
+                rank::order((*tried, label), (score, command.name)).is_lt()
+            })
+        })
+    };
+    let more = left.len() > 0 || candidates.len() >= limit && refused.iter().any(untried);
+    Found { candidates, more }
 }
 
 /// A name that fits what is typed, before any of its shapes is tried.
@@ -138,6 +163,7 @@ fn command_prospects<'a>(
     typed: &str,
     next: Option<&str>,
     macros: [&'a [Macro]; 2],
+    mut fits: impl FnMut(CmdId, &'static Command) -> bool,
 ) -> Vec<Prospect<'a>> {
     let mut list = Vec::new();
     // A definition in the formula hides the request's, which hides the
@@ -170,11 +196,17 @@ fn command_prospects<'a>(
     }
 
     let mode = state.mode();
-    for command in katex_catalog::commands() {
+    for (index, command) in katex_catalog::commands().iter().enumerate() {
         let Some(completion) = command.completion else {
             continue;
         };
-        if defined.contains(command.name) {
+        if !rank::may_fit(command.name, typed) || defined.contains(command.name) {
+            continue;
+        }
+        let Some(id) = CmdId::from_index(index) else {
+            continue;
+        };
+        if command.name != "\\left" && !fits(id, command) {
             continue;
         }
         let Some(score) = rank::command(command, typed, mode) else {
@@ -526,8 +558,7 @@ impl Place<'_, '_> {
         state
             .feed(next_token(delimiter, 0, false)?.terminal())
             .ok()?;
-        let closers = state.closers();
-        let close = &closers.steps.first()?.text;
+        let close = state.first_closer()?;
         close.starts_with("\\right").then(|| Draft {
             text: format!("{delimiter}{close}"),
             stops: vec![span(delimiter.len(), delimiter.len())],
@@ -544,11 +575,11 @@ impl Place<'_, '_> {
 
     /// The draft with a space after a last word that a following letter would
     /// otherwise join.
-    fn glued(&self, draft: &Draft) -> Draft {
-        let mut draft = draft.clone();
+    fn glued<'d>(&self, draft: &'d Draft) -> Cow<'d, Draft> {
         let rest = &self.source[self.replace.end as usize..];
+        let mut draft = Cow::Borrowed(draft);
         if ends_in_control_word(&draft.text) && rest.starts_with(is_name_char) {
-            draft.text.push(' ');
+            draft.to_mut().text.push(' ');
         }
         draft
     }
@@ -559,14 +590,15 @@ impl Place<'_, '_> {
             .into_iter()
             .map(|d| self.glued(d))
             .find(|d| self.check.accepts(&d.text))
+            .map(Cow::into_owned)
     }
 
     /// Step 3 of section 8, for a shape that has a smaller one.
     fn choose(&self, larger: &Draft, smaller: &Draft) -> Option<Draft> {
         let (larger, smaller) = (self.glued(larger), self.glued(smaller));
         Some(match self.shape(&larger, &smaller)? {
-            Shape::Larger => larger,
-            Shape::Smaller => smaller,
+            Shape::Larger => larger.into_owned(),
+            Shape::Smaller => smaller.into_owned(),
         })
     }
 
@@ -600,8 +632,8 @@ impl Place<'_, '_> {
             choice
         });
         shape.map(|shape| match shape {
-            Shape::Larger => larger,
-            Shape::Smaller => smaller,
+            Shape::Larger => larger.into_owned(),
+            Shape::Smaller => smaller.into_owned(),
         })
     }
 
@@ -744,6 +776,21 @@ mod tests {
     fn assert_top(cases: &[(&str, [&str; 3])]) {
         for &(marked, expected) in cases {
             assert_eq!(labels(&found(marked)), expected, "{marked}");
+        }
+    }
+
+    /// What `Validator::may_start` takes for the first token of a name.
+    #[test]
+    fn a_command_with_a_completion_lexes_as_itself() {
+        for (index, command) in katex_catalog::commands().iter().enumerate() {
+            if command.completion.is_some() && command.name != "\\verb" {
+                let token = crate::next_token(command.name, 0, false);
+                let terminal = token
+                    .filter(|t| t.text == command.name)
+                    .map(|t| t.terminal());
+                let id = crate::CmdId::from_index(index).map(crate::Terminal::Command);
+                assert_eq!(terminal, id, "{}", command.name);
+            }
         }
     }
 

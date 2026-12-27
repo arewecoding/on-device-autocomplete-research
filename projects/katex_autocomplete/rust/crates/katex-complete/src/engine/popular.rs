@@ -1,5 +1,7 @@
 //! The popularity and environment order lists (design sections 6.2 and 9).
 
+use std::sync::LazyLock;
+
 /// Command names, without the `\`, most popular first.
 #[rustfmt::skip]
 pub(super) const POPULAR: &[&str] = &[
@@ -38,9 +40,22 @@ fn weight(list: &[&str], name: &str) -> f32 {
 
 /// The `pop` of a command or macro, whose `name` has its `\`.
 pub(super) fn popularity(name: &str) -> f32 {
-    name.strip_prefix('\\')
-        .map_or(0.0, |bare| weight(POPULAR, bare))
+    name.strip_prefix('\\').map_or(0.0, |bare| {
+        // Asked of every name of the catalog, so the list is searched sorted.
+        let found = BY_NAME.binary_search_by_key(&bare, |&(name, _)| name);
+        found.map_or(0.0, |index| BY_NAME[index].1)
+    })
 }
+
+/// [`POPULAR`] with its weights, sorted by name.
+static BY_NAME: LazyLock<Vec<(&str, f32)>> = LazyLock::new(|| {
+    let mut list: Vec<_> = POPULAR
+        .iter()
+        .map(|&name| (name, weight(POPULAR, name)))
+        .collect();
+    list.sort_unstable_by_key(|&(name, _)| name);
+    list
+});
 
 /// The `pop` of an environment.
 pub(super) fn environment_popularity(name: &str) -> f32 {

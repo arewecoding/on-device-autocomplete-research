@@ -51,7 +51,7 @@ use std::sync::LazyLock;
 use super::types::{CompletionContext, Proposal};
 use crate::grammar::view::{Alike, Position, reads_the_environment};
 use crate::grammar::{DenySet, GrammarState};
-use crate::{CandidateSource, Span, Terminal, Token, TokenKind, next_token};
+use crate::{CandidateSource, CmdId, Span, Terminal, Token, TokenKind, next_token};
 
 /// The most tokens read of what follows the replaced range, for a new text that
 /// opens and closes nothing. See [`window`].
@@ -105,8 +105,9 @@ pub(crate) struct Validator<'a> {
     unmatched: OnceCell<Vec<Unmatched<'a>>>,
     /// What [`Site::closing_word`] gives.
     closing: OnceCell<Option<&'a str>>,
-    /// What [`Site::limits_end`] gives.
-    limits: OnceCell<Option<usize>>,
+    /// What [`Site::limits_end`] gives, and how many tokens of what follows
+    /// that is.
+    limits: OnceCell<Option<(usize, usize)>>,
     /// What [`Site::splits_a_brace`] gives.
     split: OnceCell<bool>,
     /// The index of the first `\end` of what follows, or `usize::MAX`.
@@ -222,6 +223,17 @@ impl<'a> Validator<'a> {
         self.site
             .read(new_text, |_| true)
             .is_some_and(|applied| self.holds(&applied, new_text, window(new_text)))
+    }
+
+    /// `false` only if no new text that starts with the command `id`, and
+    /// then ends its name, passes step 1. It copies and lexes nothing.
+    pub(crate) fn may_start(&self, id: CmdId) -> bool {
+        let site = &self.site;
+        // A `\verb` is read differently with what follows it, and a range that
+        // starts inside a word does not start with the name.
+        site.at != site.start
+            || id.command().name == "\\verb"
+            || site.state.permits(Terminal::Command(id))
     }
 
     /// Which of a shape and its smaller shape to offer (step 3), if either.
@@ -635,12 +647,54 @@ impl<'a> Validator<'a> {
                 return false;
             }
         }
-        if let Some(end) = *self.limits.get_or_init(|| site.limits_end()) {
-            if !reads_to(applied, &site.source[..end], site.end) {
+        let limits = self.limits.get_or_init(|| {
+            let end = site.limits_end()?;
+            let text = &site.source[..end];
+            let tokens = std::iter::successors(next_token(text, site.end, false), |token| {
+                next_token(text, token.span.end as usize, false)
+            });
+            Some((end, tokens.count()))
+        });
+        if let Some(limits) = *limits {
+            if !self.reads_limits(applied, limits) {
                 return false;
             }
         }
         self.keeps_closer(applied, new_text)
+    }
+
+    /// [`reads_to`] the end of a `\limits`, which is `count` tokens on and at
+    /// the byte `end`. A lone `\` in a text asks it of hundreds of candidates,
+    /// so it uses the shared tokens and copies no state for the last of them.
+    fn reads_limits(&self, applied: &GrammarState, (end, count): (usize, usize)) -> bool {
+        if self.percent {
+            return reads_to(applied, &self.site.source[..end], self.site.end);
+        }
+        let mut read: Option<GrammarState> = None;
+        for index in 0..count {
+            let Some(terminal) = self.rest.get(index) else {
+                break;
+            };
+            let state = read.as_ref().unwrap_or(applied);
+            if terminal == Terminal::Space && state.absorbs_space() {
+                continue;
+            }
+            if index + 1 == count {
+                return state.permits(terminal);
+            }
+            match &mut read {
+                Some(state) => {
+                    if state.feed(terminal).is_err() {
+                        return false;
+                    }
+                }
+                None => match applied.fed(terminal) {
+                    Some(state) => read = Some(state),
+                    None => return false,
+                },
+            }
+        }
+        true
     }
 
     /// Whether the closer of a construct that the replaced word opens stays
@@ -1198,6 +1252,8 @@ struct Site<'a> {
     at: usize,
     start: usize,
     end: usize,
+    /// Where [`read`](Self::read) puts together what it lexes.
+    joined: RefCell<String>,
 }
 
 impl<'a> Site<'a> {
@@ -1212,6 +1268,7 @@ impl<'a> Site<'a> {
             at,
             start,
             end,
+            joined: RefCell::default(),
         })
     }
 
@@ -1254,7 +1311,9 @@ impl<'a> Site<'a> {
             .char_indices()
             .find(|&(_, c)| !is_space(c))
             .map_or(rest.len(), |(i, c)| i + c.len_utf8());
-        let joined = [kept, new_text, &rest[..peek]].concat();
+        let mut joined = self.joined.borrow_mut();
+        joined.clear();
+        joined.extend([kept, new_text, &rest[..peek]]);
         let length = kept.len() + new_text.len();
         if ends_in_control_word(&self.source[..self.at])
             && joined.starts_with(|c: char| c.is_ascii_alphabetic() || c == '@')
@@ -1818,6 +1877,49 @@ mod tests {
         assert_shape(Some(Shape::Smaller), "«\\su»^2", "\\sum_{}^{}", "\\sum");
         // `\sum_{}^{} x`: renders.
         assert_shape(Some(Shape::Larger), "«\\su» x", "\\sum_{}^{}", "\\sum");
+    }
+
+    /// `reads_limits` spares copies and lexing, and says what `reads_to` says.
+    #[test]
+    fn a_following_limits_is_read_as_the_source_has_it() {
+        let commands = katex_catalog::commands().iter();
+        let texts: Vec<&str> = commands
+            .filter_map(|c| c.completion.map(|k| k.insert_text))
+            .collect();
+        for rest in [
+            " \\limits",
+            "\\limits_i",
+            " {x}{y} \\nolimits",
+            "{ \\limits",
+        ] {
+            for before in ["", "\\text{", "\\mathop{x}"] {
+                let state = state_after(before);
+                let source = format!("{before}\\{rest}");
+                let range = span(before.len(), before.len() + 1);
+                let check =
+                    Validator::new(&state, &source, range).unwrap_or_else(|| panic!("{source}"));
+                let Some(end) = check.site.limits_end() else {
+                    continue;
+                };
+                let from = check.site.end;
+                let mut at = from;
+                let mut count = 0;
+                while let Some(token) = next_token(&source[..end], at, false) {
+                    at = token.span.end as usize;
+                    count += 1;
+                }
+                for text in &texts {
+                    let Some(applied) = check.site.read(text, |_| true) else {
+                        continue;
+                    };
+                    assert_eq!(
+                        check.reads_limits(&applied, (end, count)),
+                        super::reads_to(&applied, &source[..end], from),
+                        "{before} {text} {rest}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

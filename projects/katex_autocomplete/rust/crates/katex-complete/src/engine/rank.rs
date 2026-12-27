@@ -51,6 +51,12 @@ fn fit(name: &str, typed: &str) -> Option<Fit> {
     head.eq_ignore_ascii_case(typed).then_some(Fit::OtherCase)
 }
 
+/// `false` only for a name that the word `typed` does not fit, which is most
+/// of them and quick to tell.
+pub(super) fn may_fit(name: &str, typed: &str) -> bool {
+    fit(name, typed).is_some()
+}
+
 /// `0.001 * min(len - typed, 40)`.
 fn length_term(name: &str, typed: &str) -> f32 {
     let untyped = name.len().saturating_sub(typed.len()).min(40);

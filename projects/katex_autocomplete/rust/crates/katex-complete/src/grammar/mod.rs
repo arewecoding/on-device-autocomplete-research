@@ -112,6 +112,12 @@ impl GrammarState {
         closers::closers(self)
     }
 
+    /// The text of the first step of [`closers`](Self::closers), at the cost
+    /// of that step alone.
+    pub(crate) fn first_closer(&self) -> Option<String> {
+        closers::first_closer(self)
+    }
+
     /// Whether the input is complete as it is.
     #[must_use]
     pub fn is_complete(&self) -> bool {
@@ -281,6 +287,54 @@ mod tests {
         assert_eq!(state, start);
         assert!(state.is_complete());
         assert_eq!(state.mode(), Mode::Math);
+    }
+
+    /// What the engine asks instead of all the closers.
+    #[test]
+    fn the_first_closer_is_the_first_step_of_the_closers() {
+        let grammar = Grammar::new(MathMode::Display, Strictness::Default, &[])
+            .unwrap_or_else(|e| panic!("{e:?}"));
+        for source in [
+            "",
+            "x",
+            "{[",
+            "x^",
+            "\\frac{a}",
+            "\\sqrt[",
+            "\\left",
+            "\\left(",
+            "\\left\\lVert [",
+            "\\begin{matrix} \\left(",
+            "\\begin{matrix}\\begin{aligned}",
+            "a % b",
+            "\\verb|x",
+            "\\verb",
+            "\\def\\a",
+            "\\begin{CD} @>",
+            "\\text{$x",
+            "\\begingroup \\big",
+        ] {
+            let mut state = grammar.start();
+            assert!(feed_source(&mut state, source).is_ok(), "{source}");
+            let first = state.closers().steps.into_iter().next().map(|s| s.text);
+            assert_eq!(state.first_closer(), first, "{source}");
+        }
+    }
+
+    /// A space that is absorbed need not be fed.
+    #[test]
+    fn an_absorbed_space_changes_nothing() {
+        let grammar = Grammar::new(MathMode::Inline, Strictness::Default, &[])
+            .unwrap_or_else(|e| panic!("{e:?}"));
+        for source in ["\\alpha", "\\frac", "{\\left", "a ", "a", "{a}", "% a\n"] {
+            let mut state = grammar.start();
+            assert!(feed_source(&mut state, source).is_ok(), "{source}");
+            if state.absorbs_space() {
+                let mut fed = state.clone();
+                assert!(fed.feed(Terminal::Space).is_ok(), "{source}");
+                assert_eq!(fed, state, "{source}");
+            }
+        }
     }
 
     #[test]
