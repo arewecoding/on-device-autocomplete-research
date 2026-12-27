@@ -275,6 +275,10 @@ typed (`in_number()`, as in `\char6‸`). For a non-empty selection the comment
 and `\verb` test applies at both of its ends; the `position()` test applies at
 its start.
 
+In the name of `\begin{` or `\end{` (row 3 of 5.3), the gate is also shut when
+the grammar refuses that `\begin` or `\end` where it stands, as in text or
+after a `^`.
+
 ### 5.3 Triggers, first match wins
 
 | #   | Condition                                                             | Context         | Automatic         | Invoked            | Replaces                       |
@@ -371,7 +375,8 @@ mate is read from `closers()` of a state that has read `d`, so the table in
 - **In `\begin{`**: every environment whose name starts with the typed part and
   that `permits` accepts in this mode. Text: `aligned} ‸ \end{aligned}`, then
   `aligned}` alone (used when the matching `\end` already follows; section 8,
-  step 3).
+  step 3). None is offered, by the engine or a provider, where the grammar
+  refuses the `\begin` or `\end` itself (section 5.2).
 - **Arguments**: `array`, `darray` and `subarray` take `{c}` from the catalog
   snippet; `alignedat` `{1}`; `alignat` and `alignat*` get `{1}`, because the
   catalog has no completion for them. KaTeX rejects an `array` without its
@@ -420,21 +425,55 @@ has another syntax, so each adapter renders its own; `lsp_snippet` covers LSP.
 
 ## 8. Validity filtering
 
-For a candidate that replaces the range `r`, with `state` as in section 5.1,
-first feed `source[context.replace.start..r.start]` to it (empty for built-in
-candidates):
+A candidate replaces the range `r`, and `state` is as in section 5.1.
+`source[context.replace.start..r.start]` (empty for built-in candidates) is
+lexed together with `new_text`, so a word that one begins and the other ends is
+one word. A range that starts inside a word, for example after a lone `\`, is
+judged from the start of that word: the source up to there is read again, and
+the first part of the word is lexed with the new text.
+
+**Never break a formula that reads.** If the source as it stands reads without
+error to its end (closers allowed), every candidate, provider proposals
+included, must also read to the end. Otherwise the relative rule of step 2
+applies. This is the oracle's O2 gate applied inside the engine. The rules for
+the word under step 2 apply in both cases.
 
 1. Clone `state` and feed `new_text`, token by token with `lex_mode()`. Any
    refusal rejects the shape. An accepted state is completable, since the
    grammar never accepts a dead prefix.
-2. Feed the text after `r.end` to that clone and to a **baseline** (`state`
-   without `new_text`, so the replaced text is deleted), in step. Reject if the
-   candidate refuses a token before the baseline does. Stop when the baseline
-   refuses, the states are equal (`GrammarState: Eq`), the source ends, or, if
-   `new_text` opens and closes nothing, 64 tokens have been read. A new text
-   that opens or closes a group, a `\left`, an environment or math is read to
-   the source end, because its refusal is only at the closer, however far that
-   is.
+2. Where the source reads, feed all the text after `r.end` to that clone and
+   reject on any refusal. Otherwise feed it to the clone and to a **baseline**
+   (`state` without `new_text`, so the replaced text is deleted), in step.
+   Reject if the candidate refuses a token before the baseline does. Stop when
+   the baseline refuses, the states are equal (`GrammarState: Eq`), the source
+   ends, or, if `new_text` opens and closes nothing, 64 tokens have been read.
+   A new text that opens or closes a group, a `\left`, an environment or math is
+   read to the source end, because its refusal is only at the closer, however
+   far that is.
+
+   Four rules for the word under the cursor also apply:
+
+   - **Opener.** The word is a `\left`, `\begingroup` or `\begin{n}` (or the
+     name in `\begin{`) whose closer follows the range. The candidate must read
+     up to the end of that closer and be there in the same state as the source
+     as it stands. If the source itself is refused before that end, the
+     candidate must instead write the same opener (for `\begin`, the same name)
+     and no closer for it. In the name position the same name is always
+     required. The search for the closer stops at the end of an enclosing group
+     or environment, and, for `\left` and `\begingroup`, at a `&` of the
+     enclosing cell.
+   - **Closer word.** The whole word is a `\right`, `\end` or `\endgroup` that
+     closes an open construct (`\right` with its delimiter, `\end` with an open
+     name). The new text must write that word again, so a cut such as
+     `\en‸d{matrix}` keeps the `\end`.
+   - **`\limits`.** A `\limits` or `\nolimits` follows the range, with at most
+     braced arguments between. The candidate must still read through it. This
+     holds when the range is the operator being typed, or the source as it
+     stands reads that far.
+   - **Lone `\` before a brace.** The range is a lone `\` that makes `\{` or
+     `\}` with the next character, and that brace would have no partner as a
+     brace of its own. Every candidate is rejected.
+
 3. Some shapes write their own closer or scripts and have a smaller shape:
 
    | Larger                         | Smaller        |
@@ -454,10 +493,33 @@ candidates):
    that text, if there is one. Otherwise neither is offered. On a tie the
    larger stays.
 
+   One exception to the tie. The larger shape writes an `\end` or `\right`, and
+   the text after `r.end` has a closer of that kind that neither a construct
+   there nor one open at `r` waits for. The larger is taken to write it a second
+   time, even if an error keeps both shapes from reaching it. Unless the larger
+   reads through that closer, it is not offered. The smaller is offered if it
+   passes step 2 and either reads through the closer, or stops before it at an
+   error and the closer has the same name. Otherwise neither is.
+
 4. Run lazily in score order until `max_candidates` pass.
 
-The comparison is relative, so an error later in the formula does not suppress
-suggestions.
+Where the source does not read, the comparison is relative, so an error later
+in the formula does not suppress suggestions.
+
+Reading the rest once per candidate is too slow, so the validator shares the
+work:
+
+- Candidates walk the rest from the state their new text leaves. Walks that
+  reach a state reading the same way are joined. States that differ only in a
+  `\left`'s delimiter read alike; those that differ only in the names of open
+  environments read alike up to the next `\end`.
+- The reading of the source up to an opener's closer is kept as a walk, so a
+  candidate that writes the same opener does not read it again.
+- A walk stops where its state is the baseline's. Once the baseline is read to
+  its end, states that differ only in the expansion count also converge, if the
+  count stays far below the budget (at most `MAX_EXPAND / 2`).
+- A proposal with another range gets its own validator. It is kept for later
+  proposals with that range and shares the answer to "does the source read".
 
 Invariant, tested: for every candidate, `source[..r.start] + new_text` plus its
 closers renders in KaTeX.
@@ -480,7 +542,8 @@ A proposal is dropped, silently, unless:
   with that text (the TypeScript `evidence.prefix > 0` rule);
 - it contains no command the catalog blocks, and for `Model`, nothing in
   `DenySet::default()`;
-- it passes steps 1 and 2 (step 3 is for built-in shapes).
+- it passes steps 1 and 2, with the never-break rule and the rules for the word
+  (step 3 is for built-in shapes).
 
 ### 8.2 Merging
 
@@ -675,25 +738,52 @@ So one call makes one pass over the prefix, never calls `check` or
 `allowed_next` per candidate, and runs `permits` only on names that match the
 prefix. Measured by:
 
-- `benches/complete.rs` (criterion): lone `\`, `\al`, `\begin{`, `\s` in text,
-  each at 200 and 4,000 characters, plus a cursor at 0 of 4,000. Also `\beg`
-  and `\left ` at cursor 0 and in the middle of 4,000 characters, `\beg`
-  before a stray `}` and before a real `\end{aligned}`, a stray `&` after the
-  cursor, and a 1,024-byte selection inside 2,000 open braces.
+- `benches/complete.rs` (criterion) should cover: lone `\`, `\al`, `\begin{`,
+  `\s` in text, each at 200 and 4,000 characters, plus a cursor at 0 of 4,000.
+  Also `\beg` and `\left ` at cursor 0 and in the middle of 4,000 characters,
+  `\beg` before a stray `}` and before a real `\end{aligned}`, a stray `&` after
+  the cursor, and a 1,024-byte selection inside 2,000 open braces. Also
+  `\begin{` before `\over` (the CD and `\left(` variants), `\left\d`, nested
+  matrices, `\limits` in `\text` at 200 characters, a cursor near the start of
+  a source that reads, `x \\` rows, and several provider proposals on a long
+  valid source.
 
-Known slow cases after wave 3 (release, 4,000 characters, limit 5), all from
-step 3 of section 8 reading the rest of the source several times per shape
-pair in `validate.rs`:
+Current figures (release, best of 15, default limit 5, ms):
 
-| Input                                     | Time     |
-| ----------------------------------------- | -------- |
-| `\beg‸` with a stray `}` later            | 6–15 ms  |
-| `\beg‸` with a real `\end{aligned}` later | 11–29 ms |
-| `\beg‸` with a stray `&` later            | 7–24 ms  |
-| 1,024 bytes selected inside 2,000 braces  | 6.7 ms   |
+| Case                                                      | 200 chars          | 4,000 chars        |
+| --------------------------------------------------------- | ------------------ | ------------------ |
+| lone `\`, end / middle / cursor 0                         | 0.43 / 0.48 / 0.56 | 1.19 / 1.75 / 1.44 |
+| `\al`, end / cursor 0                                     | 0.13 / 0.15        | 0.98 / 0.29        |
+| `\begin{`, end / cursor 0                                 | 0.14 / 0.05        | 1.82 / 0.19        |
+| `\s` in text, end / cursor 0                              | 0.10 / 0.07        | 0.94 / 0.15        |
+| `\left( \left‸ … \right) \right)`, with / without `% c`   | 0.29 / 0.26        | 4.79 / 3.90        |
+| `\pma‸ … &`                                               | 0.18               | 2.69               |
+| `\beg‸` with stray `}` / real `\end{aligned}` / stray `&` | 0.08 / 0.17 / 0.22 | 0.27 / 2.80 / 2.74 |
+| 1,024 bytes selected in 2,000 braces, closed / open       | –                  | 2.40 / 2.19        |
+| `\al‸pha` near the start of a formula that reads          | 0.23               | 1.56               |
+| 20 distinct provider proposals                            | 0.56               | 2.04               |
+| `\begin{matrix}\m‸ {x}…`, limit 50                        | 1.11               | 1.24               |
+| `\fr‸ac{a}{b}` then `x \\` rows                           | –                  | about 1.3–1.4      |
 
-The fix belongs in `validate.rs` (T10): read the baseline once per request and
-share it across candidates, and stop a pass once the two states converge.
+Still over budget at 4,000 characters (5 ms):
+
+- `\begin{CD}\begin{‸` before a later `\over`: 14.5.
+- `\left(\begin{‸ … & y\right)`: 7.5.
+- `\left( \left\d‸ … \right) \right)`: 6.2.
+- 147 nested `\begin{matrix}` around `\left ‸`: 5.8.
+- `\begin{‸` before `\over`, limit 50: 5.6.
+
+Still over budget at 200 characters (1 ms):
+
+- The CD case: 1.8.
+- `\text{… \‸ \limits}`: 2.2–2.4.
+- The `matrix` row at limit 50: 1.11.
+
+Most of these predate the never-break rule. The remaining cost is one read of
+the rest per class of environment rules or per refused candidate. A cursor near
+the start of a valid formula now costs one full read of the source (1.6 ms at
+4,000 characters, was 0.33). This is accepted, because the rule needs to know
+whether the source reads.
 
 - An ignored release test that types every corpus formula one character at a
   time and reports p50, p99 and maximum. Gate: p99 under the budget.
@@ -791,12 +881,12 @@ section 12 is met.
 
 Not verified:
 
-- No engine code exists. The expected orders come from a prototype that did not
-  cover formula-defined names, providers, the selection wrap, mid-`}` ranges,
-  preselect or positions.
-- `complete`'s own time, and the 64-token window. A macro expansion counter may
-  keep the two states from ever being equal; the window bounds the cost.
-- The oracle gates, including whether O2 holds without exceptions.
+- The expected orders come from a prototype that did not cover formula-defined
+  names, providers, the selection wrap, mid-`}` ranges, preselect or positions.
+  The ranking fixtures (T12) are still to come.
+- `complete`'s time over typed corpus formulas (p50, p99). Section 12 has
+  chosen inputs only.
+- The oracle gates, including whether O2 holds without exceptions (T14).
 - Step 3 of section 8 was probed for `\left` pairs, environment templates and
   `\sum`, not for the `d‸\right<mate>` shapes after a typed `\left`.
 - How Lattice's editor handles snippets, auto-pairs and preselection (M5).
@@ -811,24 +901,37 @@ Risks:
 - KaTeX accepts some results nobody wants. Argument reuse and the script rule
   are heuristics that the oracle cannot check; they rely on their own tests.
 
-Decided after wave 3 (2026-12-24):
+Decided after wave 3 (2026-12-24), both done (section 8):
 
 - **A cut inside a word that opens a construct closed later.** `\le‸ft( x
 \right)` used to rank `\le` first, because the relative check of section 8
-  compares with the source minus the word, which is already broken. Rule for
-  step 2: if the whole word under the cursor is a command whose construct is
-  closed later in the source (`\left` … `\right`, `\begin{n}` … `\end{n}`), a
-  candidate must keep that closer matched, or it is dropped. T10 implements
-  it in `validate.rs`.
-- **Never break a formula that reads (after wave 4).** The rule above covers
-  openers only; cuts inside closer words (`\en‸d{matrix}`), inside commands
-  whose arguments follow (`\de‸f\x{1}\x`, `\c‸olorbox{red}{x}`) and after a
-  lone `\` before a brace still broke formulas that read. General rule for
-  step 2: if the source as it stands reads without error to its end (closers
-  allowed), the baseline is that source, and a candidate must also read
-  without error to the end; otherwise the relative rule applies. This is the
-  oracle's O2 gate applied inside the engine. The opener and closer rules
-  stay as fast paths.
+  compares with the source minus the word, which is already broken. A candidate
+  must now keep that closer matched, or it is dropped.
+- **Never break a formula that reads.** The rule above covers openers only; cuts
+  inside closer words (`\en‸d{matrix}`), inside commands whose arguments follow
+  (`\de‸f\x{1}\x`, `\c‸olorbox{red}{x}`) and after a lone `\` before a brace
+  still broke formulas that read. Where the source reads, a candidate must now
+  read to the end.
+
+Limit of the never-break rule: it applies only where the grammar itself reads
+the source. Where KaTeX renders a formula that the grammar refuses, the relative
+rule applies and candidates can still break it. A KaTeX sweep of about 27.5
+million edits had 46,255 failures: none on sources the grammar reads, 85 of them
+preselected. Fixing these is grammar (M3) work. Known kinds:
+
+| Kind                                                                         | Failures    |
+| ---------------------------------------------------------------------------- | ----------- |
+| `\def`, `\newcommand`                                                        | 11,902      |
+| `\expandafter`, `\noexpand`                                                  | 9,848       |
+| `\renewcommand`                                                              | 7,485       |
+| `\gdef`, `\edef`, `\xdef`                                                    | 2,230       |
+| `\futurelet`, `\let`                                                         | 2,076       |
+| `\set`                                                                       | 1,670       |
+| `\genfrac`, `\tag` inside text `$`, `\TextOrMath`, `\tmspace`, CD, ©/®       | about 1,300 |
+| Other, mostly one mutant aligned formula with `\\[1em\hline]` and font cases | 9,742       |
+
+Other known cases: a macro parameter used twice (`\def\x#1{#1#1}`), and a host
+macro whose body leaves `\sqrt[` open.
 
 Decided (2026-12-24, defaults the owner may overrule):
 
