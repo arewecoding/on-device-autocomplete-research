@@ -1,6 +1,8 @@
 //! Environment names and templates (design section 6.4, and the environment
 //! rows of 6.1).
 
+use std::cell::OnceCell;
+
 use katex_catalog::{Environment, Tier, environment, environments};
 
 use super::context::Site;
@@ -325,6 +327,9 @@ fn wants_comparison(rest: &str, state: &GrammarState) -> bool {
         0
     };
     let mut depth = 0_usize;
+    // Asked of the state at most once: a long source may have a row break
+    // every few characters.
+    let row_break = OnceCell::new();
     let mut tokens = tokens(rest);
     while let Some(token) = tokens.next() {
         match token.text {
@@ -345,7 +350,7 @@ fn wants_comparison(rest: &str, state: &GrammarState) -> bool {
             "\\\\" | "\\newline"
                 if depth == 0
                     && (behind > 0 || open.peek().is_none())
-                    && !takes_row_break(state) =>
+                    && !*row_break.get_or_init(|| takes_row_break(state)) =>
             {
                 return true;
             }
