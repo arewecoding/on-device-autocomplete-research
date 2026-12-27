@@ -116,6 +116,7 @@ impl Engine {
         let Some(check) = Validator::new(&site.state, source, site.replace) else {
             return Ok(empty(source, request));
         };
+        let check = check.with_prefix(site.clean);
         let commands = commands::candidates(&site, &check, macros, limit);
         let (environments, untried) = env::candidates(&site, &check, request.mode, limit);
         let structure = structure::candidates(&site, &check, request.trigger);

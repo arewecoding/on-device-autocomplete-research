@@ -12,10 +12,10 @@ use super::apply::apply;
 use super::check::{end_literal, push_literal};
 use super::literal::Step;
 use super::recover::Recovery;
-use super::state::Tx;
+use super::state::{MAX_EXPAND, Tx};
 use super::types::{Delim, End, EnvId, Frame, Key, Literal, Meaning, ScriptKind, Tok, TokenClass};
 use super::{Grammar, GrammarState};
-use crate::{Terminal, Token, TokenKind};
+use crate::{Terminal, Token, TokenKind, next_token};
 
 /// What reads the next token.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,6 +83,11 @@ impl Reader {
         &self.recovery.state
     }
 
+    /// Whether no token so far was refused.
+    pub(crate) fn is_clean(&self) -> bool {
+        self.recovery.diagnostics.is_empty()
+    }
+
     /// Whether the last token is a `%` comment or a `\verb` that has not
     /// ended, so that what is typed next belongs to it. This holds even where
     /// the grammar refused the token, which the state does not show.
@@ -92,6 +97,37 @@ impl Reader {
 }
 
 impl GrammarState {
+    /// The state once `source` is read from the start with the same grammar,
+    /// going on after errors, and whether nothing was refused.
+    pub(crate) fn reread(&self, source: &str) -> (Self, bool) {
+        let mut reader = Reader::new(&self.grammar);
+        let mut at = 0;
+        while let Some(token) = next_token(source, at, reader.state().lex_mode()) {
+            reader.feed(&token);
+            at = token.span.end as usize;
+        }
+        (reader.state().clone(), reader.is_clean())
+    }
+
+    /// A copy with the environments and the delimiters of each `\left` that
+    /// `own` has open in their places. For states that
+    /// [`reading_alike`](Self::reading_alike) makes equal, or did up to a
+    /// point from which no environment of `own` has been closed.
+    pub(crate) fn named_as(&self, own: &Self) -> Self {
+        let mut state = self.clone();
+        for (frame, own) in state.stack.iter_mut().zip(&own.stack) {
+            let (Frame::Expr(expression), Frame::Expr(own)) = (frame, own) else {
+                continue;
+            };
+            match (&mut expression.end, own.end) {
+                (End::Cell(cell), End::Cell(own)) => cell.env = own.env,
+                (End::LeftRight { open }, End::LeftRight { open: own }) => *open = own,
+                _ => {}
+            }
+        }
+        state
+    }
+
     /// What reads the next token, if it is a control word. A colour, size,
     /// number or environment option that is complete and would end before
     /// one is looked past: after `\char65` a command is read by the list.
@@ -212,6 +248,24 @@ impl GrammarState {
             changed.get_or_insert_with(|| self.clone()).stack[index] = Frame::Expr(expression);
         }
         changed
+    }
+
+    /// Whether this state reads as `other` does a text that costs `other`
+    /// `more` expansions: they differ at most in the expansions counted, and
+    /// neither comes near `KaTeX`'s budget, against which alone the count is
+    /// read.
+    pub(crate) fn alike_within_budget(&self, other: &Self, more: u16) -> bool {
+        let highest = self.expansions.max(other.expansions).saturating_add(more);
+        highest <= MAX_EXPAND / 2 && {
+            let mut counted = self.clone();
+            counted.expansions = other.expansions;
+            counted == *other
+        }
+    }
+
+    /// The expansions counted against `KaTeX`'s budget so far.
+    pub(crate) fn expansions(&self) -> u16 {
+        self.expansions
     }
 
     /// The `^` or `_` that waits for its operand.

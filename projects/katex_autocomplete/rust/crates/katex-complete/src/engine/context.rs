@@ -22,6 +22,8 @@ pub(super) struct Site<'a> {
     pub(super) kind: ContextKind<'a>,
     /// Has read `source[..replace.start]`, with error recovery.
     pub(super) state: GrammarState,
+    /// Whether nothing of `source[..replace.start]` was refused.
+    pub(super) clean: bool,
 }
 
 /// Finds what stands at `selection`, which is in `encoding` units, or `None`
@@ -59,6 +61,7 @@ pub(super) fn locate<'a>(
         replace,
         kind,
         state: reader.state().clone(),
+        clean: reader.is_clean(),
     };
 
     if start < cursor {
