@@ -141,8 +141,10 @@ impl Engine {
 
         let mut list = merge(list);
         list.sort_by(|a, b| rank::order((a.score, &a.label), (b.score, &b.label)));
+        // A lone candidate that changes nothing is dropped, unless a longer
+        // list was cut short and more would have matched.
         if let [only] = &list[..] {
-            if only.edit.new_text == replaced(source, only.edit.range) {
+            if !more && only.edit.new_text == replaced(source, only.edit.range) {
                 list.clear();
             }
         }
@@ -712,6 +714,17 @@ mod tests {
         assert!(!ask("x + ‸").is_incomplete);
         assert!(!ask("\\begin{p‸").is_incomplete);
         assert_eq!(ask("\\beg‸").candidates.len(), 5);
+    }
+
+    #[test]
+    fn a_word_typed_in_full_is_kept_when_more_match_than_fit() {
+        let one = respond(&plain(), &request("\\in‸").with_max_candidates(1));
+        assert_eq!(texts(&one), ["\\in"]);
+        assert!(one.is_incomplete);
+        // When it is the only match, it changes nothing and is dropped.
+        let only = respond(&plain(), &request("\\infty‸"));
+        assert_eq!(texts(&only), Vec::<&str>::new());
+        assert!(!only.is_incomplete);
     }
 
     #[test]
