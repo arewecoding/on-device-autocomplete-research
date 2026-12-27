@@ -25,7 +25,8 @@
 //! candidates sooner.
 //!
 //! A range that starts inside a word, as a selection or a provider's range may,
-//! is judged from the start of that word, which is lexed with the new text.
+//! is judged from the start of that word, which is lexed with the new text. So
+//! is one that starts before the combining marks of a character.
 //!
 //! In step 3 a closer that follows and that nothing open waits for is taken to
 //! be the one that the larger shape would write again, even where an error
@@ -122,7 +123,7 @@ impl<'a> Validator<'a> {
     /// range starts at `at` or later.
     fn after(state: &'a GrammarState, source: &'a str, at: u32, replace: Span) -> Option<Self> {
         let mut site = Site::new(state, source, at, replace)?;
-        let moved = site.rewind_to_word();
+        let moved = site.rewind_to_token();
         let rest = &source[site.end..];
         // `\gdef` and `\futurelet` define too.
         let defines = ["def", "let", "command"]
@@ -1145,21 +1146,23 @@ impl<'a> Site<'a> {
         })
     }
 
-    /// Where a word of the source runs across `at`, what has been read before
-    /// it is not how the source reads: `at` moves back to the start of the
-    /// word, whose first part is then lexed with a new text. Gives whether
-    /// nothing before the word is refused, if it moved.
-    fn rewind_to_word(&mut self) -> Option<bool> {
+    /// Where a word of the source, or a character and its combining marks, runs
+    /// across `at`, what has been read before it is not how the source reads:
+    /// `at` moves back to the start of the token, whose first part is then
+    /// lexed with a new text. Gives whether nothing before the token is
+    /// refused, if it moved.
+    fn rewind_to_token(&mut self) -> Option<bool> {
         let before = &self.source[..self.at];
         let escapes = (before.len() - before.trim_end_matches('\\').len()) % 2 == 1;
         let inside = ends_in_control_word(before) && self.source[self.at..].starts_with(is_word);
-        if !escapes && !inside {
-            return None;
-        }
         let start = if escapes {
             self.at - 1
-        } else {
+        } else if inside {
             before.trim_end_matches(is_word).len() - 1
+        } else if self.source[self.at..].starts_with(is_mark) {
+            marked_start(before)?
+        } else {
+            return None;
         };
         let (state, clean) = self.state.reread(&self.source[..start]);
         self.state = Cow::Owned(state);
@@ -1609,6 +1612,23 @@ fn is_word(c: char) -> bool {
 
 fn is_environment(c: char) -> bool {
     c.is_ascii_alphabetic() || c == '*'
+}
+
+/// Where the character starts that ends `text`, with any marks it has, if a
+/// mark written after `text` would be one of its own. Space and a command take
+/// none.
+fn marked_start(text: &str) -> Option<usize> {
+    let base = text.trim_end_matches(is_mark);
+    let last = base.chars().next_back().filter(|&c| !is_space(c))?;
+    let start = base.len() - last.len_utf8();
+    let before = &base[..start];
+    let escaped = (before.len() - before.trim_end_matches('\\').len()) % 2 == 1;
+    (!escaped && !ends_in_control_word(base)).then_some(start)
+}
+
+/// A mark that `KaTeX`'s lexer takes with the character before it.
+fn is_mark(c: char) -> bool {
+    matches!(c, '\u{300}'..='\u{36f}')
 }
 
 /// The space that `KaTeX`'s lexer knows.
@@ -2368,6 +2388,22 @@ mod tests {
         let proposal = proposal(start, end, new_text, CandidateSource::Other);
         Validator::new(&state, source, context.replace)
             .is_some_and(|v| v.with_prefix(clean).accepts_proposal(&context, &proposal))
+    }
+
+    #[test]
+    fn a_range_before_a_combining_mark_is_read_with_the_character_that_takes_it() {
+        // `e\u{301}\Lambda` renders; a control word before the mark leaves it
+        // alone, which does not.
+        let source = "e\u{301}\\Lambda";
+        assert!(!proposed_over(source, (1, 1), "\\alpha"));
+        assert!(!proposed_over(source, (0, 1), "\\alpha"));
+        assert!(!proposed_over("e\u{301}\u{302}x", (3, 3), "\\alpha"));
+        // `\alpha e\u{301}\Lambda` renders, and so does `e\u{302}\Lambda`.
+        assert!(proposed_over(source, (0, 0), "\\alpha "));
+        assert!(proposed_over(source, (1, 3), "\u{302}"));
+        // `\alpha\u{301}` does not render: after a control word the mark is
+        // alone, and the range before it splits nothing.
+        assert!(!proposed_over("\\alpha\u{301}", (6, 6), "x"));
     }
 
     #[test]
