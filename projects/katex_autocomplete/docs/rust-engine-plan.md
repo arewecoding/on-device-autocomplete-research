@@ -182,15 +182,23 @@ Day counts are focused working days.
 
 ### Minimal usable version (about 13–23 days)
 
-Progress as of 2026-12-23: M0, M1 and M2 are done. M2 met its gates except the
+Progress as of 2026-12-28: M0, M1 and M2 are done. M2 met its gates except the
 mask speed: `feed` takes about 0.4 µs per token against a 10 µs target, but the
 vocabulary mask takes 0.4–0.5 ms on its slowest states against 100 µs. That
 only matters for model decoding, not for completion. Measurements, known
 refusals and the one known exception to the prefix property are in
 [the M2 design](rust-grammar-design.md), sections 10 and 13. M3 is done:
-`check` agrees with KaTeX on 99.75% of the pooled committed corpus and on all
-32,629 unique note formulas, with no over-lenient row; results and the listed
-refusals are in [the M3 design](rust-checker-design.md), sections 5.3 and 6.4.
+`check` agrees with KaTeX on 99.75% of the pooled committed corpus (99.77%
+since M4 reads `\TextOrMath`) and on all 32,629 unique note formulas, with no
+over-lenient row; results and the listed refusals are in
+[the M3 design](rust-checker-design.md), sections 5.3 and 6.4. M4 is done: the
+engine passes the 22 ported TypeScript tests and 106 ranking fixtures, and a
+KaTeX oracle over 239,048 completion requests on every corpus cut found no
+failure. Typing the corpus, p99 per keystroke was 0.39–0.53 ms up to 200
+characters and 0.85–1.50 ms up to 4,000 over nine runs on 2026-12-28,
+against budgets of 1 and 5 ms.
+Results and what is still open are in [the M4 design](rust-engine-design.md),
+sections 12 to 15. Next is M5: the Tauri plugin and its use in Lattice.
 
 |     | Milestone                  | Days  | Done when                                                                                                                                                |
 | --- | -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |

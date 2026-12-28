@@ -97,6 +97,8 @@ pub enum Terminal<'a> {
 - `\hspace`: a size. `\char`: its own number automaton.
 - `\bgroup`, `\egroup`: group open and close wherever KaTeX expands (list and operand positions), never for argument scanning. A `}` may close a `\bgroup` plain group and `\egroup` may close a `{` plain group. Neither closes or opens a scanned argument.
 
+**Built-in macro calls.** `\TextOrMath{text}{math}` (added in M4, commit a183f86) is read through the splice machinery of host macros, as two built-in bindings, one per mode (`Grammar::builtins`; `names_builtin` and `invoke_builtin` in `grammar/macros.rs`). A call costs one expansion. The argument of the current mode is read in place; the other is only brace-counted. Host macros may not define it (a name KaTeX uses itself), and a formula's own `\def` or `\renewcommand` of it is refused, although KaTeX renders it. Its refusals are those of a user macro with arguments; section 13 lists them.
+
 **Expansion budget.** Each macro command has a probed `expansion_cost`. The state sums it and rejects above 1000 (`maxExpand`).
 
 **Host macros** (`\RR` → `\mathbb{R}`) are compiled once into `Grammar`.
@@ -455,8 +457,9 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
   - A command inside a braced size: `\kern{1em\color}`, `\kern{\hline 1em}`.
   - Catalog macros that depend on their expansion's lookahead (such as `\pmod\frac12`, which renders).
   - `\noexpand` and `\expandafter` tricks, and macros inside literal arguments (`\color{\c}`).
-  - `\tmspace`, which splices its sizes unbraced.
-  - `\TextOrMath`.
+  - `\tmspace`, which splices its sizes unbraced: its parameters land inside
+    the size argument of `\kern` or `\mskip`, which the splice machinery
+    cannot fill.
   - In `CD`, at the top of a cell or a label: infix commands, declarations,
     `\mod`, `\pod`, `\pmod` and `\char`; anything but a space or a comment
     between `@` and its arrow character, so `@^`, `@_`, `@'`, `@²` and
@@ -492,9 +495,10 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
   - A macro that reads arguments as a script, operand or unbraced argument,
     inside a delimited argument or a `[...]`; a braced delimited argument;
     more than four calls reading arguments at once; recursion past 24 levels.
-  - In an argument of a macro: definitions, `\tag`, and anything that moves
-    the list the body opened (`&` and `\\` are read when the body ends the
-    environment right after the parameter).
+  - In an argument of a macro: definitions, `\tag` (reported as
+    `NotAllowedAsArgument`, since a183f86; was `MultipleTag`), and anything
+    that moves the list the body opened (`&` and `\\` are read when the body
+    ends the environment right after the parameter).
   - Passing a parameter on to another macro, which `KaTeX` renders:
     `\def\a#1{\b{#1}}`, a host `\uv` as `\hat{\vect{#1}}`, or a host alias of
     `\vect`. A call cannot take its argument from outside the body segment
@@ -524,6 +528,20 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
   - The expansion budget charges some commands their worst case. `\dots` is
     accepted 166 times where `KaTeX` takes 500, `\dots\a ` with a defined
     `\a` 142 against 333, and pairs of `\edef` bodies 197 against 247.
+
+- Over-strict with `\TextOrMath` (all render; M4, a183f86). Section 2 reads it
+  as a macro call, so it is refused where a user macro with arguments is:
+  - as a script or primitive operand, or as an unbraced argument;
+  - inside `[...]`, `\set` or `\Braket`;
+  - when the argument it uses adds an infix command or a definition, moves to
+    another cell, or holds `\tag` (`NotAllowedAsArgument`);
+  - after `\dots` in text;
+  - in a nested call that takes its argument from outside the chosen group;
+  - with a macro parameter or a partial call passed to it, also from host
+    macros;
+  - through a `\let` or `\def` alias of it, and in macro bodies that end in it;
+  - when a formula redefines it with `\def` or `\renewcommand`
+    (`NotAllowedAsArgument` at the name).
 
 - Over-strict inside `\set`, `\Set` and `\Braket` (all render; wave 5):
   - A character macro of `KaTeX`'s without braces as the argument of `\url`,

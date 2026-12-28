@@ -1,6 +1,7 @@
 # M4 design: completion engine
 
-Status: design, not implemented (2026-12-24). Builds on
+Status: implemented (T1 to T15), 2026-12-28, on branch `rust-engine` from
+7881325 (this design) to 2d07dc1; results in sections 12 and 13. Builds on
 [the plan](rust-engine-plan.md), [the M2 design](rust-grammar-design.md) and
 [the M3 design](rust-checker-design.md). It merges three competing designs; the
 decisions below say which idea won and why.
@@ -392,7 +393,9 @@ mate is read from `closers()` of a state that has read `d`, so the table in
 
 ### 6.5 Closers
 
-The closer is the first step of `state.closers()`. If it is `}` and the same
+The closer is the first step of `state.closers()`. Only that step is built
+(the crate-private `GrammarState::first_closer()`): the whole closer text grows
+with the square of the nesting depth. If it is `}` and the same
 command still needs braced arguments, they are appended with stops (`\frac{a‸`
 gives `}{‸}`). It is offered only if it starts with `}`, `]`, `\right`, `\end`,
 `\endgroup`, `\)` or `$`, and only after validation, which removes a closer
@@ -411,6 +414,25 @@ that the text after the cursor already has.
   follows: `{` after an `\end` word, the mate delimiter after a partial
   `\right` word, any delimiter after a complete one. Spaces and comments
   before the argument are skipped.
+- No close slot and no closer candidate after a refused command that may take
+  input: it may take the next `}` or `\right` as its argument, so the closer
+  the grammar computes can be one KaTeX rejects. "May take input" means
+  unsupported commands (`\[` included), commands with arguments, computed and
+  definition commands, host, user and KaTeX-reserved names (`@` names
+  included), and anything refused inside a macro call or definition. `\right`,
+  `\middle`, `\end`, `\egroup` and `\)` are excluded. The guard lifts only when
+  a `}` closes the braces around the refusal. It never lifts at top level,
+  after a lost `{`, after a refusal inside a macro call or definition, or after
+  a refused name that stands for a token (a `\let` or `\futurelet` alias, an
+  unusable meaning, a definition the grammar cannot use). `$` and `\right` do
+  not lift it. Code: `Recovery::owner` (`grammar/recover.rs`),
+  `Reader::owns_what_follows` (`grammar/view.rs`), `Site::owned`
+  (`engine/context.rs`), checked in `closer()` (`engine/structure.rs`).
+- The accepted cost: an over-strict refusal can remove closers for the rest of
+  a formula KaTeX renders, as in `x^\TextOrMath ab \frac{y`,
+  `\def\a#1{#1} \sqrt\a x + {y`, `\def\a#1{#1}\a{\tag{1}} \frac{a` (display
+  mode) and a refused alias inside braces. Section 8 still holds, because the
+  grammar reads none of these. Ranking recall did not change.
 
 ## 7. Snippets and tab stops
 
@@ -430,7 +452,9 @@ A candidate replaces the range `r`, and `state` is as in section 5.1.
 lexed together with `new_text`, so a word that one begins and the other ends is
 one word. A range that starts inside a word, for example after a lone `\`, is
 judged from the start of that word: the source up to there is read again, and
-the first part of the word is lexed with the new text.
+the first part of the word is lexed with the new text. A range that starts
+before the combining marks of a character is judged in the same way from the
+start of that character, which is lexed with the new text.
 
 **Never break a formula that reads.** If the source as it stands reads without
 error to its end (closers allowed), every candidate, provider proposals
@@ -511,8 +535,14 @@ work:
 
 - Candidates walk the rest from the state their new text leaves. Walks that
   reach a state reading the same way are joined. States that differ only in a
-  `\left`'s delimiter read alike; those that differ only in the names of open
-  environments read alike up to the next `\end`.
+  `\left`'s delimiter read alike. States that differ only in the open
+  environment, its rules and columns included, are walked as one up to the
+  first token that asks which environment is open (`&`, `\\`, `\newline`,
+  `\cr`, `\end`, `\hline`, `\hdashline`, `\tag`); `CD` is kept apart.
+- Names are sifted before they are ranked: `rank::may_fit` drops names the
+  typed word does not fit, and in text mode a name is set aside when step 1
+  would refuse any new text that starts with it (`Validator::may_start`).
+  Names set aside still count for `is_incomplete`.
 - The reading of the source up to an opener's closer is kept as a walk, so a
   candidate that writes the same opener does not read it again.
 - A walk stops where its state is the baseline's. Once the baseline is read to
@@ -521,8 +551,13 @@ work:
 - A proposal with another range gets its own validator. It is kept for later
   proposals with that range and shares the answer to "does the source read".
 
-Invariant, tested: for every candidate, `source[..r.start] + new_text` plus its
-closers renders in KaTeX.
+Invariant, tested: for every candidate where the text before the edit can be
+completed or renders, `source[..r.start] + new_text` plus its closers renders
+in KaTeX. This is the O1 gate of 13.3, with its skip rule. A source that
+cannot render gets no such promise: `\left(\par\ ` is still offered `\right)`
+(section 15, still open). The closer guard of 6.5
+only removes closers after a refusal, so it does not touch a source the grammar
+reads.
 
 Validator tests, which are also ranking fixtures: `\left‸ x \right)`,
 `\lef‸ x \right)`, `\begin{al‸ x \end{aligned}`, `\begin{‸} x \end{aligned}`,
@@ -550,7 +585,8 @@ A proposal is dropped, silently, unless:
 Deduplicate by `(replace, new_text)`: keep the higher score, and the built-in
 one on a tie; keep the other's `data` if the winner has none. A closer equal to
 a command keeps kind `Closer`. A candidate that would change nothing is dropped
-if it is the only one. `close` does not count against `max_candidates`.
+if it is the only one and nothing more matched: with `max_candidates` 1, `\in`
+still gives `\in`. `close` does not count against `max_candidates`.
 
 ## 9. Ranking
 
@@ -669,6 +705,11 @@ ranking fixture file. "pair" means the `\left` pair.
 | `\left( \r‸`                        | `\right` `\rangle` `\rightarrow`                | `\right)` is in `close` only               |
 | `x^‸2`, `\\sq‸`, `\unknowncommand‸` | nothing                                         | changes meaning; row break; no name fits   |
 
+Every row holds in `fixtures/complete/ranking.jsonl` (13.2). A `\left` pair
+that falls back to its opener is labelled with the text it inserts (`\left(`).
+A word typed in full stays when the list is cut short: with `max_candidates` 1,
+`\in‸` gives `\in` (8.2).
+
 ## 10. Edits and positions
 
 All internal work is in bytes. Input offsets go through
@@ -688,16 +729,19 @@ katex-complete complete --request-json < request.json
 ```
 
 Without `--cursor`, a `‸` in the source sets it, else the end. Arguments are
-parsed by hand. Exit codes: 0 ok, 1 `check` found errors, 2 usage or macro
-error. Output is the serde form:
+parsed by hand. `--cursor` goes with `complete` and `analyze`; `--selection`,
+`--max` and `--invoked` with `complete` only. Any other pairing is refused with
+exit 2. `--request-json` also takes `--strict` and `--macro`, which configure
+the engine and are not part of the request. With `--stdin`, a leading byte
+order mark is dropped for every command; `complete` and `analyze` also drop one
+trailing line break (LF or CRLF), while `check` keeps the input as given. Exit
+codes: 0 ok, 1 `check` found errors, 2 usage or macro error. The binary has
+`doc = false`, because its rustdoc name collides with the library's. Output is
+the serde form, with the top-level fields of `complete` in this order:
 
 ```json
 {
   "schemaVersion": 1,
-  "replace": { "start": 0, "end": 3 },
-  "preselect": true,
-  "isIncomplete": true,
-  "close": null,
   "candidates": [
     {
       "label": "\\sqrt",
@@ -710,20 +754,25 @@ error. Output is the serde form:
       "detail": "roots",
       "data": null
     }
-  ]
+  ],
+  "close": null,
+  "replace": { "start": 0, "end": 3 },
+  "preselect": true,
+  "isIncomplete": true
 }
 ```
 
-`analyze` prints `{schemaVersion, diagnostics, partial, mode, open, closers}`.
-`check` prints `{schemaVersion, valid, diagnostics}`.
+`analyze` prints `{schemaVersion, diagnostics, partial, mode, open, closers}`;
+its `mode` is `math` or `text`, the grammar mode at the cursor. `check` prints
+`{schemaVersion, valid, diagnostics}`.
 
 ## 12. Performance
 
 Budget per keystroke (one `complete` call), from the plan: under 1 ms at 200
 characters, under 5 ms at 4,000.
 
-Measured today on the release build, on repeated
-`\frac{a+b}{\sqrt{x_1}} + ` text:
+Measured on the release build at design time (2026-12-24, not measured again),
+on repeated `\frac{a+b}{\sqrt{x_1}} + ` text:
 
 | Operation                         | Time    |
 | --------------------------------- | ------- |
@@ -736,57 +785,103 @@ Measured today on the release build, on repeated
 
 So one call makes one pass over the prefix, never calls `check` or
 `allowed_next` per candidate, and runs `permits` only on names that match the
-prefix. Measured by:
+prefix. Two measures check the budget.
 
-- `benches/complete.rs` (criterion) should cover: lone `\`, `\al`, `\begin{`,
-  `\s` in text, each at 200 and 4,000 characters, plus a cursor at 0 of 4,000.
-  Also `\beg` and `\left ` at cursor 0 and in the middle of 4,000 characters,
-  `\beg` before a stray `}` and before a real `\end{aligned}`, a stray `&` after
-  the cursor, and a 1,024-byte selection inside 2,000 open braces. Also
-  `\begin{` before `\over` (the CD and `\left(` variants), `\left\d`, nested
-  matrices, `\limits` in `\text` at 200 characters, a cursor near the start of
-  a source that reads, `x \\` rows, and several provider proposals on a long
-  valid source.
+**Chosen inputs.** `benches/complete.rs` has every input this section named in
+the design, at about 200 and 4,000 characters, mostly on the text above. Run
+on 2026-12-28 on the final tree (2d07dc1 plus the MSRV fixes of section 14),
+release build, default limit 5 unless said, on a laptop (AMD Ryzen 7 7730U)
+with other programs running:
 
-Current figures (release, best of 15, default limit 5, ms):
+- "best" is the median of three runs with `KATEX_BEST_OF=100`, each the best
+  of 100 calls;
+- "mean" is criterion's estimate from one run without it (20 samples in 1 s
+  of measurement per case, after 0.3 s of warm-up).
 
-| Case                                                      | 200 chars          | 4,000 chars        |
-| --------------------------------------------------------- | ------------------ | ------------------ |
-| lone `\`, end / middle / cursor 0                         | 0.43 / 0.48 / 0.56 | 1.19 / 1.75 / 1.44 |
-| `\al`, end / cursor 0                                     | 0.13 / 0.15        | 0.98 / 0.29        |
-| `\begin{`, end / cursor 0                                 | 0.14 / 0.05        | 1.82 / 0.19        |
-| `\s` in text, end / cursor 0                              | 0.10 / 0.07        | 0.94 / 0.15        |
-| `\left( \left‸ … \right) \right)`, with / without `% c`   | 0.29 / 0.26        | 4.79 / 3.90        |
-| `\pma‸ … &`                                               | 0.18               | 2.69               |
-| `\beg‸` with stray `}` / real `\end{aligned}` / stray `&` | 0.08 / 0.17 / 0.22 | 0.27 / 2.80 / 2.74 |
-| 1,024 bytes selected in 2,000 braces, closed / open       | –                  | 2.40 / 2.19        |
-| `\al‸pha` near the start of a formula that reads          | 0.23               | 1.56               |
-| 20 distinct provider proposals                            | 0.56               | 2.04               |
-| `\begin{matrix}\m‸ {x}…`, limit 50                        | 1.11               | 1.24               |
-| `\fr‸ac{a}{b}` then `x \\` rows                           | –                  | about 1.3–1.4      |
+```sh
+cargo bench -p katex-complete --bench complete                    # mean
+KATEX_BEST_OF=100 cargo bench -p katex-complete --bench complete  # best
+```
 
-Still over budget at 4,000 characters (5 ms):
+Times in ms:
 
-- `\begin{CD}\begin{‸` before a later `\over`: 14.5.
-- `\left(\begin{‸ … & y\right)`: 7.5.
-- `\left( \left\d‸ … \right) \right)`: 6.2.
-- 147 nested `\begin{matrix}` around `\left ‸`: 5.8.
-- `\begin{‸` before `\over`, limit 50: 5.6.
+| Case                                                              | 200 chars, best / mean | 4,000 chars, best / mean |
+| ----------------------------------------------------------------- | ---------------------- | ------------------------ |
+| `lone_end`: lone `\` at the end                                   | 0.40 / 0.47            | 1.17 / 2.77              |
+| `lone_middle`: lone `\` in the middle                             | 0.45 / 0.49            | 1.33 / 2.40              |
+| `lone_start`: lone `\` at cursor 0                                | 0.45 / 0.47            | 1.41 / 2.15              |
+| `al_end`: `\al` at the end                                        | 0.12 / 0.20            | 0.95 / 1.44              |
+| `al_start`: `\al` at cursor 0                                     | 0.23 / 0.26            | 0.30 / 0.41              |
+| `begin_end`: `\begin{` at the end                                 | 0.13 / 0.23            | 1.81 / 2.75              |
+| `begin_start`: `\begin{` at cursor 0                              | 0.05 / 0.09            | 0.19 / 0.28              |
+| `text_s_end`: `\s` in text, at the end                            | 0.11 / 0.19            | 1.17 / 1.63              |
+| `text_s_start`: `\s` in text, at cursor 0                         | 0.13 / 0.22            | 0.26 / 0.38              |
+| `beg_start`: `\beg` at cursor 0                                   | 0.08 / 0.16            | 0.22 / 0.36              |
+| `beg_middle`: `\beg` in the middle                                | 0.09 / 0.15            | 0.58 / 0.95              |
+| `left_start`: `\left ` at cursor 0                                | 0.11 / 0.19            | 1.08 / 1.66              |
+| `left_middle`: `\left ` in the middle                             | 0.10 / 0.20            | 1.06 / 1.74              |
+| `left_pair`: `\left( \left‸ … \right) \right)`                    | 0.23 / 0.44            | 2.86 / 4.67              |
+| `left_pair_comment`: the same with a `% c` line                   | 0.23 / 0.43            | 2.92 / 4.67              |
+| `pma_amp`: `\pma‸ … &`                                            | 0.16 / 0.29            | 1.92 / 3.16              |
+| `beg_stray_brace`: `\beg‸ … }`                                    | 0.08 / 0.15            | 0.22 / 0.83              |
+| `beg_real_end`: `\begin{aligned} \beg‸ … \end{aligned}`           | 0.10 / 0.18            | 0.42 / 0.63              |
+| `beg_stray_amp`: `\beg‸ … &`                                      | 0.19 / 0.31            | 1.92 / 3.28              |
+| `al_mid_word`: `\al‸pha + …`, a formula that reads                | 0.14 / 0.23            | 1.12 / 1.75              |
+| `fr_rows`: `\fr‸ac{a}{b}` then `x \\` rows                        | 0.11 / 0.18            | 1.24 / 1.89              |
+| `cd_begin_over`: `\begin{CD}\begin{‸ … \over y \end{CD}`, display | 0.79 / 1.92            | 3.81 / 5.97              |
+| `left_begin`: `\left(\begin{‸ … & y\right)`                       | 0.48 / 1.24            | 2.37 / 3.01              |
+| `left_left_d`: `\left( \left\d‸ … \right) \right)`                | 0.25 / 0.62            | 3.50 / 5.02              |
+| `nested_matrices`: 8 / 154 nested `matrix` around `\left ‸`       | 0.11 / 0.24            | 1.10 / 1.72              |
+| `begin_over_50`: `\begin{‸ … \over y`, limit 50                   | 0.46 / 1.11            | 2.46 / 3.95              |
+| `text_limits`: `\text{… \‸ \limits}`                              | 0.77 / 1.58            | 1.85 / 2.37              |
+| `matrix_row_50`: `\begin{matrix}\m‸ {x} & …`, limit 50            | 0.67 / 1.25            | 0.97 / 1.36              |
+| `providers_end`: 20 provider proposals, `\al‸` at the end         | 0.16 / 0.38            | 1.01 / 1.51              |
+| `providers_start`: the same at cursor 0                           | 0.19 / 0.58            | 0.40 / 0.87              |
+| `selection_closed`: 1,024 bytes selected in 2,000 closed braces   | –                      | 4.95 / 7.68              |
+| `selection_open`: the same, braces left open                      | –                      | 4.80 / 7.48              |
 
-Still over budget at 200 characters (1 ms):
+By best time, every case but the selection cases is under budget in every run;
+between runs they varied by about 10%. The selection cases (sources of 5,024
+and 3,024 bytes; only the second is within the 4,000-character budget) took
+either 2.0 to 2.3 ms (6 of 13 best-of-100 runs that day) or 4.5 to 5.3 ms (the
+other 7, including the three above), with no change of code between the runs.
+`selection_open` passed 5 ms in one run (5.30). Section 15 lists this.
 
-- The CD case: 1.8.
-- `\text{… \‸ \limits}`: 2.2–2.4.
-- The `matrix` row at limit 50: 1.11.
+Criterion's means are 1.0 to 3.7 times the best, half of them 1.5 to 1.8
+times. In the run above they are over budget for eight cases: `cd_begin_over`, `left_begin`, `begin_over_50`,
+`text_limits` and `matrix_row_50` at 200 characters, and `cd_begin_over`,
+`left_left_d` and `selection_open` at 4,000. Two earlier criterion runs the
+same day put five and six cases over, not always the same ones.
 
-Most of these predate the never-break rule. The remaining cost is one read of
-the rest per class of environment rules or per refused candidate. A cursor near
-the start of a valid formula now costs one full read of the source (1.6 ms at
-4,000 characters, was 0.33). This is accepted, because the rule needs to know
-whether the source reads.
+The remaining cost is one read of the rest per class of environment rules or
+per refused candidate. The speed passes a5d1e28 and 712d369 compared full
+responses before and after on generated inputs and found no difference (about
+410,000 inputs for a5d1e28 and 3.2 million for 712d369, as their commit
+messages record); the commit message of c4b61ed records only timings. A cursor
+near the start of a valid formula costs one full read of the source, because
+the never-break rule needs to know whether the source reads.
 
-- An ignored release test that types every corpus formula one character at a
-  time and reports p50, p99 and maximum. Gate: p99 under the budget.
+**Typing the corpus.** `tests/engine_latency.rs`, an ignored release test,
+types every corpus formula one character at a time (2,431 rows), and 24 long
+sources of about 1,000, 2,000 and 4,000 characters, four per length and mode,
+made of corpus formulas and timed at every 41st character. Each keystroke is
+the best of three calls. Gate: p99 under the budget. Six runs on 2026-12-28,
+three for T15 and three when its review was checked
+(`cargo test --release -p katex-complete --test engine_latency -- --ignored
+--nocapture`), the range over the runs:
+
+| Source length      | Keystrokes | p50          | p99          | Maximum      | Budget |
+| ------------------ | ---------- | ------------ | ------------ | ------------ | ------ |
+| up to 200 chars    | 39,771     | 25–38 µs     | 0.39–0.52 ms | 0.66–0.97 ms | 1 ms   |
+| 201 to 4,000 chars | 1,358      | 0.21–0.29 ms | 0.85–1.39 ms | 1.28–2.45 ms | 5 ms   |
+
+The figures depend on machine load. Three more runs by the reviewer that day
+gave p50 up to 39 µs and 0.32 ms, p99 up to 0.53 ms and 1.50 ms, and one
+maximum of 1.08 ms at 200 characters (byte 1 of `\bcancel{x}`), over the
+1 ms budget; the gate is on p99. Runs during wave 6 saw p99 of 0.32–0.54 ms
+and 0.75–1.37 ms. Against the worst p99 seen, the gate holds with a margin of
+about 1.9 at 200 characters and 3.3 at 4,000. The slowest keystrokes at 4,000
+characters fall in the same long source, at byte 3,136, 3,382 or 3,751.
 
 ## 13. Test plan
 
@@ -810,30 +905,62 @@ M8. `fixtures.ts` ranges that start after the backslash are wrong (applied,
 
 ### 13.2 Ranking fixtures
 
-`fixtures/complete/ranking.jsonl`, one case per line: `input` (with `‸`),
-`mode`, `trigger`, `macros`, `top` (labels), `absent`, `preselect`, `close`.
-It holds every row of 9.2, every row of 5.3, the inputs named in section 8 and
-every "nothing" case: comment,
-`\verb`, `\url{`, `\color{`, plain letters.
+`fixtures/complete/ranking.jsonl`, one case per line: `input` (with `‸`, two
+of them for a selection), `mode`, `trigger`, `macros`, `top` (labels),
+`absent`, `preselect`, `close`, and `row` (where the case comes from), `exact`,
+`insert`, `inserts`, `replaced`. It holds every row of 9.2, every row of 5.3,
+the inputs named in section 8 and every "nothing" case: comment, `\verb`,
+`\url{`, `\color{`, plain letters. 106 cases; `tests/ranking.rs` checks them.
 
-Ranking eval, on the non-catalog corpus rows: type 1, 2 and 3 letters of each
-command and record recall@1, recall@5 and MRR. The gates are set from the first
-measurement and may not fall.
+Ranking eval (`ranking_eval_does_not_fall` in `tests/ranking.rs`), on the 373
+non-catalog corpus rows (193 distinct formulas; 180 rows inline, 193 display):
+every command occurrence is typed with 1, 2 and 3 letters, the text after the
+cursor dropped, list limit 5. A hit at rank k is a candidate there whose edit
+writes the command. Measured 2026-12-28:
+
+| Letters | Words | recall@1 | recall@5 | MRR    | Gates (r@1, r@5, MRR) |
+| ------- | ----- | -------- | -------- | ------ | --------------------- |
+| 1       | 1,614 | 0.3389   | 0.5248   | 0.4097 | 0.33, 0.52, 0.40      |
+| 2       | 1,544 | 0.5460   | 0.7558   | 0.6308 | 0.54, 0.75, 0.63      |
+| 3       | 1,472 | 0.6420   | 0.8098   | 0.7105 | 0.64, 0.80, 0.71      |
+
+The gates are the first measurement rounded down and may not fall. The test
+also prints the fully typed words that got an empty list, for any cause: 28,
+18 and 82.
 
 ### 13.3 KaTeX oracle
 
-`examples/completions.rs` cuts each corpus formula at every token boundary and
-inside each control word, with the text after the cut kept and dropped, in both
-modes and strictness settings, and writes the top 5 and `close` as JSONL.
-`rust/oracle/completion-check.mjs` (npm `oracle:completions`) checks each:
+`examples/completions.rs` cuts each distinct corpus formula at every token
+boundary and inside each control word, with the text after the cut kept and
+dropped, in both modes and strictness settings, and asks the engine (automatic
+trigger; invoked too at token boundaries). It writes the top 5 and `close` as
+JSONL. `rust/oracle/completion-check.mjs` (npm `oracle:completions`) builds it
+in release and renders each edit as its plain text, so a filler stays
+(`\color{x}`):
 
-- **O1**: prefix, `new_text`, then the closers of that text renders.
-- **O2**: if the original renders, the source with the edit applied, plus
-  closers, renders.
+- **O1** (text after the cut dropped): prefix, `new_text`, then the closers of
+  that text renders. Skipped where the text before the edit cannot be
+  completed and the formula does not render in that mode either (a display
+  environment in inline mode).
+- **O2** (text after the cut kept): if the original renders, as it stands or
+  with its closers, the source with the edit applied, plus closers, renders. A
+  source that renders as it stands but not with its closers is a failure too.
 
-Gate: no failure outside a listed allow file (the grammar's known
-expansion-budget exception, M2 section 13). O2 is strict about the top
-candidate; if a legitimate case fails it, list it with the reason.
+Each run first judges planted lines and stops if a check or an allow class
+misses one. It exits with status 1 on a failure the allow file does not cover,
+on a listed case that no longer fails (full run only), and if the producer dies
+or writes nothing. The method is in `rust/oracle/README.md`.
+
+Allow file: `rust/fixtures/complete/oracle-allow.jsonl`. It has one class,
+`grammar-refuses-source` (O2 only: KaTeX renders the source but the grammar
+refuses it, so section 8 does not promise to keep it), and no cases. A class
+for the grammar's expansion budget ("Too many expansions") was dropped: it
+would also excuse an edit that loops. Such a case would be listed one by one.
+
+Result, full run on 2026-12-28 (2d07dc1 plus the MSRV fixes of section 14): 1,222
+of 1,222 formulas, 239,048 requests (74,368 invoked), 352,904 candidates and
+28,116 closes; 239,858 O1 and 138,600 O2 checks, 2,562 skipped; **0
+failures**, 0 allowed. 40 s after the build with 8 workers.
 
 ### 13.4 Robustness
 
@@ -846,6 +973,11 @@ results agreeing.
 
 Also: `Engine: Send + Sync`, a serde round trip, `lsp_snippet` escaping, and a
 sweep that every catalog template is accepted at a fitting state.
+
+A default run samples the rows. Two ignored tests take more, in release: on
+2026-12-28 `many_mutated_rows` (200,000 mutations) passed in 50 s and
+`every_byte_cursor_of_every_row` in about 8 minutes. CI runs the first
+(section 14).
 
 ## 14. Tasks
 
@@ -877,19 +1009,73 @@ T13; (6) T14; (7) T15.
 M4 is done when the plan's row holds, the oracle has no unlisted failure and
 section 12 is met.
 
+Status (2026-12-28): all tasks are done, and so is M4: the plan's row holds,
+the oracle has no failure, and the latency gate of section 12 holds. Commits:
+T1 87d6317, T2 10d9e2b, T3 f819566, T4 841f1e9, T5 0d14b28, T6 09e5994, T7
+078972c, T8 c6361ec, T9 6e6282e, T10 38be9fd, T11 302f568, T12 84cd157 and
+cdae998, T13 81a7efb and 1b5ca7e, T14 2d07dc1. T15 is this record and the CI change. Work
+outside the table: the never-break rule (41dc1ce), speed passes (c4b61ed,
+a5d1e28, 712d369), fixes found by review and fuzzing (a031cf4, c6aaef4,
+30b2ba3, 332a6b7), and `\TextOrMath` in the grammar (a183f86, M2 section 13).
+Results:
+
+- Ported tests: the 22 cases of 13.1 pass, with the changes listed there.
+- Ranking: every fixture passes; the eval is in 13.2.
+- Oracle: 0 failures, 0 allowed (13.3).
+- Robustness: 13.4 passes, the long runs included.
+- Budget: the latency gate holds (p99 0.39–0.53 ms at up to 200 characters,
+  0.85–1.50 ms up to 4,000, over nine runs that day). By best time the chosen
+  inputs are under budget, except the selection cases in some runs;
+  criterion's means are over for several cases on the measuring laptop
+  (section 12).
+- T15 also replaced the two let chains in the crates, in `grammar/defs.rs`
+  and `grammar/check.rs`. Let chains need Rust 1.88, and the MSRV is 1.85.
+  With Rust 1.85.1 the whole workspace builds (`--all-targets`) and
+  `cargo test --workspace --locked`, the MSRV job's command, passes.
+
+CI (`.github/workflows/katex-rust.yml`) runs fmt, clippy (workspace, with all
+features, and the library alone), the workspace tests, a build of the
+library's tests and a run of its doc tests without `serde` (the workspace run
+already runs those tests with it, and `serde` only adds serialization code
+and its tests), rustdoc, the bench build, the release differential, the release
+mask test and `many_mutated_rows`, `profile:check` and every oracle gate,
+including the full completion oracle. It also runs the latency gate and prints
+its figures, but a miss does not fail the job: a shared runner's timing is
+noisy and its speed unknown. Its other failures (an engine error, a corpus
+that does not load) do not fail the job either; `engine_fuzz` runs the corpus
+rows strictly.
+
 ## 15. Not verified, risks and open questions
+
+Verified since the design: the ranking fixtures (13.2), p50 and p99 over typed
+corpus formulas (section 12), and the oracle gates, with O2 holding without
+listed cases (13.3). The oracle's cuts after a typed `\left` also cover the
+`d‸\right<mate>` shapes of step 3, which were only probed before.
 
 Not verified:
 
-- The expected orders come from a prototype that did not cover formula-defined
-  names, providers, the selection wrap, mid-`}` ranges, preselect or positions.
-  The ranking fixtures (T12) are still to come.
-- `complete`'s time over typed corpus formulas (p50, p99). Section 12 has
-  chosen inputs only.
-- The oracle gates, including whether O2 holds without exceptions (T14).
-- Step 3 of section 8 was probed for `\left` pairs, environment templates and
-  `\sum`, not for the `d‸\right<mate>` shapes after a typed `\left`.
 - How Lattice's editor handles snippets, auto-pairs and preselection (M5).
+- CI has never run: nothing is pushed. The MSRV job's commands pass
+  locally with Rust 1.85.1, but not on a CI runner.
+- The latency gate on a CI runner. CI runs it without failing the job
+  (section 14).
+- Mean times: on the measuring laptop, with other programs running, criterion
+  means of the slowest chosen inputs are over budget, at 200 and at 4,000
+  characters, while the best times are under it but for the selection cases
+  (section 12). Means on a quiet machine were not measured.
+- Why the selection cases of section 12 take either about 2 ms or about 5 ms
+  from run to run, with the same code. The other cases varied by about 10%.
+
+Still open:
+
+- `\tmspace` is not read by the grammar (M2 section 13), so its sources get
+  the relative rule of section 8, and closers may be withheld after it (6.5).
+- A `\left(\par\ ` O1 case that one reviewer saw, probed again in T15: KaTeX
+  0.17 has no `\par`, so nothing after it renders, and the grammar refuses it
+  as an unknown command. The engine still offers `\right)` in `close`, and also
+  lists it when completion is invoked, because the closer guard of 6.5 does
+  not count unknown names. `\left(\foo\ ` behaves the same. The O1 skip rule
+  of 13.3 covers such a source, so the oracle cannot see it.
 
 Risks:
 
@@ -911,7 +1097,8 @@ Decided after wave 3 (2026-12-24), both done (section 8):
   inside closer words (`\en‸d{matrix}`), inside commands whose arguments follow
   (`\de‸f\x{1}\x`, `\c‸olorbox{red}{x}`) and after a lone `\` before a brace
   still broke formulas that read. Where the source reads, a candidate must now
-  read to the end.
+  read to the end. (The T12 fixtures showed that `\c‸olorbox{red}{x}` broke
+  only when the second argument is text-only.)
 
 Limit of the never-break rule: it applies only where the grammar itself reads
 the source. Where KaTeX renders a formula that the grammar refuses, the relative
@@ -931,7 +1118,8 @@ preselected. Fixing these is grammar (M3) work. Known kinds:
 | Other, mostly one mutant aligned formula with `\\[1em\hline]` and font cases | 9,742       |
 
 Other known cases: a macro parameter used twice (`\def\x#1{#1#1}`), and a host
-macro whose body leaves `\sqrt[` open.
+macro whose body leaves `\sqrt[` open. The grammar has read `\TextOrMath` since
+a183f86 (M2 section 13); the counts above predate that.
 
 Decided (2026-12-24, defaults the owner may overrule):
 

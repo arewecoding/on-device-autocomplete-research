@@ -368,9 +368,10 @@ classes can only be tested here.
 ```
 
 Reasons are a closed list in `compare.rs`, each with a sentence and a pointer to
-design section 13: `expansion-lookahead`, `expand-tricks`, `text-or-math`,
-`size-lookahead`, `size-contents`, `definition-place`, `redefined-character`,
-`cd`, `tag-font`, `tmspace`, `other` (needs a `note`). A row that now agrees
+design section 13: `expansion-lookahead`, `expand-tricks`, `size-lookahead`,
+`size-contents`, `definition-place`, `redefined-character`, `cd`, `tag-font`,
+`tmspace`, `other` (needs a `note`). `text-or-math` was dropped in M4, when the
+grammar began to read `\TextOrMath` (a183f86). A row that now agrees
 makes the test fail, so the list cannot go stale. The test also fails on an
 entry whose `(source, display)` is not a row of a committed stratum, which keeps
 note formulas out of the file.
@@ -496,32 +497,39 @@ percentages guard against drift.
 
 ### 5.3 Results
 
-Measured on 2026-12-24 on the committed strata, under "warn" / "error". Every
-disagreement is listed in `allow.jsonl`, listed rows count as disagreements,
-and no row is over-lenient.
+Measured on 2026-12-24 on the committed strata, under "warn" / "error", and
+measured again on 2026-12-28 after the grammar began to read `\TextOrMath` in
+M4 (a183f86; `cargo test --release -p katex-complete --test differential --
+--nocapture`). The tables give the 2026-12-28 figures. Every disagreement is
+listed in `allow.jsonl`, listed rows count as disagreements, and no row is
+over-lenient.
 
 | Stratum                    | Rows ("warn" / "error") | Over-strict | Agreement       |
 | -------------------------- | ----------------------- | ----------- | --------------- |
-| corpus                     | 2,431 / 2,431           | 6 / 6       | 99.75% / 99.75% |
+| corpus                     | 2,431 / 2,431           | 4 / 4       | 99.84% / 99.84% |
 | fixtures                   | 1,256 / 1,260           | 18 / 15     | 98.57% / 98.81% |
 | composed                   | 3,000 / 3,000           | 1 / 1       | 99.97% / 99.97% |
-| composed-definitions       | 200 / 200               | 44 / 44     | 78.00% / 78.00% |
-| mutants-corpus             | 4,545 / 4,545           | 13 / 13     | 99.71% / 99.71% |
+| composed-definitions       | 200 / 200               | 36 / 36     | 82.00% / 82.00% |
+| mutants-corpus             | 4,545 / 4,545           | 11 / 11     | 99.76% / 99.76% |
 | mutants-composed           | 6,975 / 6,975           | 8 / 8       | 99.89% / 99.89% |
-| pooled (without the trick) | 18,207 / 18,211         | 46 / 43     | 99.75% / 99.76% |
+| pooled (without the trick) | 18,207 / 18,211         | 42 / 39     | 99.77% / 99.79% |
+
+On 2026-12-24 corpus had 6 / 6 misses, composed-definitions 44 / 44,
+mutants-corpus 13 / 13 and the pooled figure was 99.75% / 99.76%.
 
 "Without the trick" means without `composed-definitions`. Spans, as agreeing
 rows of all rows:
 
 | Measure                  | "warn"               | "error"              | Gate   |
 | ------------------------ | -------------------- | -------------------- | ------ |
-| Token, mutants-corpus    | 1,936/1,954 (99.08%) | 1,946/1,965 (99.03%) | 98.53% |
+| Token, mutants-corpus    | 1,942/1,954 (99.39%) | 1,952/1,965 (99.34%) | 98.53% |
 | Token, mutants-composed  | 3,633/3,662 (99.21%) | 3,635/3,670 (99.05%) | 98.55% |
 | End without `scan`, both | 727/729 (99.73%)     | 714/717 (99.58%)     | 99.08% |
-| End with `scan`, both    | 954/958 (99.58%)     | 942/946 (99.58%)     | 99.08% |
+| End with `scan`, both    | 957/958 (99.90%)     | 945/946 (99.89%)     | 99.08% |
 
-Each span gate is the lower of the two measured values minus 0.5 points, which
-is above the target of 5.2 in every case. The validity gates are those of 5.1.
+Each span gate is the lower of the two values measured on 2026-12-24 minus 0.5
+points, which is above the target of 5.2 in every case. The validity gates are
+those of 5.1.
 The `fixtures` spans are lower (token 83.90% / 85.92%; end 35% / 21% without
 `scan` on 20 / 19 rows), mostly refusals inside `CD` and unfinished macro
 arguments; they are printed and not gated.
@@ -529,12 +537,12 @@ arguments; they are printed and not gated.
 Exceptions, of 7,618 / 7,651 positioned rows: E1 29 rows (0.38%), E3 12
 (0.16%), under each setting; the cap is 1%.
 
-`allow.jsonl` has 88 entries (177 disagreements counted per setting):
+`allow.jsonl` has 77 entries (153 disagreements counted per setting). It had 88
+(177) until the 11 `text-or-math` entries left with a183f86.
 
 | Reason                | Entries |
 | --------------------- | ------- |
 | `expand-tricks`       | 27      |
-| `text-or-math`        | 11      |
 | `redefined-character` | 9       |
 | `size-contents`       | 6       |
 | `tmspace`             | 6       |
@@ -607,7 +615,6 @@ Two misleading kinds, not validity bugs: `$x` gives `UnmatchedCloser` (KaTeX:
 | Refusal                                                                                         | Evidence: KaTeX renders                                   |
 | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | Expansion tricks                                                                                | `\expandafter`, `\noexpand`, `'\noexpand`                 |
-| `\TextOrMath`                                                                                   | `\TextOrMath{x}{y}`                                       |
 | A command inside a braced size                                                                  | `\kern{1em\color}`, `\kern{\hline 1em}`, `\kern{1em\foo}` |
 | Trailing content in `\hspace`                                                                   | `\hspace{1em1em}`                                         |
 | Lookahead loses or reorders a token                                                             | `\rule1em}{1em}`, `\raisebox1em xy`                       |
@@ -628,6 +635,11 @@ Two misleading kinds, not validity bugs: `$x` gives `UnmatchedCloser` (KaTeX:
 | `bug:` `\let`, `\futurelet` or `\show` takes the closing brace of a scanned argument as a token | `\mathrm{\show}`, `\mathbf{x \let y}`                     |
 | `bug:` a command that leaves nothing in an environment name                                     | `\begin{matrix\relax}a\end{matrix}`                       |
 | `bug:` a `\genfrac` style with a character that is no digit or letter (`'`, `.`, `?`, `"`)      | `\genfrac{}{}{1em}{'1}{a}{b}`                             |
+
+`\TextOrMath{x}{y}` left this table in M4: the grammar reads it as a macro call
+(a183f86, grammar design section 2), and its remaining refusals are in grammar
+design section 13. The notes self-test now plants `\tmspace` as its known
+disagreement.
 
 The `\rule` case is the `parseStringGroup` path (`Parser.ts` line 639): the
 cached `}` joins the size string, whose regex is unanchored. The research flagged
@@ -728,6 +740,8 @@ revisit)
 1. `composed-definitions` stays out of the pooled figure, with every miss
    listed. Supporting `\TextOrMath`, `\noexpand`, `\expandafter` and
    definitions inside `[...]` costs a lot and helps almost nobody typing.
+   (`\TextOrMath` was supported in M4 after all, because the completion engine
+   guessed closers after it that KaTeX cannot render; a183f86.)
 2. `\middle` keeps its own span, and a mismatched `\end` spans `\end{name}`.
    The checker points at what the person typed wrong; the comparison rule
    allows for KaTeX's anchor.
