@@ -551,6 +551,7 @@ pub(super) fn new_call(id: CmdId) -> Call {
         star_pending: matches!(command.name, "\\operatorname" | "\\hspace" | "\\tag"),
         skipped: false,
         unbraced: false,
+        group: None,
     }
 }
 

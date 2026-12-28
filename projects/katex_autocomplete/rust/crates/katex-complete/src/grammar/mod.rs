@@ -159,33 +159,42 @@ impl GrammarState {
     }
 
     /// Whether `%` is a literal character in the next token; pass it to
-    /// [`next_token`](crate::next_token).
+    /// [`next_token`](crate::next_token). It is in a URL argument, and inside
+    /// the braces or brackets of a raw one, outside every scanned argument.
     #[must_use]
     pub fn lex_mode(&self) -> bool {
         // The arguments of a macro are read before the macro is run.
         if self.splice_len > 0 {
             return false;
         }
-        // Only a URL, outside every scanned argument.
-        let url = match self.stack.as_slice() {
-            [.., Frame::Call(call), Frame::Literal(Literal::Verbatim(_))]
-            | [.., Frame::Call(call)] => {
-                matches!(
-                    args::slot(*call, self.mode()),
-                    Some((args::Slot::Url, false))
-                )
-            }
+        // `KaTeX` looks for the start of a raw argument while `%` is still a
+        // comment, but not for that of a URL.
+        let url = |call| {
+            matches!(
+                args::slot(call, self.mode()),
+                Some((args::Slot::Url, false))
+            )
+        };
+        let literal = match self.stack.as_slice() {
+            [.., Frame::Call(call), Frame::Literal(literal)] => match literal {
+                Literal::Verbatim(verbatim) => verbatim.in_braces() || url(*call),
+                Literal::HtmlData(data) => data.in_braces(),
+                Literal::Include(options) => options.in_brackets(),
+                _ => false,
+            },
+            [.., Frame::Call(call)] => url(*call),
             _ => false,
         };
-        url && self
-            .stack
-            .iter()
-            .rev()
-            .find_map(|frame| match frame {
-                Frame::Expr(e) => Some(!e.ctx.has(types::Ctx::SCANNED)),
-                _ => None,
-            })
-            .unwrap_or(false)
+        literal
+            && self
+                .stack
+                .iter()
+                .rev()
+                .find_map(|frame| match frame {
+                    Frame::Expr(e) => Some(!e.ctx.has(types::Ctx::SCANNED)),
+                    _ => None,
+                })
+                .unwrap_or(false)
     }
 
     /// The mode the next token is read in.

@@ -14,7 +14,9 @@ use crate::token::{Span, Token, TokenKind};
 /// `u32::MAX` bytes is not returned.
 ///
 /// `percent_is_literal` makes `%` an ordinary character instead of the start of
-/// a comment, as KaTeX does inside a URL argument.
+/// a comment, as KaTeX does inside a URL or raw argument. The grammar says
+/// which is meant: see
+/// [`lex_mode`](crate::grammar::GrammarState::lex_mode).
 ///
 /// ```
 /// use katex_complete::{TokenKind, next_token};

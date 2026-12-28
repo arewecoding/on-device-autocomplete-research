@@ -38,6 +38,13 @@ pub(crate) enum Verbatim {
     Done,
 }
 
+impl Verbatim {
+    /// Whether the braces that hold the string are open.
+    pub(crate) fn in_braces(self) -> bool {
+        matches!(self, Self::Braced(_))
+    }
+}
+
 impl Automaton for Verbatim {
     fn push(&mut self, terminal: Terminal<'_>) -> Result<Step, ErrorKind> {
         if *self == Self::Done {
@@ -79,8 +86,9 @@ impl Automaton for Verbatim {
 }
 
 /// The first argument of `\htmlData`: a raw string in which `KaTeX` wants an
-/// `=` in every comma separated part, braces or not. Character macros are
-/// refused, since what they expand to is what gets split.
+/// `=` in every comma separated part, braces or not. The three characters
+/// `{,}` are a comma that separates nothing. Character macros are refused,
+/// since what they expand to is what gets split.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub(crate) enum HtmlData {
     /// Nothing but spaces read.
@@ -88,9 +96,32 @@ pub(crate) enum HtmlData {
     Start,
     /// Inside this many braces. `equals` says whether the part being read has
     /// an `=`.
-    Braced { depth: u16, equals: bool },
+    Braced {
+        depth: u16,
+        equals: bool,
+        escape: Escape,
+    },
     /// Complete.
     Done,
+}
+
+/// How much of a `{,}` has been read.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub(crate) enum Escape {
+    #[default]
+    None,
+    /// `{`, or a command that ends in it.
+    Brace,
+    /// `{,`: a `}` makes the comma a plain one, anything else leaves it a
+    /// separator.
+    Comma,
+}
+
+impl HtmlData {
+    /// Whether the braces that hold the string are open.
+    pub(crate) fn in_braces(self) -> bool {
+        matches!(self, Self::Braced { .. })
+    }
 }
 
 /// Reads what a terminal adds to the string of `\htmlData`, and says whether
@@ -127,25 +158,69 @@ impl Automaton for HtmlData {
         let (next, step) = match (*self, terminal) {
             (Self::Start, Terminal::Space) => (Self::Start, Step::Taken),
             (Self::Start, Terminal::BeginGroup) => {
-                let equals = false;
-                (Self::Braced { depth: 1, equals }, Step::Taken)
+                let (depth, equals, escape) = (1, false, Escape::None);
+                let braced = Self::Braced {
+                    depth,
+                    equals,
+                    escape,
+                };
+                (braced, Step::Taken)
             }
             (Self::Start, Terminal::EndGroup) => return Err(ErrorKind::MissingArgument),
-            (Self::Braced { depth, equals }, Terminal::BeginGroup) => {
-                let depth = depth.checked_add(1).ok_or(ErrorKind::TooDeep)?;
-                (Self::Braced { depth, equals }, Step::Taken)
-            }
-            (Self::Braced { depth, equals }, Terminal::EndGroup) => match depth {
-                0 | 1 if equals => (Self::Done, Step::Done),
-                0 | 1 => return Err(refused),
-                _ => {
-                    let depth = depth - 1;
-                    (Self::Braced { depth, equals }, Step::Taken)
+            (
+                Self::Braced {
+                    mut depth,
+                    mut equals,
+                    mut escape,
+                },
+                _,
+            ) => {
+                // A `{,` that no `}` follows: the comma ends a part.
+                if escape == Escape::Comma && terminal != Terminal::EndGroup {
+                    if !equals {
+                        return Err(refused);
+                    }
+                    equals = false;
                 }
-            },
-            (Self::Braced { depth, equals }, _) => {
-                let equals = key_values(terminal, equals).ok_or(refused)?;
-                (Self::Braced { depth, equals }, Step::Taken)
+                match terminal {
+                    Terminal::BeginGroup => {
+                        depth = depth.checked_add(1).ok_or(ErrorKind::TooDeep)?;
+                        escape = Escape::Brace;
+                    }
+                    // The last brace ends the string and is no part of it.
+                    Terminal::EndGroup if depth <= 1 => {
+                        if !equals {
+                            return Err(refused);
+                        }
+                        *self = Self::Done;
+                        return Ok(Step::Done);
+                    }
+                    Terminal::EndGroup => {
+                        depth -= 1;
+                        escape = Escape::None;
+                    }
+                    // Only a `}` inside the string can follow in it.
+                    Terminal::Char { c: ',', marks: "" }
+                        if escape == Escape::Brace && depth > 1 =>
+                    {
+                        escape = Escape::Comma;
+                    }
+                    _ => {
+                        equals = key_values(terminal, equals).ok_or(refused)?;
+                        escape = match terminal {
+                            Terminal::Command(id) if id.command().name.ends_with('{') => {
+                                Escape::Brace
+                            }
+                            _ => Escape::None,
+                        };
+                    }
+                }
+                let braced = Self::Braced {
+                    depth,
+                    equals,
+                    escape,
+                };
+                (braced, Step::Taken)
             }
             // One token is the whole string.
             _ => {
@@ -166,7 +241,16 @@ impl Automaton for HtmlData {
     fn closing(&self, out: &mut String) {
         match *self {
             Self::Start => out.push_str("{=}"),
-            Self::Braced { depth, equals } => {
+            Self::Braced {
+                mut depth,
+                equals,
+                escape,
+            } => {
+                // The first `}` completes the `{,}`.
+                if escape == Escape::Comma {
+                    out.push('}');
+                    depth -= 1;
+                }
                 if !equals {
                     out.push('=');
                 }
@@ -324,6 +408,13 @@ enum Options {
         entry: Entry,
     },
     Done,
+}
+
+impl IncludeOptions {
+    /// Whether the `[` that holds the options is open.
+    pub(crate) fn in_brackets(self) -> bool {
+        matches!(self.0, Options::Open { .. })
+    }
 }
 
 impl Automaton for IncludeOptions {
@@ -492,6 +583,12 @@ mod tests {
             "{a={b}}",
             "{\\=}",
             "{a=\\alpha}",
+            "{a=1{,}2}",
+            "{a={,}b}",
+            "{a{,}=}",
+            "{{,}=1}",
+            "{a={{,}}}",
+            "{a={\\{,}}",
             "=",
             " {a=%c
 }",
@@ -499,7 +596,8 @@ mod tests {
             assert!(complete(HtmlData::Start, source), "{source}");
         }
         for source in [
-            "{}", "{a}", "a", "{a=1,}", "{a,", "{a{,}=", "{a={,}b}", "{~", "{\\ne", "}",
+            "{}", "{a}", "a", "{a=1,}", "{a,", "{,}", "{a{,}}", "{a{,b", "{a{ ,}=}", "{a=\\{,}",
+            "{~", "{\\ne", "}",
         ] {
             assert!(rejects(HtmlData::Start, source), "{source}");
         }
@@ -510,6 +608,8 @@ mod tests {
             ("{a=1,", "=}"),
             ("{a{", "=}}"),
             ("{a=", "}"),
+            ("{a{,", "}=}"),
+            ("{a={,", "}}"),
             ("=", ""),
         ] {
             assert_eq!(closing(HtmlData::Start, source), suffix, "{source}");

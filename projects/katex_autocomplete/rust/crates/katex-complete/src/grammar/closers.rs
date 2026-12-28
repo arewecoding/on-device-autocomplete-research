@@ -10,8 +10,8 @@ use super::check::{end_literal, literal_accepting};
 use super::literal::Automaton;
 use super::state::Tx;
 use super::types::{
-    Call, CloserPiece, Closers, Def, DefKind, DefStage, Delim, End, Expr, Frame, Literal, Meaning,
-    OpenVerb, Phase, Splice, StateFlags, Tok,
+    Call, CloserPiece, Closers, Def, DefKind, DefStage, Delim, End, Expr, Frame, GroupOpener,
+    Literal, Meaning, OpenVerb, Phase, Splice, StateFlags, Tok,
 };
 use super::{GrammarState, apply::apply, env};
 use crate::{Terminal, next_token};
@@ -265,6 +265,14 @@ fn argument(state: &GrammarState, mut call: Call) -> Vec<String> {
     let Some((slot, _)) = args::slot(call, mode) else {
         return Vec::new();
     };
+    // The delimiter of `\big{` has been read, so its group closes.
+    if let Some(group) = call.group.filter(|group| group.read) {
+        return strings(&[match group.opener {
+            GroupOpener::Brace => "}",
+            GroupOpener::BGroup => "\\egroup",
+            GroupOpener::BeginGroup => "\\endgroup",
+        }]);
+    }
     match slot {
         // After `\dots` in text a `{` may not follow, but a digit may.
         Slot::Scanned(_) | Slot::Style | Slot::Operand => strings(&["{", "0"]),
@@ -433,6 +441,27 @@ fn source(token: &Tok) -> String {
 #[cfg(test)]
 mod tests {
     use super::ends_in_word;
+    use crate::grammar::{Grammar, Strictness, analyze};
+    use crate::{MathMode, PositionEncoding};
+
+    #[test]
+    fn the_group_around_a_big_delimiter_closes() {
+        let grammar = Grammar::new(MathMode::Inline, Strictness::Default, &[]).unwrap();
+        for (source, suffix) in [
+            // The delimiter is still to come, so `.` stands for it.
+            ("\\big{", ".}"),
+            ("\\big{(", "}"),
+            ("\\big\\bgroup", ".\\egroup"),
+            ("\\big\\begingroup(", "\\endgroup"),
+            ("\\sqrt[\\big{", ".}]{}"),
+            ("\\frac{\\big{(", "}}{}"),
+        ] {
+            let analysis = analyze(source, source.len(), PositionEncoding::Utf8, &grammar);
+            let closers = analysis.closers();
+            assert!(closers.complete, "{source:?}");
+            assert_eq!(closers.suffix, suffix, "{source:?}");
+        }
+    }
 
     #[test]
     fn control_words_at_the_end() {

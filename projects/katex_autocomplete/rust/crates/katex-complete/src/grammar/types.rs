@@ -672,6 +672,25 @@ pub(super) struct Call {
     pub(super) skipped: bool,
     /// A size of `\rule` had no braces, so the later ones take none.
     pub(super) unbraced: bool,
+    /// The group a `\big` command reads its delimiter in.
+    pub(super) group: Option<DelimiterGroup>,
+}
+
+/// A group around the delimiter of a `\big` command: `KaTeX` takes the one
+/// item of it, as in `\big{(}`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) struct DelimiterGroup {
+    pub(super) opener: GroupOpener,
+    /// The delimiter has been read, so the group may close.
+    pub(super) read: bool,
+}
+
+/// What opened a [`DelimiterGroup`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) enum GroupOpener {
+    Brace,
+    BGroup,
+    BeginGroup,
 }
 
 /// A `^` or `_` that waits for its operand.
