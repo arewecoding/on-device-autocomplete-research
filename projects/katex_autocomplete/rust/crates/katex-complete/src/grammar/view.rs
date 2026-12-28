@@ -118,6 +118,14 @@ impl Reader {
         self.recovery.diagnostics.is_empty()
     }
 
+    /// Whether a refused command may still take what is typed next, so that
+    /// closing a group or an environment could hand it what closes nothing:
+    /// no `}` has closed the braces around it. What `KaTeX` makes of such a
+    /// command this grammar does not know.
+    pub(crate) fn owns_what_follows(&self) -> bool {
+        self.recovery.owner.is_some()
+    }
+
     /// Whether the last token is a `%` comment or a `\verb` that has not
     /// ended, so that what is typed next belongs to it. This holds even where
     /// the grammar refused the token, which the state does not show.

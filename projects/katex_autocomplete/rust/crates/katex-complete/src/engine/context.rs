@@ -24,6 +24,8 @@ pub(super) struct Site<'a> {
     pub(super) state: GrammarState,
     /// Whether nothing of `source[..replace.start]` was refused.
     pub(super) clean: bool,
+    /// Whether a command refused there may still take what follows.
+    pub(super) owned: bool,
 }
 
 /// Finds what stands at `selection`, which is in `encoding` units, or `None`
@@ -62,6 +64,7 @@ pub(super) fn locate<'a>(
         kind,
         state: reader.state().clone(),
         clean: reader.is_clean(),
+        owned: reader.owns_what_follows(),
     };
 
     if start < cursor {

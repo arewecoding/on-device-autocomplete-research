@@ -8,12 +8,14 @@
 
 use std::mem::discriminant;
 
+use katex_catalog::MacroBody;
+
 use super::args::{self, Carried};
 use super::check::{end_literal, is_value, literal_accepting, push_literal};
 use super::literal::Step;
 use super::state::Tx;
-use super::types::{Ctx, DefStage, Diagnostic, End, Frame, Literal, StateFlags};
-use super::{ErrorKind, GrammarState, apply::apply, env, expr, macros};
+use super::types::{Ctx, DefStage, Diagnostic, End, Frame, Literal, Meaning, StateFlags};
+use super::{ErrorKind, GrammarState, apply::apply, defs, env, expr, macros};
 use crate::{Span, Terminal};
 
 /// Reads terminals and collects what is wrong with them.
@@ -54,7 +56,19 @@ pub(super) struct Recovery {
     starred: bool,
     /// Errors that `KaTeX` raises after parsing: `\tag` in inline math.
     pub(super) late: Vec<Diagnostic>,
+    /// The depth of the stack up to the innermost braces around a refused
+    /// command that may take input, until a `}` closes them. The least, if
+    /// there are several, and [`UNCOUNTED`] where there are none or once the
+    /// braces cannot be told apart.
+    pub(super) owner: Option<usize>,
 }
+
+/// The [`owner`](Recovery::owner) that no `}` lifts, the depth of the formula
+/// itself. It stands where no braces are around the refusal, and also where a
+/// later `}` may seem to close what it does not: after a `{` that was lost, and
+/// after a refusal inside a macro call or a definition, which have braces that
+/// no frame stands for, or of a name that [stands for a token](unread_name).
+const UNCOUNTED: usize = 1;
 
 /// A `{` that stands where a delimiter belongs.
 #[derive(Clone, Copy)]
@@ -120,6 +134,56 @@ enum Skip {
     Unit(usize),
 }
 
+/// Whether the frame is braces, which a `}` closes.
+fn braces(frame: &Frame) -> bool {
+    matches!(frame, Frame::Expr(e)
+        if matches!(e.end, End::Argument | End::Group { bgroup: false }))
+}
+
+/// Whether a macro call or a definition is being read.
+fn inside_call(state: &GrammarState) -> bool {
+    state.splice_len > 0 || matches!(state.stack.last(), Some(Frame::Def(_)))
+}
+
+/// Whether `terminal` has a meaning from `\let` or a definition that cannot be
+/// read. It may stand for `\bgroup` or `$`, and then a later `}` closes what it
+/// opened and not the braces around it.
+fn unread_name(state: &GrammarState, terminal: Terminal<'_>) -> bool {
+    let defs = state.defs.as_deref().map_or(&[][..], Vec::as_slice);
+    macros::find(defs, &state.grammar.macros, u16::MAX, terminal).is_some_and(
+        |(_, meaning)| !matches!(meaning, Meaning::Macro(definition) if definition.usable),
+    )
+}
+
+/// Whether the refused `terminal` may be a command that reads what follows it:
+/// one that takes arguments or looks at the next token, a macro of the host, of
+/// the formula or of `KaTeX`, or anything refused where a macro call or a definition is
+/// being read. What closes something is not one.
+fn may_take_input(state: &GrammarState, terminal: Terminal<'_>) -> bool {
+    if inside_call(state) {
+        return true;
+    }
+    let defs = state.defs.as_deref().map_or(&[][..], Vec::as_slice);
+    if macros::find(defs, &state.grammar.macros, u16::MAX, terminal).is_some() {
+        return true;
+    }
+    let id = match terminal {
+        Terminal::Command(id) => id,
+        // The catalog lacks it, so only the grammar's own lists tell. What is
+        // in neither is a typo.
+        Terminal::Name(name) => return expr::unsupported(name) || macros::reserved(name),
+        _ => return false,
+    };
+    let command = id.command();
+    !matches!(
+        command.name,
+        "\\right" | "\\middle" | "\\end" | "\\egroup" | "\\)"
+    ) && (!expr::supported(command)
+        || !command.args.is_empty()
+        || defs::kind(command.name).is_some()
+        || matches!(command.macro_body, Some(MacroBody::Computed)))
+}
+
 impl Recovery {
     pub(super) fn new(state: GrammarState) -> Self {
         Self {
@@ -139,6 +203,7 @@ impl Recovery {
             tag: None,
             starred: false,
             late: Vec::new(),
+            owner: None,
         }
     }
 
@@ -184,6 +249,7 @@ impl Recovery {
         if self.ends_wrong_environment(terminal) || self.is_tag(terminal) {
             return;
         }
+        let open = self.state.stack.len();
         // A literal that ends before this terminal is not the next one.
         if let Some(&Frame::Literal(mut literal)) = self.state.stack.last() {
             if push_literal(&mut literal, terminal) == Ok(Step::Release) {
@@ -195,14 +261,30 @@ impl Recovery {
         if let Some(depth) = self.closed_by_replay() {
             self.refuse_delimiters(depth);
         }
+        let groups = (terminal == Terminal::BeginGroup).then(|| self.groups());
         if let Err(kind) = self.accept(terminal, span) {
             self.refused(terminal, span, kind);
+            // Nothing was opened for it, and nothing counts it.
+            if self.skip.is_none() && groups.is_some_and(|before| self.groups() <= before) {
+                self.owner = Some(UNCOUNTED);
+            }
         }
         let depth = self.state.stack.len();
         self.wrong.retain(|&at| at <= depth);
         self.held = self.held.filter(|&at| at <= depth);
         self.style = self.style.filter(|&at| at <= depth);
         self.refuse_delimiters(depth + 1);
+        // Its arguments cannot reach past a `}` that closes braces around it.
+        // Anything else that ends a list, a `$` or a `\right` say, it may have
+        // taken as an argument.
+        if terminal == Terminal::EndGroup {
+            self.owner = self.owner.filter(|&at| at <= depth || at > open);
+        }
+    }
+
+    /// How many braces are open.
+    fn groups(&self) -> usize {
+        self.state.stack.iter().filter(|&f| braces(f)).count()
     }
 
     /// Refuses the `{`s whose groups are at `depth` or deeper.
@@ -381,6 +463,20 @@ impl Recovery {
         }
     }
 
+    /// Keeps [`owner`](Self::owner) for a refused terminal.
+    fn note_owner(&mut self, terminal: Terminal<'_>) {
+        if !may_take_input(&self.state, terminal) {
+            return;
+        }
+        let depth = if inside_call(&self.state) || unread_name(&self.state, terminal) {
+            UNCOUNTED
+        } else {
+            let innermost = self.state.stack.iter().rposition(braces);
+            innermost.map_or(UNCOUNTED, |at| at + 1)
+        };
+        self.owner = Some(self.owner.map_or(depth, |owner| owner.min(depth)));
+    }
+
     /// Records a refused terminal and gets the state past it.
     fn refused(&mut self, terminal: Terminal<'_>, span: Span, kind: ErrorKind) {
         // What follows a `\verb` that stayed open is read as usual.
@@ -389,6 +485,7 @@ impl Recovery {
             self.feed(terminal, span);
             return;
         }
+        self.note_owner(terminal);
         // The arguments of a macro are not taken apart.
         if self.state.splice_len > 0 {
             self.report(span, kind);

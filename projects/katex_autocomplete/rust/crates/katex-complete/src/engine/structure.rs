@@ -199,6 +199,10 @@ fn closing(
 /// The first step of the state's closers, if it may be offered and `prefix`
 /// starts it, with the braced arguments that are still needed.
 fn closer(site: &Site<'_>, check: &Validator<'_>, prefix: &str) -> Option<Candidate> {
+    // The state is that past a refused command, which may own what is open.
+    if site.owned {
+        return None;
+    }
     let source = check.source();
     let step = site.state.first_closer()?;
     let offered = ["}", "]", "\\right", "\\end", "\\)", "$"]
@@ -730,6 +734,113 @@ mod tests {
         // A lone `\` is a word.
         let (_, found) = offered("\\left( \\\u{2038}", TriggerKind::Invoked, &[]);
         assert!(found.listed.is_none() && found.close.is_some());
+    }
+
+    #[test]
+    fn a_refused_command_may_own_what_is_open() {
+        assert_close(&[
+            ("\\expandafter{\u{2038}", None),
+            ("\\noexpand{x\u{2038}", None),
+            ("\\tmspace{\u{2038}", None),
+            ("{\\tmspace{+}\u{2038}", None),
+            ("\\text{\\tmspace{x\u{2038}", None),
+            ("\\[ {x\u{2038}", None),
+            ("\\] \\left( x \u{2038}", None),
+            ("\\noexpand \\begin{aligned} a \u{2038}", None),
+            ("x^\\TextOrMath{\u{2038}", None),
+            ("{\\noexpand\u{2038}", None),
+            // It may have taken what ended the list.
+            ("{\\left( \\tmspace \\right) x\u{2038}", None),
+            ("\\text{$\\tmspace{+}{1mu}$\u{2038}", None),
+            // The braces around it have closed, the command owns nothing,
+            // or it comes after the cursor.
+            ("{\\noexpand x} {a\u{2038}", Some("[]}")),
+            ("x \\right) {a\u{2038}", Some("[]}")),
+            ("\\text{\\alpha {a\u{2038}", Some("[]}")),
+            ("{a\u{2038} \\noexpand", Some("[]}")),
+        ]);
+    }
+
+    #[test]
+    fn a_name_that_katex_defines_may_own_what_is_open() {
+        assert_close(&[
+            ("\\@firstoftwo{\u{2038}", None),
+            ("{\\html@mathml{x\u{2038}", None),
+            ("\\left( \\@ifstar{x\u{2038}", None),
+            // A typo takes nothing.
+            ("{\\alpah {a\u{2038}", Some("[]}")),
+        ]);
+    }
+
+    #[test]
+    fn a_refused_definition_leaves_the_braces_uncounted() {
+        assert_close(&[
+            ("{\\renewcommand{\\Re}{\u{2038}", None),
+            ("x^{\\renewcommand{\\Re}{a\u{2038}", None),
+            ("{\\renewcommand{\\Theta}[2]{\u{2038}", None),
+            ("\\mathop{\\renewcommand{\\TextOrMath}{\u{2038}", None),
+            ("{\\def 1} {a\u{2038}", None),
+        ]);
+    }
+
+    #[test]
+    fn a_lost_brace_leaves_the_braces_uncounted() {
+        assert_close(&[
+            ("x^{\\text{\\dots {ab}\u{2038}", None),
+            ("x^{\\text{\\dots \\TextOrMath\u{4e2d}{ab}\u{2038}", None),
+            ("\\text{\\dots \\TextOrMath{x}{\u{2038}", None),
+        ]);
+    }
+
+    #[test]
+    fn a_refusal_in_a_macro_call_leaves_the_braces_uncounted() {
+        assert_close(&[
+            (
+                "\\sqrt{x_{\\TextOrMath{}{\\TextOrMath a}{b}}}\u{2038}",
+                None,
+            ),
+            (
+                "\\pmod{x_{\\TextOrMath{}{\\TextOrMath\\S}{y}}}\u{2038}",
+                None,
+            ),
+            ("{\\def\\a#1{#1}\\a{\\alpah}} {y\u{2038}", None),
+        ]);
+    }
+
+    #[test]
+    fn a_command_refused_out_of_place_may_own_what_is_open() {
+        assert_close(&[
+            // A definition command, one that reads on by itself, and a macro
+            // of the formula.
+            ("{x^\\def\\q{y} a\u{2038}", None),
+            ("{x^\\char 65 a\u{2038}", None),
+            ("{\\def\\m#1{#1} x^\\m2 {a\u{2038}", None),
+        ]);
+        let host = [Macro::new("\\twice", "#1#1")];
+        let (_, found) = offered("{x^\\twice {a\u{2038}", TriggerKind::Automatic, &host);
+        assert_eq!(found.close, None);
+    }
+
+    #[test]
+    fn a_let_name_may_close_what_it_did_not_open() {
+        // The `}` after `\b` closes what `\b` opened, not the braces around it.
+        assert_close(&[
+            ("{{\\let\\b\\bgroup \\b x}\u{2038}", None),
+            ("\\left({\\let\\b\\bgroup \\b x}\u{2038}", None),
+            ("{\\let\\d=$ \\text{\\d x}\u{2038}", None),
+            ("{{\\let\\b\\egroup \\b x}\u{2038}", None),
+        ]);
+    }
+
+    #[test]
+    fn text_or_math_takes_both_its_arguments() {
+        assert_close(&[
+            ("\\TextOrMath{\u{2038}", Some("[]}{\u{2038}}")),
+            ("\\TextOrMath{x\u{2038}", Some("[]}{\u{2038}}")),
+            ("\\TextOrMath{x}{x\u{2038}", Some("[]}")),
+            ("\\text{\\TextOrMath{x\u{2038}", Some("[]}{\u{2038}}")),
+            ("\\TextOrMath{\\frac{\u{2038}", Some("[]}")),
+        ]);
     }
 
     #[test]
