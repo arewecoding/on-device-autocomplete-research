@@ -17,7 +17,7 @@ pub(crate) enum Kind {
     Subarray,
     /// The optional `[l|c|r]` of `matrix*`.
     Matrix,
-    /// `alignat` and `alignedat`: digits, possibly none.
+    /// `alignat` and `alignedat`: digits, a number of at least 1.
     Alignat,
 }
 
@@ -57,6 +57,16 @@ impl Preamble {
             Kind::Subarray => 1,
             Kind::Matrix => 0,
         }
+    }
+
+    /// Whether the argument is the column count of `alignat` and `alignedat`.
+    pub(crate) fn is_count(self) -> bool {
+        self.kind == Kind::Alignat
+    }
+
+    /// Whether the number of `alignat` is still zero, which `KaTeX` refuses.
+    fn lacks_count(self) -> bool {
+        self.is_count() && self.count == 0
     }
 
     /// The count after one more character between the braces.
@@ -102,6 +112,9 @@ impl Preamble {
             count,
             ..self
         };
+        if done.lacks_count() {
+            return Err(ErrorKind::InvalidCharacter);
+        }
         Ok((done, Step::Done))
     }
 }
@@ -144,7 +157,9 @@ impl Automaton for Preamble {
                     .ok_or(ErrorKind::InvalidCharacter)?;
                 (Self { count, ..*self }, Step::Taken)
             }
-            Phase::Open | Phase::Letter if close && (self.phase == Phase::Letter) == matrix => {
+            Phase::Open | Phase::Letter
+                if close && (self.phase == Phase::Letter) == matrix && !self.lacks_count() =>
+            {
                 let done = Self {
                     phase: Phase::Done,
                     ..*self
@@ -168,8 +183,10 @@ impl Automaton for Preamble {
     fn closing(&self, out: &mut String) {
         let matrix = self.kind == Kind::Matrix;
         out.push_str(match self.phase {
+            Phase::Start if self.is_count() => "{1}",
             Phase::Start if !matrix => "{}",
             Phase::Open if matrix => "c]",
+            Phase::Open if self.lacks_count() => "1}",
             Phase::Open => "}",
             Phase::Letter => "]",
             Phase::Start | Phase::Done => "",
@@ -215,10 +232,10 @@ mod tests {
         }
 
         let alignat = Preamble::new(Kind::Alignat);
-        for source in ["{}", "{2}", "{ 1 2 }", "2"] {
+        for source in ["{2}", "{ 1 2 }", "{01}", "2"] {
             assert!(complete(alignat, source), "{source}");
         }
-        for source in ["{x", "x", "{-"] {
+        for source in ["{x", "x", "{-", "{{", "{1.", "{}", "{0}", "{00}", "0"] {
             assert!(rejects(alignat, source), "{source}");
         }
         assert_eq!(state(alignat, "{ 1 2 }").columns(), 24);
@@ -231,7 +248,10 @@ mod tests {
             (Kind::Array, "", "{}"),
             (Kind::Array, "{c", "}"),
             (Kind::Subarray, "{", "}"),
-            (Kind::Alignat, "", "{}"),
+            (Kind::Alignat, "", "{1}"),
+            (Kind::Alignat, "{", "1}"),
+            (Kind::Alignat, "{0", "1}"),
+            (Kind::Alignat, "{2", "}"),
             (Kind::Matrix, "", ""),
             (Kind::Matrix, "[", "c]"),
             (Kind::Matrix, "[r", "]"),

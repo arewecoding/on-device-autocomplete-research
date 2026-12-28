@@ -132,6 +132,7 @@ const RESERVED: &[&str] = &[
     "\\longmapsto",
     "\\longrightarrow",
     "\\lrcorner",
+    "\\mapsfrom",
     "\\mapsto",
     "\\mathbb",
     "\\mathbin",
@@ -145,6 +146,7 @@ const RESERVED: &[&str] = &[
     "\\mathop",
     "\\mathopen",
     "\\mathpunct",
+    "\\mathreflectbox",
     "\\mathrel",
     "\\mathrlap",
     "\\mathrm",
@@ -241,3 +243,39 @@ const RESERVED: &[&str] = &[
     "\\|",
     "\\}",
 ];
+
+#[cfg(test)]
+mod reserved_tests {
+    use super::{RESERVED, reserved};
+    use crate::next_token;
+    use katex_catalog::{MacroBody, commands};
+
+    #[test]
+    fn sorted() {
+        assert!(RESERVED.windows(2).all(|pair| pair[0] < pair[1]));
+    }
+
+    /// A new `KaTeX` may bring a macro that uses a name a formula could
+    /// otherwise redefine.
+    #[test]
+    fn names_that_katex_macros_use() {
+        let mut missing = Vec::new();
+        for command in commands() {
+            let Some(MacroBody::Expansion(body)) = command.macro_body else {
+                continue;
+            };
+            let mut at = 0;
+            while let Some(token) = next_token(body, at, false) {
+                at = token.span.end as usize;
+                let text = &body[token.span.start as usize..at];
+                let name = text.trim_end();
+                // `\ ` is a command of its own.
+                let name = if name == "\\" { "\\ " } else { name };
+                if name.starts_with('\\') && !reserved(name) {
+                    missing.push((command.name, name));
+                }
+            }
+        }
+        assert!(missing.is_empty(), "{missing:?}");
+    }
+}

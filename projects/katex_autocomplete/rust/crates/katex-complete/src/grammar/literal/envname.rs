@@ -190,7 +190,18 @@ mod tests {
 
     #[test]
     fn rejections_and_closers() {
-        for source in ["{ matrix", "{matrix ", "{x", "{}", "{ma}", "m", "{matrix**"] {
+        for source in [
+            "{ matrix",
+            "{matrix ",
+            "{x",
+            "{}",
+            "{ma}",
+            "m",
+            "{matrix**",
+            "{{",
+            "{m$",
+            "{m\\\\",
+        ] {
             assert!(rejects(inline(), source), "{source}");
         }
         assert_eq!(run(inline(), "{align}"), Err(ErrorKind::DisplayOnly));

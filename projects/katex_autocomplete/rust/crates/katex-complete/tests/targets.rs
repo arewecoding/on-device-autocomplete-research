@@ -457,6 +457,9 @@ fn fill_preamble(state: &mut GrammarState) -> bool {
     [
         vec![Terminal::BeginGroup, Terminal::EndGroup],
         vec![Terminal::EndGroup],
+        // The count of `alignat` is at least 1.
+        vec![Terminal::BeginGroup, character('1'), Terminal::EndGroup],
+        vec![character('1'), Terminal::EndGroup],
         vec![character('c'), character(']')],
         vec![character(']')],
     ]

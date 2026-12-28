@@ -247,3 +247,29 @@
 {"source":"\\substack{a\\\\[x}","display":false,"valid":false}
 {"source":"\\substack{a\\\\[1em]b}","display":false,"valid":true}
 {"source":"\\substack{a\\over b\\\\c\\over d}","display":false,"valid":true}
+{"source":"\\begin{alignedat}{0}a&b\\end{alignedat}","display":false,"valid":false}
+{"source":"\\begin{alignedat}{}a&b\\end{alignedat}","display":false,"valid":false}
+{"source":"\\begin{alignedat}{1.5}a&b\\end{alignedat}","display":false,"valid":false}
+{"source":"\\begin{alignedat}{a}a&b\\end{alignedat}","display":false,"valid":false}
+{"source":"\\begin{alignedat}{-1}a&b\\end{alignedat}","display":false,"valid":false}
+{"source":"\\begin{alignedat}{{1}}a&b\\end{alignedat}","display":false,"valid":false}
+{"source":"\\begin{alignedat}{00}a&b\\end{alignedat}","display":false,"valid":false}
+{"source":"\\begin{alignedat}{01}a&b\\end{alignedat}","display":false,"valid":true}
+{"source":"\\begin{alignedat}0a&b\\end{alignedat}","display":false,"valid":false}
+{"source":"\\begin{alignedat}{ 1 }a&b\\end{alignedat}","display":false,"valid":true}
+{"source":"\\begin{alignat}{0}a&b\\end{alignat}","display":true,"valid":false}
+{"source":"\\begin{alignat}{}a&b\\end{alignat}","display":true,"valid":false}
+{"source":"\\begin{alignat*}{0}a&b\\end{alignat*}","display":true,"valid":false}
+{"source":"\\begin{alignat*}{}a&b\\end{alignat*}","display":true,"valid":false}
+{"source":"\\begin{matrix }a\\end{matrix}","display":false,"valid":false}
+{"source":"\\begin{ matrix}a\\end{matrix}","display":false,"valid":false}
+{"source":"\\begin{{matrix}}a\\end{matrix}","display":false,"valid":false}
+{"source":"\\begin{m$x$}a\\end{matrix}","display":false,"valid":false}
+{"source":"\\begin{matrix}a\\end{matrix }","display":false,"valid":false}
+{"source":"\\begin{matrix}a\\end{{matrix}}","display":false,"valid":false}
+{"source":"\\begin{matrix}a\\end{m$x$}","display":false,"valid":false}
+{"source":"\\def\\mathreflectbox{\\frac}\\mapsfrom","display":false,"valid":false}
+{"source":"\\let\\mathreflectbox\\frac\\mapsfrom","display":false,"valid":false}
+{"source":"\\def\\mapsfrom{\\frac}↤","display":false,"valid":false}
+{"source":"\\mapsfrom","display":false,"valid":true}
+{"source":"↤","display":false,"valid":true}
