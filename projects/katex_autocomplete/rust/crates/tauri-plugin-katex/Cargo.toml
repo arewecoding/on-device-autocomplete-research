@@ -1,0 +1,39 @@
+# A workspace of its own, excluded from rust/Cargo.toml: tauri needs Rust 1.92,
+# the library crates stay on 1.85. So nothing here is inherited.
+[workspace]
+
+[package]
+name = "tauri-plugin-katex"
+description = "Tauri v2 plugin for grammar-aware KaTeX completion and checking."
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.92"
+license = "Apache-2.0"
+# Public crate names are still open (ADR 0009, plan D7).
+publish = false
+links = "tauri-plugin-katex"
+
+[dependencies]
+katex-complete = { path = "../katex-complete", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2.13", default-features = false }
+
+[build-dependencies]
+tauri-plugin = { version = "2.8", features = ["build"] }
+
+[dev-dependencies]
+serde_json = "1"
+# Without `default-features = false` here too, tests would turn the defaults
+# (`wry`, `common-controls-v6`) back on.
+tauri = { version = "2.13", default-features = false, features = ["test"] }
+
+[profile.dev.package."*"]
+debug = false
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

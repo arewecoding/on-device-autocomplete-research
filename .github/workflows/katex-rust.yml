@@ -7,6 +7,8 @@ on:
       - rust-engine
     paths:
       - "projects/katex_autocomplete/rust/**"
+      # A workspace of its own, with a workflow of its own.
+      - "!projects/katex_autocomplete/rust/crates/tauri-plugin-katex/**"
       # profile:check, build-corpus.mjs and notes.mjs read these.
       - "projects/katex_autocomplete/packages/katex-language-profile/data/**"
       - "projects/katex_autocomplete/packages/katex-language-profile/src/generated-profile.ts"
@@ -24,6 +26,8 @@ on:
   pull_request:
     paths:
       - "projects/katex_autocomplete/rust/**"
+      # A workspace of its own, with a workflow of its own.
+      - "!projects/katex_autocomplete/rust/crates/tauri-plugin-katex/**"
       # profile:check, build-corpus.mjs and notes.mjs read these.
       - "projects/katex_autocomplete/packages/katex-language-profile/data/**"
       - "projects/katex_autocomplete/packages/katex-language-profile/src/generated-profile.ts"
