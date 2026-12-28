@@ -23,6 +23,7 @@
     "oracle:notes:selftest": "node ./rust/oracle/notes-selftest.mjs",
     "prefix:check": "node ./rust/oracle/prefix-check.mjs",
     "walk:check": "node ./rust/oracle/walk-check.mjs",
+    "oracle:completions": "node ./rust/oracle/completion-check.mjs",
     "profile:check": "node ./scripts/extract-katex-catalog.mjs --check && node ./scripts/generate-katex-profile.mjs --check && node ./scripts/extract-katex-grammar.mjs --check && node ./scripts/generate-rust-catalog.mjs --check",
     "eval:report": "node ./scripts/generate-phase5-report.mjs",
     "eval:check": "node ./scripts/generate-phase5-report.mjs --check",

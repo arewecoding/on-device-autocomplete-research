@@ -133,6 +133,54 @@ The walk itself is in `tests/support/walker.rs`.
 In a PowerShell pipeline, pass a file instead of piping: Windows PowerShell may
 re-encode non-ASCII text between programs.
 
+## completion-check.mjs
+
+```sh
+npm run oracle:completions
+npm run oracle:completions -- --sample 10             # every 10th formula
+npm run oracle:completions -- --failures fail.jsonl   # all uncovered failures
+```
+
+The completion oracle of [the engine design](../../docs/rust-engine-design.md),
+section 13.3. `examples/completions.rs` cuts every distinct formula of
+`corpus.jsonl` at every token boundary and inside each control word, with the
+text after the cut dropped and kept, in both modes and both strictness
+settings, and asks the engine (automatic trigger; invoked too at token
+boundaries). The script builds it in release and renders, for the top five
+candidates and for `close`:
+
+- **O1** (suffix dropped): the text with the edit applied, plus its closers.
+- **O2** (suffix kept): the same for the whole edited source, if the source
+  renders, as it stands or with its closers. A source that renders as it stands
+  and not with its closers is a failure too.
+
+An edit is applied as its plain text, so what fills a tab stop stays:
+`\color{x}` renders and `\color{}` does not. O1 is skipped where the text
+before the edit cannot be completed and the formula does not render in that
+mode either (a display environment in inline mode).
+
+Each run first judges a few planted lines and stops if a check or a class of
+the allow file misses one.
+
+It takes both settings at once and no `--strict`. It exits with status 1 on a
+failure that the allow file does not cover, on a listed case that no longer
+fails (full run only), and if the producer dies or writes nothing. A full run
+is about 240,000 requests and takes about 40 seconds after the build;
+`--sample 10` takes about 7. CI should run the full oracle: a sample misses
+failures that only rare commands cause.
+
+`rust/fixtures/complete/oracle-allow.jsonl` holds one JSON object a line, each
+with a `reason`. It is either a class, of which there is one:
+
+- `grammar-refuses-source`: an O2 failure on a source that the grammar refuses
+  although KaTeX renders it.
+
+or one case: `source`, `cursor` (bytes), `display`, `strict`, `kept` and
+`new_text`, as `--failures` writes them. A case of the grammar's expansion
+budget exception
+([grammar design](../../docs/rust-grammar-design.md), section 13) is listed this
+way: a class for "Too many expansions" would also excuse an edit that loops.
+
 ## build-expectations.mjs
 
 ```sh
@@ -219,7 +267,7 @@ line; an entry, shown here on several lines, is:
 - `strict`: `"both"`, `"default"` (`warn` only) or `"error"`.
 - `reason`: an id of `REASONS` in
   `rust/crates/katex-complete/tests/support/compare.rs`: `expansion-lookahead`,
-  `expand-tricks`, `text-or-math`, `size-lookahead`, `size-contents`,
+  `expand-tricks`, `size-lookahead`, `size-contents`,
   `definition-place`, `redefined-character`, `cd`, `tag-font`, `tmspace` or
   `other`. The sentence beside each id says what it covers.
 - `note`: free text, required with `other`. A note that starts `bug:` marks a
