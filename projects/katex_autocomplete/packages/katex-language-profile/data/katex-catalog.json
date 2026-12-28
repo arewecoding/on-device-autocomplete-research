@@ -1,5 +1,5 @@
 {
-  "katexVersion": "0.17.0",
+  "katexVersion": "0.19.1",
   "generatedBy": "scripts/extract-katex-catalog.mjs",
   "notes": [
     "Generated from the pinned KaTeX source and probed with the real renderer under the profile policy. Do not edit by hand.",
@@ -2123,7 +2123,7 @@
       "safety": "safe",
       "examples": [
         {
-          "input": "x \\char1em y"
+          "input": "\\char\"41"
         }
       ],
       "completionEligible": true,
@@ -5756,20 +5756,6 @@
       "argumentSlots": []
     },
     {
-      "name": "\\imageof",
-      "kind": "command",
-      "category": "relations",
-      "safety": "safe",
-      "examples": [
-        {
-          "input": "\\imageof"
-        }
-      ],
-      "completionEligible": true,
-      "insertText": "\\imageof",
-      "argumentSlots": []
-    },
-    {
       "name": "\\imath",
       "kind": "command",
       "category": "macros",
@@ -7464,6 +7450,20 @@
       "argumentSlots": []
     },
     {
+      "name": "\\mapsfrom",
+      "kind": "command",
+      "category": "macros",
+      "safety": "safe",
+      "examples": [
+        {
+          "input": "\\mapsfrom"
+        }
+      ],
+      "completionEligible": true,
+      "insertText": "\\mapsfrom",
+      "argumentSlots": []
+    },
+    {
       "name": "\\mapsto",
       "kind": "command",
       "category": "relations",
@@ -7939,6 +7939,27 @@
       "completionEligible": true,
       "insertText": "\\mathpunct{}",
       "snippetTemplate": "\\mathpunct{${1}}",
+      "argumentSlots": [
+        {
+          "name": "argument1",
+          "kind": "required",
+          "placeholder": "x"
+        }
+      ]
+    },
+    {
+      "name": "\\mathreflectbox",
+      "kind": "command",
+      "category": "layout",
+      "safety": "safe",
+      "examples": [
+        {
+          "input": "\\mathreflectbox{x}"
+        }
+      ],
+      "completionEligible": true,
+      "insertText": "\\mathreflectbox{}",
+      "snippetTemplate": "\\mathreflectbox{${1}}",
       "argumentSlots": [
         {
           "name": "argument1",
@@ -9656,20 +9677,6 @@
       "argumentSlots": []
     },
     {
-      "name": "\\origof",
-      "kind": "command",
-      "category": "relations",
-      "safety": "safe",
-      "examples": [
-        {
-          "input": "\\origof"
-        }
-      ],
-      "completionEligible": true,
-      "insertText": "\\origof",
-      "argumentSlots": []
-    },
-    {
       "name": "\\oslash",
       "kind": "command",
       "category": "operators",
@@ -11048,6 +11055,27 @@
       "completionEligible": true,
       "insertText": "\\redE{}",
       "snippetTemplate": "\\redE{${1}}",
+      "argumentSlots": [
+        {
+          "name": "argument1",
+          "kind": "required",
+          "placeholder": "x"
+        }
+      ]
+    },
+    {
+      "name": "\\reflectbox",
+      "kind": "command",
+      "category": "layout",
+      "safety": "safe",
+      "examples": [
+        {
+          "input": "\\reflectbox{x}"
+        }
+      ],
+      "completionEligible": true,
+      "insertText": "\\reflectbox{}",
+      "snippetTemplate": "\\reflectbox{${1}}",
       "argumentSlots": [
         {
           "name": "argument1",
@@ -16294,8 +16322,16 @@
       "reason": "trust-dependent; blocked by the profile policy"
     },
     {
+      "name": "\\imageof",
+      "reason": "no probe rendered under the strict inline policy"
+    },
+    {
       "name": "\\includegraphics",
       "reason": "trust-dependent; blocked by the profile policy"
+    },
+    {
+      "name": "\\origof",
+      "reason": "no probe rendered under the strict inline policy"
     },
     {
       "name": "\\t",

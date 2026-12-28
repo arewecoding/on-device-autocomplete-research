@@ -274,8 +274,8 @@
 {"source":"\\cfrac{x}{x}","display":true,"warn":["ok"]}
 {"source":"\\ch","display":false,"warn":["ok"]}
 {"source":"\\ch","display":true,"warn":["ok"]}
-{"source":"x \\char1em y","display":false,"warn":["ok"]}
-{"source":"x \\char1em y","display":true,"warn":["ok"]}
+{"source":"\\char\"41","display":false,"warn":["ok"]}
+{"source":"\\char\"41","display":true,"warn":["ok"]}
 {"source":"\\check{x}","display":false,"warn":["ok"]}
 {"source":"\\check{x}","display":true,"warn":["ok"]}
 {"source":"\\checkmark","display":false,"warn":["ok"]}
@@ -742,8 +742,6 @@
 {"source":"\\Im","display":true,"warn":["ok"]}
 {"source":"\\image","display":false,"warn":["ok"]}
 {"source":"\\image","display":true,"warn":["ok"]}
-{"source":"\\imageof","display":false,"warn":["ok"]}
-{"source":"\\imageof","display":true,"warn":["ok"]}
 {"source":"\\imath","display":false,"warn":["ok"]}
 {"source":"\\imath","display":true,"warn":["ok"]}
 {"source":"\\impliedby","display":false,"warn":["ok"]}
@@ -980,6 +978,8 @@
 {"source":"\\lvertneqq","display":true,"warn":["ok"]}
 {"source":"\\maltese","display":false,"warn":["ok"]}
 {"source":"\\maltese","display":true,"warn":["ok"]}
+{"source":"\\mapsfrom","display":false,"warn":["ok"]}
+{"source":"\\mapsfrom","display":true,"warn":["ok"]}
 {"source":"\\mapsto","display":false,"warn":["ok"]}
 {"source":"\\mapsto","display":true,"warn":["ok"]}
 {"source":"\\maroonA{x}","display":false,"warn":["ok"]}
@@ -1026,6 +1026,8 @@
 {"source":"\\mathord{x}","display":true,"warn":["ok"]}
 {"source":"\\mathpunct{x}","display":false,"warn":["ok"]}
 {"source":"\\mathpunct{x}","display":true,"warn":["ok"]}
+{"source":"\\mathreflectbox{x}","display":false,"warn":["ok"]}
+{"source":"\\mathreflectbox{x}","display":true,"warn":["ok"]}
 {"source":"\\mathrel{x}","display":false,"warn":["ok"]}
 {"source":"\\mathrel{x}","display":true,"warn":["ok"]}
 {"source":"\\mathring{x}","display":false,"warn":["ok"]}
@@ -1254,8 +1256,6 @@
 {"source":"\\orange{x}","display":true,"warn":["ok"]}
 {"source":"\\ordinarycolon","display":false,"warn":["ok"]}
 {"source":"\\ordinarycolon","display":true,"warn":["ok"]}
-{"source":"\\origof","display":false,"warn":["ok"]}
-{"source":"\\origof","display":true,"warn":["ok"]}
 {"source":"\\oslash","display":false,"warn":["ok"]}
 {"source":"\\oslash","display":true,"warn":["ok"]}
 {"source":"\\otimes","display":false,"warn":["ok"]}
@@ -1420,6 +1420,8 @@
 {"source":"\\redD{x}","display":true,"warn":["ok"]}
 {"source":"\\redE{x}","display":false,"warn":["ok"]}
 {"source":"\\redE{x}","display":true,"warn":["ok"]}
+{"source":"\\reflectbox{x}","display":false,"warn":["ok"]}
+{"source":"\\reflectbox{x}","display":true,"warn":["ok"]}
 {"source":"\\relax","display":false,"warn":["ok"]}
 {"source":"\\relax","display":true,"warn":["ok"]}
 {"source":"\\renewcommand{x}{x}","display":false,"warn":["ok"]}
@@ -2213,7 +2215,7 @@
 {"source":"\\begin{gather} x^2 \\tag{A} \\\\ y^2 \\tag{B} \\end{gather}","display":true,"warn":["ok"]}
 {"source":"\\begin{gather*} \\sum_{k=1}^{n} k \\\\ \\prod_{k=1}^{n} k \\end{gather*}","display":true,"warn":["ok"]}
 {"source":"\\begin{alignat}{2} x &= 1 & y &= 2 \\tag{i} \\\\ z &= 3 & w &= 4 \\end{alignat}","display":true,"warn":["ok"]}
-{"source":"\\begin{alignat*}{} a & b & c & d \\end{alignat*}","display":true,"warn":["ok"]}
+{"source":"\\begin{alignat*}{2} a & b & c & d \\end{alignat*}","display":true,"warn":["ok"]}
 {"source":"\\begin{split} H &= -\\sum_i p_i \\log p_i \\\\ &\\ge 0 \\end{split}","display":true,"warn":["ok"]}
 {"source":"\\begin{CD} A @>a>> B \\\\ @VbVV @AAcA \\\\ C @= D \\end{CD}","display":true,"warn":["ok"]}
 {"source":"\\begin{CD} X @<{f^{-1}}<< Y @| Z \\\\ @. @VV{\\text{id}}V \\end{CD}","display":true,"warn":["ok"]}
@@ -2363,8 +2365,8 @@
 {"source":"\\kern{}x \\mkern{0mu} \\hspace{0em} \\rule{}{}","display":true,"warn":["ok"]}
 {"source":"\\char\"41 + \\char'101 + \\char65 + \\char`a","display":false,"warn":["ok"]}
 {"source":"\\char\"41 + \\char'101 + \\char65 + \\char`a","display":true,"warn":["ok"]}
-{"source":"\\char\"263A x^{\\char\"32}","display":false,"warn":["ok"]}
-{"source":"\\char\"263A x^{\\char\"32}","display":true,"warn":["ok"]}
+{"source":"\\char\"2663 x^{\\char\"32}","display":false,"warn":["ok"]}
+{"source":"\\char\"2663 x^{\\char\"32}","display":true,"warn":["ok"]}
 {"source":"\\# \\$ \\% \\& \\_ \\{ \\} \\backslash","display":false,"warn":["ok"]}
 {"source":"\\# \\$ \\% \\& \\_ \\{ \\} \\backslash","display":true,"warn":["ok"]}
 {"source":"α + β ≤ γ → ∞","display":false,"warn":["ok"]}

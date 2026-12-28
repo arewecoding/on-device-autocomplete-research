@@ -47,7 +47,7 @@
 {"source":"\\begin{subarray}{cc}a\\end{subarray}","display":false,"valid":false}
 {"source":"\\begin{alignedat}{1}a&b\\end{alignedat}","display":false,"valid":true}
 {"source":"\\begin{alignedat}{x}a\\end{alignedat}","display":false,"valid":false}
-{"source":"\\begin{alignedat}{}a\\end{alignedat}","display":false,"valid":true}
+{"source":"\\begin{alignedat}{}a\\end{alignedat}","display":false,"valid":false}
 {"source":"\\begin{array}a\\end{array}","display":false,"valid":false}
 {"source":"\\begin{array}{c}a&b\\end{array}","display":false,"valid":false,"strict":"error"}
 {"source":"\\begin{array}{c}a&b\\end{array}","display":false,"valid":true,"strict":"default"}

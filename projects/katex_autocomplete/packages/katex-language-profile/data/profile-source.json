@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "katexVersion": "0.17.0",
+  "katexVersion": "0.19.1",
   "provenance": [
     {
       "id": "katex-api",

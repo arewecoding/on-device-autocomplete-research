@@ -23,7 +23,7 @@ The first option is brittle because it leans on implementation details outside
 Use a curated, versioned KaTeX language profile as the single source of truth.
 The profile is:
 
-- pinned to KaTeX `0.17.0`;
+- pinned to KaTeX `0.19.1`;
 - sourced from public KaTeX docs and repository URLs recorded in provenance;
 - generated deterministically from checked-in source data;
 - validated against the pinned runtime with `throwOnError: true`,

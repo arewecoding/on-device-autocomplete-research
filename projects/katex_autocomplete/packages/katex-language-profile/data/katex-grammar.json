@@ -1,5 +1,5 @@
 {
-  "katexVersion": "0.17.0",
+  "katexVersion": "0.19.1",
   "generatedBy": "scripts/extract-katex-grammar.mjs",
   "notes": [
     "Argument types are KaTeX's own: math, text, original (the surrounding mode), primitive (one token), color, size, url, raw, hbox. Optional arguments come first.",
@@ -11455,18 +11455,11 @@
       "symbolGroups": {
         "math": "rel"
       },
-      "category": "relations",
-      "completion": {
-        "tier": "extended",
-        "insertText": "\\imageof"
-      },
+      "category": "other",
+      "completion": null,
       "facts": {
-        "modes": [
-          "math"
-        ],
-        "operand": [
-          "math"
-        ]
+        "modes": [],
+        "operand": []
       }
     },
     {
@@ -14034,6 +14027,33 @@
       }
     },
     {
+      "name": "\\mapsfrom",
+      "source": "macro",
+      "args": [],
+      "optionalArgs": 0,
+      "modes": [
+        "math"
+      ],
+      "macro": {
+        "expansion": "\\html@mathml{\\mathrel{\\mathreflectbox{\\mapsto}}}{\\mathrel{\\char`↤}}"
+      },
+      "category": "macros",
+      "completion": {
+        "tier": "extended",
+        "insertText": "\\mapsfrom"
+      },
+      "facts": {
+        "modes": [
+          "math"
+        ],
+        "operand": [
+          "math"
+        ],
+        "expansionCost": 2,
+        "walkedCost": 25
+      }
+    },
+    {
       "name": "\\mapsto",
       "source": "symbol",
       "args": [],
@@ -14643,6 +14663,30 @@
         "tier": "extended",
         "insertText": "\\mathpunct{}",
         "snippet": "\\mathpunct{${1}}"
+      },
+      "facts": {
+        "modes": [
+          "math"
+        ],
+        "operand": []
+      }
+    },
+    {
+      "name": "\\mathreflectbox",
+      "source": "function",
+      "katexType": "reflectbox",
+      "args": [
+        "math"
+      ],
+      "optionalArgs": 0,
+      "modes": [
+        "math"
+      ],
+      "category": "layout",
+      "completion": {
+        "tier": "extended",
+        "insertText": "\\mathreflectbox{}",
+        "snippet": "\\mathreflectbox{${1}}"
       },
       "facts": {
         "modes": [
@@ -17438,18 +17482,11 @@
       "symbolGroups": {
         "math": "rel"
       },
-      "category": "relations",
-      "completion": {
-        "tier": "extended",
-        "insertText": "\\origof"
-      },
+      "category": "other",
+      "completion": null,
       "facts": {
-        "modes": [
-          "math"
-        ],
-        "operand": [
-          "math"
-        ]
+        "modes": [],
+        "operand": []
       }
     },
     {
@@ -19374,6 +19411,32 @@
         "operand": [],
         "expansionCost": 1,
         "walkedCost": 16
+      }
+    },
+    {
+      "name": "\\reflectbox",
+      "source": "function",
+      "katexType": "reflectbox",
+      "args": [
+        "hbox"
+      ],
+      "optionalArgs": 0,
+      "modes": [
+        "math",
+        "text"
+      ],
+      "category": "layout",
+      "completion": {
+        "tier": "extended",
+        "insertText": "\\reflectbox{}",
+        "snippet": "\\reflectbox{${1}}"
+      },
+      "facts": {
+        "modes": [
+          "math",
+          "text"
+        ],
+        "operand": []
       }
     },
     {
@@ -27374,6 +27437,20 @@
       "walkedCost": 7
     },
     {
+      "name": "↤",
+      "modes": [
+        "math"
+      ],
+      "operand": [
+        "math"
+      ],
+      "expansionCost": 3,
+      "macro": {
+        "expansion": "\\mapsfrom"
+      },
+      "walkedCost": 27
+    },
+    {
       "name": "∉",
       "modes": [
         "math"
@@ -28007,6 +28084,7 @@
       "↠",
       "↢",
       "↣",
+      "↤",
       "↦",
       "↩",
       "↪",
@@ -29721,7 +29799,7 @@
         ],
         [
           8610,
-          8611
+          8612
         ],
         [
           8614,
@@ -29868,7 +29946,7 @@
           8879
         ],
         [
-          8886,
+          8888,
           8888
         ],
         [
@@ -30160,6 +30238,10 @@
         [
           8499,
           8499
+        ],
+        [
+          8612,
+          8612
         ],
         [
           8713,
@@ -30735,6 +30817,17 @@
         }
       },
       {
+        "name": "\\imageof",
+        "facts": {
+          "modes": [
+            "math"
+          ],
+          "operand": [
+            "math"
+          ]
+        }
+      },
+      {
         "name": "\\kern",
         "facts": {
           "modes": [
@@ -30762,6 +30855,17 @@
             "text"
           ],
           "operand": []
+        }
+      },
+      {
+        "name": "\\origof",
+        "facts": {
+          "modes": [
+            "math"
+          ],
+          "operand": [
+            "math"
+          ]
         }
       },
       {
@@ -31032,6 +31136,10 @@
           ],
           [
             8500,
+            8611
+          ],
+          [
+            8613,
             8712
           ],
           [

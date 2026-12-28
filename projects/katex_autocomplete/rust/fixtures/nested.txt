@@ -157,7 +157,7 @@ f(n) = \begin{cases} n/2 & \text{if $n$ is even} \\ 3n+1 & \text{if $n$ is odd} 
 
 \begin{alignat}{2} x &= 1 & y &= 2 \tag{i} \\ z &= 3 & w &= 4 \end{alignat}
 
-\begin{alignat*}{} a & b & c & d \end{alignat*}
+\begin{alignat*}{2} a & b & c & d \end{alignat*}
 
 \begin{split} H &= -\sum_i p_i \log p_i \\ &\ge 0 \end{split}
 
@@ -338,7 +338,7 @@ a \, b \: c \; d \! e \ f ~ g \quad h \qquad i \enspace j \thinspace k \negthins
 
 \char"41 + \char'101 + \char65 + \char`a
 
-\char"263A x^{\char"32}
+\char"2663 x^{\char"32}
 
 \# \$ \% \& \_ \{ \} \backslash
 

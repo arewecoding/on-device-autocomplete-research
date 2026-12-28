@@ -28,7 +28,7 @@ mod generated;
 
 /// The KaTeX version the catalog is generated from. Every grammar decision in
 /// the engine is checked against this version.
-pub const KATEX_VERSION: &str = "0.17.0";
+pub const KATEX_VERSION: &str = "0.19.1";
 
 /// Which of KaTeX's `strict` settings input is checked against.
 ///
@@ -932,7 +932,7 @@ mod tests {
         assert!(known_character_macro("\u{2260}").expansion_cost > 1);
     }
 
-    /// The most copies of a macro KaTeX 0.17.0 renders inside each walker.
+    /// The most copies of a macro KaTeX 0.19.1 renders inside each walker.
     #[test]
     fn walked_arguments_never_allow_more_than_katex() {
         let katex = [

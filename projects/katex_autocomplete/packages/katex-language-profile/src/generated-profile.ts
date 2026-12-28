@@ -3,8 +3,8 @@ import type { LanguageProfile } from "./types.js";
 export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
   manifest: {
     schemaVersion: 1,
-    katexVersion: "0.17.0",
-    sourceChecksumSha256: "de286e6f26a42ec0ab3a18d7005376f5747d3e749be5f9de9e3663fc82a7a90e",
+    katexVersion: "0.19.1",
+    sourceChecksumSha256: "bcad2dc4a15b4bd158972b22ef63d89c5097efbefdab5b2b5dd58104ddd40544",
     generatedFrom: [
       {
         description: "Public KaTeX rendering API and error handling reference.",
@@ -36,9 +36,9 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       "Curated entries in profile-source.json take precedence over catalog entries with the same name."
     ],
     entryCounts: {
-      enabled: 1030,
+      enabled: 1031,
       core: 89,
-      extended: 941,
+      extended: 942,
       blocked: 7
     }
   },
@@ -2306,7 +2306,7 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       completionEligible: true,
       examples: [
         {
-          input: "x \\char1em y"
+          input: "\\char\"41"
         }
       ],
       insertText: "\\char",
@@ -6175,21 +6175,6 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
     },
     {
       argumentSlots: [],
-      category: "relations",
-      completionEligible: true,
-      examples: [
-        {
-          input: "\\imageof"
-        }
-      ],
-      insertText: "\\imageof",
-      kind: "command",
-      name: "\\imageof",
-      safety: "safe",
-      tier: "extended"
-    },
-    {
-      argumentSlots: [],
       category: "macros",
       completionEligible: true,
       examples: [
@@ -8021,6 +8006,21 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
     },
     {
       argumentSlots: [],
+      category: "macros",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\mapsfrom"
+        }
+      ],
+      insertText: "\\mapsfrom",
+      kind: "command",
+      name: "\\mapsfrom",
+      safety: "safe",
+      tier: "extended"
+    },
+    {
+      argumentSlots: [],
       category: "arrows",
       completionEligible: true,
       examples: [
@@ -8524,6 +8524,28 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       name: "\\mathpunct",
       safety: "safe",
       snippetTemplate: "\\mathpunct{${1}}",
+      tier: "extended"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "argument1",
+          placeholder: "x"
+        }
+      ],
+      category: "layout",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\mathreflectbox{x}"
+        }
+      ],
+      insertText: "\\mathreflectbox{}",
+      kind: "command",
+      name: "\\mathreflectbox",
+      safety: "safe",
+      snippetTemplate: "\\mathreflectbox{${1}}",
       tier: "extended"
     },
     {
@@ -10350,21 +10372,6 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
     },
     {
       argumentSlots: [],
-      category: "relations",
-      completionEligible: true,
-      examples: [
-        {
-          input: "\\origof"
-        }
-      ],
-      insertText: "\\origof",
-      kind: "command",
-      name: "\\origof",
-      safety: "safe",
-      tier: "extended"
-    },
-    {
-      argumentSlots: [],
       category: "operators",
       completionEligible: true,
       examples: [
@@ -11842,6 +11849,28 @@ export const GENERATED_LANGUAGE_PROFILE: LanguageProfile = {
       name: "\\redE",
       safety: "safe",
       snippetTemplate: "\\redE{${1}}",
+      tier: "extended"
+    },
+    {
+      argumentSlots: [
+        {
+          kind: "required",
+          name: "argument1",
+          placeholder: "x"
+        }
+      ],
+      category: "layout",
+      completionEligible: true,
+      examples: [
+        {
+          input: "\\reflectbox{x}"
+        }
+      ],
+      insertText: "\\reflectbox{}",
+      kind: "command",
+      name: "\\reflectbox",
+      safety: "safe",
+      snippetTemplate: "\\reflectbox{${1}}",
       tier: "extended"
     },
     {

@@ -475,6 +475,16 @@
 {"source":"\\cfrac{x}{x\\hline}","display":false,"kind":"hline","warn":["none",null,null,"array-only"]}
 {"source":"\\cfrtc{x}{x}","display":false,"kind":"misspell","warn":["token",0,6,"undefined-command"]}
 {"source":"\\cfrac{x}{x}","display":true,"kind":"flip-mode","warn":["ok"]}
+{"source":"\\char\"1","display":false,"kind":"delete","warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\char\"411","display":false,"kind":"duplicate","warn":["ok"]}
+{"source":"\\char\\begin{matrix}\"41","display":false,"kind":"insert","warn":["none",null,null,"char-digit"]}
+{"source":"\\char\"4\\right","display":false,"kind":"replace","warn":["token",7,6,"expected-end-of-input"]}
+{"source":"\\char\"14","display":false,"kind":"swap","warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\char\"","display":false,"kind":"truncate","warn":["none",null,null,"char-digit"]}
+{"source":"\\char}\"41","display":false,"kind":"stray-close-brace","warn":["none",null,null,"char-digit"]}
+{"source":"\\char\"41&","display":false,"kind":"amp-newline","warn":["token",8,1,"expected-end-of-input"]}
+{"source":"\\chair\"41","display":false,"kind":"misspell","warn":["token",0,6,"undefined-command"]}
+{"source":"\\char\"41","display":true,"kind":"flip-mode","warn":["ok"]}
 {"source":"\\check{x","display":true,"kind":"delete","warn":["eof",8,0,"end-in-argument",{"scan":6}]}
 {"source":"\\check\\check{x}","display":true,"kind":"duplicate","warn":["token",6,6,"end-in-argument"]}
 {"source":"\\check{x}\\begin","display":true,"kind":"insert","warn":["eof",15,0,"end-in-argument"]}
@@ -1229,7 +1239,7 @@
 {"source":"\\begin{array}{c} \\hline x \\end array}","display":true,"kind":"delete-open-brace","warn":["token",26,5,"environment-mismatch"]}
 {"source":"\\begin{array}{c \\hline x \\end{array}","display":true,"kind":"delete-close-brace","warn":["eof",36,0,"end-in-argument",{"scan":13}]}
 {"source":"\\begin{array}{c} \\hline }x \\end{array}","display":true,"kind":"stray-close-brace","warn":["token",24,1,"expected-cell-end"]}
-{"source":"\\begin{array}{c} \\hline x \\end{ar\\\\ray}","display":true,"kind":"amp-newline","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{array}{c} \\hline x \\end{ar\\\\ray}","display":true,"kind":"amp-newline","warn":["token",30,9,"environment-name"]}
 {"source":"\\begin{array}\\hline{c} \\hline x \\end{array}","display":true,"kind":"hline","warn":["none",null,null,"array-only"]}
 {"source":"\\begin{array}{c} \\hline x \\end{CD}","display":true,"kind":"env-name","warn":["token",26,4,"environment-mismatch"]}
 {"source":"\\begin{array}{c} \\hline x \\end{cases}","display":true,"kind":"env-name","warn":["token",26,4,"environment-mismatch"]}
@@ -2144,14 +2154,6 @@
 {"source":"\\\\\\ordinarycolon","display":true,"kind":"amp-newline","warn":["ok"]}
 {"source":"\\ordiarycolon","display":true,"kind":"misspell","warn":["token",0,13,"undefined-command"]}
 {"source":"\\ordinarycolon","display":false,"kind":"flip-mode","warn":["ok"]}
-{"source":"\\origof\\origof","display":true,"kind":"duplicate","warn":["ok"]}
-{"source":"\\origof~","display":true,"kind":"insert","warn":["ok"]}
-{"source":"\\end{matrix}","display":true,"kind":"replace","warn":["token",0,4,"expected-end-of-input"]}
-{"source":"\\origof}","display":true,"kind":"stray-close-brace","warn":["token",7,1,"expected-end-of-input"]}
-{"source":"\\origof\\\\","display":true,"kind":"amp-newline","warn":["ok"]}
-{"source":"\\hline\\origof","display":true,"kind":"hline","warn":["none",null,null,"array-only"]}
-{"source":"\\oigof","display":true,"kind":"misspell","warn":["token",0,6,"undefined-command"]}
-{"source":"\\origof","display":false,"kind":"flip-mode","warn":["ok"]}
 {"source":"\\oslash\\oslash","display":false,"kind":"duplicate","warn":["ok"]}
 {"source":"\\oslash^","display":false,"kind":"insert","warn":["token",7,1,"expected-script-group"]}
 {"source":"\\oslash}","display":false,"kind":"stray-close-brace","warn":["token",7,1,"expected-end-of-input"]}
@@ -2411,6 +2413,17 @@
 {"source":"\\redD{x}\\hline","display":true,"kind":"hline","warn":["none",null,null,"array-only"]}
 {"source":"\\edD{x}","display":true,"kind":"misspell","warn":["token",0,4,"undefined-command"]}
 {"source":"\\redD{x}","display":false,"kind":"flip-mode","warn":["ok"]}
+{"source":"\\reflectbox{x}}","display":false,"kind":"duplicate","warn":["token",14,1,"expected-end-of-input"]}
+{"source":"\\over\\reflectbox{x}","display":false,"kind":"insert","warn":["ok"]}
+{"source":"\\reflectbox{x_","display":false,"kind":"replace","warn":["eof",14,0,"end-in-argument",{"scan":11}]}
+{"source":"{\\reflectbox x}","display":false,"kind":"swap","warn":["ok"]}
+{"source":"\\reflectbox","display":false,"kind":"truncate","warn":["eof",11,0,"end-in-argument"]}
+{"source":"\\reflectbox x}","display":false,"kind":"delete-open-brace","warn":["token",13,1,"expected-end-of-input"]}
+{"source":"\\reflectbox{x","display":false,"kind":"delete-close-brace","warn":["eof",13,0,"end-in-argument",{"scan":11}]}
+{"source":"}\\reflectbox{x}","display":false,"kind":"stray-close-brace","warn":["token",0,1,"expected-end-of-input"]}
+{"source":"\\\\\\reflectbox{x}","display":false,"kind":"amp-newline","warn":["ok"]}
+{"source":"\\reflecbox{x}","display":false,"kind":"misspell","warn":["token",0,10,"undefined-command"]}
+{"source":"\\reflectbox{x}","display":true,"kind":"flip-mode","warn":["ok"]}
 {"source":"{x}{x}","display":true,"kind":"delete","warn":["ok"]}
 {"source":"\\renewcommand{x}{xx}","display":true,"kind":"duplicate","warn":["ok"]}
 {"source":"\\qquad\\renewcommand{x}{x}","display":true,"kind":"insert","warn":["ok"]}
@@ -3000,13 +3013,6 @@
 {"source":"\\text\\hline{\\u{x}}","display":true,"kind":"hline","warn":["none",null,null,"array-only"]}
 {"source":"\\tet{\\u{x}}","display":true,"kind":"misspell","warn":["token",0,4,"undefined-command"]}
 {"source":"\\text{\\u{x}}","display":false,"kind":"flip-mode","warn":["ok"]}
-{"source":"\\uarr\\uarr","display":true,"kind":"duplicate","warn":["ok"]}
-{"source":"\\uarr\\alpha","display":true,"kind":"insert","warn":["ok"]}
-{"source":"}\\uarr","display":true,"kind":"stray-close-brace","warn":["token",0,1,"expected-end-of-input"]}
-{"source":"\\\\\\uarr","display":true,"kind":"amp-newline","warn":["ok"]}
-{"source":"\\uarr\\hline","display":true,"kind":"hline","warn":["none",null,null,"array-only"]}
-{"source":"\\uafrr","display":true,"kind":"misspell","warn":["token",0,6,"undefined-command"]}
-{"source":"\\uarr","display":false,"kind":"flip-mode","warn":["ok"]}
 {"source":"\\uArr\\uArr","display":false,"kind":"duplicate","warn":["ok"]}
 {"source":"x\\uArr","display":false,"kind":"insert","warn":["ok"]}
 {"source":"\\uArr}","display":false,"kind":"stray-close-brace","warn":["token",5,1,"expected-end-of-input"]}
@@ -3165,6 +3171,7 @@
 {"source":"\\varnothing","display":false,"kind":"flip-mode","warn":["ok"]}
 {"source":"\\varphi\\varphi","display":true,"kind":"duplicate","warn":["ok"]}
 {"source":"\\varphi\\def","display":true,"kind":"insert","warn":["eof",11,0,"expected-control-sequence"]}
+{"source":"\\end{matrix}","display":true,"kind":"replace","warn":["token",0,4,"expected-end-of-input"]}
 {"source":"}\\varphi","display":true,"kind":"stray-close-brace","warn":["token",0,1,"expected-end-of-input"]}
 {"source":"\\\\\\varphi","display":true,"kind":"amp-newline","warn":["ok"]}
 {"source":"\\varpihi","display":true,"kind":"misspell","warn":["token",0,8,"undefined-command"]}
@@ -3443,13 +3450,13 @@
 {"source":"\\begin{","display":false,"kind":"truncate","warn":["eof",7,0,"end-in-argument",{"scan":6}]}
 {"source":"\\begin{aligned} x \\end aligned}","display":false,"kind":"delete-open-brace","warn":["token",18,5,"environment-mismatch"]}
 {"source":"\\begin{aligned x \\end{aligned}","display":false,"kind":"delete-close-brace","warn":["eof",30,0,"end-in-argument",{"scan":6}]}
-{"source":"\\begin{alig\\\\ned} x \\end{aligned}","display":false,"kind":"amp-newline","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{alig\\\\ned} x \\end{aligned}","display":false,"kind":"amp-newline","warn":["token",6,11,"environment-name"]}
 {"source":"\\begin{CD} x \\end{aligned}","display":false,"kind":"env-name","warn":["none",null,null,"display-only"]}
 {"source":"\\begin{aligned} x \\end{bmatrix}","display":false,"kind":"env-name","warn":["token",18,4,"environment-mismatch"]}
 {"source":"\\begin{cases} x \\end{aligned}","display":false,"kind":"env-name","warn":["token",16,4,"environment-mismatch"]}
 {"source":"\\begirn{aligned} x \\end{aligned}","display":false,"kind":"misspell","warn":["token",0,7,"undefined-command"]}
 {"source":"\\begin{aligned} x \\end{aligned}","display":true,"kind":"flip-mode","warn":["ok"]}
-{"source":"\\begin{alignedat}{} x \\end{alignedat}","display":true,"kind":"delete","warn":["ok"]}
+{"source":"\\begin{alignedat}{} x \\end{alignedat}","display":true,"kind":"delete","warn":["token",17,2,"column-count"]}
 {"source":"\\begin{alignedat}{1} x \\end{aligneedat}","display":true,"kind":"duplicate","warn":["token",23,4,"environment-mismatch"]}
 {"source":"\\begin{a\\end lignedat}{1} x \\end{alignedat}","display":true,"kind":"insert","warn":["token",8,5,"expected-end-of-input"]}
 {"source":"\\begin{alignedat}{1} x \\end{alignedat\\pmod","display":true,"kind":"replace","warn":["eof",42,0,"end-in-argument",{"scan":27}]}
@@ -3458,7 +3465,7 @@
 {"source":"\\begin alignedat}{1} x \\end{alignedat}","display":true,"kind":"delete-open-brace","warn":["token",7,1,"unknown-environment"]}
 {"source":"\\begin{alignedat}{1 x \\end{alignedat}","display":true,"kind":"delete-close-brace","warn":["eof",37,0,"end-in-argument",{"scan":17}]}
 {"source":"\\begin{alignedat}{1} x \\end{aligne}dat}","display":true,"kind":"stray-close-brace","warn":["token",23,4,"environment-mismatch"]}
-{"source":"\\begin{alignedat}{1} x \\end{aligneda\\\\t}","display":true,"kind":"amp-newline","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{alignedat}{1} x \\end{aligneda\\\\t}","display":true,"kind":"amp-newline","warn":["token",27,13,"environment-name"]}
 {"source":"\\begin{alignedat}{1} x \\end{aligneda\\hline t}","display":true,"kind":"hline","warn":["none",null,null,"array-only"]}
 {"source":"\\begin{alignedat}{1} x \\end{pmatrix}","display":true,"kind":"env-name","warn":["token",23,4,"environment-mismatch"]}
 {"source":"\\begin{align}{1} x \\end{alignedat}","display":true,"kind":"env-name","warn":["token",19,4,"environment-mismatch"]}
@@ -3474,7 +3481,7 @@
 {"source":"\\begin array}{c} x \\end{array}","display":false,"kind":"delete-open-brace","warn":["token",7,1,"unknown-environment"]}
 {"source":"\\begin{array}{c x \\end{array}","display":false,"kind":"delete-close-brace","warn":["eof",29,0,"end-in-argument",{"scan":13}]}
 {"source":"\\begin{a}rray}{c} x \\end{array}","display":false,"kind":"stray-close-brace","warn":["token",6,3,"unknown-environment"]}
-{"source":"\\begin{array}{c} x \\end{arr\\\\ay}","display":false,"kind":"amp-newline","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{array}{c} x \\end{arr\\\\ay}","display":false,"kind":"amp-newline","warn":["token",23,9,"environment-name"]}
 {"source":"\\begin{array}\\hline{c} x \\end{array}","display":false,"kind":"hline","warn":["none",null,null,"array-only"]}
 {"source":"\\begin{bmatrix}{c} x \\end{array}","display":false,"kind":"env-name","warn":["token",21,4,"environment-mismatch"]}
 {"source":"\\begin{array}{c} x \\end{align}","display":false,"kind":"env-name","warn":["token",19,4,"environment-mismatch"]}
@@ -3499,13 +3506,13 @@
 {"source":"\\begin{Bmtrix} x \\end{Bmatrix}","display":false,"kind":"delete","warn":["token",6,8,"unknown-environment"]}
 {"source":"\\begin{Bmattrix} x \\end{Bmatrix}","display":false,"kind":"duplicate","warn":["token",6,10,"unknown-environment"]}
 {"source":"\\begin{Bmatrix} ~x \\end{Bmatrix}","display":false,"kind":"insert","warn":["ok"]}
-{"source":"\\begin{Bmatrix} x \\end{\\qquad matrix}","display":false,"kind":"replace","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{Bmatrix} x \\end{\\qquad matrix}","display":false,"kind":"replace","warn":["token",22,15,"environment-name"]}
 {"source":"\\begin{Bmatrix} x \\end{Bmatrxi}","display":false,"kind":"swap","warn":["token",18,4,"environment-mismatch"]}
 {"source":"\\begin{Bmatrix} x \\end{Bmatri","display":false,"kind":"truncate","warn":["eof",29,0,"end-in-argument",{"scan":22}]}
 {"source":"\\begin Bmatrix} x \\end{Bmatrix}","display":false,"kind":"delete-open-brace","warn":["token",7,1,"unknown-environment"]}
 {"source":"\\begin{Bmatrix x \\end{Bmatrix}","display":false,"kind":"delete-close-brace","warn":["eof",30,0,"end-in-argument",{"scan":6}]}
 {"source":"\\begin{Bmatrix} x }\\end{Bmatrix}","display":false,"kind":"stray-close-brace","warn":["token",18,1,"expected-cell-end"]}
-{"source":"\\begin{Bmatrix} x \\end{B\\\\matrix}","display":false,"kind":"amp-newline","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{Bmatrix} x \\end{B\\\\matrix}","display":false,"kind":"amp-newline","warn":["token",22,11,"environment-name"]}
 {"source":"\\begin{Bmatrix} x \\end{array}","display":false,"kind":"env-name","warn":["token",18,4,"environment-mismatch"]}
 {"source":"\\begin{Bmatrix} x \\end{aligned}","display":false,"kind":"env-name","warn":["token",18,4,"environment-mismatch"]}
 {"source":"\\begin{matrix} x \\end{Bmatrix}","display":false,"kind":"env-name","warn":["token",17,4,"environment-mismatch"]}
@@ -3531,7 +3538,7 @@
 {"source":"\\begin{dccases} x \\end{dcases}","display":false,"kind":"duplicate","warn":["token",6,9,"unknown-environment"]}
 {"source":"\\begin{dcases} x \\kern\\end{dcases}","display":false,"kind":"insert","warn":["token",22,4,"invalid-size"]}
 {"source":"\\begin{dcases} x \\end{d'ases}","display":false,"kind":"replace","warn":["token",17,4,"environment-mismatch"]}
-{"source":"\\begin{dcasesx } \\end{dcases}","display":false,"kind":"swap","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{dcasesx } \\end{dcases}","display":false,"kind":"swap","warn":["token",6,10,"unknown-environment"]}
 {"source":"\\begin{dcases} x \\end{dcases","display":false,"kind":"truncate","warn":["eof",28,0,"end-in-argument",{"scan":21}]}
 {"source":"\\begin{dcases} x \\end dcases}","display":false,"kind":"delete-open-brace","warn":["token",17,5,"environment-mismatch"]}
 {"source":"\\begin{dca}ses} x \\end{dcases}","display":false,"kind":"stray-close-brace","warn":["token",6,5,"unknown-environment"]}
@@ -3560,13 +3567,13 @@
 {"source":"\\begin{atrix*} x \\end{matrix*}","display":false,"kind":"delete","warn":["token",6,8,"unknown-environment"]}
 {"source":"\\begin{matrrix*} x \\end{matrix*}","display":false,"kind":"duplicate","warn":["token",6,10,"unknown-environment"]}
 {"source":"\\begin{matrix*\\{} x \\end{matrix*}","display":false,"kind":"insert","warn":["token",6,11,"unknown-environment"]}
-{"source":"\\begin{~atrix*} x \\end{matrix*}","display":false,"kind":"replace","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{~atrix*} x \\end{matrix*}","display":false,"kind":"replace","warn":["token",6,9,"environment-name"]}
 {"source":"\\begin{matrix*} x \\end{matirx*}","display":false,"kind":"swap","warn":["token",18,4,"environment-mismatch"]}
 {"source":"\\begin{m","display":false,"kind":"truncate","warn":["eof",8,0,"end-in-argument",{"scan":6}]}
 {"source":"\\begin{matrix*} x \\end matrix*}","display":false,"kind":"delete-open-brace","warn":["token",18,5,"environment-mismatch"]}
 {"source":"\\begin{matrix*} x \\end{matrix*","display":false,"kind":"delete-close-brace","warn":["eof",30,0,"end-in-argument",{"scan":22}]}
 {"source":"\\begin{matrix*} x \\end{matrix}*}","display":false,"kind":"stray-close-brace","warn":["token",18,4,"environment-mismatch"]}
-{"source":"\\begin{matrix*} x \\end\\\\{matrix*}","display":false,"kind":"amp-newline","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{matrix*} x \\end\\\\{matrix*}","display":false,"kind":"amp-newline","warn":["token",22,2,"environment-name"]}
 {"source":"\\begin{matrix*} x \\end{mat\\hline rix*}","display":false,"kind":"hline","warn":["none",null,null,"array-only"]}
 {"source":"\\begin{cases} x \\end{matrix*}","display":false,"kind":"env-name","warn":["token",16,4,"environment-mismatch"]}
 {"source":"\\begin{matrix*} x \\end{gathered}","display":false,"kind":"env-name","warn":["token",18,4,"environment-mismatch"]}
@@ -3598,7 +3605,7 @@
 {"source":"\\begin smallmatrix} x \\end{smallmatrix}","display":false,"kind":"delete-open-brace","warn":["token",7,1,"unknown-environment"]}
 {"source":"\\begin{smallmatrix x \\end{smallmatrix}","display":false,"kind":"delete-close-brace","warn":["eof",38,0,"end-in-argument",{"scan":6}]}
 {"source":"\\begin{smallma}trix} x \\end{smallmatrix}","display":false,"kind":"stray-close-brace","warn":["token",6,9,"unknown-environment"]}
-{"source":"\\begin{smallmatrix} x \\end{sm\\\\allmatrix}","display":false,"kind":"amp-newline","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{smallmatrix} x \\end{sm\\\\allmatrix}","display":false,"kind":"amp-newline","warn":["token",26,15,"environment-name"]}
 {"source":"\\begin{smallmatrix} x \\end{smal\\hline lmatrix}","display":false,"kind":"hline","warn":["none",null,null,"array-only"]}
 {"source":"\\begin{mallmatrix} x \\end{smallmatrix}","display":false,"kind":"env-name","warn":["token",6,12,"unknown-environment"]}
 {"source":"\\begin{smallmatrix} x \\end{CD}","display":false,"kind":"env-name","warn":["token",22,4,"environment-mismatch"]}
@@ -3623,8 +3630,8 @@
 {"source":"\\begin{subarray}{c} x \\end{subarray}","display":false,"kind":"flip-mode","warn":["ok"]}
 {"source":"\\begin{vmatrx*} x \\end{vmatrix*}","display":false,"kind":"delete","warn":["token",6,9,"unknown-environment"]}
 {"source":"\\begin{vmatrix*} x \\end{vmatrix**}","display":false,"kind":"duplicate","warn":["token",19,4,"environment-mismatch"]}
-{"source":"\\begin{vmatrix*} x \\end{vmatrix\\text*}","display":false,"kind":"insert","warn":["crash",null,null,"crash"]}
-{"source":"\\begin{vmatrix*} x \\end{vmatrix\\\\}","display":false,"kind":"replace","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{vmatrix*} x \\end{vmatrix\\text*}","display":false,"kind":"insert","warn":["token",23,15,"environment-name"]}
+{"source":"\\begin{vmatrix*} x \\end{vmatrix\\\\}","display":false,"kind":"replace","warn":["token",23,11,"environment-name"]}
 {"source":"\\begin{vamtrix*} x \\end{vmatrix*}","display":false,"kind":"swap","warn":["token",6,10,"unknown-environment"]}
 {"source":"\\begin{vmatrix*} x \\end","display":false,"kind":"truncate","warn":["eof",23,0,"end-in-argument"]}
 {"source":"\\begin vmatrix*} x \\end{vmatrix*}","display":false,"kind":"delete-open-brace","warn":["token",7,1,"unknown-environment"]}
@@ -3967,7 +3974,7 @@
 {"source":"f(n) = \\begin cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{cases}","display":true,"kind":"delete-open-brace","warn":["token",14,1,"unknown-environment"]}
 {"source":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd \\end{cases}","display":true,"kind":"delete-close-brace","warn":["eof",90,0,"end-in-argument",{"scan":64}]}
 {"source":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} }\\\\ 3n+1 & \\text{if $n$ is odd} \\end{cases}","display":true,"kind":"stray-close-brace","warn":["token",49,1,"expected-cell-end"]}
-{"source":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{cases\\\\}","display":true,"kind":"amp-newline","warn":["crash",null,null,"crash"]}
+{"source":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{cases\\\\}","display":true,"kind":"amp-newline","warn":["token",84,9,"environment-name"]}
 {"source":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is \\hline even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{cases}","display":true,"kind":"hline","warn":["none",null,null,"array-only"]}
 {"source":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{aligned}","display":true,"kind":"env-name","warn":["token",80,4,"environment-mismatch"]}
 {"source":"f(n) = \\begin{CD} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{cases}","display":true,"kind":"env-name","warn":["token",77,4,"environment-mismatch"]}
@@ -3999,7 +4006,7 @@
 {"source":"\\begin{bmatrix*}[l] \\begin{matrix*} a \\end matrix*} \\\\ b \\end{bmatrix*}","display":false,"kind":"delete-open-brace","warn":["token",38,5,"environment-mismatch"]}
 {"source":"\\begin{bmatrix*}[l] \\begin{matrix* a \\end{matrix*} \\\\ b \\end{bmatrix*}","display":false,"kind":"delete-close-brace","warn":["eof",70,0,"end-in-argument",{"scan":26}]}
 {"source":"\\begin{bmatr}ix*}[l] \\begin{matrix*} a \\end{matrix*} \\\\ b \\end{bmatrix*}","display":false,"kind":"stray-close-brace","warn":["token",6,7,"unknown-environment"]}
-{"source":"\\begin{bmatrix*}[l] \\begin{matrix*} a \\end{matrix*} \\\\ b \\end{bmatri\\\\x*}","display":false,"kind":"amp-newline","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{bmatrix*}[l] \\begin{matrix*} a \\end{matrix*} \\\\ b \\end{bmatri\\\\x*}","display":false,"kind":"amp-newline","warn":["token",61,12,"environment-name"]}
 {"source":"\\begin{bmatrix*}[l] \\begin{matrix*} a \\end{matrix*} \\\\ b \\end{equation}","display":false,"kind":"env-name","warn":["token",57,4,"environment-mismatch"]}
 {"source":"\\begin{split}[l] \\begin{matrix*} a \\end{matrix*} \\\\ b \\end{bmatrix*}","display":false,"kind":"env-name","warn":["none",null,null,"display-only"]}
 {"source":"\\begin{bmatrix*}[l] \\begin{matrix*} a \\end{equation} \\\\ b \\end{bmatrix*}","display":false,"kind":"env-name","warn":["token",38,4,"environment-mismatch"]}
@@ -4014,7 +4021,7 @@
 {"source":"\\begin matrix} a \\newline b \\end{matrix}","display":false,"kind":"delete-open-brace","warn":["token",7,1,"unknown-environment"]}
 {"source":"\\begin{matrix a \\newline b \\end{matrix}","display":false,"kind":"delete-close-brace","warn":["eof",39,0,"end-in-argument",{"scan":6}]}
 {"source":"\\begin{matrix} a \\newline b \\end{matri}x}","display":false,"kind":"stray-close-brace","warn":["token",28,4,"environment-mismatch"]}
-{"source":"\\begin{m\\\\atrix} a \\newline b \\end{matrix}","display":false,"kind":"amp-newline","warn":["crash",null,null,"crash"]}
+{"source":"\\begin{m\\\\atrix} a \\newline b \\end{matrix}","display":false,"kind":"amp-newline","warn":["token",6,10,"environment-name"]}
 {"source":"\\begin{matr\\hline ix} a \\newline b \\end{matrix}","display":false,"kind":"hline","warn":["none",null,null,"array-only"]}
 {"source":"\\begin{bmatrix} a \\newline b \\end{matrix}","display":false,"kind":"env-name","warn":["token",29,4,"environment-mismatch"]}
 {"source":"\\begin{split} a \\newline b \\end{matrix}","display":false,"kind":"env-name","warn":["none",null,null,"display-only"]}
@@ -4196,7 +4203,7 @@
 {"source":"\\textbf\\relax{bb} \\text{\\char\"41 B}","display":false,"kind":"duplicate","warn":["ok"]}
 {"source":"\\textbf\\limits\\relax{b} \\text{\\char\"41 B}","display":false,"kind":"insert","warn":["token",7,7,"expected-end-of-input"]}
 {"source":"\\textbf\\relax{b} \\text{\\char\"41 \\operatorname}","display":false,"kind":"replace","warn":["foreign",null,null,"function-in-text"]}
-{"source":"\\textbf\\relax{b} \\text{\\char\"14 B}","display":false,"kind":"swap","warn":["ok"]}
+{"source":"\\textbf\\relax{b} \\text{\\char\"14 B}","display":false,"kind":"swap","warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
 {"source":"\\textbf\\relax{b} \\text{\\char","display":false,"kind":"truncate","warn":["eof",28,0,"end-in-argument",{"scan":22}]}
 {"source":"\\textbf\\relax b} \\text{\\char\"41 B}","display":false,"kind":"delete-open-brace","warn":["token",15,1,"expected-end-of-input"]}
 {"source":"\\textbf\\relax{b} \\text{\\char\"41 B","display":false,"kind":"delete-close-brace","warn":["eof",33,0,"end-in-argument",{"scan":22}]}
@@ -4442,7 +4449,7 @@
 {"source":"\\char\"\"41 + \\char'101 + \\char65 + \\char`a","display":false,"kind":"duplicate","warn":["none",null,null,"char-digit"]}
 {"source":"}\\char\"41 + \\char'101 + \\char65 + \\char`a","display":false,"kind":"insert","warn":["token",0,1,"expected-end-of-input"]}
 {"source":"\\char\\middle41 + \\char'101 + \\char65 + \\char`a","display":false,"kind":"replace","warn":["none",null,null,"char-digit"]}
-{"source":"\\char\"41 + \\char1'01 + \\char65 + \\char`a","display":false,"kind":"swap","warn":["ok"]}
+{"source":"\\char\"41 + \\char1'01 + \\char65 + \\char`a","display":false,"kind":"swap","warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
 {"source":"\\char\"41 + \\char'101 + ","display":false,"kind":"truncate","warn":["ok"]}
 {"source":"\\char\"41 + \\char'101 + \\char65 }+ \\char`a","display":false,"kind":"stray-close-brace","warn":["token",31,1,"expected-end-of-input"]}
 {"source":"\\char\"41 + \\char'101 + &\\char65 + \\char`a","display":false,"kind":"amp-newline","warn":["token",23,1,"expected-end-of-input"]}

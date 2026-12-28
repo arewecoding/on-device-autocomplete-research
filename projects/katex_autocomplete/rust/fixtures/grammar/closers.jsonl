@@ -75,11 +75,15 @@
 {"source":"\\color{re}","display":false,"valid":true}
 {"source":"\\fcolorbox{red}{red}{}","display":false,"valid":true}
 {"source":"\\colorbox{red}{}","display":false,"valid":true}
-{"source":"\\char0","display":false,"valid":true}
-{"source":"\\char\"0","display":false,"valid":true}
+{"source":"\\char0","display":false,"valid":true,"strict":"default"}
+{"source":"\\char0","display":false,"valid":false,"strict":"error"}
+{"source":"\\char\"0","display":false,"valid":true,"strict":"default"}
+{"source":"\\char\"0","display":false,"valid":false,"strict":"error"}
 {"source":"\\char`a","display":false,"valid":true}
-{"source":"\\char'0","display":false,"valid":true}
-{"source":"\\char12","display":false,"valid":true}
+{"source":"\\char'0","display":false,"valid":true,"strict":"default"}
+{"source":"\\char'0","display":false,"valid":false,"strict":"error"}
+{"source":"\\char12","display":false,"valid":true,"strict":"default"}
+{"source":"\\char12","display":false,"valid":false,"strict":"error"}
 {"source":"\\begin{array}{}\\end{array}","display":false,"valid":true}
 {"source":"\\begin{pmatrix}\\end{pmatrix}","display":false,"valid":true}
 {"source":"\\begin{matrix}\\end{matrix}","display":false,"valid":true}
@@ -151,8 +155,10 @@
 {"source":"\\def\\a#1.{#1x}\\a\\bigl(.","display":false,"valid":true}
 {"source":"\\def\\a#1.{#1x}\\a\\left(\\right).","display":false,"valid":true}
 {"source":"\\gdef\\b#1.#2{#12}\\b\\Big (.{}","display":false,"valid":true}
-{"source":"\\def\\a#10{#1x}\\a\\char10","display":false,"valid":true}
-{"source":"\\def\\a#11{#1x}\\a\\char\"01","display":false,"valid":true}
+{"source":"\\def\\a#10{#1x}\\a\\char10","display":false,"valid":true,"strict":"default"}
+{"source":"\\def\\a#10{#1x}\\a\\char10","display":false,"valid":false,"strict":"error"}
+{"source":"\\def\\a#11{#1x}\\a\\char\"01","display":false,"valid":true,"strict":"default"}
+{"source":"\\def\\a#11{#1x}\\a\\char\"01","display":false,"valid":false,"strict":"error"}
 {"source":"\\def\\a#1\\end{#1}\\a x{\\begin{matrix}\\end{matrix}}\\end","display":false,"valid":true}
 {"source":"\\begin{CD}@>\\set{x}>>\\end{CD}","display":true,"valid":true}
 {"source":"\\textbf{$\\operatorname{a}$}","display":false,"valid":true}

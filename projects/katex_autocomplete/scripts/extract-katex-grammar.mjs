@@ -914,11 +914,12 @@ const columnRule = (name, hasArgument) => {
       ["{:c}", 2],
       ["{}", null],
     ]) ||
+    // The count is at least 1: KaTeX refuses {0} and {}.
     expect("twice-argument", [
       ["{1}", 2],
       ["{3}", 6],
-      ["{0}", null],
-      ["{}", null],
+      ["{0}", 0],
+      ["{}", 0],
     ]) ||
     // KaTeX's default only warns about cells past the preamble.
     expect("unlimited", [

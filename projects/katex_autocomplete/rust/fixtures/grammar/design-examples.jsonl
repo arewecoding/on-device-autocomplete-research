@@ -102,7 +102,7 @@
 {"source":"\\sqrt\\relax2","display":false,"valid":false}
 {"source":"\\left ( x \\right )","display":false,"valid":true}
 {"source":"\\big ( x","display":false,"valid":true}
-{"source":"\\big{(}","display":false,"valid":false}
+{"source":"\\big{(}","display":false,"valid":true}
 {"source":"\\left\\mid x\\right.","display":false,"valid":false}
 {"source":"\\left\\llbracket x\\right.","display":false,"valid":false}
 {"source":"\\frac[1]2","display":false,"valid":true}
@@ -181,7 +181,7 @@
 {"source":"\\begin{subarray}{cc} a \\end{subarray}","display":false,"valid":false}
 {"source":"\\begin{subarray}{r} a \\end{subarray}","display":false,"valid":false}
 {"source":"\\begin{matrix*}[x] a \\end{matrix*}","display":false,"valid":false}
-{"source":"\\begin{alignat}{} a \\end{alignat}","display":true,"valid":true}
+{"source":"\\begin{alignat}{} a \\end{alignat}","display":true,"valid":false}
 {"source":"\\begin{alignat}{2} a \\end{alignat}","display":true,"valid":true}
 {"source":"\\raisebox1em{x}","display":false,"valid":false}
 {"source":"\\rule1em{2em}","display":false,"valid":false}
@@ -294,7 +294,7 @@
 {"source":"\\begin{darray}{c} a&b \\end{darray}","display":false,"valid":false,"strict":"error"}
 {"source":"\\begin{darray}{c} a&b \\end{darray}","display":false,"valid":true,"strict":"default"}
 {"source":"\\begin{alignat}{1} a&b \\end{alignat}","display":true,"valid":true}
-{"source":"\\begin{alignat}{0} a&b&c \\end{alignat}","display":true,"valid":true}
+{"source":"\\begin{alignat}{0} a&b&c \\end{alignat}","display":true,"valid":false}
 {"source":"\\begin{alignat}{1} a&b&c \\end{alignat}","display":true,"valid":false}
 {"source":"\\begin{split} a&b&c \\end{split}","display":true,"valid":false}
 {"source":"\\begin{equation} a&b \\end{equation}","display":true,"valid":false}
@@ -359,7 +359,8 @@
 {"source":"\\mkern{0mu}","display":false,"valid":true}
 {"source":"\\hspace{0em}","display":false,"valid":true}
 {"source":"\\genfrac{}{}{}{}{}{}","display":false,"valid":true}
-{"source":"\\char\"0","display":false,"valid":true}
+{"source":"\\char\"0","display":false,"valid":true,"strict":"default"}
+{"source":"\\char\"0","display":false,"valid":false,"strict":"error"}
 {"source":"\\verb||","display":false,"valid":true}
 {"source":"\\def\\x#1{}","display":false,"valid":true}
 {"source":"\\let\\a\\relax","display":false,"valid":true}

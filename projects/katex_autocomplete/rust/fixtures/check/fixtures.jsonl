@@ -1,8 +1,8 @@
 {"source":"\\char%x\n 2","display":false,"warn":["none",null,null,"char-digit"]}
 {"source":"{\\char%x\n 1}","display":false,"warn":["none",null,null,"char-digit"]}
 {"source":"\\mathbf @\\char%x\n  '2","display":false,"warn":["none",null,null,"char-digit"]}
-{"source":"\\char %x\n2","display":false,"warn":["ok"]}
-{"source":"\\char%x\n2","display":false,"warn":["ok"]}
+{"source":"\\char %x\n2","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\char%x\n2","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
 {"source":"\\genfrac!!{}{0}{a}{b}","display":false,"warn":["crash",null,null,"crash"]}
 {"source":"\\genfrac{2}?{}A]]","display":false,"warn":["crash",null,null,"crash"]}
 {"source":"\\genfrac{}{!}{0pt}{}{a}{b}","display":false,"warn":["crash",null,null,"crash"]}
@@ -220,11 +220,11 @@
 {"source":"\\color{re}","display":false,"warn":["ok"]}
 {"source":"\\fcolorbox{red}{red}{}","display":false,"warn":["ok"]}
 {"source":"\\colorbox{red}{}","display":false,"warn":["ok"]}
-{"source":"\\char0","display":false,"warn":["ok"]}
-{"source":"\\char\"0","display":false,"warn":["ok"]}
+{"source":"\\char0","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\char\"0","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
 {"source":"\\char`a","display":false,"warn":["ok"]}
-{"source":"\\char'0","display":false,"warn":["ok"]}
-{"source":"\\char12","display":false,"warn":["ok"]}
+{"source":"\\char'0","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\char12","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
 {"source":"\\begin{array}{}\\end{array}","display":false,"warn":["ok"]}
 {"source":"\\begin{pmatrix}\\end{pmatrix}","display":false,"warn":["ok"]}
 {"source":"\\begin{matrix}\\end{matrix}","display":false,"warn":["ok"]}
@@ -296,8 +296,8 @@
 {"source":"\\def\\a#1.{#1x}\\a\\bigl(.","display":false,"warn":["ok"]}
 {"source":"\\def\\a#1.{#1x}\\a\\left(\\right).","display":false,"warn":["ok"]}
 {"source":"\\gdef\\b#1.#2{#12}\\b\\Big (.{}","display":false,"warn":["ok"]}
-{"source":"\\def\\a#10{#1x}\\a\\char10","display":false,"warn":["ok"]}
-{"source":"\\def\\a#11{#1x}\\a\\char\"01","display":false,"warn":["ok"]}
+{"source":"\\def\\a#10{#1x}\\a\\char10","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\def\\a#11{#1x}\\a\\char\"01","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
 {"source":"\\def\\a#1\\end{#1}\\a x{\\begin{matrix}\\end{matrix}}\\end","display":false,"warn":["ok"]}
 {"source":"\\begin{CD}@>\\set{x}>>\\end{CD}","display":true,"warn":["ok"]}
 {"source":"\\textbf{$\\operatorname{a}$}","display":false,"warn":["ok"]}
@@ -518,7 +518,7 @@
 {"source":"\\sqrt\\relax2","display":false,"warn":["none",null,null,"unknown-node"]}
 {"source":"\\left ( x \\right )","display":false,"warn":["ok"]}
 {"source":"\\big ( x","display":false,"warn":["ok"]}
-{"source":"\\big{(}","display":false,"warn":["token",4,3,"invalid-delimiter"]}
+{"source":"\\big{(}","display":false,"warn":["ok"]}
 {"source":"\\left\\mid x\\right.","display":false,"warn":["token",5,5,"invalid-delimiter"]}
 {"source":"\\left\\llbracket x\\right.","display":false,"warn":["none",null,null,"invalid-delimiter"]}
 {"source":"\\frac[1]2","display":false,"warn":["ok"]}
@@ -579,7 +579,7 @@
 {"source":"\\begin{subarray}{cc} a \\end{subarray}","display":false,"warn":["none",null,null,"subarray-columns"]}
 {"source":"\\begin{subarray}{r} a \\end{subarray}","display":false,"warn":["token",17,1,"column-alignment"]}
 {"source":"\\begin{matrix*}[x] a \\end{matrix*}","display":false,"warn":["token",16,1,"column-alignment"]}
-{"source":"\\begin{alignat}{} a \\end{alignat}","display":true,"warn":["ok"]}
+{"source":"\\begin{alignat}{} a \\end{alignat}","display":true,"warn":["token",15,2,"column-count"]}
 {"source":"\\begin{alignat}{2} a \\end{alignat}","display":true,"warn":["ok"]}
 {"source":"\\raisebox1em{x}","display":false,"warn":["token",13,1,"expected-brace"]}
 {"source":"\\rule1em{2em}","display":false,"warn":["token",8,1,"invalid-size"]}
@@ -651,8 +651,8 @@
 {"source":"\\overset{a}{b}\\limits","display":false,"warn":["token",14,7,"limits"]}
 {"source":"\\mathrel{x}\\limits","display":false,"warn":["token",11,7,"limits"]}
 {"source":"x\\limits","display":false,"warn":["token",1,7,"limits"]}
-{"source":"\\begin{ matrix} a \\end{matrix}","display":false,"warn":["crash",null,null,"crash"]}
-{"source":"\\begin{matrix } a \\end{matrix}","display":false,"warn":["crash",null,null,"crash"]}
+{"source":"\\begin{ matrix} a \\end{matrix}","display":false,"warn":["token",6,9,"unknown-environment"]}
+{"source":"\\begin{matrix } a \\end{matrix}","display":false,"warn":["token",6,9,"unknown-environment"]}
 {"source":"\\end{matrix}","display":false,"warn":["token",0,4,"expected-end-of-input"]}
 {"source":"\\begin{matrix} a \\end{pmatrix}","display":false,"warn":["token",17,4,"environment-mismatch"]}
 {"source":"\\begin{matrix} {a \\end{matrix}}","display":false,"warn":["token",18,4,"expected-brace"]}
@@ -682,7 +682,7 @@
 {"source":"\\begin{array}{cc} a&b&c \\end{array}","display":false,"warn":["ok"],"error":["none",null,null,"strict-text-env"]}
 {"source":"\\begin{darray}{c} a&b \\end{darray}","display":false,"warn":["ok"],"error":["none",null,null,"strict-text-env"]}
 {"source":"\\begin{alignat}{1} a&b \\end{alignat}","display":true,"warn":["ok"]}
-{"source":"\\begin{alignat}{0} a&b&c \\end{alignat}","display":true,"warn":["ok"]}
+{"source":"\\begin{alignat}{0} a&b&c \\end{alignat}","display":true,"warn":["token",15,3,"column-count"]}
 {"source":"\\begin{alignat}{1} a&b&c \\end{alignat}","display":true,"warn":["none",null,null,"too-many-columns"]}
 {"source":"\\begin{split} a&b&c \\end{split}","display":true,"warn":["token",17,1,"too-many-tabs"]}
 {"source":"\\begin{equation} a&b \\end{equation}","display":true,"warn":["token",18,1,"too-many-tabs"]}
@@ -792,8 +792,8 @@
 {"source":"\\begin{subarray}{r}a\\end{subarray}","display":false,"warn":["token",17,1,"column-alignment"]}
 {"source":"\\begin{subarray}{cc}a\\end{subarray}","display":false,"warn":["none",null,null,"subarray-columns"]}
 {"source":"\\begin{alignedat}{1}a&b\\end{alignedat}","display":false,"warn":["ok"]}
-{"source":"\\begin{alignedat}{x}a\\end{alignedat}","display":false,"warn":["crash",null,null,"crash"]}
-{"source":"\\begin{alignedat}{}a\\end{alignedat}","display":false,"warn":["ok"]}
+{"source":"\\begin{alignedat}{x}a\\end{alignedat}","display":false,"warn":["token",17,3,"column-count"]}
+{"source":"\\begin{alignedat}{}a\\end{alignedat}","display":false,"warn":["token",17,2,"column-count"]}
 {"source":"\\begin{array}a\\end{array}","display":false,"warn":["token",13,1,"column-alignment"]}
 {"source":"\\begin{darray}{cc}a&b&c\\end{darray}","display":false,"warn":["ok"],"error":["none",null,null,"strict-text-env"]}
 {"source":"\\begin{matrix}a&b&c&d&e\\end{matrix}","display":false,"warn":["ok"]}

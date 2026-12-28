@@ -1,8 +1,10 @@
 {"source":"\\char%x\n 2","display":false,"valid":false}
 {"source":"{\\char%x\n 1}","display":false,"valid":false}
 {"source":"\\mathbf @\\char%x\n  '2","display":false,"valid":false}
-{"source":"\\char %x\n2","display":false,"valid":true}
-{"source":"\\char%x\n2","display":false,"valid":true}
+{"source":"\\char %x\n2","display":false,"valid":true,"strict":"default"}
+{"source":"\\char %x\n2","display":false,"valid":false,"strict":"error"}
+{"source":"\\char%x\n2","display":false,"valid":true,"strict":"default"}
+{"source":"\\char%x\n2","display":false,"valid":false,"strict":"error"}
 {"source":"\\genfrac!!{}{0}{a}{b}","display":false,"valid":false}
 {"source":"\\genfrac{2}?{}A]]","display":false,"valid":false}
 {"source":"\\genfrac{}{!}{0pt}{}{a}{b}","display":false,"valid":false}

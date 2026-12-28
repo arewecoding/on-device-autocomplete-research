@@ -37,24 +37,35 @@ async function loadLexer() {
 
 const Lexer = await loadLexer();
 
-// The commands with a "url" argument, which `Parser.parseUrlGroup` reads with
-// `%` as an ordinary character.
-const URL_COMMANDS = new Set(["\\url", "\\href", "\\includegraphics"]);
+// The commands whose first braced argument is a "url" or a "raw" argument, both
+// of which KaTeX reads with `%` as an ordinary character. The optional argument
+// of `\includegraphics` is raw too.
+const RAW_COMMANDS = new Set([
+  "\\url",
+  "\\href",
+  "\\includegraphics",
+  "\\htmlClass",
+  "\\htmlId",
+  "\\htmlStyle",
+  "\\htmlData",
+]);
 
 /**
  * KaTeX's tokens of `source`, without whitespace and comments, as
  * `{ text, start, end }` in UTF-16 units. A control word's span holds its
  * trailing whitespace. Lexing stops at a character KaTeX cannot lex.
  *
- * `%` is a comment, except in a url argument for whose `{` `isRawUrl(offset)`
- * holds.
+ * `%` is a comment, except in a url or raw argument for whose `{` or `[`
+ * `isRawUrl(offset)` holds.
  */
 export function tokenize(source, isRawUrl = () => false) {
   const lexer = new Lexer(source, { reportNonstrict() {} });
   const tokens = [];
-  // A url command waits for its `{`; `rawDepth` counts braces inside it.
-  let urlCommand = false;
+  // A raw command waits for its `{`; `rawDepth` counts braces inside it.
+  // `\includegraphics` may have a `[...]` first, read raw too.
+  let waiting = null;
   let rawDepth = 0;
+  let inOptional = false;
   try {
     for (let token = lexer.lex(); token.text !== "EOF"; token = lexer.lex()) {
       if (token.text !== " ") {
@@ -64,10 +75,20 @@ export function tokenize(source, isRawUrl = () => false) {
       if (rawDepth > 0) {
         rawDepth += { "{": 1, "}": -1 }[token.text] ?? 0;
         if (rawDepth === 0) lexer.setCatcode("%", 14);
-      } else if (URL_COMMANDS.has(token.text)) {
-        urlCommand = true;
-      } else if (urlCommand && token.text === "{") {
-        urlCommand = false;
+      } else if (inOptional) {
+        if (token.text === "]") {
+          inOptional = false;
+          lexer.setCatcode("%", 14);
+        }
+      } else if (RAW_COMMANDS.has(token.text)) {
+        waiting = token.text;
+      } else if (waiting === "\\includegraphics" && token.text === "[") {
+        if (isRawUrl(token.loc.start)) {
+          inOptional = true;
+          lexer.setCatcode("%", 13);
+        }
+      } else if (waiting !== null && token.text === "{") {
+        waiting = null;
         if (isRawUrl(token.loc.start)) {
           rawDepth = 1;
           lexer.setCatcode("%", 13);
@@ -83,7 +104,7 @@ export function tokenize(source, isRawUrl = () => false) {
   return tokens;
 }
 
-// The closed table of KaTeX 0.17.0 messages, by `rawMessage`. The first match
+// The closed table of KaTeX 0.19.1 messages, by `rawMessage`. The first match
 // wins. An id never holds input text.
 const CLASSES = [
   ...[
@@ -93,6 +114,7 @@ const CLASSES = [
     "mathVsTextAccents",
     "mathVsTextUnits",
     "newLineInDisplayMode",
+    "symbolNotInFont",
     "textEnv",
     "unicodeTextInMathMode",
     "unknownSymbol",
@@ -164,7 +186,11 @@ const CLASSES = [
   ["expected-definition", /^Expected a macro definition/],
   ["invalid-delimiter", /^(Illegal|Invalid) delimiter/],
   ["middle-without-left", /^\\middle without preceding \\left/],
-  ["environment-name", /^Invalid environment name/],
+  [
+    "environment-name",
+    /^(Invalid environment name|Environment name should contain)/,
+  ],
+  ["column-count", /^Number of columns should be a positive integer/],
   ["unknown-environment", /^No such environment: /],
   ["environment-mismatch", /^Mismatch: \\begin/],
   ["html-data", /^\\htmlData key\/value /],
@@ -224,14 +250,20 @@ const END_IN_ARGUMENT = "Unexpected end of input in a macro argument";
 const PROBE = "\\katexoracleprobe ";
 
 /**
- * Whether KaTeX reads the url argument that opens at `offset` directly. Inside
- * an argument it scanned before parsing, `%` is still a comment. Only a raw
- * read ends the url at this `}` and goes on to the undefined command.
+ * Whether KaTeX reads the url or raw argument that opens at `offset` directly.
+ * Inside an argument it scanned before parsing, `%` is still a comment. Only a
+ * raw read ends the argument at this `}` or `]` and goes on to the undefined
+ * command.
  */
 function rawUrlTest(source, display, setting, macros) {
   return (offset) => {
-    const probed = `${source.slice(0, offset + 1)}%}${PROBE}`;
-    const thrown = render(probed, display, setting, macros)?.error;
+    // After a `[`, `\includegraphics` still needs its url, and its handler
+    // would raise the "error" report before KaTeX reads the probe.
+    const optional = source[offset] === "[";
+    const close = optional ? "%]{u}" : "%}";
+    const probed = `${source.slice(0, offset + 1)}${close}${PROBE}`;
+    const strict = optional ? "warn" : setting;
+    const thrown = render(probed, display, strict, macros)?.error;
     return thrown?.rawMessage === `Undefined control sequence: ${PROBE.trim()}`;
   };
 }

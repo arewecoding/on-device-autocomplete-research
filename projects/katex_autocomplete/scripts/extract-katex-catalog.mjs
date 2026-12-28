@@ -91,6 +91,7 @@ const FUNCTION_FILE_CATEGORIES = {
   phantom: "layout",
   pmb: "styling",
   raisebox: "layout",
+  reflectbox: "layout",
   relax: "macro-internals",
   rule: "spacing",
   sizing: "sizing",
@@ -275,7 +276,10 @@ const probeCommand = (name) => {
     { form: "dimension", example: `x ${name}1mu y` },
     { form: "text-mode", example: `\\text{${name}}` },
     { form: "text-mode", example: `\\text{${name}{x}}` },
-    { form: "text-mode", example: `\\text{${name} a}` }
+    { form: "text-mode", example: `\\text{${name} a}` },
+    // \char reads a number. Most code points are refused under strict "error"
+    // (no glyph in KaTeX's fonts), so the number is one that renders.
+    { form: "char-code", example: `${name}"41` }
   ];
 
   return specialForms.find((probe) => renders(probe.example));
