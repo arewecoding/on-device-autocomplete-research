@@ -13,7 +13,9 @@ use super::state::Tx;
 use super::types::{
     Binding, Definition, End, Expr, Frame, Key, Literal, Meaning, Phase, Reject, Splice, Tok,
 };
-use super::{ErrorKind, Macro, MacroError, Strictness, args, budget, cd, check};
+use super::{
+    ErrorKind, Grammar, GrammarState, Macro, MacroError, Mode, Strictness, args, budget, cd, check,
+};
 use crate::{CmdId, Terminal, TokenKind, next_token};
 
 /// The longest body that can be used.
@@ -30,6 +32,57 @@ include!("reserved.rs");
 /// Whether a definition of the control sequence `name` is refused.
 pub(super) fn reserved(name: &str) -> bool {
     name.contains('@') || RESERVED.binary_search(&name).is_ok()
+}
+
+/// The one macro of `KaTeX`'s that is read as a call rather than as a command
+/// with typed arguments: `\TextOrMath{text}{math}` expands to one of its two
+/// arguments, by the mode, and the other is taken as tokens and never read.
+const TEXT_OR_MATH: &str = "\\TextOrMath";
+
+/// Where the two definitions of [`TEXT_OR_MATH`] stand, as the index of a host
+/// binding; no host has that many macros.
+const IN_MATH: u16 = u16::MAX;
+const IN_TEXT: u16 = u16::MAX - 1;
+
+/// Whether the command is read as a macro call.
+pub(super) fn is_builtin(name: &str) -> bool {
+    name == TEXT_OR_MATH
+}
+
+/// The definitions of [`TEXT_OR_MATH`]: in math it is its second argument, in
+/// text its first.
+pub(super) fn builtins() -> [Binding; 2] {
+    ['2', '1'].map(|used| {
+        let body = vec![Tok::Hash, Tok::Char(used, "".into())];
+        let definition = Definition::new(Vec::new(), vec![None; 2], body, 2, true);
+        Binding {
+            key: Key::Name(TEXT_OR_MATH.into()),
+            meaning: Meaning::Macro(Arc::new(definition)),
+            depth: 0,
+        }
+    })
+}
+
+impl Grammar {
+    /// The binding at `index` of the host's macros, or a built-in one.
+    pub(super) fn host_binding(&self, index: u16) -> Option<&Binding> {
+        match index {
+            IN_MATH => self.builtins.first(),
+            IN_TEXT => self.builtins.get(1),
+            _ => self.macros.get(usize::from(index)),
+        }
+    }
+}
+
+impl GrammarState {
+    /// The binding that a [`DefRef`] names.
+    pub(super) fn binding(&self, reference: DefRef) -> Option<&Binding> {
+        if reference.host {
+            self.grammar.host_binding(reference.index)
+        } else {
+            self.defs.as_ref()?.get(usize::from(reference.index))
+        }
+    }
 }
 
 /// The name a terminal would be defined under.
@@ -365,6 +418,25 @@ pub(super) fn invoke<'a>(
     }
 }
 
+/// Whether `terminal` is the name of a macro that [`invoke_builtin`] reads.
+pub(super) fn names_builtin(terminal: Terminal<'_>) -> bool {
+    key_name(terminal).is_some_and(is_builtin)
+}
+
+/// A use of [`TEXT_OR_MATH`], which expands in the mode that its name is read
+/// in, before its arguments.
+pub(super) fn invoke_builtin(tx: &mut Tx<'_>) -> Result<(), Reject> {
+    let index = match tx.mode() {
+        Mode::Math => IN_MATH,
+        Mode::Text => IN_TEXT,
+    };
+    let Some(binding) = tx.host_binding(index) else {
+        debug_assert!(false, "every grammar has the built-in macros");
+        return Err(ErrorKind::UnknownCommand);
+    };
+    invoke(tx, DefRef { host: true, index }, &binding.meaning)
+}
+
 /// The top expression, which a parameter must stand in.
 fn list(tx: &Tx<'_>) -> Result<Expr, Reject> {
     match tx.top() {
@@ -482,12 +554,12 @@ fn finish(tx: &mut Tx<'_>, definition: &Definition, param: u8) -> Result<(), Rej
 pub(super) fn argument(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reject> {
     let index = tx.splice_len - 1;
     let mut call = tx.splice(index);
-    let (defs, host) = (tx.defs, tx.host());
-    let table = if call.definition.host { host } else { defs };
-    let Some(Meaning::Macro(definition)) = table
-        .get(usize::from(call.definition.index))
-        .map(|b| &b.meaning)
-    else {
+    let binding = if call.definition.host {
+        tx.host_binding(call.definition.index)
+    } else {
+        tx.defs.get(usize::from(call.definition.index))
+    };
+    let Some(Meaning::Macro(definition)) = binding.map(|b| &b.meaning) else {
         debug_assert!(false, "a call belongs to a macro");
         return Err(ErrorKind::UnknownCommand);
     };

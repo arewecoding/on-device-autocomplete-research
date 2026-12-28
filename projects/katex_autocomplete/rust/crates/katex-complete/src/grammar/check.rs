@@ -117,6 +117,11 @@ pub(super) fn read(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reject
             }
         }
     }
+    if !matches!(tx.top(), Frame::Def(_)) && macros::names_builtin(terminal) {
+        may_follow(tx, terminal)?;
+        tx.flags.0 &= !(StateFlags::AFTER_CR | StateFlags::AFTER_CLOSE_BRACE);
+        return macros::invoke_builtin(tx);
+    }
     let after_cr = tx.flags.has(StateFlags::AFTER_CR);
     plain(tx, terminal, after_cr)
 }

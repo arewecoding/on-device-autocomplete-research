@@ -255,6 +255,7 @@ impl GrammarState {
             .grammar
             .macros
             .iter()
+            .chain(&self.grammar.builtins)
             .chain(defined)
             .any(|binding| match &binding.key {
                 Key::Name(name) => text.contains(&**name),

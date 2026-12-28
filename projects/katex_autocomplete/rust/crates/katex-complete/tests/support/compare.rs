@@ -24,7 +24,7 @@ pub const EXCEPTION_CAP_PERCENT: f64 = 1.0;
 
 /// The reasons an `allow.jsonl` entry may give: id and sentence. All refer to
 /// "Known differences" in section 13 of `docs/rust-grammar-design.md`.
-pub const REASONS: [(&str, &str); 11] = [
+pub const REASONS: [(&str, &str); 10] = [
     (
         "expansion-lookahead",
         "A catalog macro depends on what its expansion looks ahead at (design section 13).",
@@ -32,10 +32,6 @@ pub const REASONS: [(&str, &str); 11] = [
     (
         "expand-tricks",
         "`\\noexpand` and `\\expandafter` tricks are not followed (design section 13).",
-    ),
-    (
-        "text-or-math",
-        "`\\TextOrMath` is not followed (design section 13).",
     ),
     (
         "size-lookahead",

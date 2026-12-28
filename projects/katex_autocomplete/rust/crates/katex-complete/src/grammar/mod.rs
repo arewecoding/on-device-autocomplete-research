@@ -72,6 +72,7 @@ impl Grammar {
             mode,
             strictness,
             macros: macros::compile(macros, strictness)?,
+            builtins: macros::builtins(),
         }))
     }
 
@@ -197,13 +198,8 @@ impl GrammarState {
     }
 
     fn open_call(&self, call: &Splice) -> OpenConstruct {
-        let table = if call.definition.host {
-            &self.grammar.macros[..]
-        } else {
-            self.defs.as_deref().map_or(&[][..], Vec::as_slice)
-        };
-        let command = table
-            .get(usize::from(call.definition.index))
+        let command = self
+            .binding(call.definition)
             .map(|binding| match &binding.key {
                 Key::Name(name) => name.to_string(),
                 Key::Char(c) => c.to_string(),

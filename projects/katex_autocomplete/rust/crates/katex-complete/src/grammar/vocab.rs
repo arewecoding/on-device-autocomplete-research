@@ -12,7 +12,7 @@ use super::apply::apply;
 use super::args::{self, Slot};
 use super::check::check;
 use super::types::{Call, Ctx, Definition, Frame, Key, Meaning, ScriptKind, Tok};
-use super::{Grammar, GrammarState, Mode, Strictness, defs, expr, script};
+use super::{Grammar, GrammarState, Mode, Strictness, defs, expr, macros, script};
 use crate::{CmdId, Terminal, TokenKind, next_token};
 
 /// Tokens of more terminals are read one by one instead of through the trie,
@@ -568,13 +568,7 @@ impl Vocabulary {
             Key::Char(_) => true,
         });
         let splices = state.splices().iter().any(|splice| {
-            let table = if splice.definition.host {
-                &state.grammar.macros[..]
-            } else {
-                local
-            };
-            let index = usize::from(splice.definition.index);
-            !matches!(table.get(index).map(|b| &b.meaning),
+            !matches!(state.binding(splice.definition).map(|b| &b.meaning),
                 Some(Meaning::Macro(definition)) if is_plain(&state.grammar, definition))
         });
         renames
@@ -719,6 +713,7 @@ fn is_plain(grammar: &Grammar, definition: &Definition) -> bool {
                     && defs::kind(command.name).is_none()
                     && !matches!(command.name, "\\begin" | "\\end" | "\\\\")
                     && !is_host(grammar, command.name)
+                    && !macros::is_builtin(command.name)
             }
             Tok::Name(_) => false,
             _ => true,
@@ -851,7 +846,11 @@ fn is_host(grammar: &Grammar, name: &str) -> bool {
 /// argument position.
 fn shape_key(grammar: &Grammar, command: &Command) -> String {
     let name = command.name;
-    if BY_NAME.contains(&name) || defs::kind(name).is_some() || is_host(grammar, name) {
+    if BY_NAME.contains(&name)
+        || defs::kind(name).is_some()
+        || is_host(grammar, name)
+        || macros::is_builtin(name)
+    {
         return name.to_owned();
     }
     let strictness: Strictness = grammar.strictness;
@@ -881,4 +880,36 @@ fn ends_in_control_word(text: &str) -> bool {
     let stem = text.trim_end_matches(|c: char| c.is_ascii_alphabetic() || c == '@');
     let slashes = stem.len() - stem.trim_end_matches('\\').len();
     stem.len() < text.len() && slashes % 2 == 1
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Grammar, Mode, Strictness, is_plain, shape_key};
+    use crate::{CmdId, MathMode};
+
+    /// `check` reads `\TextOrMath` by its name, as a macro call, so nothing may
+    /// take it for an ordinary command.
+    #[test]
+    fn a_builtin_macro_is_read_by_name() {
+        let grammar = Grammar::new(MathMode::Inline, Strictness::Default, &[])
+            .unwrap_or_else(|e| panic!("{e}"));
+        let id = CmdId::from_name("\\TextOrMath").unwrap_or_else(|| panic!("in the catalog"));
+        assert_eq!(shape_key(&grammar, id.command()), "\\TextOrMath");
+
+        // A definition that calls it, and reading that names it.
+        let mut state = grammar.start();
+        assert!(!state.macros_unused_in("\\TextOrMath ab"));
+        assert!(state.macros_unused_in("ab"));
+        for (body, plain) in [("\\alpha", true), ("\\TextOrMath ab", false)] {
+            state = grammar.start();
+            crate::grammar::feed_source(&mut state, &format!("\\def\\m{{{body}}}"))
+                .unwrap_or_else(|e| panic!("{e:?}"));
+            let binding = state.defs.as_deref().and_then(|defs| defs.first());
+            let Some(super::Meaning::Macro(definition)) = binding.map(|b| &b.meaning) else {
+                panic!("{body} is a macro");
+            };
+            assert_eq!(is_plain(&grammar, definition), plain, "{body}");
+        }
+        assert_eq!(state.mode(), Mode::Math);
+    }
 }

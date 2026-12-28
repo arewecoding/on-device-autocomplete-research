@@ -358,12 +358,7 @@ fn definition(def: Def) -> Vec<String> {
 
 /// The definition a call reads arguments for.
 fn called(state: &GrammarState, call: Splice) -> Option<&super::types::Definition> {
-    let table = if call.definition.host {
-        &state.grammar.macros[..]
-    } else {
-        state.defs.as_deref().map_or(&[][..], Vec::as_slice)
-    };
-    match &table.get(usize::from(call.definition.index))?.meaning {
+    match &state.binding(call.definition)?.meaning {
         Meaning::Macro(definition) => Some(definition),
         _ => None,
     }

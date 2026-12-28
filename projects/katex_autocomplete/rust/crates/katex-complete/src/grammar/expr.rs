@@ -15,14 +15,7 @@ use crate::{CmdId, MathMode, Terminal};
 
 /// Commands that the grammar does not read: token tricks, and what `KaTeX`
 /// expands into commands the grammar does not read.
-const UNSUPPORTED: [&str; 6] = [
-    "\\[",
-    "\\]",
-    "\\TextOrMath",
-    "\\expandafter",
-    "\\noexpand",
-    "\\tmspace",
-];
+const UNSUPPORTED: [&str; 5] = ["\\[", "\\]", "\\expandafter", "\\noexpand", "\\tmspace"];
 
 /// Macros that end in `\relax` or expand to nothing, so no atom is left that a
 /// Unicode script could attach to.
@@ -73,7 +66,12 @@ pub(super) fn head_tail(name: &str, argument: u8) -> u8 {
 
 /// Whether the grammar knows enough about the command to accept it.
 pub(super) fn supported(command: &Command) -> bool {
-    !UNSUPPORTED.contains(&command.name)
+    !unsupported(command.name)
+}
+
+/// Whether the grammar does not read the command of this name.
+pub(super) fn unsupported(name: &str) -> bool {
+    UNSUPPORTED.contains(&name)
 }
 
 /// The command `\ ` that the lexer names [`Terminal::ControlSpace`].
@@ -524,8 +522,12 @@ fn tag(tx: &mut Tx<'_>, id: CmdId) -> Result<(), Reject> {
     if !tx.defs.is_empty() {
         return Err(ErrorKind::NotAllowedAsArgument);
     }
-    if tx.flags.has(StateFlags::TAG_SET) || tx.ctx().has(Ctx::IN_TAG) || tx.splice_len > 0 {
+    if tx.flags.has(StateFlags::TAG_SET) || tx.ctx().has(Ctx::IN_TAG) {
         return Err(ErrorKind::MultipleTag);
+    }
+    // The argument of a macro call is not tried with a tag in it.
+    if tx.splice_len > 0 {
+        return Err(ErrorKind::NotAllowedAsArgument);
     }
     // `KaTeX` expands the stored tag once more when it takes it.
     tx.expand(1)?;

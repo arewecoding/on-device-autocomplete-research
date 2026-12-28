@@ -94,6 +94,10 @@ impl<'a> Tx<'a> {
         &self.grammar.macros
     }
 
+    pub(super) fn host_binding(&self, index: u16) -> Option<&'a Binding> {
+        self.grammar.host_binding(index)
+    }
+
     pub(super) fn splices(&self) -> &[Splice] {
         self.splices
             .get(..usize::from(self.splice_len))

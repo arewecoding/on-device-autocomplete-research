@@ -85,12 +85,7 @@ impl GrammarState {
         probe(Terminal::Name(&fresh));
         // What the parameter texts of the calls in progress ask for.
         for splice in self.splices() {
-            let table = if splice.definition.host {
-                &self.grammar.macros[..]
-            } else {
-                local
-            };
-            let meaning = table.get(usize::from(splice.definition.index));
+            let meaning = self.binding(splice.definition);
             let Some(Meaning::Macro(definition)) = meaning.map(|b| &b.meaning) else {
                 continue;
             };

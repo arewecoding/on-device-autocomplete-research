@@ -356,14 +356,9 @@ impl Openers {
         let &call = ended.get(state.splices().len())?;
         // A token that is the whole last argument, with no body after it.
         let splice = call.splice;
-        let table = if splice.definition.host {
-            state.grammar.macros.as_slice()
-        } else {
-            state.defs.as_deref().map_or(&[][..], Vec::as_slice)
-        };
         let alone = splice.phase == Phase::Start
             && matches!(
-                table.get(usize::from(splice.definition.index)).map(|b| &b.meaning),
+                state.binding(splice.definition).map(|b| &b.meaning),
                 Some(Meaning::Macro(m)) if m.body.last() == Some(&Tok::Param(splice.param + 1))
             );
         (!alone).then_some(call)

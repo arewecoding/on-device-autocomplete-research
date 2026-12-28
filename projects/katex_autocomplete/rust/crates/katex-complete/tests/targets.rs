@@ -196,13 +196,7 @@ fn infix_scripts_and_limits() {
 
 #[test]
 fn what_later_tasks_add_is_refused() {
-    for source in [
-        "\\noexpand",
-        "\\expandafter",
-        "\\tmspace",
-        "\\[",
-        "\\text{\\TextOrMath",
-    ] {
+    for source in ["\\noexpand", "\\expandafter", "\\tmspace", "\\["] {
         let mut state = grammar(MathMode::Display, Strictness::Default).start();
         assert!(feed_source(&mut state, source).is_err(), "{source}");
     }

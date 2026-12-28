@@ -125,6 +125,8 @@ pub struct Grammar {
     pub(super) strictness: Strictness,
     /// The host's macros.
     pub(super) macros: Vec<Binding>,
+    /// The macros of `KaTeX`'s that are read as calls, one for each mode.
+    pub(super) builtins: [Binding; 2],
 }
 
 /// Whether tokens are read as math or as text.

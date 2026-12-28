@@ -29,17 +29,6 @@
 {"source":"\\frac{\\maroonD{x}}{\\begin{aligned} f(x) &= (x+1)^2 \\\\ &= x^2 + 2x + 1 \\end{aligned}} + \\noexpand","display":true,"strict":"both","reason":"expand-tricks"}
 {"source":"\\left( \\orange{x} , \\noexpand \\right)","display":true,"strict":"both","reason":"expand-tricks"}
 {"source":"\\noexpand\\noexpand","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\TextOrMath{x}{x}","display":false,"strict":"both","reason":"text-or-math"}
-{"source":"\\TextOrMath{x}{x}","display":true,"strict":"both","reason":"text-or-math"}
-{"source":"\\begin{aligned} \\twoheadleftarrow &= \\simcoloncolon \\\\ &= \\TextOrMath{x}{x} \\end{aligned}","display":false,"strict":"both","reason":"text-or-math"}
-{"source":"\\sum_{\\overleftharpoon{x}}^{\\Vdash} \\TextOrMath{x}{x}","display":false,"strict":"both","reason":"text-or-math"}
-{"source":"\\sqrt{\\gvertneqq + \\TextOrMath{x}{x}} \\sqrt{\\flat}","display":false,"strict":"both","reason":"text-or-math"}
-{"source":"\\mathrm{\\triangledown} \\mathrm{\\TextOrMath{x}{x}}","display":true,"strict":"both","reason":"text-or-math"}
-{"source":"{\\bmod \\over \\TextOrMath{x}{x}}","display":true,"strict":"both","reason":"text-or-math"}
-{"source":"\\mathrm{\\TextOrMath{x}{x}} \\mathrm{\\coloneq} \\DOTSX","display":true,"strict":"both","reason":"text-or-math"}
-{"source":"\\sum_{\\curvearrowleft}^{\\gg} \\TextOrMath{x}{x}","display":true,"strict":"both","reason":"text-or-math"}
-{"source":"\\sum_{\\TextOrMath{x}{x}}^{\\nleftarrow} \\Braket{x}","display":true,"strict":"both","reason":"text-or-math"}
-{"source":"\\TextOrMath{x}{}","display":false,"strict":"both","reason":"text-or-math"}
 {"source":"\\raisebox1em xy","display":false,"strict":"both","reason":"size-lookahead"}
 {"source":"\\hspace{1em1em}","display":false,"strict":"both","reason":"size-contents"}
 {"source":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mathbf{B} &= 0 \\\\[2pt]\n  \\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\[1em\\hline]\n  \\nabla \\times \\mathbf{B} &= \\mu_0 \\mathbf{J}\n\\end{aligned}","display":true,"strict":"both","reason":"size-contents"}
