@@ -501,7 +501,9 @@ fn replay(state: &mut GrammarState, read: &[Terminal<'static>]) -> bool {
 fn name_environment(state: &mut GrammarState) -> bool {
     let before = open(state).len();
     katex_catalog::environments().iter().any(|entry| {
-        let mut name: Vec<_> = entry.name.chars().map(character).collect();
+        // From `\begin` itself the brace comes first; inside it, a suffix.
+        let mut name = vec![Terminal::BeginGroup];
+        name.extend(entry.name.chars().map(character));
         name.push(Terminal::EndGroup);
         (0..name.len()).any(|start| {
             let mut next = state.clone();
