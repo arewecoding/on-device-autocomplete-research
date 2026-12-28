@@ -14,7 +14,9 @@ use super::args::{self, Carried};
 use super::check::{end_literal, is_value, literal_accepting, push_literal};
 use super::literal::Step;
 use super::state::Tx;
-use super::types::{Ctx, DefStage, Diagnostic, End, Frame, Literal, Meaning, StateFlags};
+use super::types::{
+    Ctx, DefStage, Diagnostic, End, Frame, GroupOpener, Literal, Meaning, StateFlags,
+};
 use super::{ErrorKind, GrammarState, apply::apply, defs, env, expr, macros};
 use crate::{Span, Terminal};
 
@@ -36,6 +38,18 @@ pub(super) struct Recovery {
     /// The depth of the stack at each wrong `\begin` that waits for its
     /// `\end`.
     wrong: Vec<usize>,
+    /// The last `{` that began the delimiter of a `\big` command.
+    brace: Option<Span>,
+    /// The index of the frame of braces that were given up, and where their
+    /// `{` began. `check` takes it for the opener.
+    pub(super) reopened: Option<(usize, u32)>,
+    /// The depths of the braces that were given up in a macro argument.
+    given_up: Vec<usize>,
+    /// Where the first token of the last `\futurelet` began and ended.
+    first: Option<Span>,
+    /// The `^` or `_` that a column count was refused at, and the diagnostic,
+    /// until the next token tells where `KaTeX` points.
+    count_script: Option<(usize, Span)>,
     /// Whether the input is a whole formula. Then what `KaTeX` says only
     /// after it has read on is held back.
     whole: bool,
@@ -79,6 +93,40 @@ struct Group {
     /// How many diagnostics there were, and limits among them.
     diagnostics: usize,
     limits: usize,
+    /// Whether it is the `{` of a `\big` command, which takes a lone item
+    /// for the delimiter and so points at that.
+    big: bool,
+    /// How many items it holds so far, and the last one that may be
+    /// pointed at.
+    items: usize,
+    item: Option<Span>,
+    /// Whether the last thing in it is `\noexpand`.
+    noexpand: bool,
+}
+
+impl Group {
+    /// Counts a terminal that stands directly in the braces.
+    fn count(&mut self, terminal: Terminal<'_>, span: Span) {
+        if matches!(terminal, Terminal::Space | Terminal::Comment { .. }) {
+            return;
+        }
+        let name = any_name(terminal);
+        // `\noexpand` leaves nothing of what would have been expanded.
+        let expandable = matches!(terminal, Terminal::Char { c: '~', .. })
+            || matches!(terminal, Terminal::Command(id) if id.command().macro_body.is_some());
+        if std::mem::replace(&mut self.noexpand, name == "\\noexpand") && expandable {
+            return;
+        }
+        // What closes, defines or leaves nothing behind is no item.
+        let nothing = terminal == Terminal::EndGroup
+            || matches!(name, "\\egroup" | "\\endgroup")
+            || LEAVE_NOTHING.contains(&name)
+            || defs::kind(name).is_some();
+        if !nothing {
+            self.items += 1;
+            self.item = lone_item(terminal).then_some(span);
+        }
+    }
 }
 
 /// How an argument is delimited.
@@ -195,6 +243,11 @@ impl Recovery {
             literal: None,
             command: None,
             wrong: Vec::new(),
+            brace: None,
+            reopened: None,
+            given_up: Vec::new(),
+            first: None,
+            count_script: None,
             whole: false,
             delimiters: Vec::new(),
             limits: 0,
@@ -261,6 +314,7 @@ impl Recovery {
         if let Some(depth) = self.closed_by_replay() {
             self.refuse_delimiters(depth);
         }
+        self.count_item(terminal, span);
         let groups = (terminal == Terminal::BeginGroup).then(|| self.groups());
         if let Err(kind) = self.accept(terminal, span) {
             self.refused(terminal, span, kind);
@@ -271,6 +325,7 @@ impl Recovery {
         }
         let depth = self.state.stack.len();
         self.wrong.retain(|&at| at <= depth);
+        self.given_up.retain(|&at| at <= depth);
         self.held = self.held.filter(|&at| at <= depth);
         self.style = self.style.filter(|&at| at <= depth);
         self.refuse_delimiters(depth + 1);
@@ -285,6 +340,47 @@ impl Recovery {
     /// How many braces are open.
     fn groups(&self) -> usize {
         self.state.stack.iter().filter(|&f| braces(f)).count()
+    }
+
+    /// Counts what stands directly in the braces of a `\big` command that
+    /// were given up.
+    fn count_item(&mut self, terminal: Terminal<'_>, span: Span) {
+        let mut depth = self.state.stack.len();
+        let mut replayed = None;
+        if let Some(Frame::Def(def)) = self.state.stack.last() {
+            match def.stage {
+                DefStage::First => {
+                    self.first = Some(span);
+                    // It is refused here, and still acts on what comes next.
+                    let group = self.delimiters.last_mut();
+                    if let Some(group) = group.filter(|g| g.big && g.depth + 1 == depth) {
+                        group.noexpand = any_name(terminal) == "\\noexpand";
+                    }
+                }
+                // The token of `\futurelet` and this one are read now, where
+                // the definition stood.
+                DefStage::Second => {
+                    let first = self.state.pending.as_ref().and_then(|p| p.first.as_ref());
+                    replayed = first.and_then(super::types::Tok::terminal).zip(self.first);
+                    depth -= 1;
+                }
+                _ => {}
+            }
+        }
+        let Some(group) = self.delimiters.last_mut() else {
+            return;
+        };
+        if !group.big || group.depth != depth {
+            return;
+        }
+        if let Some((first, at)) = replayed {
+            group.count(first, at);
+            // After anything else this one may be inside it, or past the end.
+            if first == Terminal::BeginGroup || !lone_item(first) {
+                return;
+            }
+        }
+        group.count(terminal, span);
     }
 
     /// Refuses the `{`s whose groups are at `depth` or deeper.
@@ -324,7 +420,18 @@ impl Recovery {
     fn refuse_delimiter(&mut self, group: Group) {
         let inside = self.diagnostics.len() - group.diagnostics;
         let first = inside == self.limits - group.limits && self.skip.is_none();
-        self.report(group.span, ErrorKind::InvalidDelimiter);
+        let span = group.item.filter(|_| group.items == 1);
+        let span = span.unwrap_or(group.span);
+        // One token gets one diagnostic, unless what was found in the group is
+        // only a limit, which has to come after this one.
+        if !first
+            && self.diagnostics[group.diagnostics..]
+                .iter()
+                .any(|d| d.span == span)
+        {
+            return;
+        }
+        self.report(span, ErrorKind::InvalidDelimiter);
         if first {
             self.diagnostics[group.diagnostics..].rotate_right(1);
         }
@@ -395,6 +502,9 @@ impl Recovery {
     fn accept(&mut self, terminal: Terminal<'_>, span: Span) -> Result<(), ErrorKind> {
         let before = self.literal_on_top();
         self.state.feed(terminal)?;
+        if terminal == Terminal::BeginGroup && self.in_delimiter_braces() {
+            self.brace = Some(span);
+        }
         self.note(terminal, span, before);
         Ok(())
     }
@@ -485,6 +595,14 @@ impl Recovery {
             self.feed(terminal, span);
             return;
         }
+        if let Some(brace) = self.brace.filter(|_| self.in_delimiter_braces()) {
+            self.give_up_braces(brace, kind);
+            self.feed(terminal, span);
+            return;
+        }
+        if self.end_bgroup_alone(terminal, kind) {
+            return;
+        }
         self.note_owner(terminal);
         // The arguments of a macro are not taken apart.
         if self.state.splice_len > 0 {
@@ -498,18 +616,7 @@ impl Recovery {
         {
             return;
         }
-        if self.whole
-            && kind == ErrorKind::DisplayOnly
-            && command_name(terminal) == "\\tag"
-            && matches!(self.state.stack.last(), Some(Frame::Expr(_)))
-        {
-            self.tag = Some(span);
-            self.starred = false;
-            self.late.push(Diagnostic {
-                span,
-                kind,
-                opener: None,
-            });
+        if self.hold_tag(terminal, span, kind) {
             return;
         }
         // A literal that is complete ends first: the error is in what follows.
@@ -585,20 +692,111 @@ impl Recovery {
         }
     }
 
+    /// A `\tag` in inline math is refused only after parsing, so its argument
+    /// is read first.
+    fn hold_tag(&mut self, terminal: Terminal<'_>, span: Span, kind: ErrorKind) -> bool {
+        let held = self.whole
+            && kind == ErrorKind::DisplayOnly
+            && command_name(terminal) == "\\tag"
+            && matches!(self.state.stack.last(), Some(Frame::Expr(_)));
+        if held {
+            self.tag = Some(span);
+            self.starred = false;
+            self.late.push(Diagnostic {
+                span,
+                kind,
+                opener: None,
+            });
+        }
+        held
+    }
+
+    /// A `}` that a macro argument refuses only because braces were given up
+    /// in it. Their `{` can have no `}` there, so this one ends only the
+    /// `\bgroup`, and the next is left for the braces.
+    fn end_bgroup_alone(&mut self, terminal: Terminal<'_>, kind: ErrorKind) -> bool {
+        let ends = terminal == Terminal::EndGroup
+            && kind == ErrorKind::NotAllowedAsArgument
+            && macros::closes_given_up(&self.state, &self.given_up);
+        if ends {
+            self.drop_frame();
+        }
+        ends
+    }
+
     /// Reads a refused terminal once more, without the construct that refused
     /// it. `group` says that it is a `{` whose report waits for its `}`.
     fn read_again(&mut self, terminal: Terminal<'_>, span: Span, kind: ErrorKind, group: bool) {
         let accepted = self.accept(terminal, span).is_ok();
         if group && accepted {
-            self.delimiters.push(Group {
-                depth: self.state.stack.len(),
-                span,
-                diagnostics: self.diagnostics.len(),
-                limits: self.limits,
-            });
+            self.await_close(span);
         } else if group {
             self.report(span, kind);
         }
+    }
+
+    /// Whether the braces around the delimiter of a `\big` command are open.
+    fn in_delimiter_braces(&self) -> bool {
+        matches!(self.state.stack.last(), Some(Frame::Call(call))
+            if call.group.is_some_and(|g| g.opener == GroupOpener::Brace))
+    }
+
+    /// Drops the `\big` command, and opens its braces as a group of their
+    /// own. `kind` is why its delimiter refused what follows; a closer of
+    /// another kind is left for that group to refuse.
+    fn give_up_braces(&mut self, brace: Span, kind: ErrorKind) {
+        let delimiter = kind != ErrorKind::UnmatchedCloser;
+        if delimiter && !self.whole {
+            self.report(brace, ErrorKind::InvalidDelimiter);
+        }
+        // A delimiter that was already read is an item of the braces too.
+        let read = matches!(self.state.stack.last(), Some(Frame::Call(call))
+            if call.group.is_some_and(|g| g.read));
+        self.drop_frame();
+        let wait = delimiter && self.whole;
+        let below = self.state.stack.len();
+        if self.state.splice_len == 0 {
+            self.read_again(
+                Terminal::BeginGroup,
+                brace,
+                ErrorKind::InvalidDelimiter,
+                wait,
+            );
+        } else {
+            // A macro call has counted this `{` already, so only the group is
+            // opened.
+            self.edit(|tx| {
+                // Too deep to open is as good as ignored.
+                let _ = expr::open_group(tx, End::Group { bgroup: false }, false);
+            });
+            if self.state.stack.len() > below {
+                self.given_up.push(self.state.stack.len());
+                if wait {
+                    self.await_close(brace);
+                }
+            }
+        }
+        if self.state.stack.len() > below {
+            self.reopened = Some((below, brace.start));
+        }
+        if let Some(group) = self.delimiters.last_mut().filter(|_| wait) {
+            group.big = true;
+            group.items = usize::from(read);
+        }
+    }
+
+    /// Holds the report of the `{` whose group was just opened until its `}`.
+    fn await_close(&mut self, span: Span) {
+        self.delimiters.push(Group {
+            depth: self.state.stack.len(),
+            span,
+            diagnostics: self.diagnostics.len(),
+            limits: self.limits,
+            big: false,
+            items: 0,
+            item: None,
+            noexpand: false,
+        });
     }
 
     /// Whether a list that `matching` closes is open.
@@ -641,25 +839,26 @@ impl Recovery {
     ) {
         let argument = self.literal;
         // Where the diagnostic begins, if it covers more than the token.
-        // `KaTeX` parses a name before it looks it up, so it points at what
-        // cannot be in one.
-        let text = match terminal {
-            Terminal::Char { c, .. } => c != '$',
-            Terminal::Space => true,
-            // It only ends a name that has a `{`.
-            Terminal::EndGroup => argument.is_some(),
-            _ => false,
-        };
+        // `KaTeX` parses a name or a column count before it looks at it, so
+        // it points at the whole argument, unless the parse itself fails.
+        let whole = argument.map(|a| a.start);
+        let name = in_name(terminal, argument.is_some());
         let (start, kind) = match literal {
-            Literal::End(_) => (
-                self.command.filter(|_| text),
-                ErrorKind::EnvironmentMismatch,
-            ),
-            Literal::Begin(_) if kind == ErrorKind::DisplayOnly => (self.command, kind),
-            Literal::Begin(_) => (argument.map(|a| a.start).filter(|_| text), kind),
-            Literal::Color(_) | Literal::Size(_) | Literal::Number(_) => {
-                (argument.map(|a| a.start), kind)
+            Literal::End(_) => {
+                let start = match name {
+                    // Another name: the `\end` is pointed at.
+                    InName::Characters => self.command,
+                    InName::Other => whole,
+                    InName::Error => None,
+                };
+                (start, ErrorKind::EnvironmentMismatch)
             }
+            Literal::Begin(_) if kind == ErrorKind::DisplayOnly => (self.command, kind),
+            Literal::Begin(_) => (whole.filter(|_| name != InName::Error), kind),
+            Literal::Preamble { preamble, .. } if preamble.is_count() => {
+                (whole.filter(|_| in_count(terminal)), kind)
+            }
+            Literal::Color(_) | Literal::Size(_) | Literal::Number(_) => (whole, kind),
             _ => (None, kind),
         };
         let delimiter = argument.and_then(|a| a.delimiter);
@@ -696,6 +895,10 @@ impl Recovery {
                 inner,
             });
             self.pass_over(terminal, span);
+            let script = matches!(terminal, Terminal::Sup | Terminal::Sub);
+            let count =
+                matches!(literal, Literal::Preamble { preamble, .. } if preamble.is_count());
+            self.count_script = (script && count && anchored).then_some((index, span));
             return;
         }
         let depth = self.state.stack.len();
@@ -745,8 +948,34 @@ impl Recovery {
         }
     }
 
+    /// A column count with a `^` or `_` in it parses, and is refused as a
+    /// whole, unless what comes next cannot be its operand. Then `KaTeX` points
+    /// at the operator.
+    fn check_count_script(&mut self, terminal: Terminal<'_>) {
+        // `KaTeX` passes these to get to the operand.
+        if matches!(terminal, Terminal::Space | Terminal::Comment { .. })
+            || command_name(terminal) == "\\relax"
+        {
+            return;
+        }
+        let Some((index, script)) = self.count_script.take() else {
+            return;
+        };
+        if !ends_script(terminal) {
+            return;
+        }
+        if let Some(diagnostic) = self.diagnostics.get_mut(index) {
+            diagnostic.span = script;
+        }
+        // The span does not grow to the closer any more.
+        if let Some(Skip::Group { anchored, .. }) = &mut self.skip {
+            *anchored = None;
+        }
+    }
+
     /// Whether `terminal` belongs to what is being passed over.
     fn pass_over(&mut self, terminal: Terminal<'_>, span: Span) -> bool {
+        self.check_count_script(terminal);
         match self.skip.take() {
             None => return false,
             Some(Skip::Stray) => {
@@ -968,9 +1197,117 @@ impl Recovery {
     }
 }
 
+/// What `KaTeX`, parsing the name of an environment, makes of a terminal.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum InName {
+    /// Characters, or nothing: the name is looked up.
+    Characters,
+    /// Something that is no character.
+    Other,
+    /// It does not parse, and is pointed at itself.
+    Error,
+}
+
+/// The commands that leave nothing in a name.
+const LEAVE_NOTHING: &[&str] = &[
+    "\\DOTSB",
+    "\\DOTSI",
+    "\\DOTSX",
+    "\\expandafter",
+    "\\noexpand",
+    "\\nonumber",
+    "\\notag",
+    "\\relax",
+    "\\tag",
+];
+
+fn in_name(terminal: Terminal<'_>, braced: bool) -> InName {
+    match terminal {
+        // It only ends a name that has a `{`.
+        Terminal::EndGroup if braced => InName::Characters,
+        Terminal::Char { c: '$' | '~', .. }
+        | Terminal::BeginGroup
+        | Terminal::ControlSpace
+        | Terminal::Verb {
+            terminated: true, ..
+        } => InName::Other,
+        Terminal::Space | Terminal::Char { .. } => InName::Characters,
+        Terminal::Command(id) => {
+            let command = id.command();
+            if ends_expression(command.name) {
+                InName::Error
+            } else if LEAVE_NOTHING.contains(&command.name) {
+                InName::Characters
+            } else if !command.modes.text {
+                InName::Error
+            } else if command.text_symbol_group == Some("textord") {
+                InName::Characters
+            } else {
+                InName::Other
+            }
+        }
+        _ => InName::Error,
+    }
+}
+
+/// Whether a column count with this in it parses, to be refused as a whole.
+fn in_count(terminal: Terminal<'_>) -> bool {
+    match terminal {
+        // A `$` does not parse in math, and is pointed at itself.
+        Terminal::Char { c: '$', .. } => false,
+        Terminal::Char { .. }
+        | Terminal::BeginGroup
+        | Terminal::EndGroup
+        | Terminal::Sup
+        | Terminal::Sub
+        | Terminal::ControlSpace
+        | Terminal::Verb {
+            terminated: true, ..
+        } => true,
+        Terminal::Command(id) => {
+            let command = id.command();
+            // `\limits` without an operator before it does not parse.
+            command.modes.math
+                && !ends_expression(command.name)
+                && !matches!(command.name, "\\limits" | "\\nolimits")
+        }
+        _ => false,
+    }
+}
+
+/// Whether the command ends a list, so that one that did not open it fails on
+/// it.
+fn ends_expression(name: &str) -> bool {
+    matches!(name, "\\end" | "\\right" | "\\endgroup")
+}
+
+/// Whether `terminal`, alone in braces, is an item that can be pointed at.
+/// A macro may leave nothing or many items, and a name is not known.
+fn lone_item(terminal: Terminal<'_>) -> bool {
+    match terminal {
+        Terminal::Char { .. } | Terminal::ControlSpace | Terminal::BeginGroup => true,
+        Terminal::Name(name) => name == "\\begingroup",
+        Terminal::Command(id) => {
+            let command = id.command();
+            command.args.is_empty()
+                && command.macro_body.is_none()
+                && defs::kind(command.name).is_none()
+        }
+        _ => false,
+    }
+}
+
 /// Whether the frame is an argument that `KaTeX` reads whole.
 fn scanned(frame: &Frame) -> bool {
     matches!(frame, Frame::Expr(e) if matches!(e.end, End::Argument | End::Bracket(_)))
+}
+
+/// The name of a command, whether or not the catalog has it, or nothing.
+fn any_name(terminal: Terminal<'_>) -> &str {
+    match terminal {
+        Terminal::Name(name) => name,
+        _ => command_name(terminal),
+    }
 }
 
 /// The name of a command, or nothing.

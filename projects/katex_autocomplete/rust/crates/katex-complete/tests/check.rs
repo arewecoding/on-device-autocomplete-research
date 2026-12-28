@@ -388,6 +388,205 @@ fn an_unterminated_wrong_environment_name_is_still_open() {
 }
 
 #[test]
+fn a_bad_count_or_name_is_pointed_at_where_katex_points() {
+    expect(&[
+        // A count that parses is refused whole, from its `{`.
+        (
+            "\\begin{alignedat}{1^2}\\end{alignedat}",
+            &["InvalidCharacter 17:{1^2}"],
+        ),
+        // A `$` does not parse in math, so it is the error itself.
+        (
+            "\\begin{alignedat}{1$}\\end{alignedat}",
+            &["InvalidCharacter 19:$"],
+        ),
+        (
+            "\\begin{matrix}\\end{matrix\\verb|x|}",
+            &["EnvironmentMismatch 18:{matrix\\verb|x|}"],
+        ),
+    ]);
+}
+
+#[test]
+fn a_bad_braced_delimiter_is_pointed_at_where_katex_points() {
+    expect(&[
+        // A lone item is the error itself.
+        ("\\big{x}", &["InvalidDelimiter 5:x"]),
+        ("\\big{\\mid}", &["InvalidDelimiter 5:\\mid"]),
+        // Several items are refused from the `{`.
+        ("\\big{(x}", &["InvalidDelimiter 4:{"]),
+        ("\\big{||}", &["InvalidDelimiter 4:{"]),
+        ("\\big{(}", &[]),
+        ("\\big{(\\egroup", &[]),
+    ]);
+}
+
+#[test]
+fn what_leaves_nothing_is_no_item_of_delimiter_braces() {
+    expect(&[
+        (
+            "\\big{x\\egroup}",
+            &["InvalidDelimiter 5:x", "UnmatchedCloser 13:}"],
+        ),
+        ("\\Bigg{\\mid\\egroup", &["InvalidDelimiter 6:\\mid"]),
+        ("\\big{x\\nonumber}", &["InvalidDelimiter 5:x"]),
+        (
+            "\\big{x\\expandafter}",
+            &["InvalidDelimiter 5:x", "UnknownCommand 6:\\expandafter"],
+        ),
+        ("\\big{x\\relax}", &["InvalidDelimiter 5:x"]),
+        ("\\big{\\relax x}", &["InvalidDelimiter 12:x"]),
+        (
+            "\\big{\\noexpand x}",
+            &["InvalidDelimiter 15:x", "UnknownCommand 5:\\noexpand "],
+        ),
+        // It leaves nothing of a command that would have been expanded.
+        (
+            "\\big{\\noexpand ~}",
+            &["InvalidDelimiter 4:{", "UnknownCommand 5:\\noexpand "],
+        ),
+        ("\\big{\\def\\a{}x}", &["InvalidDelimiter 13:x"]),
+        ("\\big{\\let\\a=b x}", &["InvalidDelimiter 14:x"]),
+        // The token of `\futurelet` is read where the definition stood.
+        ("\\big{\\futurelet\\a x}", &["InvalidDelimiter 18:x"]),
+        ("\\big{x\\futurelet\\a}y", &["InvalidDelimiter 5:x"]),
+        ("\\big{x\\futurelet\\a y}", &["InvalidDelimiter 4:{"]),
+        ("\\big{\\futurelet\\a xy}", &["InvalidDelimiter 4:{"]),
+        ("\\big{\\futurelet\\a{x}}", &["InvalidDelimiter 17:{"]),
+        ("\\big{}", &["InvalidDelimiter 4:{"]),
+        (
+            "\\big{\\futurelet\\a\\noexpand~}",
+            &["InvalidDelimiter 4:{", "UnknownCommand 17:\\noexpand"],
+        ),
+        ("\\big{ }", &["InvalidDelimiter 4:{"]),
+    ]);
+}
+
+#[test]
+fn a_semisimple_group_alone_in_delimiter_braces_is_pointed_at() {
+    expect(&[
+        (
+            "\\big{\\begingroup(\\endgroup}",
+            &["InvalidDelimiter 5:\\begingroup"],
+        ),
+        (
+            "\\Bigg{\\begingroup x\\endgroup}",
+            &["InvalidDelimiter 6:\\begingroup "],
+        ),
+        ("\\big{x\\begingroup\\endgroup}", &["InvalidDelimiter 4:{"]),
+        (
+            "\\begingroup\\big{x\\endgroup",
+            &["UnmatchedCloser 17:\\endgroup", "InvalidDelimiter 16:x"],
+        ),
+    ]);
+}
+
+#[test]
+fn braces_that_were_given_up_are_their_own_opener() {
+    expect(&[
+        ("\\big{x", &["Unclosed $ <4:{"]),
+        ("\\big{(x", &["Unclosed $ <4:{"]),
+        (
+            "\\big{(\\endgroup",
+            &["UnmatchedCloser 6:\\endgroup", "Unclosed $ <4:{"],
+        ),
+        ("\\big{x{", &["Unclosed $ <6:{", "Unclosed $ <4:{"]),
+    ]);
+}
+
+#[test]
+fn delimiter_braces_in_a_macro_argument_are_counted_once() {
+    expect(&[
+        ("\\def\\id#1{#1}\\id{\\big{(x}}", &["InvalidDelimiter 21:{"]),
+        (
+            "\\def\\id#1{#1}\\id{\\big{(x}}\\id{y}",
+            &["InvalidDelimiter 21:{"],
+        ),
+        ("\\def\\id#1{#1}\\id{\\big{x}}", &["InvalidDelimiter 22:x"]),
+        (
+            "\\def\\id#1{#1}\\id{\\big{x",
+            &["Unclosed $ <21:{", "Unclosed $ <16:{"],
+        ),
+    ]);
+    let options = CheckOptions {
+        macros: &[Macro {
+            name: "\\id".to_owned(),
+            expansion: "#1".to_owned(),
+            parameters: 1,
+        }],
+        ..CheckOptions::default()
+    };
+    expect_with(&options, &[("\\id{\\big{(x}}", &["InvalidDelimiter 8:{"])]);
+}
+
+#[test]
+fn a_bgroup_in_given_up_braces_in_an_argument_takes_one_brace() {
+    expect(&[
+        (
+            "\\def\\id#1{#1}\\id{\\big{\\bgroup x}",
+            &["Unclosed $ <21:{", "Unclosed $ <16:{"],
+        ),
+        (
+            "\\def\\id#1{#1}\\id{\\big{x\\bgroup}}}",
+            &["InvalidDelimiter 21:{"],
+        ),
+    ]);
+}
+
+#[test]
+fn one_token_of_delimiter_braces_gets_one_diagnostic() {
+    expect(&[
+        ("\\big{$}", &["WrongMode 5:$"]),
+        ("\\big{\\hline}", &["MisplacedHline 5:\\hline"]),
+    ]);
+}
+
+#[test]
+fn a_script_without_an_operand_in_a_count_is_pointed_at() {
+    let cases = [
+        ("{^}", "18:^"),
+        ("{_}", "18:_"),
+        ("{1^}", "19:^"),
+        ("{1^ }", "19:^"),
+        ("{^^}", "18:^"),
+        ("{1^^2}", "19:^"),
+        ("{^\\relax}", "18:^"),
+        ("{^\\relax\\relax}", "18:^"),
+        ("{^\\relax 2}", "17:{^\\relax 2}"),
+        ("{1^\\relax{2}}", "17:{1^\\relax{2}}"),
+        ("{1^\\limits}", "19:^"),
+        // Nothing before them takes limits.
+        ("{\\limits}", "18:\\limits"),
+        ("{\\nolimits}", "18:\\nolimits"),
+        ("{1\\limits}", "19:\\limits"),
+        // With an operand the count parses and is refused whole.
+        ("{1^2}", "17:{1^2}"),
+        ("{^2}", "17:{^2}"),
+        ("{1_2}", "17:{1_2}"),
+        ("{1^{2}}", "17:{1^{2}}"),
+        ("{1^\\verb|x|}", "17:{1^\\verb|x|}"),
+        ("{}", "17:{}"),
+    ];
+    for (count, at) in cases {
+        let source = format!("\\begin{{alignedat}}{count}a&b\\end{{alignedat}}");
+        let expected = format!("InvalidCharacter {at}");
+        expect(&[(&source, &[&expected])]);
+    }
+}
+
+#[test]
+fn a_bad_environment_name_is_pointed_at_from_its_brace() {
+    expect(&[
+        ("\\begin{matrix~}", &["UnknownEnvironment 6:{matrix~}"]),
+        ("\\begin{matrix$x$}", &["UnknownEnvironment 6:{matrix$x$}"]),
+        (
+            "\\begin{matrix}a\\end{matrix~}",
+            &["EnvironmentMismatch 19:{matrix~}"],
+        ),
+    ]);
+}
+
+#[test]
 fn pending_commands_take_the_end_of_input() {
     expect(&[
         // The space before a literal is not part of it.

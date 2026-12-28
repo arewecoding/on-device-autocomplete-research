@@ -131,6 +131,9 @@ impl Grammar {
                 significant(terminal),
                 replay,
             );
+            if let Some((index, start)) = recovery.reopened.take() {
+                openers.reopen(index, start);
+            }
             if stage == Some(DefStage::First)
                 && def_stage(&recovery.state) == Some(DefStage::Second)
             {
@@ -269,6 +272,16 @@ impl Openers {
             calls: [Call::default(); MAX_SPLICES],
             call_count: 0,
             literal: None,
+        }
+    }
+
+    /// The braces at `index` are those of a `\big` command that were given
+    /// up, so they began before the token that did so.
+    fn reopen(&mut self, index: usize, start: u32) {
+        let braces = matches!(self.stack.get(index), Some(Frame::Expr(e))
+            if e.end == (End::Group { bgroup: false }));
+        if let Some(offset) = self.offsets.get_mut(index).filter(|_| braces) {
+            *offset = start;
         }
     }
 

@@ -675,21 +675,42 @@ fn read_inside(
         // argument can close such a group.
         if terminal == Terminal::EndGroup
             && matches!(tx.top(), Frame::Expr(e) if e.end == End::Group { bgroup: true })
+            && owed(tx, usize::from(call.floor)) > usize::from(call.braces)
         {
-            let floor = usize::from(call.floor);
-            let owed = (0..tx.depth().saturating_sub(floor))
-                .filter(|below| {
-                    matches!(tx.peek(*below), Some(Frame::Expr(e))
-                        if matches!(e.end, End::Argument | End::Group { bgroup: false }))
-                })
-                .count();
-            if owed > usize::from(call.braces) {
-                return Err(ErrorKind::NotAllowedAsArgument);
-            }
+            return Err(ErrorKind::NotAllowedAsArgument);
         }
         read_part(tx, terminal)?;
     }
     Ok(())
+}
+
+/// How many groups from `floor` up only a `}` closes.
+fn owed(tx: &Tx<'_>, floor: usize) -> usize {
+    (0..tx.depth().saturating_sub(floor))
+        .filter(|below| {
+            matches!(tx.peek(*below), Some(Frame::Expr(e))
+                if matches!(e.end, End::Argument | End::Group { bgroup: false }))
+        })
+        .count()
+}
+
+/// Whether a `}` that ends a `\bgroup` was refused only for braces that error
+/// recovery opened again, at the depths `given_up`. The call has counted their
+/// `{` but not the `}` that they now want.
+pub(super) fn closes_given_up(state: &GrammarState, given_up: &[usize]) -> bool {
+    let tx = Tx::new(state);
+    let Some(index) = tx.splice_len.checked_sub(1) else {
+        return false;
+    };
+    if !matches!(tx.top(), Frame::Expr(e) if e.end == (End::Group { bgroup: true })) {
+        return false;
+    }
+    let call = tx.splice(index);
+    let floor = usize::from(call.floor);
+    let left = usize::from(call.braces.saturating_sub(1));
+    let ours = given_up.iter().filter(|&&at| at > floor).count();
+    let owed = owed(&tx, floor);
+    owed > left && owed <= left + ours
 }
 
 /// Outside braces the delimiter ends a delimited argument, so nothing that
