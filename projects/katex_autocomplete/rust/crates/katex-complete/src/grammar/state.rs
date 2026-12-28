@@ -7,7 +7,7 @@ use super::types::{
     Action, Binding, Ctx, Expr, Frame, Grammar, GrammarState, MAX_PUSH, MAX_SPLICES, Pending,
     Record, Reject, ScriptKind, Splice, StateFlags,
 };
-use super::{ErrorKind, Mode};
+use super::{Definitions, ErrorKind, Mode};
 use crate::MathMode;
 
 /// Frames a new obligation (group, command, script) may not exceed.
@@ -134,6 +134,10 @@ impl<'a> Tx<'a> {
 
     pub(super) fn strictness(&self) -> Strictness {
         self.grammar.strictness
+    }
+
+    pub(super) fn definitions(&self) -> Definitions {
+        self.grammar.definitions
     }
 
     pub(super) fn math_mode(&self) -> MathMode {

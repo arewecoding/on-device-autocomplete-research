@@ -17,6 +17,46 @@ use crate::token::{CmdId, Span};
 /// `strict: "warn"`; the other setting is `strict: "error"`.
 pub use katex_catalog::Strictness;
 
+/// Whether the formula may define macros.
+///
+/// [`Refuse`](Self::Refuse) is for a host that does not let its formulas
+/// define macros. Wherever the grammar would read `\def`, `\gdef`, `\edef`,
+/// `\xdef`, `\let`, `\futurelet`, `\global`, `\long`, `\newcommand`,
+/// `\renewcommand` or `\providecommand` as a command, also out of a host
+/// macro, it refuses it with [`ErrorKind::DefinitionRefused`]. A name that is
+/// not read as a command, as in a comment, in `\verb` or after `\show`, is
+/// not refused. The host's own macros stay.
+///
+/// A refused definition is not read, so [`check`](crate::check) goes on in
+/// what would have been its name, parameters and body, and reports there, for
+/// example, each use of the name as [`ErrorKind::UnknownCommand`]. A host that
+/// shows one error for one cause shows the first diagnostic.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
+#[non_exhaustive]
+pub enum Definitions {
+    /// As `KaTeX` does.
+    #[default]
+    Allow,
+    /// Refuse the commands that define.
+    Refuse,
+}
+
+/// What [`Grammar::with_options`] is compiled from, beside the math mode.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct GrammarOptions<'a> {
+    /// The default is `KaTeX`'s `strict: "warn"`.
+    pub strictness: Strictness,
+    /// The default is [`Definitions::Allow`].
+    pub definitions: Definitions,
+    /// The host's macros.
+    pub macros: &'a [Macro],
+}
+
 /// A macro that the host defines, such as `\RR` as `\mathbb{R}`, with the
 /// meaning `KaTeX`'s `macros` option gives the same name and text.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -123,6 +163,7 @@ impl std::error::Error for MacroError {}
 pub struct Grammar {
     pub(super) mode: MathMode,
     pub(super) strictness: Strictness,
+    pub(super) definitions: Definitions,
     /// The host's macros.
     pub(super) macros: Vec<Binding>,
     /// The macros of `KaTeX`'s that are read as calls, one for each mode.
@@ -131,6 +172,11 @@ pub struct Grammar {
 
 /// Whether tokens are read as math or as text.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub enum Mode {
     /// Math mode.
     #[default]
@@ -807,6 +853,8 @@ pub enum ErrorKind {
     UnreachableClose,
     TooDeep,
     Unclosed,
+    /// A command that defines, under [`Definitions::Refuse`].
+    DefinitionRefused,
 }
 
 /// A class of token, for [`Allowed`].

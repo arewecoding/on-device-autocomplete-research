@@ -4,7 +4,7 @@ use std::borrow::Cow;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use crate::grammar::{Grammar, GrammarState, Macro, Strictness};
+use crate::grammar::{Definitions, Grammar, GrammarState, Macro, Strictness};
 use crate::{MathMode, PositionEncoding, Span};
 
 /// How many candidates a new [`CompletionRequest`] asks for.
@@ -18,6 +18,8 @@ pub struct EngineConfig {
     pub strictness: Strictness,
     /// The macros the host defines for every request.
     pub macros: Vec<Macro>,
+    /// Whether a formula may define macros. The default is as `KaTeX` does.
+    pub definitions: Definitions,
 }
 
 impl EngineConfig {
@@ -32,6 +34,13 @@ impl EngineConfig {
     #[must_use]
     pub fn with_macros(mut self, macros: Vec<Macro>) -> Self {
         self.macros = macros;
+        self
+    }
+
+    /// Sets [`definitions`](Self::definitions).
+    #[must_use]
+    pub fn with_definitions(mut self, definitions: Definitions) -> Self {
+        self.definitions = definitions;
         self
     }
 }

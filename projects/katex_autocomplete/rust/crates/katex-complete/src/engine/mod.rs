@@ -27,7 +27,7 @@ pub use types::{
     RequestContext, TabStop, TextEdit, TriggerKind,
 };
 
-use crate::grammar::{Analysis, Grammar, Macro, MacroError, analyze};
+use crate::grammar::{Analysis, Grammar, GrammarOptions, Macro, MacroError, analyze};
 use crate::{CheckResult, MathMode, PositionEncoding, Span};
 
 /// Completion, analysis and checking with one configuration.
@@ -57,7 +57,7 @@ impl Engine {
     ///
     /// The first of the config's macros that cannot be compiled.
     pub fn new(config: EngineConfig) -> Result<Self, MacroError> {
-        let compile = |mode| Grammar::new(mode, config.strictness, &config.macros);
+        let compile = |mode| compile(&config, mode, &config.macros);
         let grammars = [compile(MathMode::Inline)?, compile(MathMode::Display)?];
         Ok(Self {
             config,
@@ -239,8 +239,24 @@ impl Engine {
             .chain(extra)
             .cloned()
             .collect();
-        Grammar::new(mode, self.config.strictness, &macros)
+        compile(&self.config, mode, &macros)
     }
+}
+
+/// A grammar with the settings of `config` and these macros.
+fn compile(
+    config: &EngineConfig,
+    mode: MathMode,
+    macros: &[Macro],
+) -> Result<Arc<Grammar>, MacroError> {
+    Grammar::with_options(
+        mode,
+        &GrammarOptions {
+            strictness: config.strictness,
+            definitions: config.definitions,
+            macros,
+        },
+    )
 }
 
 impl fmt::Debug for Engine {

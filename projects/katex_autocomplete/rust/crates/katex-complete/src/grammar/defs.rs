@@ -14,7 +14,7 @@ use super::types::{
     Binding, Ctx, Def, DefKind, DefStage, Definition, End, Expr, Frame, GrammarState, Key, Meaning,
     Pending, Record, Reject, StateFlags, Tok,
 };
-use super::{ErrorKind, cd, check, env, expr, macros};
+use super::{Definitions, ErrorKind, cd, check, env, expr, macros};
 use crate::{CmdId, Terminal};
 
 /// The commands that this module reads.
@@ -84,6 +84,11 @@ fn scope(tx: &Tx<'_>) -> Result<u16, Reject> {
 pub(super) fn start(tx: &mut Tx<'_>, mut expression: Expr, id: CmdId) -> Result<(), Reject> {
     let command = id.command();
     let (kind, global) = kind(command.name).ok_or(ErrorKind::UnknownCommand)?;
+    // `\message`, `\errmessage` and `\show` define nothing.
+    if tx.definitions() == Definitions::Refuse && !matches!(kind, DefKind::Message | DefKind::Show)
+    {
+        return Err(ErrorKind::DefinitionRefused);
+    }
     // A body must not define: nothing is recorded while splicing.
     let refused = tx.nesting > 0
         || tx.splice_len > 0

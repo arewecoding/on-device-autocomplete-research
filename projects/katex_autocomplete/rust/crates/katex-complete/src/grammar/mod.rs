@@ -36,13 +36,13 @@ pub(crate) mod view;
 
 use std::sync::Arc;
 
-pub use analyze::{Analysis, analyze};
+pub use analyze::{Analysis, AnalysisReport, analyze};
 use apply::apply;
 use check::check;
 pub use drive::{Rejection, feed_source};
 pub use types::{
-    Allowed, ClassSet, CloserPiece, Closers, Diagnostic, ErrorKind, Grammar, GrammarState, Macro,
-    MacroError, Mode, OpenConstruct, Strictness, TokenClass,
+    Allowed, ClassSet, CloserPiece, Closers, Definitions, Diagnostic, ErrorKind, Grammar,
+    GrammarOptions, GrammarState, Macro, MacroError, Mode, OpenConstruct, Strictness, TokenClass,
 };
 use types::{End, Frame, Key, Literal, Phase, Splice};
 pub use vocab::{BadToken, BadTokenKind, DenySet, TokenMask, VocabError, Vocabulary};
@@ -68,10 +68,43 @@ impl Grammar {
         strictness: Strictness,
         macros: &[Macro],
     ) -> Result<Arc<Self>, MacroError> {
+        Self::with_options(
+            mode,
+            &GrammarOptions {
+                strictness,
+                macros,
+                ..GrammarOptions::default()
+            },
+        )
+    }
+
+    /// The same as [`new`](Self::new), with every setting of the host.
+    ///
+    /// ```
+    /// use katex_complete::MathMode;
+    /// use katex_complete::grammar::{Definitions, Grammar, GrammarOptions};
+    ///
+    /// let options = GrammarOptions {
+    ///     definitions: Definitions::Refuse,
+    ///     ..GrammarOptions::default()
+    /// };
+    /// let grammar = Grammar::with_options(MathMode::Inline, &options).unwrap();
+    /// let result = grammar.check("\\def\\a{x}", Default::default());
+    /// assert!(!result.is_valid());
+    /// ```
+    ///
+    /// # Errors
+    ///
+    /// The first macro that cannot be compiled.
+    pub fn with_options(
+        mode: MathMode,
+        options: &GrammarOptions<'_>,
+    ) -> Result<Arc<Self>, MacroError> {
         Ok(Arc::new(Self {
             mode,
-            strictness,
-            macros: macros::compile(macros, strictness)?,
+            strictness: options.strictness,
+            definitions: options.definitions,
+            macros: macros::compile(options.macros, options.strictness)?,
             builtins: macros::builtins(),
         }))
     }

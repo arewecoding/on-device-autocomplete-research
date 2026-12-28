@@ -11,7 +11,6 @@ use std::io::{self, Read, Write};
 use std::process::ExitCode;
 
 use args::{Args, Command, HELP, Input};
-use katex_complete::grammar::Mode;
 use katex_complete::{AnalyzeRequest, CheckRequest, CompletionRequest, Engine, EngineConfig};
 
 /// The version of the output's shape.
@@ -47,7 +46,8 @@ fn run() -> Result<u8, String> {
     };
     let config = EngineConfig::default()
         .with_strictness(args.strictness)
-        .with_macros(args.macros.clone());
+        .with_macros(args.macros.clone())
+        .with_definitions(args.definitions);
     let engine = Engine::new(config).map_err(|error| error.to_string())?;
     let source = match &args.input {
         Input::Argument(source) => source.clone(),
@@ -113,19 +113,7 @@ fn complete(engine: &Engine, request: &CompletionRequest<'_>) -> Result<u8, Stri
 
 fn analyze(engine: &Engine, request: &AnalyzeRequest<'_>) -> Result<u8, String> {
     let analysis = engine.analyze(request).map_err(|error| error.to_string())?;
-    let mode = match analysis.state.mode() {
-        Mode::Math => "math",
-        Mode::Text => "text",
-    };
-    let open: Vec<_> = analysis.state.open_constructs().collect();
-    let fields = [
-        ("diagnostics", json!(&analysis.diagnostics)?),
-        ("partial", json!(&analysis.partial)?),
-        ("mode", json!(&mode)?),
-        ("open", json!(&open)?),
-        ("closers", json!(&analysis.closers())?),
-    ];
-    print(&versioned(&fields, None))?;
+    print(&versioned(&[], Some(&json!(&analysis.report())?)))?;
     Ok(0)
 }
 

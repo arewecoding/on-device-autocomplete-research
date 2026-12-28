@@ -8,7 +8,7 @@ use katex_catalog::commands_with_prefix;
 use super::closers::Writer;
 use super::recover::Recovery;
 use super::types::{Binding, Diagnostic, Key, Tok};
-use super::{Closers, ErrorKind, Grammar, GrammarState};
+use super::{Closers, ErrorKind, Grammar, GrammarState, Mode, OpenConstruct};
 use crate::{PositionEncoding, Span, Terminal, TokenKind, next_token};
 
 /// What [`analyze`] found.
@@ -27,6 +27,28 @@ pub struct Analysis {
     pub partial: Option<Span>,
     /// The text of [`partial`](Self::partial).
     word: String,
+}
+
+/// An [`Analysis`] as plain data, for a host that sends it elsewhere. See
+/// [`Analysis::report`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
+#[non_exhaustive]
+pub struct AnalysisReport {
+    /// [`Analysis::diagnostics`].
+    pub diagnostics: Vec<Diagnostic>,
+    /// [`Analysis::partial`].
+    pub partial: Option<Span>,
+    /// The mode the next token is read in.
+    pub mode: Mode,
+    /// The unfinished constructs, innermost first.
+    pub open: Vec<OpenConstruct>,
+    /// [`Analysis::closers`].
+    pub closers: Closers,
 }
 
 /// Reads `source` up to `cursor`, going on after errors.
@@ -93,6 +115,18 @@ pub fn analyze(
 }
 
 impl Analysis {
+    /// Everything that can be said about the input, without the state.
+    #[must_use]
+    pub fn report(&self) -> AnalysisReport {
+        AnalysisReport {
+            diagnostics: self.diagnostics.clone(),
+            partial: self.partial,
+            mode: self.state.mode(),
+            open: self.state.open_constructs().collect(),
+            closers: self.closers(),
+        }
+    }
+
     /// Text that completes the input up to the cursor.
     ///
     /// A [partial](Self::partial) word that can stand where it is stays.

@@ -18,7 +18,8 @@ pub use engine::{
 };
 pub use grammar::checker::{CheckOptions, CheckResult, check};
 pub use grammar::{
-    Analysis, Diagnostic, ErrorKind, Grammar, GrammarState, Macro, MacroError, Strictness,
+    Analysis, AnalysisReport, Definitions, Diagnostic, ErrorKind, Grammar, GrammarOptions,
+    GrammarState, Macro, MacroError, Strictness,
 };
 pub use katex_catalog::KATEX_VERSION;
 pub use lexer::next_token;

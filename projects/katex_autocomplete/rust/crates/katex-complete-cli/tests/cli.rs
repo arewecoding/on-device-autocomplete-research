@@ -308,6 +308,34 @@ fn source_from_stdin() {
 }
 
 #[test]
+fn refuse_definitions() {
+    let source = "\\def\\a{x}\\a";
+    assert_eq!(output(&["check", source], "", 0)["valid"], true);
+    let refused = output(&["check", "--refuse-definitions", source], "", 1);
+    assert_eq!(refused["diagnostics"][0]["kind"], "definitionRefused");
+    assert_eq!(refused["diagnostics"][0]["span"], span(0, 4));
+    let analysis = ok(&["analyze", "--refuse-definitions", "\\def\\a"]);
+    assert_eq!(analysis["diagnostics"][0]["kind"], "definitionRefused");
+    let hosted = [
+        "check",
+        "--refuse-definitions",
+        "--macro",
+        "\\d=\\def\\x{1}",
+        "\\d",
+    ];
+    assert_eq!(
+        output(&hosted, "", 1)["diagnostics"][0]["kind"],
+        "definitionRefused"
+    );
+    // It goes with a request on stdin.
+    let request = r#"{ "source": "\\def\\qqzz{x} \\qq", "selection": { "start": 16, "end": 16 } }"#;
+    let args = ["complete", "--request-json"];
+    assert!(labels(&output(&args, request, 0)).contains(&"\\qqzz"));
+    let refusing = ["complete", "--request-json", "--refuse-definitions"];
+    assert!(!labels(&output(&refusing, request, 0)).contains(&"\\qqzz"));
+}
+
+#[test]
 fn request_json() {
     let args = ["complete", "--request-json"];
     let short = r#"{ "source": "\\al", "selection": { "start": 3, "end": 3 } }"#;

@@ -2,7 +2,7 @@
 
 use std::ffi::OsString;
 
-use katex_complete::grammar::Strictness;
+use katex_complete::grammar::{Definitions, Strictness};
 use katex_complete::{Macro, MathMode, PositionEncoding, Span, TriggerKind};
 
 /// What `--help` prints.
@@ -28,10 +28,12 @@ Options:
   --invoked                completion was asked for, not typed (complete)
   --macro NAME=EXPANSION   a host macro, such as '\\RR=\\mathbb{R}'; repeatable,
                            with #1 to #9 for the parameters
+  --refuse-definitions     refuse \\def, \\newcommand and the other commands that
+                           define
   --stdin                  read SOURCE from stdin; complete and analyze drop
                            its last line break
-  --request-json           read a completion request from stdin; only --strict
-                           and --macro go with it
+  --request-json           read a completion request from stdin; only --strict,
+                           --macro and --refuse-definitions go with it
   --                       what follows is SOURCE
   -h, --help               print this text
 
@@ -73,6 +75,7 @@ pub struct Args {
     pub max: Option<usize>,
     pub trigger: TriggerKind,
     pub macros: Vec<Macro>,
+    pub definitions: Definitions,
 }
 
 impl Args {
@@ -127,6 +130,7 @@ struct Given {
     strictness: Option<Strictness>,
     max: Option<usize>,
     macros: Vec<Macro>,
+    refuse_definitions: bool,
     /// The options given that `--request-json` does not take.
     own: Vec<String>,
 }
@@ -184,6 +188,7 @@ impl Given {
             // Only whether these are given matters, which `own` records.
             "--stdin" | "--display" | "--invoked" => {}
             "--request-json" => self.request_json = true,
+            "--refuse-definitions" => self.refuse_definitions = true,
             "--cursor" => set(&mut self.cursor, number(&name, &value()?)?, &name)?,
             "--selection" => set(&mut self.selection, range(&value()?)?, &name)?,
             "--max" => set(&mut self.max, number(&name, &value()?)?, &name)?,
@@ -206,7 +211,11 @@ impl Given {
             "--macro" => self.macros.push(definition(&value()?)?),
             _ => return Err(format!("unknown option `{name}`")),
         }
-        if !matches!(name.as_str(), "--request-json" | "--strict" | "--macro") {
+        // These configure the engine, or ask for a request on stdin.
+        if !matches!(
+            name.as_str(),
+            "--request-json" | "--strict" | "--macro" | "--refuse-definitions"
+        ) {
             self.own.push(name);
         }
         Ok(())
@@ -276,6 +285,11 @@ impl Given {
                 TriggerKind::Automatic
             },
             macros: self.macros,
+            definitions: if self.refuse_definitions {
+                Definitions::Refuse
+            } else {
+                Definitions::Allow
+            },
         })
     }
 }

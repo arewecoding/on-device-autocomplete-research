@@ -527,6 +527,7 @@ fn spans_file() {
                     strictness,
                     macros: &macros,
                     encoding,
+                    ..CheckOptions::default()
                 };
                 let diagnostics = run(&source, &options);
                 kinds.extend(diagnostics.iter().map(|d| format!("{:?}", d.kind)));

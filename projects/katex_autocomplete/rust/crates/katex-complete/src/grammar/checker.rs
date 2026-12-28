@@ -17,7 +17,10 @@ use super::types::{
     Def, DefStage, Diagnostic, End, Frame, Literal, MAX_SPLICES, Meaning, Phase, Splice,
     StateFlags, Tok,
 };
-use super::{ErrorKind, Grammar, GrammarState, Macro, MacroError, Strictness, apply::apply};
+use super::{
+    Definitions, ErrorKind, Grammar, GrammarOptions, GrammarState, Macro, MacroError, Strictness,
+    apply::apply,
+};
 use crate::{MathMode, PositionEncoding, Span, Terminal, next_token};
 
 /// Settings for one [`check`] call.
@@ -31,6 +34,8 @@ pub struct CheckOptions<'a> {
     pub macros: &'a [Macro],
     /// The encoding of the returned spans.
     pub encoding: PositionEncoding,
+    /// Whether the formula may define macros.
+    pub definitions: Definitions,
 }
 
 /// What [`check`] found.
@@ -79,7 +84,14 @@ impl CheckResult {
 ///
 /// The first macro that cannot be compiled.
 pub fn check(source: &str, options: &CheckOptions<'_>) -> Result<CheckResult, MacroError> {
-    let grammar = Grammar::new(options.mode, options.strictness, options.macros)?;
+    let grammar = Grammar::with_options(
+        options.mode,
+        &GrammarOptions {
+            strictness: options.strictness,
+            definitions: options.definitions,
+            macros: options.macros,
+        },
+    )?;
     Ok(grammar.check(source, options.encoding))
 }
 
