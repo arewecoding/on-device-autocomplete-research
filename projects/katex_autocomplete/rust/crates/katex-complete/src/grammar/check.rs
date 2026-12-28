@@ -97,13 +97,13 @@ pub(super) fn read(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<(), Reject
     }
     // A complete colour, size or number ends before what follows it is
     // expanded or walked.
-    if let Frame::Literal(literal) = tx.top()
-        && is_value(literal)
-        && literal_accepting(&literal)
-    {
-        let mut after = literal;
-        if push_literal(&mut after, terminal) == Ok(Step::Release) {
-            end_literal(tx, literal);
+    // Not a let chain: those need Rust 1.88, the workspace says 1.85.
+    if let Frame::Literal(literal) = tx.top() {
+        if is_value(literal) && literal_accepting(&literal) {
+            let mut after = literal;
+            if push_literal(&mut after, terminal) == Ok(Step::Release) {
+                end_literal(tx, literal);
+            }
         }
     }
     // Definitions read their tokens unexpanded.

@@ -808,10 +808,11 @@ fn bind(state: &mut GrammarState, key: Key, meaning: Meaning, scope: u16, global
     let defs = Arc::make_mut(state.defs.get_or_insert_default());
     if global {
         defs.retain(|b| b.key != key);
-    } else if !in_call
-        && let Some(old) = defs.iter().rposition(|b| b.depth == depth && b.key == key)
-    {
-        defs.remove(old);
+    } else if !in_call {
+        // Not a let chain: those need Rust 1.88, the workspace says 1.85.
+        if let Some(old) = defs.iter().rposition(|b| b.depth == depth && b.key == key) {
+            defs.remove(old);
+        }
     }
     defs.push(Binding {
         key,
