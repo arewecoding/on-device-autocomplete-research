@@ -104,8 +104,8 @@ jobs:
       - run: npm ci
         working-directory: projects/katex_autocomplete
       # The generated catalog tables, rust/crates/katex-catalog/src/generated.rs
-      # among them. The workspace workflow checks them too, but does not run
-      # on pushes to this branch.
+      # among them. The workspace workflow checks them too; this keeps a Rust
+      # change that forgets to regenerate them from passing here.
       - run: npm run profile:check
         working-directory: projects/katex_autocomplete
       - run: npm run oracle:check
