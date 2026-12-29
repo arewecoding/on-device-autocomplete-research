@@ -36,6 +36,7 @@
     "smoke:playground": "node ./scripts/smoke-svelte-playground.mjs",
     "build": "tsc -b tsconfig.json",
     "typecheck": "tsc -b tsconfig.json --pretty false",
+    "pretest": "npm --workspace @arewecoding/katex-playground exec -- svelte-kit sync",
     "test": "vitest run --passWithNoTests false",
     "lint": "node ./scripts/check-workspace-lint.mjs",
     "format:check": "node ./scripts/check-format.mjs"
