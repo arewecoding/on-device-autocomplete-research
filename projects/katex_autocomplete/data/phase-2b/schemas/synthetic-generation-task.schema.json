@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arewecoding.dev/katex-autocomplete/schemas/phase-2b/synthetic-generation-task",
+  "title": "Phase 2B Synthetic Generation Task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "providerPolicy",
+    "objective",
+    "targetCount",
+    "domains",
+    "commandFamilies",
+    "structuralPatterns",
+    "completionTaskTypes",
+    "difficultyMix",
+    "requiredCommands",
+    "forbiddenContent",
+    "validationRequirements"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "providerPolicy": { "type": "string", "enum": ["provider-neutral"] },
+    "objective": { "type": "string", "minLength": 1 },
+    "targetCount": { "type": "integer", "minimum": 1 },
+    "domains": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "commandFamilies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "structuralPatterns": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "completionTaskTypes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "difficultyMix": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "requiredCommands": { "type": "array", "items": { "type": "string" } },
+    "forbiddenContent": { "type": "array", "items": { "type": "string" } },
+    "validationRequirements": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    }
+  }
+}

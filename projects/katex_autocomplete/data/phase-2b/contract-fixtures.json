@@ -1,0 +1,99 @@
+{
+  "version": "phase-2b/v1",
+  "rawRecords": [
+    {
+      "id": "raw-docs-sqrt-001",
+      "sourceKind": "documentation-derived",
+      "sourceName": "KaTeX supported functions documentation",
+      "sourceUrl": "https://katex.org/docs/supported",
+      "sourceLicense": "documentation-reference",
+      "rawFormula": "\\sqrt{x}",
+      "surroundingText": "Representative square-root command example.",
+      "extractionMethod": "manual-curation",
+      "collectedAt": "2026-09-06",
+      "provenanceNotes": "Small fixture used to prove the contract shape only."
+    }
+  ],
+  "normalizedRecords": [
+    {
+      "id": "norm-docs-sqrt-001",
+      "rawRecordId": "raw-docs-sqrt-001",
+      "expression": "\\sqrt{x}",
+      "normalizedExpression": "\\sqrt{x}",
+      "intendedValidity": "valid",
+      "domains": ["algebra"],
+      "commandFamilies": ["structures"],
+      "structuralPatterns": ["root"],
+      "completionTaskTypes": ["command-prefix", "structural-snippet"],
+      "complexity": "level-2-simple-expression",
+      "structuralFamilyId": "root:sqrt:single-argument",
+      "split": "evaluation-only",
+      "normalizationNotes": ["preserved-command", "single-line"]
+    }
+  ],
+  "validationResults": [
+    {
+      "id": "validation-docs-sqrt-001",
+      "normalizedRecordId": "norm-docs-sqrt-001",
+      "status": "accepted",
+      "renderValid": true,
+      "supportedByProfile": true,
+      "diagnostics": [],
+      "rejectionReasons": [],
+      "exactDuplicateOf": null,
+      "structuralDuplicateOf": null,
+      "validatedAt": "2026-09-06"
+    }
+  ],
+  "syntheticTasks": [
+    {
+      "id": "task-greek-ambiguous-prefixes",
+      "providerPolicy": "provider-neutral",
+      "objective": "Generate short single-line KaTeX expressions that distinguish ambiguous Greek-letter command prefixes.",
+      "targetCount": 20,
+      "domains": ["general-note-taking", "algebra", "calculus"],
+      "commandFamilies": ["greek-lowercase"],
+      "structuralPatterns": ["symbol-only", "scripted-symbol", "binary-relation"],
+      "completionTaskTypes": ["ambiguous-short-prefix", "command-prefix"],
+      "difficultyMix": {
+        "level-1-atomic": 0.4,
+        "level-2-simple-expression": 0.4,
+        "level-3-composed-expression": 0.2
+      },
+      "requiredCommands": ["\\epsilon", "\\eta"],
+      "forbiddenContent": ["personal names", "private notes", "multi-line derivations"],
+      "validationRequirements": [
+        "single-line-only",
+        "pinned-profile-supported-commands-only",
+        "katex-render-valid-when-intended-valid"
+      ]
+    }
+  ],
+  "interactionEvents": [
+    {
+      "id": "event-demo-accept-sqrt-001",
+      "sessionId": "local-demo-session",
+      "eventType": "suggestion-accepted",
+      "privacyMode": "local-only",
+      "timestamp": "2026-09-06T00:00:00.000Z",
+      "context": {
+        "lineBeforeCursor": "\\sq",
+        "lineAfterCursor": "",
+        "scopeKind": "inline-math"
+      },
+      "suggestion": {
+        "candidateId": "cmd-sqrt",
+        "label": "\\sqrt{}",
+        "insertText": "\\sqrt{}",
+        "rank": 1,
+        "source": "deterministic-profile"
+      },
+      "outcome": {
+        "accepted": true,
+        "acceptedBy": "tab",
+        "finalLine": "\\sqrt{}",
+        "postAcceptEditDistance": 0
+      }
+    }
+  ]
+}

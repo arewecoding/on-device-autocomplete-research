@@ -1,0 +1,19 @@
+{
+  "name": "@arewecoding/katex-completion-core",
+  "version": "0.0.0-phase-7",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@arewecoding/katex-language-profile": "0.0.0-phase-7",
+    "katex": "0.19.1"
+  }
+}

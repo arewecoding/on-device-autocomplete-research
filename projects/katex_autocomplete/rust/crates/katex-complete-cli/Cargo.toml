@@ -1,0 +1,21 @@
+[package]
+name = "katex-complete-cli"
+description = "Command-line tool for katex-complete: completion, analysis and checking as JSON."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "katex-complete"
+path = "src/main.rs"
+# Its docs would land on top of the library's, which has the same name.
+doc = false
+
+[dependencies]
+katex-complete = { path = "../katex-complete", features = ["serde"] }
+serde_json = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,4 @@
+.svelte-kit/
+*.tsbuildinfo
+src/**/*.js
+vite.config.js

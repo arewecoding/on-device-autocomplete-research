@@ -1,0 +1,101 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const filesToCheck = [
+  "README.md",
+  "package.json",
+  "tsconfig.base.json",
+  "tsconfig.json",
+  "vitest.config.ts",
+  "docs/README.md",
+  "docs/implementation-plan.md",
+  "docs/phases/phase-0-foundation.md",
+  "docs/phases/phase-1-language-profile.md",
+  "docs/phases/phase-2-analyzer.md",
+  "docs/phases/phase-3-deterministic-engine.md",
+  "docs/phases/phase-4-memory-retrieval.md",
+  "docs/phases/phase-5-evaluation.md",
+  "docs/phases/phase-6-cli-lsp.md",
+  "docs/phases/phase-7-hardening-v1.md",
+  "docs/adr/0001-standalone-engine.md",
+  "docs/adr/0002-versioned-katex-profile.md",
+  "docs/adr/0003-bounded-structural-analyzer.md",
+  "docs/adr/0004-strict-hypothetical-validation.md",
+  "docs/adr/0005-authoritative-records-derived-indexes.md",
+  "docs/adr/0006-frozen-evaluation-fixtures.md",
+  "docs/adr/0007-thin-adapter-boundaries.md",
+  "docs/adr/0008-non-neural-v1.md",
+  "evaluation/completion-fixtures.json",
+  "evaluation/retrieval-fixtures.json",
+  "evaluation/manual-review-template.csv",
+  "evaluation/reports/phase-5-baseline.json",
+  "evaluation/reports/phase-5-baseline.md",
+  "packages/katex-language-profile/package.json",
+  "packages/katex-language-profile/tsconfig.json",
+  "packages/katex-language-profile/data/profile-source.json",
+  "packages/katex-language-profile/src/generated-profile.ts",
+  "packages/katex-language-profile/src/index.ts",
+  "packages/katex-language-profile/src/profile.test.ts",
+  "packages/katex-language-profile/src/types.ts",
+  "packages/katex-completion-core/package.json",
+  "packages/katex-completion-core/tsconfig.json",
+  "packages/katex-completion-core/src/analyzer.test.ts",
+  "packages/katex-completion-core/src/analyzer.ts",
+  "packages/katex-completion-core/src/engine.test.ts",
+  "packages/katex-completion-core/src/engine.ts",
+  "packages/katex-completion-core/src/contracts.ts",
+  "packages/katex-completion-core/src/fixtures.ts",
+  "packages/katex-completion-core/src/index.ts",
+  "packages/katex-completion-core/src/contracts.test.ts",
+  "packages/katex-completion-core/src/validator.test.ts",
+  "packages/katex-completion-core/src/validator.ts",
+  "packages/katex-completion-core/src/memory.test.ts",
+  "packages/katex-completion-core/src/memory.ts",
+  "packages/katex-completion-core/src/eval.test.ts",
+  "packages/katex-completion-core/src/eval.ts",
+  "packages/katex-memory-sqlite/package.json",
+  "packages/katex-memory-sqlite/tsconfig.json",
+  "packages/katex-memory-sqlite/src/sqlite.test.ts",
+  "packages/katex-memory-sqlite/src/index.ts",
+  "packages/katex-lsp/package.json",
+  "packages/katex-lsp/tsconfig.json",
+  "packages/katex-lsp/src/index.test.ts",
+  "packages/katex-lsp/src/index.ts",
+  "packages/katex-completion-cli/package.json",
+  "packages/katex-completion-cli/tsconfig.json",
+  "packages/katex-completion-cli/src/index.test.ts",
+  "packages/katex-completion-cli/src/index.ts",
+  "scripts/check-format.mjs",
+  "scripts/check-workspace-lint.mjs",
+  "scripts/generate-katex-profile.mjs",
+  "scripts/generate-phase5-report.mjs",
+  "scripts/smoke-adapters.mjs"
+];
+
+const failures = [];
+
+for (const relativePath of filesToCheck) {
+  const absolutePath = join(process.cwd(), relativePath);
+  const content = readFileSync(absolutePath, "utf8");
+
+  if (!content.endsWith("\n")) {
+    failures.push(`${relativePath}: expected a trailing newline`);
+  }
+
+  const lines = content.split("\n");
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? "";
+
+    if (line.endsWith(" ") || line.endsWith("\t")) {
+      failures.push(`${relativePath}:${index + 1}: trailing whitespace`);
+    }
+  }
+}
+
+if (failures.length > 0) {
+  console.error("format check failed");
+  for (const failure of failures) {
+    console.error(`- ${failure}`);
+  }
+  process.exitCode = 1;
+}

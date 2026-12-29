@@ -1,0 +1,385 @@
+{"source":"\\verb*ab a","display":false,"valid":true}
+{"source":"\\verb**a*","display":false,"valid":true}
+{"source":"\\verb y ","display":false,"valid":true}
+{"source":"\\verb|a b|","display":false,"valid":true}
+{"source":"a%b\n","display":false,"valid":true}
+{"source":"\\url{a%b}","display":false,"valid":true}
+{"source":"\\verb*","display":false,"valid":false}
+{"source":"\\verb|a\nb|","display":false,"valid":false}
+{"source":"\\verb|a\rb|","display":false,"valid":false}
+{"source":"\\verb|a b|","display":false,"valid":false}
+{"source":"\\verb|a b|","display":false,"valid":false}
+{"source":"a%b","display":false,"valid":false,"strict":"error"}
+{"source":"a%b","display":false,"valid":true,"strict":"default"}
+{"source":"a\u0001b","display":false,"valid":false}
+{"source":"a b","display":false,"valid":false}
+{"source":"a b","display":false,"valid":false}
+{"source":"ab","display":false,"valid":false}
+{"source":"a\\𝐀","display":false,"valid":false}
+{"source":"a b","display":false,"valid":false,"strict":"error"}
+{"source":"a b","display":false,"valid":true,"strict":"default"}
+{"source":"a\fb","display":false,"valid":false}
+{"source":"a \r\n\tb","display":false,"valid":true}
+{"source":"[x]","display":false,"valid":true}
+{"source":"\\clap{a b}","display":false,"valid":true}
+{"source":"\\llap{a}","display":false,"valid":true}
+{"source":"\\rlap{a}","display":false,"valid":true}
+{"source":"\\underbar{a}","display":false,"valid":true}
+{"source":"\\rlap{x^2}","display":false,"valid":false}
+{"source":"\\llap{a_1}","display":false,"valid":false}
+{"source":"x \\tag{a b}","display":true,"valid":true}
+{"source":"\\sum_{\\substack{a \\\\ b}} x","display":false,"valid":true}
+{"source":"\\substack{a & b}","display":false,"valid":false}
+{"source":"\\Bra{x \\middle| y}","display":false,"valid":true}
+{"source":"\\Braket{x \\middle\\vert y}","display":false,"valid":true}
+{"source":"\\Braket{x | y}","display":false,"valid":true}
+{"source":"\\Braket{x \\middle| y}","display":false,"valid":false}
+{"source":"\\hspace{1em}","display":false,"valid":true}
+{"source":"\\char\"41","display":false,"valid":true}
+{"source":"\\bgroup a\\egroup","display":false,"valid":true}
+{"source":"x^\\bgroup a\\egroup","display":false,"valid":true}
+{"source":"\\bgroup a}","display":false,"valid":true}
+{"source":"{a\\egroup","display":false,"valid":true}
+{"source":"\\sqrt\\bgroup a\\egroup","display":false,"valid":true}
+{"source":"\\frac\\bgroup a\\egroup b","display":false,"valid":false}
+{"source":"\\frac{a\\egroup{}","display":false,"valid":false}
+{"source":"\\ne \\ne \\ne ","display":false,"valid":true}
+{"source":"\\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R ","display":false,"valid":true}
+{"source":"\\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne ","display":false,"valid":false}
+{"source":"\\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff \\iff ","display":false,"valid":false}
+{"source":"\\def\\a{\\left(}\\a x\\right)","display":false,"valid":true}
+{"source":"\\def\\a{bc}\\frac\\a d","display":false,"valid":true}
+{"source":"\\def\\a{bc} x^\\a","display":false,"valid":true}
+{"source":"\\def[x]{x}","display":false,"valid":true}
+{"source":"\\def\\a#1{#1^2}\\a{x}","display":false,"valid":true}
+{"source":"\\gdef\\a{x}\\a","display":false,"valid":true}
+{"source":"\\edef\\a{x}\\a","display":false,"valid":true}
+{"source":"\\xdef\\a{x}\\a","display":false,"valid":true}
+{"source":"\\def\\a{\\def}","display":false,"valid":true}
+{"source":"\\def\\a{x^}","display":false,"valid":true}
+{"source":"\\newcommand{\\foo}{x}\\foo","display":false,"valid":true}
+{"source":"\\newcommand\\foo[1]{#1}\\foo{x}","display":false,"valid":true}
+{"source":"\\renewcommand\\frac{x}\\frac","display":false,"valid":true}
+{"source":"\\providecommand\\foo{x}\\foo","display":false,"valid":true}
+{"source":"\\providecommand\\frac{x}\\frac12","display":false,"valid":true}
+{"source":"\\newcommand\\frac{x}","display":false,"valid":false}
+{"source":"\\renewcommand\\foo{x}","display":false,"valid":false}
+{"source":"\\let\\a=b \\a","display":false,"valid":true}
+{"source":"\\let\\a b \\a","display":false,"valid":true}
+{"source":"\\futurelet\\a b c","display":false,"valid":true}
+{"source":"\\global\\def\\a{x}\\a","display":false,"valid":true}
+{"source":"\\long\\def\\a{x}\\a","display":false,"valid":true}
+{"source":"\\global x","display":false,"valid":false}
+{"source":"\\long x","display":false,"valid":false}
+{"source":"{\\def\\a{x}}\\a","display":false,"valid":false}
+{"source":"\\frac{\\def\\a{x}}{\\a}","display":false,"valid":false}
+{"source":"\\begin{matrix} \\def\\a{x} & \\a \\end{matrix}","display":false,"valid":false}
+{"source":"\\left. \\def\\a{x} \\right. \\a","display":false,"valid":true}
+{"source":"\\def\\a#1{x^}\\a{}","display":false,"valid":false}
+{"source":"\\def\\a[#1]{#1}\\a[x]","display":false,"valid":true}
+{"source":"\\def\\a[#1]{#1}\\a x","display":false,"valid":false}
+{"source":"\\frac\\sum1","display":false,"valid":true}
+{"source":"\\frac'1","display":false,"valid":true}
+{"source":"\\frac\\bf x","display":false,"valid":true}
+{"source":"\\frac\\over x","display":false,"valid":true}
+{"source":"\\frac\\,x","display":false,"valid":true}
+{"source":"\\frac\\sqrt2 3","display":false,"valid":false}
+{"source":"\\frac\\text x","display":false,"valid":false}
+{"source":"\\frac\\mathbf x","display":false,"valid":false}
+{"source":"\\hat\\hat a","display":false,"valid":false}
+{"source":"\\frac x^2","display":false,"valid":false}
+{"source":"x^\\frac12","display":false,"valid":true}
+{"source":"x^\\mathbf{a}","display":false,"valid":true}
+{"source":"\\sqrt\\frac12","display":false,"valid":true}
+{"source":"x^\\sum","display":false,"valid":false}
+{"source":"x^\\sqrt2","display":false,"valid":false}
+{"source":"x^\\left(","display":false,"valid":false}
+{"source":"x^\\color{red}","display":false,"valid":false}
+{"source":"\\sqrt[3]\\frac12","display":false,"valid":false}
+{"source":"a^\\\\","display":false,"valid":false}
+{"source":"x^\\relax2","display":false,"valid":true}
+{"source":"x^\\begingroup a\\endgroup","display":false,"valid":true}
+{"source":"\\sqrt\\relax2","display":false,"valid":false}
+{"source":"\\left ( x \\right )","display":false,"valid":true}
+{"source":"\\big ( x","display":false,"valid":true}
+{"source":"\\big{(}","display":false,"valid":true}
+{"source":"\\left\\mid x\\right.","display":false,"valid":false}
+{"source":"\\left\\llbracket x\\right.","display":false,"valid":false}
+{"source":"\\frac[1]2","display":false,"valid":true}
+{"source":"\\alpha[","display":false,"valid":true}
+{"source":"\\sqrt[[]{}","display":false,"valid":true}
+{"source":"\\sqrt[]{}","display":false,"valid":true}
+{"source":"\\sqrt[{]}]{x}","display":false,"valid":true}
+{"source":"\\sqrt[\\sqrt[2]{x}]{y}","display":false,"valid":false}
+{"source":"\\sqrt[a\\\\[1em]]{x}","display":false,"valid":false}
+{"source":"\\sqrt[\\left]x\\right.]{y}","display":false,"valid":false}
+{"source":"\\sqrt[\\big]]{y}","display":false,"valid":false}
+{"source":"\\sqrt[\\begin{matrix*}[l] a \\end{matrix*}]{y}","display":false,"valid":false}
+{"source":"\\color{#abc}x","display":false,"valid":true}
+{"source":"\\color{#abcd}x","display":false,"valid":true}
+{"source":"\\color{#aabbcc}x","display":false,"valid":true}
+{"source":"\\color{#aabbccdd}x","display":false,"valid":true}
+{"source":"\\color{aabbcc}x","display":false,"valid":true}
+{"source":"\\color{red}x","display":false,"valid":true}
+{"source":"\\color{Red}x","display":false,"valid":true}
+{"source":"\\textcolor{blue}{x}","display":false,"valid":true}
+{"source":"\\color{#ab}x","display":false,"valid":false}
+{"source":"\\color{#abcde}x","display":false,"valid":false}
+{"source":"\\color{ red}x","display":false,"valid":false}
+{"source":"\\color{red }x","display":false,"valid":false}
+{"source":"\\color{r1}x","display":false,"valid":false}
+{"source":"\\kern1em","display":false,"valid":true}
+{"source":"\\kern-1.5em x","display":false,"valid":true}
+{"source":"\\kern + .5 em x","display":false,"valid":true}
+{"source":"\\kern1emx","display":false,"valid":true}
+{"source":"\\kern{1em}","display":false,"valid":true}
+{"source":"\\kern{{1em}}","display":false,"valid":true}
+{"source":"\\kern{}","display":false,"valid":true}
+{"source":"\\rule{}{}","display":false,"valid":true}
+{"source":"\\mkern18mu","display":false,"valid":true}
+{"source":"\\mkern{18mu}","display":false,"valid":true}
+{"source":"\\mskip3mu","display":false,"valid":true}
+{"source":"\\hskip1em","display":false,"valid":true}
+{"source":"\\rule{1em}{2em}","display":false,"valid":true}
+{"source":"\\rule[1em]{1em}{2em}","display":false,"valid":true}
+{"source":"\\kern1zz","display":false,"valid":false}
+{"source":"\\kern{1zz}","display":false,"valid":false}
+{"source":"\\mkern1em","display":false,"valid":false,"strict":"error"}
+{"source":"\\mkern1em","display":false,"valid":true,"strict":"default"}
+{"source":"\\mskip1em","display":false,"valid":false,"strict":"error"}
+{"source":"\\mskip1em","display":false,"valid":true,"strict":"default"}
+{"source":"\\kern1mu","display":false,"valid":false,"strict":"error"}
+{"source":"\\kern1mu","display":false,"valid":true,"strict":"default"}
+{"source":"\\hskip1mu","display":false,"valid":false,"strict":"error"}
+{"source":"\\hskip1mu","display":false,"valid":true,"strict":"default"}
+{"source":"\\hspace{1mu}","display":false,"valid":false,"strict":"error"}
+{"source":"\\hspace{1mu}","display":false,"valid":true,"strict":"default"}
+{"source":"\\text{\\mkern1mu}","display":false,"valid":false,"strict":"error"}
+{"source":"\\text{\\mkern1mu}","display":false,"valid":true,"strict":"default"}
+{"source":"\\mkern{}","display":false,"valid":false,"strict":"error"}
+{"source":"\\mkern{}","display":false,"valid":true,"strict":"default"}
+{"source":"\\hspace{}","display":false,"valid":false}
+{"source":"\\rule[]{1em}{2em}","display":false,"valid":false}
+{"source":"\\char65","display":false,"valid":true}
+{"source":"\\char'101","display":false,"valid":true}
+{"source":"\\char`a","display":false,"valid":true}
+{"source":"\\char`\\a","display":false,"valid":true}
+{"source":"\\char{65}","display":false,"valid":false}
+{"source":"\\char\"110000","display":false,"valid":false}
+{"source":"\\char","display":false,"valid":false}
+{"source":"\\url{a{b}c}","display":false,"valid":true}
+{"source":"\\url a","display":false,"valid":true}
+{"source":"\\href{a}{x}","display":false,"valid":true}
+{"source":"\\includegraphics{a}","display":false,"valid":true}
+{"source":"\\includegraphics[width=1em]{a}","display":false,"valid":true}
+{"source":"\\includegraphics[width]{a}","display":false,"valid":true}
+{"source":"\\begin{array}{lcr|:} a \\end{array}","display":false,"valid":true}
+{"source":"\\begin{subarray}{c} a \\end{subarray}","display":false,"valid":true}
+{"source":"\\begin{subarray}{} a \\end{subarray}","display":false,"valid":true}
+{"source":"\\begin{matrix*}[r] a \\end{matrix*}","display":false,"valid":true}
+{"source":"\\begin{array}{x} a \\end{array}","display":false,"valid":false}
+{"source":"\\begin{subarray}{cc} a \\end{subarray}","display":false,"valid":false}
+{"source":"\\begin{subarray}{r} a \\end{subarray}","display":false,"valid":false}
+{"source":"\\begin{matrix*}[x] a \\end{matrix*}","display":false,"valid":false}
+{"source":"\\begin{alignat}{} a \\end{alignat}","display":true,"valid":false}
+{"source":"\\begin{alignat}{2} a \\end{alignat}","display":true,"valid":true}
+{"source":"\\raisebox1em{x}","display":false,"valid":false}
+{"source":"\\rule1em{2em}","display":false,"valid":false}
+{"source":"\\raisebox{1em}{x}","display":false,"valid":true}
+{"source":"\\rule1em2em","display":false,"valid":true}
+{"source":"\\raisebox1em xy","display":false,"valid":true}
+{"source":"\\genfrac{}{}{0pt}{0}{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac(){1pt}{}{a}{b}","display":false,"valid":true}
+{"source":"\\operatorname*{a}","display":false,"valid":true}
+{"source":"\\operatorname *{a}","display":false,"valid":true}
+{"source":"\\hspace*{1em}","display":false,"valid":true}
+{"source":"x \\tag*{a}","display":true,"valid":true}
+{"source":"\\operatorname**{a}","display":false,"valid":true}
+{"source":"\\htmlClass{a}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlClass{a}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlId{a}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlId{a}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlStyle{color:red}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlStyle{color:red}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a=b}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a=b}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\left( a \\middle| b \\right)","display":false,"valid":true}
+{"source":"\\left( {a \\middle| b} \\right)","display":false,"valid":true}
+{"source":"\\left( a \\\\ b \\right)","display":false,"valid":true}
+{"source":"\\right)","display":false,"valid":false}
+{"source":"\\middle|","display":false,"valid":false}
+{"source":"{\\left( a} \\right)","display":false,"valid":false}
+{"source":"\\left( a & b \\right)","display":false,"valid":false}
+{"source":"\\left( a } \\right)","display":false,"valid":false}
+{"source":"\\left( \\text{\\middle|} \\right)","display":false,"valid":false}
+{"source":"\\left( a \\right)\\limits","display":false,"valid":false}
+{"source":"a\\over b","display":false,"valid":true}
+{"source":"\\over","display":false,"valid":true}
+{"source":"{a\\over b}\\over c","display":false,"valid":true}
+{"source":"\\frac\\over2","display":false,"valid":true}
+{"source":"a\\above 1pt b","display":false,"valid":true}
+{"source":"a\\over b\\over c","display":false,"valid":false}
+{"source":"a\\over b\\choose c","display":false,"valid":false}
+{"source":"a\\over_2","display":false,"valid":false}
+{"source":"a\\over^2","display":false,"valid":false}
+{"source":"a\\over'","display":false,"valid":false}
+{"source":"\\text{a\\over b}","display":false,"valid":false}
+{"source":"a\\over\\large b\\over c","display":false,"valid":true}
+{"source":"a\\over\\displaystyle b\\over c","display":false,"valid":false}
+{"source":"a\\over\\color{red} b\\over c","display":false,"valid":false}
+{"source":"a\\over\\rm b\\over c","display":false,"valid":false}
+{"source":"x^\\large","display":false,"valid":false}
+{"source":"x^\\displaystyle","display":false,"valid":false}
+{"source":"x^\\rm","display":false,"valid":false}
+{"source":"x^2^3","display":false,"valid":false}
+{"source":"x_2_3","display":false,"valid":false}
+{"source":"x^2'","display":false,"valid":false}
+{"source":"x' ^2","display":false,"valid":false}
+{"source":"x' '","display":false,"valid":false}
+{"source":"\\text{a^2}","display":false,"valid":false}
+{"source":"\\text{a_2}","display":false,"valid":false}
+{"source":"x'^2","display":false,"valid":true}
+{"source":"x''^2","display":false,"valid":true}
+{"source":"x'%c\n^2","display":false,"valid":true}
+{"source":"x^2²","display":false,"valid":true}
+{"source":"x'²","display":false,"valid":true}
+{"source":"x²²","display":false,"valid":true}
+{"source":"{}²","display":false,"valid":true}
+{"source":"^2","display":false,"valid":true}
+{"source":"_2","display":false,"valid":true}
+{"source":"x²^2","display":false,"valid":false}
+{"source":"x²'","display":false,"valid":false}
+{"source":"²","display":false,"valid":false,"strict":"error"}
+{"source":"²","display":false,"valid":true,"strict":"default"}
+{"source":"\\sum\\limits_1","display":false,"valid":true}
+{"source":"\\sum_1\\limits","display":false,"valid":true}
+{"source":"\\sum'\\nolimits","display":false,"valid":true}
+{"source":"\\int\\nolimits","display":false,"valid":true}
+{"source":"{\\sum}\\limits","display":false,"valid":false}
+{"source":"\\sum\\relax\\limits","display":false,"valid":false}
+{"source":"\\sum\\bf\\limits","display":false,"valid":false}
+{"source":"\\overset{a}{b}\\limits","display":false,"valid":false}
+{"source":"\\mathrel{x}\\limits","display":false,"valid":false}
+{"source":"x\\limits","display":false,"valid":false}
+{"source":"\\begin{ matrix} a \\end{matrix}","display":false,"valid":false}
+{"source":"\\begin{matrix } a \\end{matrix}","display":false,"valid":false}
+{"source":"\\end{matrix}","display":false,"valid":false}
+{"source":"\\begin{matrix} a \\end{pmatrix}","display":false,"valid":false}
+{"source":"\\begin{matrix} {a \\end{matrix}}","display":false,"valid":false}
+{"source":"a & b","display":false,"valid":false}
+{"source":"\\begin{equation} a \\end{equation}","display":true,"valid":true}
+{"source":"\\begin{equation} a \\end{equation}","display":false,"valid":false}
+{"source":"\\begin{equation*} a \\end{equation*}","display":true,"valid":true}
+{"source":"\\begin{equation*} a \\end{equation*}","display":false,"valid":false}
+{"source":"\\begin{align} a \\end{align}","display":true,"valid":true}
+{"source":"\\begin{align} a \\end{align}","display":false,"valid":false}
+{"source":"\\begin{align*} a \\end{align*}","display":true,"valid":true}
+{"source":"\\begin{align*} a \\end{align*}","display":false,"valid":false}
+{"source":"\\begin{gather} a \\end{gather}","display":true,"valid":true}
+{"source":"\\begin{gather} a \\end{gather}","display":false,"valid":false}
+{"source":"\\begin{gather*} a \\end{gather*}","display":true,"valid":true}
+{"source":"\\begin{gather*} a \\end{gather*}","display":false,"valid":false}
+{"source":"\\begin{split} a \\end{split}","display":true,"valid":true}
+{"source":"\\begin{split} a \\end{split}","display":false,"valid":false}
+{"source":"\\begin{alignat}{1} a \\end{alignat}","display":true,"valid":true}
+{"source":"\\begin{alignat}{1} a \\end{alignat}","display":false,"valid":false}
+{"source":"\\begin{alignat*}{1} a \\end{alignat*}","display":true,"valid":true}
+{"source":"\\begin{alignat*}{1} a \\end{alignat*}","display":false,"valid":false}
+{"source":"\\begin{CD} A @>>> B \\end{CD}","display":true,"valid":true}
+{"source":"\\begin{CD} A @>>> B \\end{CD}","display":false,"valid":false}
+{"source":"\\begin{array}{c|c} a&b&c \\end{array}","display":false,"valid":true}
+{"source":"\\begin{array}{} a&b&c&d \\end{array}","display":false,"valid":true}
+{"source":"\\begin{array}{cc} a&b&c \\end{array}","display":false,"valid":false,"strict":"error"}
+{"source":"\\begin{array}{cc} a&b&c \\end{array}","display":false,"valid":true,"strict":"default"}
+{"source":"\\begin{darray}{c} a&b \\end{darray}","display":false,"valid":false,"strict":"error"}
+{"source":"\\begin{darray}{c} a&b \\end{darray}","display":false,"valid":true,"strict":"default"}
+{"source":"\\begin{alignat}{1} a&b \\end{alignat}","display":true,"valid":true}
+{"source":"\\begin{alignat}{0} a&b&c \\end{alignat}","display":true,"valid":false}
+{"source":"\\begin{alignat}{1} a&b&c \\end{alignat}","display":true,"valid":false}
+{"source":"\\begin{split} a&b&c \\end{split}","display":true,"valid":false}
+{"source":"\\begin{equation} a&b \\end{equation}","display":true,"valid":false}
+{"source":"\\begin{alignedat}{1} a&b \\end{alignedat}","display":false,"valid":true}
+{"source":"\\begin{matrix} a&b&c&d&e \\end{matrix}","display":false,"valid":true}
+{"source":"\\begin{alignedat}{1} a&b&c \\end{alignedat}","display":false,"valid":false}
+{"source":"\\begin{subarray}{c} a&b \\end{subarray}","display":false,"valid":false}
+{"source":"a\\\\ [x]","display":false,"valid":true}
+{"source":"a\\\\[1em] x","display":false,"valid":true}
+{"source":"\\begin{matrix} a\\\\ [x] \\end{matrix}","display":false,"valid":true}
+{"source":"a\\\\[x]","display":false,"valid":false}
+{"source":"a\\newline [x]","display":false,"valid":true}
+{"source":"a\\newline[x]","display":false,"valid":true}
+{"source":"\\begin{matrix} a\\cr b \\end{matrix}","display":false,"valid":true}
+{"source":"\\begin{matrix} a\\cr[1em] b \\end{matrix}","display":false,"valid":true}
+{"source":"\\begin{matrix} {a\\cr b} \\end{matrix}","display":false,"valid":true}
+{"source":"a\\cr b","display":false,"valid":false}
+{"source":"\\begin{equation} a\\cr b \\end{equation}","display":true,"valid":false}
+{"source":"\\begin{equation} {a\\cr b} \\end{equation}","display":true,"valid":false}
+{"source":"\\begin{array}{c} \\hline a \\end{array}","display":false,"valid":true}
+{"source":"\\begin{array}{c} \\relax \\hline a \\\\ \\hdashline b \\end{array}","display":false,"valid":true}
+{"source":"\\begin{array}{c} a \\hline \\end{array}","display":false,"valid":false}
+{"source":"\\begin{array}{c} \\relax\\relax \\hline a \\end{array}","display":false,"valid":false}
+{"source":"\\hline","display":false,"valid":false}
+{"source":"\\begin{array}{c} \\hline \\hline a \\end{array}","display":false,"valid":true}
+{"source":"\\begin{array}{c} \\hline \\relax \\hline a \\end{array}","display":false,"valid":false}
+{"source":"a \\tag{1}","display":true,"valid":true}
+{"source":"\\begin{align} a \\tag{1} \\\\ b \\tag{2} \\end{align}","display":true,"valid":true}
+{"source":"\\begin{gather} a \\tag{1} \\\\ b \\tag{2} \\end{gather}","display":true,"valid":true}
+{"source":"a \\tag{1} \\tag{2}","display":true,"valid":false}
+{"source":"\\begin{equation} a \\tag{1} \\\\ b \\tag{2} \\end{equation}","display":true,"valid":false}
+{"source":"\\begin{split} a \\tag{1} \\\\ b \\tag{2} \\end{split}","display":true,"valid":false}
+{"source":"\\begin{aligned} a \\tag{1} \\\\ b \\tag{2} \\end{aligned}","display":true,"valid":false}
+{"source":"a \\tag{1}","display":false,"valid":false}
+{"source":"\\begin{CD} A @<<< B \\end{CD}","display":true,"valid":true}
+{"source":"\\begin{CD} A @AAA B \\end{CD}","display":true,"valid":true}
+{"source":"\\begin{CD} A @VVV B \\end{CD}","display":true,"valid":true}
+{"source":"\\begin{CD} A @= B \\\\ @| @. \\end{CD}","display":true,"valid":true}
+{"source":"\\begin{CD} A @>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @x B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>a@b>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>{@>>>}>> B \\end{CD}","display":true,"valid":true}
+{"source":"\\text{$x^2$}","display":false,"valid":true}
+{"source":"\\text{\\(x\\)}","display":false,"valid":true}
+{"source":"\\text{中é}","display":false,"valid":true}
+{"source":"α","display":false,"valid":true}
+{"source":"$x$","display":false,"valid":false}
+{"source":"\\(x\\)","display":false,"valid":false}
+{"source":"\\text{$x\\)}","display":false,"valid":false}
+{"source":"\\text{\\(x$}","display":false,"valid":false}
+{"source":"\\text{a&b}","display":false,"valid":false}
+{"source":"\\text{α}","display":false,"valid":false,"strict":"error"}
+{"source":"\\text{α}","display":false,"valid":true,"strict":"default"}
+{"source":"é","display":false,"valid":false,"strict":"error"}
+{"source":"é","display":false,"valid":true,"strict":"default"}
+{"source":"\\text{\\alpha}","display":false,"valid":false}
+{"source":"\\frac{}{}","display":false,"valid":true}
+{"source":"x^{}","display":false,"valid":true}
+{"source":"x^\\relax{}","display":false,"valid":true}
+{"source":"\\left.\\middle.\\right.","display":false,"valid":true}
+{"source":"\\big.","display":false,"valid":true}
+{"source":"\\mkern{0mu}","display":false,"valid":true}
+{"source":"\\hspace{0em}","display":false,"valid":true}
+{"source":"\\genfrac{}{}{}{}{}{}","display":false,"valid":true}
+{"source":"\\char\"0","display":false,"valid":true,"strict":"default"}
+{"source":"\\char\"0","display":false,"valid":false,"strict":"error"}
+{"source":"\\verb||","display":false,"valid":true}
+{"source":"\\def\\x#1{}","display":false,"valid":true}
+{"source":"\\let\\a\\relax","display":false,"valid":true}
+{"source":"a\\\\[0em]","display":false,"valid":true}
+{"source":"\\begin{matrix}\\end{matrix}","display":false,"valid":true}
+{"source":"\\begin{aligned}\\end{aligned}","display":false,"valid":true}
+{"source":"\\begin{CD}@.\\end{CD}","display":true,"valid":true}
+{"source":"\\sqrt[\\left[\\right.]{}","display":false,"valid":true}
+{"source":"\\sqrt[\\left[\\right]]{}","display":false,"valid":false}
+{"source":"\\begin{al}","display":false,"valid":false}
+{"source":"\\in","display":false,"valid":true}
+{"source":"\\ ","display":false,"valid":true}
+{"source":"\\{","display":false,"valid":true}
+{"source":"\\|","display":false,"valid":true}
+{"source":"\\}","display":false,"valid":true}
+{"source":"\\","display":false,"valid":false}
+{"source":"\\al","display":false,"valid":false}
+{"source":"{\\url{a%b}}","display":false,"valid":true}
+{"source":"\\frac{\\url{a%b}}{}","display":false,"valid":false}
+{"source":"\\mathrm{\\href{a%b}{x}}","display":false,"valid":false}
+{"source":"\\pmod\\frac12","display":false,"valid":true}
+{"source":"\\Set{x\\middle|y}","display":false,"valid":false}

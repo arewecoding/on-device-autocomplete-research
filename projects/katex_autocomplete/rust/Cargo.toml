@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# A workspace of its own: tauri needs a newer Rust than these crates do.
+exclude = ["crates/tauri-plugin-katex"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+# Public crate names are still open (ADR 0009, plan D7), so nothing is
+# publishable yet.
+publish = false
+
+[workspace.dependencies]
+katex-catalog = { path = "crates/katex-catalog" }
+serde = { version = "1", features = ["derive"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

@@ -1,0 +1,106 @@
+{"row": "9.2", "input": "\\al‸", "top": ["\\alpha", "\\alef", "\\aleph"], "preselect": true}
+{"row": "9.2", "input": "\\s‸", "top": ["\\sqrt", "\\sum", "\\sin"], "preselect": true}
+{"row": "9.2", "input": "\\sq‸", "top": ["\\sqrt", "\\sqcap", "\\sqcup"], "preselect": true}
+{"row": "9.2", "input": "\\fr‸", "top": ["\\frac", "\\frak", "\\frown"], "preselect": true}
+{"row": "9.2", "input": "\\df‸", "top": ["\\dfrac"], "preselect": true, "exact": true}
+{"row": "9.2", "input": "\\e‸", "top": ["\\exp", "\\epsilon", "\\exists"], "preselect": true}
+{"row": "9.2", "input": "\\le‸", "top": ["\\le", "\\left()", "\\leq"], "preselect": false, "inserts": ["\\le", "\\left(\\right)", "\\leq"]}
+{"row": "9.2", "input": "x \\in \\R‸", "top": ["\\R", "\\Rightarrow", "\\Re"], "preselect": false}
+{"row": "9.2", "input": "\\R‸", "top": ["\\R", "\\RR", "\\Rightarrow"], "preselect": false, "macros": [{"name": "\\RR", "expansion": "\\mathbb{R}"}]}
+{"row": "9.2", "input": "\\be‸", "top": ["\\beta", "\\beth", "\\because"], "preselect": true}
+{"row": "9.2", "input": "\\in‸", "top": ["\\in", "\\int", "\\infty"], "preselect": false}
+{"row": "9.2", "input": "\\su‸", "top": ["\\sum", "\\subset", "\\subseteq"], "preselect": true}
+{"row": "9.2", "input": "\\int‸", "top": ["\\int", "\\intop", "\\intercal"], "preselect": false}
+{"row": "9.2", "input": "\\c‸", "top": ["\\cdot", "\\cos", "\\cdots"], "preselect": true, "absent": ["\\c"]}
+{"row": "9.2", "input": "\\cd‸", "top": ["\\cdot", "\\cdots", "\\cdotp"], "preselect": true}
+{"row": "9.2", "input": "\\m‸", "top": ["\\mathbf", "\\mathbb", "\\mathcal"], "preselect": true}
+{"row": "9.2", "input": "\\p‸", "top": ["\\partial", "\\pi", "\\phi"], "preselect": true}
+{"row": "9.2", "input": "\\l‸", "top": ["\\left()", "\\lim", "\\leq"], "preselect": true, "inserts": ["\\left(\\right)", "\\lim_{}", "\\leq"]}
+{"row": "9.2", "input": "\\left‸", "top": ["\\left()", "\\left[]", "\\left\\{\\}"], "preselect": true, "inserts": ["\\left(\\right)", "\\left[\\right]", "\\left\\{\\right\\}"]}
+{"row": "9.2", "input": "\\th‸", "top": ["\\th", "\\theta", "\\thetasym"], "preselect": false}
+{"row": "9.2", "input": "\\ne‸", "top": ["\\ne", "\\neq", "\\neg"], "preselect": false}
+{"row": "9.2", "input": "\\la‸", "top": ["\\lambda", "\\langle", "\\land"], "preselect": true}
+{"row": "9.2", "input": "\\pm‸", "top": ["\\pm", "\\pmb", "\\pmod"], "preselect": false}
+{"row": "9.2", "input": "\\pma‸", "top": ["pmatrix", "pmatrix*"], "preselect": true, "exact": true, "insert": "\\begin{pmatrix}  \\end{pmatrix}"}
+{"row": "9.2", "input": "\\beg‸", "top": ["aligned", "pmatrix", "cases"], "preselect": true, "insert": "\\begin{aligned}  \\end{aligned}"}
+{"row": "9.2", "input": "\\al‸pha + 1", "top": ["\\alpha", "\\alef", "\\aleph"], "preselect": false, "replaced": "\\alpha"}
+{"row": "9.2", "input": "{ \\begin{matrix} a & \\al‸", "top": ["\\alpha", "\\alef", "\\aleph"], "preselect": true}
+{"row": "9.2", "input": "\\text{\\a‸", "top": ["\\aa", "\\ae", "\\AA"], "preselect": true}
+{"row": "9.2", "input": "x^\\sq‸", "top": ["\\sqrt", "\\sqcap", "\\sqcup"], "preselect": true, "insert": "{\\sqrt{}}"}
+{"row": "9.2", "input": "\\su‸ _{i=1}", "top": ["\\sum", "\\subset", "\\subseteq"], "preselect": true, "insert": "\\sum"}
+{"row": "9.2", "input": "\\sq‸{x}", "top": ["\\sqrt", "\\sqcap", "\\sqcup"], "preselect": true, "insert": "\\sqrt"}
+{"row": "9.2", "input": "\\left( x \\ri‸", "top": ["\\right)", "\\right", "\\rightarrow"], "preselect": true, "close": "\\right)"}
+{"row": "9.2", "input": "\\left( \\mi‸", "top": ["\\mid", "\\min", "\\middle"], "preselect": true}
+{"row": "9.2", "input": "\\ri‸", "top": ["\\rightarrow", "\\risingdotseq", "\\rightarrowtail"], "preselect": true, "absent": ["\\right", "\\right)"], "close": null}
+{"row": "9.2", "input": "\\begin{aligned} a \\end‸", "top": ["\\end{aligned}"], "preselect": true, "exact": true, "close": "\\end{aligned}"}
+{"row": "9.2", "input": "\\begin{‸", "top": ["aligned", "pmatrix", "cases"], "preselect": false, "insert": "aligned}  \\end{aligned}"}
+{"row": "9.2", "input": "\\begin{p‸", "top": ["pmatrix", "pmatrix*"], "preselect": true, "exact": true}
+{"row": "9.2", "input": "\\begin{al‸", "top": ["aligned", "align", "align*"], "preselect": true, "mode": "display"}
+{"row": "9.2", "input": "\\begin{aligned} a \\end{‸", "top": ["aligned"], "preselect": true, "exact": true, "insert": "aligned}"}
+{"row": "9.2", "input": "\\left ‸", "top": ["(", "[", "\\{"], "preselect": false, "inserts": ["(\\right)", "[\\right]", "\\{\\right\\}"]}
+{"row": "9.2", "input": "a_‸", "top": ["{}"], "preselect": false, "exact": true, "replaced": ""}
+{"row": "9.2", "input": "\\left‸ x \\right)", "preselect": true, "inserts": ["\\left(", "\\left[", "\\left\\{"], "top": ["\\left(", "\\left[", "\\left\\{"]}
+{"row": "9.2", "input": "\\begin{al‸ x \\end{aligned}", "top": ["aligned"], "preselect": true, "exact": true, "insert": "aligned}"}
+{"row": "9.2", "input": "\\beg‸ x \\end{aligned}", "top": ["aligned"], "preselect": true, "exact": true, "insert": "\\begin{aligned}", "absent": ["pmatrix", "cases", "bmatrix", "matrix"]}
+{"row": "9.2", "input": "\\pma‸ a & b \\end{pmatrix}", "top": ["pmatrix"], "preselect": true, "exact": true, "insert": "\\begin{pmatrix}"}
+{"row": "9.2", "input": "\\su‸\\limits_{i}", "top": ["\\sum"], "preselect": true, "insert": "\\sum"}
+{"row": "9.2", "input": "\\begin{aligned} a \\e‸", "top": ["\\exp", "\\epsilon", "\\exists"], "preselect": true, "close": "\\end{aligned}", "absent": ["\\end{aligned}"]}
+{"row": "9.2", "input": "\\left( \\r‸", "top": ["\\right", "\\rangle", "\\rightarrow"], "preselect": true, "close": "\\right)", "absent": ["\\right)"]}
+{"row": "9.2", "input": "x^‸2", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "9.2", "input": "\\\\sq‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "9.2", "input": "\\unknowncommand‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "5.3 row 1: selection is a command word, or letters after an odd number of backslashes", "input": "‸\\sq‸", "top": ["\\sqrt"], "preselect": true, "replaced": "\\sq", "insert": "\\sqrt{}"}
+{"row": "5.3 row 1: selection is a command word, or letters after an odd number of backslashes", "input": "\\‸sq‸", "top": ["\\sqrt"], "preselect": true, "replaced": "\\sq", "insert": "\\sqrt{}"}
+{"row": "5.3 row 1: selection is a command word, or letters after an odd number of backslashes", "input": "\\\\\\‸sq‸", "top": ["\\sqrt"], "preselect": true, "replaced": "\\sq", "insert": "\\sqrt{}"}
+{"row": "5.3 row 1: selection is a command word, or letters after an odd number of backslashes", "input": "‸\\sq‸", "top": ["\\sqrt"], "preselect": true, "trigger": "invoked", "replaced": "\\sq"}
+{"row": "5.3 row 2: any other selection", "input": "‸x+y‸", "top": ["(sel)"], "preselect": false, "exact": true, "replaced": "x+y", "insert": "(x+y)"}
+{"row": "5.3 row 2: any other selection", "input": "‸x+y‸", "top": ["(sel)"], "preselect": false, "exact": true, "trigger": "invoked", "insert": "(x+y)"}
+{"row": "5.3 row 3: environment name", "input": "\\begin{pm‸", "top": ["pmatrix", "pmatrix*"], "preselect": true, "exact": true, "replaced": "pm"}
+{"row": "5.3 row 3: environment name", "input": "\\begin{pm‸", "top": ["pmatrix", "pmatrix*"], "preselect": true, "exact": true, "trigger": "invoked"}
+{"row": "5.3 row 4: a control word or lone backslash at the cursor", "input": "\\‸", "top": ["\\frac", "\\sqrt"], "preselect": false, "replaced": "\\"}
+{"row": "5.3 row 4: a control word or lone backslash at the cursor", "input": "\\‸", "top": ["\\frac", "\\sqrt"], "preselect": false, "trigger": "invoked"}
+{"row": "5.3 row 4: a control word or lone backslash at the cursor", "input": "\\al‸x", "top": ["\\alpha", "\\alef", "\\aleph"], "preselect": true, "replaced": "\\al"}
+{"row": "5.3 row 4: a control word or lone backslash at the cursor", "input": "\\al‸pha", "top": ["\\alpha"], "preselect": false, "replaced": "\\alpha"}
+{"row": "5.3 row 4: a control word or lone backslash at the cursor", "input": "\\\\\\sq‸", "top": ["\\sqrt"], "preselect": true, "replaced": "\\sq"}
+{"row": "5.3 row 4a: the word stands where a delimiter is wanted", "input": "\\left\\l‸", "top": ["\\langle", "\\lVert", "\\lfloor"], "preselect": true, "replaced": "\\l"}
+{"row": "5.3 row 4a: the word stands where a delimiter is wanted", "input": "\\left\\l‸", "top": ["\\langle", "\\lVert", "\\lfloor"], "preselect": true, "trigger": "invoked"}
+{"row": "5.3 row 5: delimiter position", "input": "\\big ‸", "top": ["(", "[", "\\{"], "preselect": false, "replaced": ""}
+{"row": "5.3 row 5: delimiter position", "input": "\\left ‸", "top": ["(", "[", "\\{"], "preselect": false, "trigger": "invoked", "replaced": ""}
+{"row": "5.3 row 6: a script waits for its operand", "input": "x^‸", "top": ["{}"], "preselect": false, "exact": true, "replaced": ""}
+{"row": "5.3 row 6: a script waits for its operand", "input": "x^‸", "top": ["{}"], "preselect": false, "exact": true, "trigger": "invoked"}
+{"row": "5.3 row 6: a script waits for its operand", "input": "{x^‸}", "top": ["{}"], "preselect": false, "exact": true}
+{"row": "5.3 row 6: a script waits for its operand", "input": "\\left( x_‸ \\right)", "top": ["{}"], "preselect": false, "exact": true}
+{"row": "5.3 row 6: a script waits for its operand", "input": "\\begin{matrix} x^‸ & y \\end{matrix}", "top": ["{}"], "preselect": false, "exact": true}
+{"row": "5.3 row 7: otherwise, close slot only; listed when invoked", "input": "\\frac{a‸", "top": [], "preselect": false, "exact": true, "close": "}{}"}
+{"row": "5.3 row 7: otherwise, close slot only; listed when invoked", "input": "\\frac{a‸", "top": ["}{}"], "preselect": false, "exact": true, "trigger": "invoked", "close": "}{}"}
+{"row": "5.3 row 7: otherwise, close slot only; listed when invoked", "input": "\\left( x ‸", "top": [], "preselect": false, "exact": true, "close": "\\right)"}
+{"row": "5.3 row 7: otherwise, close slot only; listed when invoked", "input": "\\left( x ‸", "top": ["\\right)"], "preselect": false, "exact": true, "trigger": "invoked", "close": "\\right)"}
+{"row": "8", "input": "\\lef‸ x \\right)", "preselect": true, "inserts": ["\\left("], "top": ["\\left("]}
+{"row": "8", "input": "\\begin{‸} x \\end{aligned}", "top": ["aligned"], "preselect": false, "exact": true, "insert": "aligned}"}
+{"row": "8", "input": "\\begin{aligned} \\beg‸ x \\end{aligned}", "top": ["aligned", "pmatrix", "cases"], "preselect": true, "insert": "\\begin{aligned}  \\end{aligned}"}
+{"row": "8", "input": "\\left( \\lef‸ x \\right)", "top": ["\\left()"], "preselect": true, "insert": "\\left(\\right)"}
+{"row": "8", "input": "\\le‸ft( x \\right)", "absent": ["\\le", "\\leq"]}
+{"row": "8", "input": "\\begin{matrix} a \\en‸d{matrix}", "top": [], "exact": true, "preselect": false}
+{"row": "8", "input": "\\de‸f\\x{1}\\x", "absent": ["\\det", "\\deg", "\\delta"]}
+{"row": "8", "input": "\\c‸olorbox{red}{$x$}", "absent": ["\\cdot", "\\cos", "\\cdots"]}
+{"row": "nothing: comment", "input": "% \\al‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: comment", "input": "x % \\al‸", "top": [], "preselect": false, "exact": true, "close": null, "trigger": "invoked"}
+{"row": "nothing: comment", "input": "‸x % y‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: verb", "input": "\\verb|\\al‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: verb", "input": "\\verb|\\al‸|", "top": [], "preselect": false, "exact": true, "close": null, "trigger": "invoked"}
+{"row": "nothing: url", "input": "\\url{\\al‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: url", "input": "\\url{\\al‸}", "top": [], "preselect": false, "exact": true, "close": null, "trigger": "invoked"}
+{"row": "nothing: url", "input": "\\href{\\al‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: color", "input": "\\color{‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: color", "input": "\\color{re‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: color", "input": "\\textcolor{re‸}{x}", "top": [], "preselect": false, "exact": true, "close": null, "trigger": "invoked"}
+{"row": "nothing: size, number, definition name", "input": "\\rule{1e‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: size, number, definition name", "input": "\\char6‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: size, number, definition name", "input": "\\def\\al‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: environment name where \\begin is refused", "input": "\\text{\\begin{al‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: environment name where \\begin is refused", "input": "x^\\begin{al‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: plain letters and digits", "input": "‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: plain letters and digits", "input": "x‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: plain letters and digits", "input": "x + y‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: plain letters and digits", "input": "sqrt‸", "top": [], "preselect": false, "exact": true, "close": null}
+{"row": "nothing: plain letters and digits", "input": "\\text{al‸", "top": [], "preselect": false, "exact": true, "close": "}"}

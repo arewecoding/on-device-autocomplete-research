@@ -1,0 +1,72 @@
+[
+  {
+    "id": "completion-command-sqrt",
+    "title": "Command prefix for square root",
+    "request": {
+      "requestId": "eval-command-sqrt",
+      "documentVersion": 1,
+      "source": "\\sq",
+      "selection": { "start": 1, "end": 3 },
+      "scope": { "kind": "document", "scopeId": "note-1" },
+      "maxCandidates": 5
+    },
+    "expectedTopK": ["\\sqrt{}"],
+    "expectedFirst": "\\sqrt{}"
+  },
+  {
+    "id": "completion-frac",
+    "title": "Fraction snippet",
+    "request": {
+      "requestId": "eval-frac",
+      "documentVersion": 1,
+      "source": "\\frac",
+      "selection": { "start": 1, "end": 5 },
+      "scope": { "kind": "document", "scopeId": "note-1" },
+      "maxCandidates": 5
+    },
+    "expectedTopK": ["\\frac{}{}"],
+    "expectedFirst": "\\frac{}{}"
+  },
+  {
+    "id": "completion-wrap-selection",
+    "title": "Explicit selection wrap",
+    "request": {
+      "requestId": "eval-wrap",
+      "documentVersion": 1,
+      "source": "x+y",
+      "selection": { "start": 0, "end": 3 },
+      "scope": { "kind": "document", "scopeId": "note-1" },
+      "maxCandidates": 5
+    },
+    "expectedTopK": ["(x+y)"],
+    "expectedFirst": "(x+y)"
+  },
+  {
+    "id": "completion-script",
+    "title": "Pending subscript",
+    "request": {
+      "requestId": "eval-script",
+      "documentVersion": 1,
+      "source": "a_",
+      "selection": { "start": 2, "end": 2 },
+      "scope": { "kind": "document", "scopeId": "note-1" },
+      "maxCandidates": 5
+    },
+    "expectedTopK": ["_{}"],
+    "expectedFirst": "_{}"
+  },
+  {
+    "id": "completion-abstain",
+    "title": "Unsupported unknown command",
+    "request": {
+      "requestId": "eval-abstain",
+      "documentVersion": 1,
+      "source": "\\unknowncommand",
+      "selection": { "start": 1, "end": 15 },
+      "scope": { "kind": "document", "scopeId": "note-1" },
+      "maxCandidates": 5
+    },
+    "expectedTopK": [],
+    "expectedFirst": null
+  }
+]

@@ -1,0 +1,245 @@
+{"source":"\\char%x\n 2","display":false,"valid":false}
+{"source":"{\\char%x\n 1}","display":false,"valid":false}
+{"source":"\\mathbf @\\char%x\n  '2","display":false,"valid":false}
+{"source":"\\char %x\n2","display":false,"valid":true,"strict":"default"}
+{"source":"\\char %x\n2","display":false,"valid":false,"strict":"error"}
+{"source":"\\char%x\n2","display":false,"valid":true,"strict":"default"}
+{"source":"\\char%x\n2","display":false,"valid":false,"strict":"error"}
+{"source":"\\genfrac!!{}{0}{a}{b}","display":false,"valid":false}
+{"source":"\\genfrac{2}?{}A]]","display":false,"valid":false}
+{"source":"\\genfrac{}{!}{0pt}{}{a}{b}","display":false,"valid":false}
+{"source":"\\genfrac{}?{0pt}{}{a}{b}","display":false,"valid":false}
+{"source":"\\genfrac{┌}{}{0pt}{}{a}{b}","display":false,"valid":false}
+{"source":"\\genfrac{}\\@urcorner{0pt}{}{a}{b}","display":false,"valid":false}
+{"source":"\\genfrac(){0pt}{}{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac\\{\\}{0pt}{}{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{\\langle}{\\rangle}{0pt}{}{a!}{b?}","display":false,"valid":true}
+{"source":"\\genfrac{}{a!}{0pt}{}{a}{b}","display":false,"valid":true}
+{"source":"\\mathchoice\\dotsb]]]","display":false,"valid":false}
+{"source":"\\mathchoice\\cdots]]]","display":false,"valid":false}
+{"source":"\\mathchoice\\dotsc]]]","display":false,"valid":false}
+{"source":"\\mathchoice{}\\dotsm))","display":false,"valid":false}
+{"source":"\\mathchoice\\dotso]]]","display":false,"valid":false}
+{"source":"\\mathchoice{\\cdots}]]]","display":false,"valid":true}
+{"source":"\\mathchoice\\dotsb{}{}{}","display":false,"valid":true}
+{"source":"x^\\cdots","display":false,"valid":true}
+{"source":"_\\relax%\n x","display":false,"valid":false}
+{"source":"x^\\relax%\n y","display":false,"valid":false}
+{"source":"x^\\relax\\relax%\n 2","display":false,"valid":false}
+{"source":"_\\relax%\n{x}","display":false,"valid":true}
+{"source":"\\frac\\relax%\n x y","display":false,"valid":true}
+{"source":"\\set{\\url©}","display":false,"valid":false,"strict":"error"}
+{"source":"\\Set{\\href©x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\Braket{\\includegraphics®}","display":false,"valid":false,"strict":"error"}
+{"source":"\\set{\\url{©}}","display":false,"valid":true}
+{"source":"\\url©","display":false,"valid":true}
+{"source":"\\text{\\set{$©$}}","display":false,"valid":false,"strict":"error"}
+{"source":"\\hbox{\\set{\\(\\copyright\\)}}","display":false,"valid":false,"strict":"error"}
+{"source":"\\text{\\set{$a|b$}}","display":false,"valid":true}
+{"source":"\\set{\\text{$©$}}","display":false,"valid":true}
+{"source":"x_\\pmod{x}","display":false,"valid":true}
+{"source":"x^\\colon","display":false,"valid":true}
+{"source":"x_\\pod{x}","display":false,"valid":true}
+{"source":"a_\\mod{x}","display":false,"valid":true}
+{"source":"x^\\dotsx","display":false,"valid":true}
+{"source":"\\pmod{_}","display":false,"valid":true}
+{"source":"x^\\bmod","display":false,"valid":false}
+{"source":"x_\\sin","display":false,"valid":false}
+{"source":"x^\\set{x}","display":false,"valid":true}
+{"source":"x^\\colon^2","display":false,"valid":true}
+{"source":"x_\\pmod{x}_2","display":false,"valid":true}
+{"source":"x^\\colon\\limits","display":false,"valid":false}
+{"source":"x^2^\\colon","display":false,"valid":false}
+{"source":"\\sum^\\colon\\limits","display":false,"valid":false}
+{"source":"x^\\dotsi","display":false,"valid":false}
+{"source":"\\sqrt\\colon","display":false,"valid":true}
+{"source":"\\pod{x^}","display":false,"valid":true}
+{"source":"\\pmod_","display":false,"valid":true}
+{"source":"\\pmod{_}^2","display":false,"valid":true}
+{"source":"\\pmod{x_}_2","display":false,"valid":false}
+{"source":"\\pmod{x^}'","display":false,"valid":false}
+{"source":"\\pmod{{x^}}","display":false,"valid":false}
+{"source":"\\mod{_}","display":false,"valid":false}
+{"source":"\\boxed{x^}","display":false,"valid":false}
+{"source":"x^\\pmod{x_}_2","display":false,"valid":false}
+{"source":"x^\\pmod{_}^2","display":false,"valid":true}
+{"source":"x^\\pmod{\\sum_}\\limits","display":false,"valid":true}
+{"source":"\\sqrt\\pmod{x^}^2","display":false,"valid":false}
+{"source":"\\mathchoice a\\set{}{}{}","display":false,"valid":false}
+{"source":"\\mathchoice{}{}{}\\set{x}","display":false,"valid":true}
+{"source":"\\mathchoice\\colon{}{}{}","display":false,"valid":false}
+{"source":"\\mathop\\colon\\limits","display":false,"valid":false}
+{"source":"x^\\mod{y^2}^3","display":false,"valid":false}
+{"source":"x_\\mod{y_2}_3","display":false,"valid":false}
+{"source":"x^\\mod{y^2}'","display":false,"valid":false}
+{"source":"x^\\mod y^2^3","display":false,"valid":false}
+{"source":"\\sqrt\\mod{y^2}^3","display":false,"valid":false}
+{"source":"\\mathchoice{}{}{}\\mod{y^2}^3","display":false,"valid":false}
+{"source":"x^\\colon²","display":false,"valid":false,"strict":"error"}
+{"source":"x^\\dotsx²","display":false,"valid":false,"strict":"error"}
+{"source":"x^\\mod{}²","display":false,"valid":false,"strict":"error"}
+{"source":"\\sqrt\\colon²","display":false,"valid":false,"strict":"error"}
+{"source":"\\def\\a{\\colon}x^\\a₃","display":false,"valid":false,"strict":"error"}
+{"source":"x^\\mod{\\sum}\\limits","display":false,"valid":true}
+{"source":"\\sqrt\\mod{\\sum}\\limits","display":false,"valid":true}
+{"source":"x^\\mod{y}^3","display":false,"valid":true}
+{"source":"x^\\mod{y^2}_3","display":false,"valid":true}
+{"source":"x^\\mod{y}²","display":false,"valid":true}
+{"source":"x^\\colon^3","display":false,"valid":true}
+{"source":"x^\\pod{x}²","display":false,"valid":true}
+{"source":"x^\\set{x}²","display":false,"valid":true}
+{"source":"\\sqrt\\colon^2","display":false,"valid":true}
+{"source":"\\begin{CD} A @>x^\\mod{\\color{red}y}>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>\\sqrt\\mod{\\color{red}y}>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>\\mathbin\\pmod{\\color{red}y}>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>x_\\mod{\\Huge}>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>x^\\mod @ >> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} x^\\pmod @>>> B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A @>x^\\mod{y}>> B \\end{CD}","display":true,"valid":true}
+{"source":"\\set{x|₃_y}","display":false,"valid":false}
+{"source":"\\set{{|₃_y}}","display":false,"valid":false}
+{"source":"\\set{{|₃_\\mod{y}}}","display":false,"valid":false}
+{"source":"\\set{a||₃_y}","display":false,"valid":false}
+{"source":"\\Set{x|₃_y}","display":false,"valid":true,"strict":"default"}
+{"source":"\\Braket{a||₃_y}","display":false,"valid":true,"strict":"default"}
+{"source":"\\begin{CD} A@>\\set{\\\\}>>B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A@>\\set{\\\\1}>>B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A@>\\set{\\newline}>>B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A@>\\set{\\set{\\\\}}>>B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A@>x^\\set{\\\\}>>B \\end{CD}","display":true,"valid":false}
+{"source":"\\begin{CD} A@>\\set{{\\\\}}>>B \\end{CD}","display":true,"valid":true}
+{"source":"\\begin{CD} A@>\\set{y}>>B \\end{CD}","display":true,"valid":true}
+{"source":"\\big{\\futurelet\\s}","display":false,"valid":false}
+{"source":"\\left{\\futurelet\\s}","display":false,"valid":false}
+{"source":"x\\left{\\futurelet\\s}","display":true,"valid":false}
+{"source":"\\left{\\futurelet\\s\\egroup","display":false,"valid":false}
+{"source":"\\big{\\futurelet\\s}\\kern1em","display":false,"valid":false}
+{"source":"\\left{\\futurelet\\s}{x","display":false,"valid":false}
+{"source":"\\begingroup\\def\\a#1{\\endgroup}\\a}","display":false,"valid":false}
+{"source":"\\begin{matrix}\\renewcommand=[2]\\\\={","display":false,"valid":false}
+{"source":"\\includegraphics[≠]{a.png}","display":false,"valid":false}
+{"source":"\\includegraphics[a≠]{a.png}","display":false,"valid":false}
+{"source":"\\includegraphics[width=1em, =́]{a.png}","display":false,"valid":false}
+{"source":"\\includegraphics[width=1em,̸alt=2]{a.png}","display":false,"valid":false}
+{"source":"\\includegraphics[width=1eḿ]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics[width=1,́]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics[alt=x≠]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics[alt=a=b]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics[width=1́em]{a.png}","display":false,"valid":false}
+{"source":"\\def\\a{x}\\kern0pt \\a","display":false,"valid":true}
+{"source":"\\def\\zzz{x}\\kern1em\\zzz","display":false,"valid":true}
+{"source":"\\def\\a{x}\\mkern1mu\\a","display":false,"valid":true}
+{"source":"\\def\\a{x}\\char65\\a","display":false,"valid":true}
+{"source":"\\def\\a{x}{a\\above 1pt\\a}","display":false,"valid":true}
+{"source":"\\Set{\\kern 1em |x}","display":false,"valid":true}
+{"source":"\\set{\\kern 1em |x}","display":false,"valid":true}
+{"source":"\\set{\\begin{CD}@|\\end{CD}}","display":true,"valid":false}
+{"source":"\\Set{\\begin{CD}@|\\end{CD}}","display":true,"valid":false}
+{"source":"\\Braket{\\begin{CD}A@|B\\end{CD}}","display":true,"valid":false}
+{"source":"\\Braket{x|\\begin{CD}@|\\end{CD}}","display":true,"valid":false}
+{"source":"\\set{\\begin{CD}@=\\end{CD}}","display":true,"valid":true}
+{"source":"\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}","display":false,"valid":true}
+{"source":"\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}\\operatorname*{b}","display":false,"valid":false}
+{"source":"\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}","display":false,"valid":true}
+{"source":"\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}","display":false,"valid":false}
+{"source":"\\set{\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}}","display":false,"valid":false}
+{"source":"\\Braket{\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}\\hspace*{1em}}","display":false,"valid":false}
+{"source":"\\tag*{1}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}\\operatorname{b}","display":true,"valid":true}
+{"source":"\\big{(}","display":false,"valid":true}
+{"source":"\\bigl{[}","display":false,"valid":true}
+{"source":"\\bigr{]}x","display":false,"valid":true}
+{"source":"\\Biggm{\\Vert}","display":false,"valid":true}
+{"source":"\\big{\\{}","display":false,"valid":true}
+{"source":"\\Biggr{\\rangle}","display":false,"valid":true}
+{"source":"\\big{.}","display":false,"valid":true}
+{"source":"\\big{ ( }","display":false,"valid":true}
+{"source":"\\big{\\relax(\\relax}","display":false,"valid":true}
+{"source":"\\big{(%c\n}","display":false,"valid":true}
+{"source":"\\big\\bgroup(\\egroup","display":false,"valid":true}
+{"source":"\\big\\bgroup(}","display":false,"valid":true}
+{"source":"\\big{(\\egroup","display":false,"valid":true}
+{"source":"\\big\\begingroup(\\endgroup","display":false,"valid":true}
+{"source":"\\big\\begingroup(}","display":false,"valid":false}
+{"source":"\\big{(\\endgroup","display":false,"valid":false}
+{"source":"{\\big{(}}","display":false,"valid":true}
+{"source":"\\frac{\\big{(}}{\\big{)}}","display":false,"valid":true}
+{"source":"x^{\\big{(}}","display":false,"valid":true}
+{"source":"\\sqrt[\\big{]}]{x}","display":false,"valid":true}
+{"source":"\\sqrt[\\big{(}]{x}","display":false,"valid":true}
+{"source":"\\def\\a{(}\\big{\\a}","display":false,"valid":true}
+{"source":"\\def\\a{{(}}\\big\\a","display":false,"valid":true}
+{"source":"\\text{$\\big{(}$}","display":false,"valid":true}
+{"source":"\\frac{\\big{(\\egroup}{b}","display":false,"valid":false}
+{"source":"\\big{ab}","display":false,"valid":false}
+{"source":"\\big{}","display":false,"valid":false}
+{"source":"\\big{{(}}","display":false,"valid":false}
+{"source":"\\big{\\relax}","display":false,"valid":false}
+{"source":"\\big{a}","display":false,"valid":false}
+{"source":"\\big{(}}","display":false,"valid":false}
+{"source":"\\big{(","display":false,"valid":false}
+{"source":"\\big{","display":false,"valid":false}
+{"source":"\\big{(^2}","display":false,"valid":false}
+{"source":"\\big{\\mathrm(}","display":false,"valid":false}
+{"source":"\\big{\\left(}","display":false,"valid":false}
+{"source":"\\def\\a{{(}}\\big{\\a}","display":false,"valid":false}
+{"source":"\\left{(}x\\right)","display":false,"valid":false}
+{"source":"\\left(x\\right{)}","display":false,"valid":false}
+{"source":"\\left(\\middle{|}\\right)","display":false,"valid":false}
+{"source":"x^\\big{(}","display":false,"valid":false}
+{"source":"\\frac\\big{(}2","display":false,"valid":false}
+{"source":"\\htmlClass{a%b}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlClass{a%b}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlId{a%b}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlId{a%b}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlStyle{a%b}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlStyle{a%b}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a=%}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a=%}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a%=1}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a%=1}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlClass{%}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlClass{%}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlClass{{a%}}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlClass{{a%}}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlClass %c\n{a%b}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlClass %c\n{a%b}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlClass{a}{x%}\n}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlClass{a}{x%}\n}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlClass %\na{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlClass %\na{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlClass a%b\n{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlClass a%b\n{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\text{\\htmlClass{a%b}{x}}","display":false,"valid":false}
+{"source":"\\text{\\htmlClass{a%b\n}{x}}","display":false,"valid":true,"strict":"default"}
+{"source":"\\text{\\htmlClass{a%b\n}{x}}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlClass{a}{\\htmlClass{a%b}{x}}","display":false,"valid":false}
+{"source":"\\includegraphics[width=1em%]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics[%]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics{a%b.png}","display":false,"valid":true}
+{"source":"\\includegraphics%c\n[width=1em]{a.png}","display":false,"valid":true}
+{"source":"\\includegraphics %[\n{a.png}","display":false,"valid":true}
+{"source":"\\htmlData{a=1{,}2}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a=1{,}2}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a={,}}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a={,}}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a{,}=1}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a{,}=1}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{{,}=1}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{{,}=1}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a=1{,}{,}2}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a=1{,}{,}2}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a=1,{,}b=2}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a=1,{,}b=2}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a={\\{,}}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a={\\{,}}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a=1{,x=}2}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a=1{,x=}2}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{{,}}{x}","display":false,"valid":false}
+{"source":"\\htmlData{a=1{,},b}{x}","display":false,"valid":false}
+{"source":"\\htmlData{a=1{ ,}2}{x}","display":false,"valid":false}
+{"source":"\\htmlData{a=1{, }2}{x}","display":false,"valid":false}
+{"source":"\\htmlData{a=1{{,}}2}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a=1{{,}}2}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a=1{,x}2}{x}","display":false,"valid":false}
+{"source":"\\htmlData{a=\\{,}{x}","display":false,"valid":false}
+{"source":"\\htmlData{,a=1}{x}","display":false,"valid":false}

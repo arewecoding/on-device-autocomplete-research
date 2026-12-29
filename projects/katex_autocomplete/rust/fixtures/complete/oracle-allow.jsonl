@@ -1,0 +1,1 @@
+{"class":"grammar-refuses-source","reason":"O2 only: KaTeX renders the source but the grammar refuses it (rows of fixtures/check/allow.jsonl and macro tricks), so the engine does not promise to keep it (rust-engine-design.md, section 8)."}

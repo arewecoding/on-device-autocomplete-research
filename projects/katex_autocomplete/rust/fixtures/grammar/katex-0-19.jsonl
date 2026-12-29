@@ -1,0 +1,69 @@
+{"source":"\\reflectbox{a}","display":false,"valid":true}
+{"source":"\\reflectbox{a}","display":true,"valid":true}
+{"source":"\\text{\\reflectbox{a}}","display":false,"valid":true}
+{"source":"\\reflectbox a","display":false,"valid":true}
+{"source":"\\reflectbox{$x^2$}","display":false,"valid":true}
+{"source":"\\reflectbox{x^2}","display":false,"valid":false}
+{"source":"\\reflectbox{}","display":false,"valid":true}
+{"source":"\\reflectbox","display":false,"valid":false}
+{"source":"x^\\reflectbox{a}","display":false,"valid":false}
+{"source":"\\mathreflectbox{x^2}","display":false,"valid":true}
+{"source":"\\mathreflectbox{x^2}","display":true,"valid":true}
+{"source":"\\mathreflectbox x","display":false,"valid":true}
+{"source":"\\text{\\mathreflectbox{a}}","display":false,"valid":false}
+{"source":"\\text{$\\mathreflectbox{a}$}","display":false,"valid":true}
+{"source":"\\mathreflectbox{}","display":false,"valid":true}
+{"source":"\\mathreflectbox","display":false,"valid":false}
+{"source":"x^\\mathreflectbox{a}","display":false,"valid":false}
+{"source":"a \\mapsfrom b","display":false,"valid":true}
+{"source":"a \\mapsfrom b","display":true,"valid":true}
+{"source":"a ↤ b","display":false,"valid":true}
+{"source":"\\text{\\mapsfrom}","display":false,"valid":false}
+{"source":"\\text{↤}","display":false,"valid":false}
+{"source":"\\text{↤}","display":true,"valid":false}
+{"source":"\\text{$\\mapsfrom$}","display":false,"valid":true}
+{"source":"\\text{$↤$}","display":false,"valid":true}
+{"source":"x^\\mapsfrom","display":false,"valid":true}
+{"source":"x^{↤}","display":false,"valid":true}
+{"source":"\\newcommand\\mapsfrom{}","display":false,"valid":false}
+{"source":"\\newcommand\\mapsfrom{}","display":true,"valid":false}
+{"source":"\\renewcommand\\mapsfrom{x}\\mapsfrom","display":false,"valid":true}
+{"source":"\\providecommand\\mapsfrom{x}\\mapsfrom","display":false,"valid":true}
+{"source":"\\newcommand\\reflectbox{}","display":false,"valid":false}
+{"source":"\\renewcommand\\reflectbox{x}\\reflectbox","display":false,"valid":true}
+{"source":"\\newcommand{\\mathreflectbox}[1]{#1}","display":false,"valid":false}
+{"source":"\\renewcommand{\\mathreflectbox}[1]{#1}\\mathreflectbox{x}","display":false,"valid":true}
+{"source":"\\newcommand{↤}{x}","display":false,"valid":false}
+{"source":"\\renewcommand{↤}{x}↤","display":false,"valid":true}
+{"source":"\\char\"10FFFF","display":false,"valid":true,"strict":"default"}
+{"source":"\\char\"10FFFF","display":false,"valid":false,"strict":"error"}
+{"source":"\\char\"10FFFF","display":true,"valid":true,"strict":"default"}
+{"source":"\\char\"10FFFF","display":true,"valid":false,"strict":"error"}
+{"source":"\\text{\\char\"10FFFF}","display":false,"valid":true,"strict":"default"}
+{"source":"\\text{\\char\"10FFFF}","display":false,"valid":false,"strict":"error"}
+{"source":"\\char\"110000","display":false,"valid":false}
+{"source":"\\char1114111","display":false,"valid":true,"strict":"default"}
+{"source":"\\char1114111","display":false,"valid":false,"strict":"error"}
+{"source":"\\char\"10FFFF x","display":false,"valid":true,"strict":"default"}
+{"source":"\\char\"10FFFF x","display":false,"valid":false,"strict":"error"}
+{"source":"\\@char{a}","display":false,"valid":false}
+{"source":"\\@char{a}","display":true,"valid":false}
+{"source":"\\@char{1a}","display":false,"valid":false}
+{"source":"\\@char{{1}}","display":false,"valid":false}
+{"source":"\\@char{}","display":false,"valid":false}
+{"source":"\\text{\\@char{a}}","display":false,"valid":false}
+{"source":"\\@char{65}","display":false,"valid":true}
+{"source":"\\@char{97}x","display":false,"valid":true}
+{"source":"\\href{a%b}{x}","display":false,"valid":true}
+{"source":"\\href{a%b}{x}","display":true,"valid":true}
+{"source":"\\url{a%}","display":false,"valid":true}
+{"source":"\\includegraphics[height=1em,width=1em%]{a.png}","display":false,"valid":true}
+{"source":"\\htmlId{a%b}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlId{a%b}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlStyle{width: 1%;}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlStyle{width: 1%;}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\htmlData{a=1{,}2,b=3}{x}","display":false,"valid":true,"strict":"default"}
+{"source":"\\htmlData{a=1{,}2,b=3}{x}","display":false,"valid":false,"strict":"error"}
+{"source":"\\big{\\def x{y} (}","display":false,"valid":true}
+{"source":"\\big{\\def\\x{y} (}","display":false,"valid":true}
+{"source":"\\big{\\futurelet\\s(}","display":false,"valid":true}

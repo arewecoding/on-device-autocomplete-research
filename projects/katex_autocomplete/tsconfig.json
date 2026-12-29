@@ -1,0 +1,20 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/katex-language-profile"
+    },
+    {
+      "path": "./packages/katex-completion-core"
+    },
+    {
+      "path": "./packages/katex-memory-sqlite"
+    },
+    {
+      "path": "./packages/katex-lsp"
+    },
+    {
+      "path": "./packages/katex-completion-cli"
+    }
+  ]
+}

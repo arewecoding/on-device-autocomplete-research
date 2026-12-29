@@ -1,0 +1,87 @@
+{
+  "version": "phase-2c/v1",
+  "description": "Tiny local fixtures for proving the reusable dataset validation pipeline. Corpus-scale validation runs in Colab/cloud storage.",
+  "records": [
+    {
+      "raw": {
+        "id": "raw-phase2c-sqrt-001",
+        "sourceKind": "documentation-derived",
+        "sourceName": "KaTeX supported functions documentation",
+        "sourceUrl": "https://katex.org/docs/supported",
+        "sourceLicense": "documentation-reference",
+        "rawFormula": "\\sqrt{x}",
+        "surroundingText": "Representative square-root command example.",
+        "extractionMethod": "manual-curation",
+        "collectedAt": "2026-09-06",
+        "provenanceNotes": "Small fixture used to prove Phase 2C validation only."
+      },
+      "normalized": {
+        "id": "norm-phase2c-sqrt-001",
+        "rawRecordId": "raw-phase2c-sqrt-001",
+        "expression": "\\sqrt{x}",
+        "normalizedExpression": "\\sqrt{x}",
+        "intendedValidity": "valid",
+        "domains": [
+          "algebra"
+        ],
+        "commandFamilies": [
+          "structures"
+        ],
+        "structuralPatterns": [
+          "root"
+        ],
+        "completionTaskTypes": [
+          "command-prefix",
+          "structural-snippet"
+        ],
+        "complexity": "level-2-simple-expression",
+        "structuralFamilyId": "root:sqrt:single-argument",
+        "split": "train",
+        "normalizationNotes": [
+          "preserved-command",
+          "single-line"
+        ]
+      }
+    },
+    {
+      "raw": {
+        "id": "raw-phase2c-user-macro-001",
+        "sourceKind": "documentation-derived",
+        "sourceName": "KaTeX supported functions documentation",
+        "sourceUrl": "https://katex.org/docs/supported",
+        "sourceLicense": "documentation-reference",
+        "rawFormula": "\\def\\RR{\\mathbb{R}} x \\in \\RR",
+        "surroundingText": "KaTeX-valid formula that relies on a user-defined macro, which no profile can list.",
+        "extractionMethod": "manual-curation",
+        "collectedAt": "2026-09-06",
+        "provenanceNotes": "Expected to reject: user macros such as \\RR are outside the pinned profile even though KaTeX renders them."
+      },
+      "normalized": {
+        "id": "norm-phase2c-user-macro-001",
+        "rawRecordId": "raw-phase2c-user-macro-001",
+        "expression": "\\def\\RR{\\mathbb{R}} x \\in \\RR",
+        "normalizedExpression": "\\def\\RR{\\mathbb{R}} x \\in \\RR",
+        "intendedValidity": "valid",
+        "domains": [
+          "general-note-taking"
+        ],
+        "commandFamilies": [
+          "styling"
+        ],
+        "structuralPatterns": [
+          "set-membership"
+        ],
+        "completionTaskTypes": [
+          "command-prefix"
+        ],
+        "complexity": "level-2-simple-expression",
+        "structuralFamilyId": "macro:user-defined:set-logic",
+        "split": "train",
+        "normalizationNotes": [
+          "single-line",
+          "profile-gap-fixture"
+        ]
+      }
+    }
+  ]
+}

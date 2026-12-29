@@ -1,0 +1,19 @@
+{
+  "name": "@arewecoding/katex-memory-sqlite",
+  "version": "0.0.0-phase-7",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@arewecoding/katex-completion-core": "0.0.0-phase-7",
+    "better-sqlite3": "12.10.0"
+  }
+}

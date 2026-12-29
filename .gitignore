@@ -1,9 +1,14 @@
-﻿# Python caches
+# Python caches
 __pycache__/
 *.py[cod]
 
 # Virtual environments
 .venv/
+
+# Node workspace artifacts
+node_modules/
+dist/
+*.tsbuildinfo
 
 # Jupyter/IPython generated state
 .ipynb_checkpoints/
@@ -26,3 +31,9 @@ projects/hybrid_next_word/data/next_word_v1/generated/
 
 # Colab/local training artifacts (tokenizers, caches, checkpoints, evaluations)
 projects/hybrid_next_word/artifacts/
+
+# Google Drive mirror of earlier LSTM Colab runs (checkpoints, token caches, private notes data)
+/lstm_project/
+
+# Legacy Python playground superseded by apps/katex-playground
+projects/katex_autocomplete/local_web/

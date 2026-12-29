@@ -1,0 +1,86 @@
+{
+  "candidates": [
+    {
+      "data": null,
+      "detail": "close",
+      "edit": {
+        "newText": "\\right)",
+        "range": {
+          "end": 20,
+          "start": 17
+        }
+      },
+      "filterText": "\\right)",
+      "kind": "closer",
+      "label": "\\right)",
+      "score": 0.99,
+      "source": "structure",
+      "tabStops": []
+    },
+    {
+      "data": null,
+      "detail": "host macro",
+      "edit": {
+        "newText": "\\risk{}",
+        "range": {
+          "end": 20,
+          "start": 17
+        }
+      },
+      "filterText": "\\risk",
+      "kind": "macro",
+      "label": "\\risk",
+      "score": 0.9,
+      "source": "hostMacro",
+      "tabStops": [
+        {
+          "index": 1,
+          "range": {
+            "end": 6,
+            "start": 6
+          }
+        }
+      ]
+    },
+    {
+      "data": null,
+      "detail": "delimiters",
+      "edit": {
+        "newText": "\\right",
+        "range": {
+          "end": 20,
+          "start": 17
+        }
+      },
+      "filterText": "\\right",
+      "kind": "command",
+      "label": "\\right",
+      "score": 0.7638919,
+      "source": "catalog",
+      "tabStops": []
+    }
+  ],
+  "close": {
+    "data": null,
+    "detail": "close",
+    "edit": {
+      "newText": "\\right)",
+      "range": {
+        "end": 20,
+        "start": 17
+      }
+    },
+    "filterText": "\\right)",
+    "kind": "closer",
+    "label": "\\right)",
+    "score": 0.99,
+    "source": "structure",
+    "tabStops": []
+  },
+  "isIncomplete": true,
+  "preselect": true,
+  "replace": {
+    "end": 20,
+    "start": 17
+  }
+}

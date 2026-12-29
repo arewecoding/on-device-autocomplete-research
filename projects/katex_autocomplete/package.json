@@ -1,0 +1,58 @@
+{
+  "name": "@arewecoding/katex-autocomplete-workspace",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "npm@11.6.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "profile:catalog": "node ./scripts/extract-katex-catalog.mjs",
+    "grammar:extract": "node ./scripts/extract-katex-grammar.mjs",
+    "grammar:rust": "node ./scripts/generate-rust-catalog.mjs",
+    "profile:generate": "node ./scripts/generate-katex-profile.mjs",
+    "oracle:corpus": "node ./rust/oracle/build-corpus.mjs",
+    "oracle:expectations": "node ./rust/oracle/build-expectations.mjs",
+    "oracle:check": "node ./rust/oracle/build-corpus.mjs --check && node ./rust/oracle/build-corpus.mjs --strict=default && node ./rust/oracle/check-fixtures.mjs --strict=error && node ./rust/oracle/check-fixtures.mjs --strict=default",
+    "oracle:notes": "node ./rust/oracle/notes.mjs",
+    "oracle:notes:selftest": "node ./rust/oracle/notes-selftest.mjs",
+    "prefix:check": "node ./rust/oracle/prefix-check.mjs",
+    "walk:check": "node ./rust/oracle/walk-check.mjs",
+    "oracle:completions": "node ./rust/oracle/completion-check.mjs",
+    "profile:check": "node ./scripts/extract-katex-catalog.mjs --check && node ./scripts/generate-katex-profile.mjs --check && node ./scripts/extract-katex-grammar.mjs --check && node ./scripts/generate-rust-catalog.mjs --check",
+    "eval:report": "node ./scripts/generate-phase5-report.mjs",
+    "eval:check": "node ./scripts/generate-phase5-report.mjs --check",
+    "smoke:adapters": "node ./scripts/smoke-adapters.mjs",
+    "smoke:data-validation": "node ./scripts/smoke-dataset-validation.mjs",
+    "smoke:data-ingestion": "node ./scripts/smoke-dataset-ingestion.mjs",
+    "playground:dev": "npm --workspace @arewecoding/katex-playground run dev",
+    "playground:build": "npm --workspace @arewecoding/katex-playground run build",
+    "playground:check": "npm --workspace @arewecoding/katex-playground run check",
+    "smoke:playground": "node ./scripts/smoke-svelte-playground.mjs",
+    "build": "tsc -b tsconfig.json",
+    "typecheck": "tsc -b tsconfig.json --pretty false",
+    "pretest": "npm --workspace @arewecoding/katex-playground exec -- svelte-kit sync",
+    "test": "vitest run --passWithNoTests false",
+    "lint": "node ./scripts/check-workspace-lint.mjs",
+    "format:check": "node ./scripts/check-format.mjs"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-auto": "^6.1.0",
+    "@sveltejs/kit": "^2.27.0",
+    "@sveltejs/vite-plugin-svelte": "^6.2.0",
+    "@testing-library/svelte": "^5.2.8",
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "^22.10.0",
+    "jsdom": "^26.1.0",
+    "svelte": "^5.38.6",
+    "svelte-check": "^4.3.1",
+    "typescript": "6.0.3",
+    "vite": "^7.1.3",
+    "vitest": "4.1.7"
+  }
+}

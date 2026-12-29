@@ -1,0 +1,28 @@
+{
+  "phase": "phase-5-evaluation",
+  "workspace": "@arewecoding/katex-autocomplete-workspace",
+  "engine": "deterministic-nonneural-baseline",
+  "completion": {
+    "sampleSize": 5,
+    "coverage": 0.8,
+    "abstentionRate": 0.2,
+    "validRate": 1,
+    "mrr": 0.8,
+    "recallAt1": 0.8,
+    "recallAt3": 0.8,
+    "recallAt5": 0.8,
+    "averageKeystrokesSaved": 3
+  },
+  "retrieval": {
+    "sampleSize": 2,
+    "mrr": 1,
+    "recallAt1": 1,
+    "recallAt3": 1,
+    "recallAt5": 1
+  },
+  "fixtureInventory": {
+    "completion": 5,
+    "retrievalRecords": 3,
+    "retrievalQueries": 2
+  }
+}

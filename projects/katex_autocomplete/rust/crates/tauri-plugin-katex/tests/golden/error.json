@@ -1,0 +1,4 @@
+{
+  "code": "invalidMacro",
+  "message": "macro `RR` is not one control sequence, or is defined twice"
+}

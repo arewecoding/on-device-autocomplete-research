@@ -1,0 +1,193 @@
+{"source":"\\def[x]{x}","display":true,"valid":true}
+{"source":"\\global\\def\\foo{x} \\foo","display":true,"valid":true}
+{"source":"\\long\\def\\foo{x} \\foo","display":true,"valid":true}
+{"source":"\\gdef[x]{x}","display":true,"valid":true}
+{"source":"\\edef[x]{x}","display":true,"valid":true}
+{"source":"\\xdef[x]{x}","display":true,"valid":true}
+{"source":"x \\let y","display":true,"valid":true}
+{"source":"x \\futurelet y","display":true,"valid":true}
+{"source":"\\newcommand{\\foo}{x} \\foo","display":true,"valid":true}
+{"source":"\\renewcommand{x}{x}","display":true,"valid":true}
+{"source":"\\providecommand{x}{x}","display":true,"valid":true}
+{"source":"\\def\\a{x}\\a","display":true,"valid":true}
+{"source":"\\def\\a{x^2}\\a","display":true,"valid":true}
+{"source":"\\def\\a{x^2}\\a^3","display":true,"valid":false}
+{"source":"\\def\\a{x}\\a^3","display":true,"valid":true}
+{"source":"\\def\\a{\\sum}\\a\\limits","display":true,"valid":true}
+{"source":"\\def\\a{x}\\a\\limits","display":true,"valid":false}
+{"source":"\\def\\a{\\over}1\\a2","display":true,"valid":true}
+{"source":"\\def\\a{\\over}1\\a2\\a3","display":true,"valid":false}
+{"source":"\\def\\a{&}\\begin{matrix}1\\a2\\end{matrix}","display":true,"valid":true}
+{"source":"\\def\\a{\\\\}\\begin{matrix}1\\a2\\end{matrix}","display":true,"valid":true}
+{"source":"\\def\\a{\\left(}\\a x\\right)","display":true,"valid":true}
+{"source":"\\def\\a{x\\right)}\\left(\\a","display":true,"valid":true}
+{"source":"\\def\\a{x}\\text{\\a}","display":true,"valid":true}
+{"source":"\\def\\a{\\alpha}\\text{\\a}","display":true,"valid":false}
+{"source":"\\def\\a{a}\\text{\\a}","display":true,"valid":true}
+{"source":"{\\def\\a{x}}\\a","display":true,"valid":false}
+{"source":"{\\gdef\\a{x}}\\a","display":true,"valid":true}
+{"source":"{\\global\\def\\a{x}}\\a","display":true,"valid":true}
+{"source":"\\frac{\\def\\a{x}}{}\\a","display":true,"valid":false}
+{"source":"\\frac{\\def\\a{x}\\a}{x}","display":true,"valid":true}
+{"source":"\\sqrt{\\def\\a{x}}\\a","display":true,"valid":false}
+{"source":"\\begin{matrix}\\def\\a{}&\\a\\end{matrix}","display":true,"valid":false}
+{"source":"\\begin{matrix}\\def\\a{}\\a&x\\end{matrix}","display":true,"valid":true}
+{"source":"\\left.\\def\\a{x}\\right.\\a","display":true,"valid":true}
+{"source":"\\text{$\\def\\a{x}$}\\a","display":true,"valid":false}
+{"source":"\\begingroup\\def\\a{x}\\a\\endgroup\\a","display":true,"valid":false}
+{"source":"\\bgroup\\def\\a{x}\\egroup\\a","display":true,"valid":false}
+{"source":"x^2\\def\\a{}^2","display":true,"valid":true}
+{"source":"x^2\\newcommand\\a{}^2","display":true,"valid":false}
+{"source":"x^2\\message{a}^2","display":true,"valid":false}
+{"source":"x^\\def","display":true,"valid":false}
+{"source":"\\frac\\def\\a{}","display":true,"valid":false}
+{"source":"\\def\\a#1{#1}\\a x","display":true,"valid":true}
+{"source":"\\def\\a#1{#1}\\a{xy}","display":true,"valid":true}
+{"source":"\\def\\a#1{#1}\\a{\\a{x}}","display":true,"valid":true}
+{"source":"\\def\\a#1{#1}\\a\\a","display":true,"valid":false}
+{"source":"\\def\\a#1{#1}\\a","display":true,"valid":false}
+{"source":"\\def\\a#1{#1}\\a{","display":true,"valid":false}
+{"source":"\\def\\a#1{#1}\\a}","display":true,"valid":false}
+{"source":"\\def\\a#1{x^#1}\\a2^3","display":true,"valid":false}
+{"source":"\\def\\a#1{#1^2}\\a{x}","display":true,"valid":true}
+{"source":"\\def\\a#1{#1^2}\\a{x^3}","display":true,"valid":false}
+{"source":"\\def\\a#1{\\sqrt{#1}}\\a{2}","display":true,"valid":true}
+{"source":"\\def\\a#1#2{\\frac{#1}{#2}}\\a12","display":true,"valid":true}
+{"source":"\\def\\a#1{}\\a\\frac","display":true,"valid":true}
+{"source":"\\def\\a#1{#1}\\a{\\right)}","display":true,"valid":false}
+{"source":"\\def\\a#1{\\left(#1\\right)}\\a{x}","display":true,"valid":true}
+{"source":"\\def\\a#1{\\begin{pmatrix}#1\\end{pmatrix}}\\a{a&b\\\\c&d}","display":true,"valid":true}
+{"source":"\\def\\a[#1]{#1}\\a[x]","display":true,"valid":true}
+{"source":"\\def\\a#1.{#1}\\a xy.","display":true,"valid":true}
+{"source":"\\def\\a#1.{#1}\\a x","display":true,"valid":false}
+{"source":"\\def\\a x#1{#1}\\a x y","display":true,"valid":true}
+{"source":"\\def\\a x#1{#1}\\a y y","display":true,"valid":false}
+{"source":"\\def\\x#1{}","display":true,"valid":true}
+{"source":"\\def\\a{\\a}\\a","display":true,"valid":false}
+{"source":"\\def\\a{\\b}\\def\\b{\\a}\\a","display":true,"valid":false}
+{"source":"\\def\\a{\\def}","display":true,"valid":true}
+{"source":"\\def\\a{x^}","display":true,"valid":true}
+{"source":"\\def\\a{{}","display":true,"valid":false}
+{"source":"\\def\\a","display":true,"valid":false}
+{"source":"\\def","display":true,"valid":false}
+{"source":"\\def\\a#2{}","display":true,"valid":false}
+{"source":"\\def\\a#1#3{}","display":true,"valid":false}
+{"source":"\\gdef\\a{x}\\a","display":true,"valid":true}
+{"source":"\\edef\\a{x}\\a","display":true,"valid":true}
+{"source":"\\xdef\\a{x}\\a","display":true,"valid":true}
+{"source":"\\edef\\a{\\frac}\\a12","display":true,"valid":true}
+{"source":"\\global\\def\\a{x}\\a","display":true,"valid":true}
+{"source":"\\long\\def\\a{x}\\a","display":true,"valid":true}
+{"source":"\\global\\long\\def\\a{x}\\a","display":true,"valid":true}
+{"source":"\\global x","display":true,"valid":false}
+{"source":"\\long x","display":true,"valid":false}
+{"source":"\\newcommand\\foo[1]{#1}\\foo{x}","display":true,"valid":true}
+{"source":"\\newcommand\\a[2]{#1#2}\\a{x}{y}","display":true,"valid":true}
+{"source":"\\newcommand{\\a}[ 1 ]{#1}\\a x","display":true,"valid":true}
+{"source":"\\newcommand\\a{}\\newcommand\\a{}","display":true,"valid":false}
+{"source":"{\\newcommand\\a{}}\\newcommand\\a{}","display":true,"valid":true}
+{"source":"\\renewcommand\\a{}","display":true,"valid":false}
+{"source":"\\renewcommand\\frac{x}\\frac","display":true,"valid":true}
+{"source":"\\newcommand\\alpha{}","display":true,"valid":false}
+{"source":"\\newcommand x{}","display":true,"valid":false}
+{"source":"\\newcommand\\x{}","display":true,"valid":true}
+{"source":"\\providecommand\\foo{x}\\foo","display":true,"valid":true}
+{"source":"\\providecommand\\frac{x}\\frac12","display":true,"valid":true}
+{"source":"\\newcommand\\a x\\a","display":true,"valid":true}
+{"source":"\\def\\a{}\\newcommand\\a{}","display":true,"valid":false}
+{"source":"\\def\\a{}\\renewcommand\\a{}","display":true,"valid":true}
+{"source":"\\let\\a=b \\a","display":true,"valid":true}
+{"source":"\\let\\a b \\a","display":true,"valid":true}
+{"source":"\\let\\a\\relax","display":true,"valid":true}
+{"source":"\\let\\a\\b\\a","display":true,"valid":false}
+{"source":"\\let\\a=\\frac\\a12","display":true,"valid":true}
+{"source":"\\let\\a=\\sum\\a\\limits","display":true,"valid":true}
+{"source":"\\def\\b{x}\\let\\a\\b\\def\\b{y}\\a","display":true,"valid":true}
+{"source":"\\let\\a","display":true,"valid":true}
+{"source":"\\let","display":true,"valid":false}
+{"source":"x\\let y=","display":true,"valid":true}
+{"source":"\\futurelet\\a b c","display":true,"valid":true}
+{"source":"\\futurelet\\a\\frac12","display":true,"valid":true}
+{"source":"\\message{x}","display":true,"valid":true}
+{"source":"\\errmessage{x^}","display":true,"valid":true}
+{"source":"x\\message x","display":true,"valid":true}
+{"source":"\\show\\a","display":true,"valid":true}
+{"source":"\\show x","display":true,"valid":true}
+{"source":"\\show","display":true,"valid":true}
+{"source":"\\message{","display":true,"valid":false}
+{"source":"\\message}","display":true,"valid":false}
+{"source":"\\def\\arraystretch{1.5}\\begin{array}{c}a\\end{array}","display":true,"valid":true}
+{"source":"\\def\\arraystretch{0}\\begin{array}{c}a\\end{array}","display":true,"valid":false}
+{"source":"\\ne\\ne\\ne","display":true,"valid":true}
+{"source":"\\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne ","display":true,"valid":true}
+{"source":"\\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne ","display":true,"valid":false}
+{"source":"\\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R ","display":true,"valid":true}
+{"source":"\\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R \\R ","display":true,"valid":false}
+{"source":"\\def\\a{x}\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a","display":true,"valid":true}
+{"source":"\\def\\a{x}\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a\\a","display":true,"valid":false}
+{"source":"\\set{x|x>0}","display":true,"valid":true}
+{"source":"\\Set{x|x>0}","display":true,"valid":true}
+{"source":"\\Braket{a|b}","display":true,"valid":true}
+{"source":"\\Braket{x \\middle\\vert y}","display":true,"valid":true}
+{"source":"\\Braket{x | y}","display":true,"valid":true}
+{"source":"\\Set{x\\middle|y}","display":true,"valid":false}
+{"source":"\\Set{\\frac x\\R}","display":true,"valid":false}
+{"source":"\\Set{\\def\\a{}}","display":true,"valid":false}
+{"source":"\\Set{x^|}","display":true,"valid":false}
+{"source":"\\Set{\\text{|}}","display":true,"valid":false}
+{"source":"\\Set{\\begingroup\\endgroup}","display":true,"valid":false}
+{"source":"\\set{\\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne \\ne }","display":true,"valid":false}
+{"source":"\\Bra{x}\\Ket{y}","display":true,"valid":true}
+{"source":"\\left\\{\\Set{x}\\right\\}","display":true,"valid":true}
+{"source":"\\def[{x}\\\\[","display":true,"valid":false}
+{"source":"\\edef\\a{\\verb|a|}","display":true,"valid":false}
+{"source":"\\futurelet+c\\Set c","display":true,"valid":false}
+{"source":"\\def\\a{]}\\sqrt[\\a{x}","display":true,"valid":false}
+{"source":"\\def\\a{2]}\\sqrt[\\a{x}","display":true,"valid":false}
+{"source":"\\let\\a]\\sqrt[\\a{x}","display":true,"valid":false}
+{"source":"\\def\\a{]}\\xrightarrow[\\a{x}","display":true,"valid":false}
+{"source":"\\def\\a{]}\\smash[\\a{x}","display":true,"valid":false}
+{"source":"\\def\\b{]}\\def\\a{\\sqrt[x\\b{y}}\\a","display":true,"valid":false}
+{"source":"\\def\\a{\\sqrt[x]2}\\a","display":true,"valid":true}
+{"source":"\\def\\a{\\sqrt[}\\a x]{2}","display":true,"valid":true}
+{"source":"\\def\\a#1{\\xrightarrow[{#1}]{y}}\\a{3}","display":true,"valid":true}
+{"source":"\\def\\a#1{\\sqrt[\\frac{#1}2]x}\\a3","display":true,"valid":true}
+{"source":"\\sqrt[\\begin{matrix}\\newcommand\\a[1]{}\\end{matrix}]{y}","display":true,"valid":false}
+{"source":"\\sqrt[\\begin{matrix}\\providecommand2]\\end{matrix}]{y}","display":true,"valid":false}
+{"source":"\\sqrt[\\begin{matrix}\\let\\a]\\end{matrix}]{y}","display":true,"valid":false}
+{"source":"\\sqrt[\\begin{matrix}\\def\\a]{}\\end{matrix}]{y}","display":true,"valid":false}
+{"source":"\\sqrt[\\begin{matrix}\\message]\\end{matrix}]{y}","display":true,"valid":false}
+{"source":"\\sqrt[\\begin{matrix}\\show]\\end{matrix}]{y}","display":true,"valid":false}
+{"source":"\\sqrt[\\begin{matrix}\\newcommand\\a]\\end{matrix}]{y}","display":true,"valid":false}
+{"source":"\\def\\a{y}\\def\\b{\\a}\\futurelet\\a\\b{}","display":true,"valid":false}
+{"source":"\\def\\a{y}\\def\\b{\\a}\\futurelet\\a\\b\\frac12","display":true,"valid":false}
+{"source":"\\def\\a{y}\\def\\b{x^\\a}\\futurelet\\a\\b\\sum","display":true,"valid":false}
+{"source":"\\def\\a{y}\\def\\b{x^\\a}\\futurelet\\a\\b","display":true,"valid":false}
+{"source":"\\def\\a#1.{}\\a}.","display":true,"valid":false}
+{"source":"\\def\\a#1.{x}\\a}.","display":true,"valid":false}
+{"source":"x{\\def\\a#1.{}\\a}.}","display":true,"valid":false}
+{"source":"\\def\\a#1|{}\\a}|","display":true,"valid":false}
+{"source":"\\gdef\\b#1#2={}\\b{}}=","display":true,"valid":false}
+{"source":"\\def\\a#1\\verb|a|{}\\a x\\verb|b|","display":true,"valid":false}
+{"source":"\\def\\a\\verb|a|{}\\a\\verb|b|","display":true,"valid":false}
+{"source":"\\def\\a#1\\verb|a|{}\\a x\\verb*|a|","display":true,"valid":false}
+{"source":"\\def\\smash{\\left}\\hphantom{x}","display":true,"valid":false}
+{"source":"\\def\\phantom{\\left}\\hphantom{x}","display":true,"valid":false}
+{"source":"\\def\\operatornamewithlimits{\\left}\\operatorname*{x}","display":true,"valid":false}
+{"source":"\\def\\operatornamewithlimits{\\left}\\argmax","display":true,"valid":false}
+{"source":"\\Set{\\|²}","display":true,"valid":false,"strict":"error"}
+{"source":"\\Set{\\|²}","display":true,"valid":true,"strict":"default"}
+{"source":"\\Braket{\\|₁}","display":true,"valid":false,"strict":"error"}
+{"source":"\\Braket{\\|₁}","display":true,"valid":true,"strict":"default"}
+{"source":"\\Set{\\|x^²}","display":true,"valid":false,"strict":"error"}
+{"source":"\\Set{\\|x^²}","display":true,"valid":true,"strict":"default"}
+{"source":"\\def\\foo{F} \\futurelet\\nx\\foo x y","display":true,"valid":true}
+{"source":"\\def\\b{}\\futurelet\\a x\\b","display":true,"valid":true}
+{"source":"\\def\\b{\\c}\\def\\c{\\b}\\futurelet\\a\\b x","display":true,"valid":false}
+{"source":"\\def u){}\\sqrt⟦","display":false,"valid":false}
+{"source":"\\def u){}x^⟦","display":false,"valid":false}
+{"source":"\\def u){}\\mathop⟦","display":false,"valid":false}
+{"source":"\\def[^{}\\mathchoice{}⟦{}{}","display":false,"valid":false}
+{"source":"\\futurelet-⟦%\n`","display":false,"valid":false}
+{"source":"{{}}\\futurelet-⟦","display":false,"valid":false}
+{"source":"\\futurelet[]⟦","display":false,"valid":false}

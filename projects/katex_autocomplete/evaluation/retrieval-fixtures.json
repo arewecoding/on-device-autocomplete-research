@@ -1,0 +1,53 @@
+{
+  "records": [
+    {
+      "id": "retrieval-1",
+      "kind": "formula",
+      "scope": { "kind": "document", "scopeId": "note-1" },
+      "source": "\\frac{x}{y}",
+      "usageCount": 2,
+      "createdAt": "2026-08-11T12:00:00.000Z",
+      "updatedAt": "2026-08-11T12:00:00.000Z"
+    },
+    {
+      "id": "retrieval-2",
+      "kind": "symbol",
+      "scope": { "kind": "document", "scopeId": "note-1" },
+      "source": "\\mathcal{L}",
+      "usageCount": 4,
+      "createdAt": "2026-08-11T12:00:00.000Z",
+      "updatedAt": "2026-08-11T12:00:00.000Z"
+    },
+    {
+      "id": "retrieval-3",
+      "kind": "formula",
+      "scope": { "kind": "document", "scopeId": "note-1" },
+      "source": "\\sqrt{x}",
+      "usageCount": 1,
+      "createdAt": "2026-08-11T12:00:00.000Z",
+      "updatedAt": "2026-08-11T12:00:00.000Z"
+    }
+  ],
+  "queries": [
+    {
+      "id": "retrieval-frac",
+      "query": {
+        "scope": { "kind": "document", "scopeId": "note-1" },
+        "prefix": "\\fr",
+        "source": "\\frac",
+        "limit": 5
+      },
+      "relevantRecordIds": ["retrieval-1"]
+    },
+    {
+      "id": "retrieval-loss",
+      "query": {
+        "scope": { "kind": "document", "scopeId": "note-1" },
+        "prefix": "\\math",
+        "source": "\\mathcal",
+        "limit": 5
+      },
+      "relevantRecordIds": ["retrieval-2"]
+    }
+  ]
+}

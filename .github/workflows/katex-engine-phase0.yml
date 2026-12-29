@@ -1,0 +1,36 @@
+name: KaTeX Engine Workspace
+
+on:
+  push:
+    branches:
+      - main
+      - standalone-katex-completion-engine
+      - rust-engine
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/katex_autocomplete
+    strategy:
+      matrix:
+        node-version: [22, 24]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: projects/katex_autocomplete/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run profile:check
+      - run: npm run oracle:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run playground:check

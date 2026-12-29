@@ -1,0 +1,105 @@
+name: KaTeX Tauri Plugin
+
+on:
+  push:
+    branches:
+      - main
+      - rust-engine
+    paths:
+      - "projects/katex_autocomplete/rust/crates/tauri-plugin-katex/**"
+      - "projects/katex_autocomplete/rust/crates/katex-complete/**"
+      - "projects/katex_autocomplete/rust/crates/katex-catalog/**"
+      # The library's inherited fields and dependencies.
+      - "projects/katex_autocomplete/rust/Cargo.toml"
+      # clippy finds it from the plugin's folder.
+      - "projects/katex_autocomplete/rust/clippy.toml"
+      - ".github/workflows/katex-tauri-plugin.yml"
+  pull_request:
+    paths:
+      - "projects/katex_autocomplete/rust/crates/tauri-plugin-katex/**"
+      - "projects/katex_autocomplete/rust/crates/katex-complete/**"
+      - "projects/katex_autocomplete/rust/crates/katex-catalog/**"
+      # The library's inherited fields and dependencies.
+      - "projects/katex_autocomplete/rust/Cargo.toml"
+      # clippy finds it from the plugin's folder.
+      - "projects/katex_autocomplete/rust/clippy.toml"
+      - ".github/workflows/katex-tauri-plugin.yml"
+
+# The plugin is a Cargo workspace of its own, with its own lock and target.
+defaults:
+  run:
+    working-directory: projects/katex_autocomplete/rust/crates/tauri-plugin-katex
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      # tauri-runtime needs webkit2gtk and gtk, even without default features.
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y libwebkit2gtk-4.1-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: projects/katex_autocomplete/rust/crates/tauri-plugin-katex
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - run: cargo doc --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+      # A default feature of tauri that breaks the test binary on Windows.
+      - name: common-controls-v6 is off
+        shell: bash
+        run: |
+          tree=$(cargo tree --locked -e features -i tauri)
+          if grep -q common-controls-v6 <<<"$tree"; then
+            echo "$tree"
+            exit 1
+          fi
+      # The build writes the permissions; the committed ones must be current.
+      # `git diff` alone would not see a new file that was never committed.
+      - name: the committed permissions are current
+        shell: bash
+        run: |
+          changed=$(git status --porcelain -- permissions)
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            git diff -- permissions
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: projects/katex_autocomplete/rust/crates/tauri-plugin-katex/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx tsc -p tsconfig.golden.json
+
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: projects/katex_autocomplete/rust/crates/tauri-plugin-katex
+      - run: cargo test --locked
+
+  # On Windows, so that it needs no system libraries.
+  msrv:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      # The `rust-version` of the plugin, which is tauri's.
+      - uses: dtolnay/rust-toolchain@1.92
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: projects/katex_autocomplete/rust/crates/tauri-plugin-katex
+      - run: cargo check --locked

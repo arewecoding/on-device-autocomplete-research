@@ -1,0 +1,35 @@
+# KaTeX completion engine (Rust)
+
+The Rust rebuild of the deterministic engine, following
+[the Rust engine plan](../docs/rust-engine-plan.md) and
+[ADR 0009](../docs/adr/0009-rust-library.md).
+
+| Crate                       | What it holds                                                                                   |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `crates/katex-catalog`      | Tables generated from the pinned KaTeX source                                                   |
+| `crates/katex-complete`     | Lexer, grammar state, checker and completion engine                                             |
+| `crates/katex-complete-cli` | `katex-complete` command: `complete`, `analyze`, `check`                                        |
+| `crates/tauri-plugin-katex` | Tauri v2 plugin; its own workspace on Rust 1.92 ([README](crates/tauri-plugin-katex/README.md)) |
+
+A language server and a WASM build come in later milestones.
+
+## Commands
+
+Run from this folder:
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo doc --workspace --no-deps
+cargo test --release -p katex-complete --test mask -- --ignored
+cargo bench -p katex-complete
+```
+
+The benches are in `crates/katex-complete/benches/grammar.rs`; section 10 of
+[the design](../docs/rust-grammar-design.md) has measured numbers. The gates
+that compare with KaTeX are npm scripts, run from the project root; see
+[oracle/README.md](oracle/README.md).
+
+Licensed under Apache-2.0 (see [LICENSE](../LICENSE)). Crates are not
+publishable yet: their public names are still open.

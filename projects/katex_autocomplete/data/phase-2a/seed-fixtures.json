@@ -1,0 +1,142 @@
+{
+  "version": "phase-2a/v1",
+  "description": "Small representative seed set for Phase 2A taxonomy coverage. These are not a training corpus yet.",
+  "formulas": [
+    {
+      "id": "seed-greek-epsilon",
+      "source": "\\epsilon",
+      "domains": ["general-note-taking"],
+      "commandFamilies": ["greek-lowercase"],
+      "structuralPatterns": ["symbol-only"],
+      "completionTaskTypes": ["ambiguous-short-prefix"],
+      "complexity": "level-1-atomic"
+    },
+    {
+      "id": "seed-greek-eta",
+      "source": "\\eta",
+      "domains": ["general-note-taking"],
+      "commandFamilies": ["greek-lowercase"],
+      "structuralPatterns": ["symbol-only"],
+      "completionTaskTypes": ["ambiguous-short-prefix"],
+      "complexity": "level-1-atomic"
+    },
+    {
+      "id": "seed-sqrt",
+      "source": "\\sqrt{x}",
+      "domains": ["algebra"],
+      "commandFamilies": ["structures"],
+      "structuralPatterns": ["root"],
+      "completionTaskTypes": ["command-prefix", "structural-snippet"],
+      "complexity": "level-2-simple-expression"
+    },
+    {
+      "id": "seed-frac",
+      "source": "\\frac{a}{b}",
+      "domains": ["algebra"],
+      "commandFamilies": ["structures"],
+      "structuralPatterns": ["fraction"],
+      "completionTaskTypes": ["command-prefix", "structural-snippet"],
+      "complexity": "level-2-simple-expression"
+    },
+    {
+      "id": "seed-script-placeholder",
+      "source": "x_{}",
+      "domains": ["general-note-taking"],
+      "commandFamilies": ["scripts"],
+      "structuralPatterns": ["scripted-symbol"],
+      "completionTaskTypes": ["script-continuation"],
+      "complexity": "level-1-atomic"
+    },
+    {
+      "id": "seed-sum-bounds",
+      "source": "\\sum_{i=1}^{n} x_i",
+      "domains": ["calculus", "ml-optimization"],
+      "commandFamilies": ["operators", "scripts"],
+      "structuralPatterns": ["large-operator", "scripted-symbol"],
+      "completionTaskTypes": ["formula-continuation", "retrieval-repetition"],
+      "complexity": "level-3-composed-expression"
+    },
+    {
+      "id": "seed-integral",
+      "source": "\\int_{0}^{1} x^2 dx",
+      "domains": ["calculus"],
+      "commandFamilies": ["operators", "scripts"],
+      "structuralPatterns": ["large-operator", "scripted-symbol"],
+      "completionTaskTypes": ["formula-continuation"],
+      "complexity": "level-3-composed-expression"
+    },
+    {
+      "id": "seed-expectation",
+      "source": "\\mathbb{E}[X \\mid Y]",
+      "domains": ["probability-statistics"],
+      "commandFamilies": ["styling", "relations", "delimiters"],
+      "structuralPatterns": ["styled-identifier", "function-call"],
+      "completionTaskTypes": ["formula-continuation", "retrieval-repetition"],
+      "complexity": "level-3-composed-expression"
+    },
+    {
+      "id": "seed-argmin-loss",
+      "source": "\\theta^* = \\arg\\min_{\\theta} \\mathcal{L}(\\theta)",
+      "domains": ["ml-optimization"],
+      "commandFamilies": ["operators", "scripts", "styling"],
+      "structuralPatterns": ["large-operator", "scripted-symbol", "styled-identifier"],
+      "completionTaskTypes": ["formula-continuation", "retrieval-repetition"],
+      "complexity": "level-4-dense-single-line"
+    },
+    {
+      "id": "seed-matrix-product",
+      "source": "\\mathbf{y} = X\\mathbf{w} + b",
+      "domains": ["linear-algebra", "ml-optimization"],
+      "commandFamilies": ["styling", "relations"],
+      "structuralPatterns": ["vector-matrix", "styled-identifier", "binary-relation"],
+      "completionTaskTypes": ["formula-continuation"],
+      "complexity": "level-3-composed-expression"
+    },
+    {
+      "id": "seed-set-logic",
+      "source": "x \\in A \\Rightarrow f(x) \\in B",
+      "domains": ["discrete-logic"],
+      "commandFamilies": ["relations", "arrows"],
+      "structuralPatterns": ["set-logic", "function-call"],
+      "completionTaskTypes": ["formula-continuation"],
+      "complexity": "level-3-composed-expression"
+    },
+    {
+      "id": "seed-physics-energy",
+      "source": "E = mc^2",
+      "domains": ["physics-style"],
+      "commandFamilies": ["scripts", "relations"],
+      "structuralPatterns": ["binary-relation", "scripted-symbol"],
+      "completionTaskTypes": ["retrieval-repetition"],
+      "complexity": "level-2-simple-expression"
+    },
+    {
+      "id": "seed-binomial",
+      "source": "\\binom{n}{k}",
+      "domains": ["discrete-logic", "probability-statistics"],
+      "commandFamilies": ["structures"],
+      "structuralPatterns": ["function-call"],
+      "completionTaskTypes": ["command-prefix", "structural-snippet"],
+      "complexity": "level-2-simple-expression"
+    },
+    {
+      "id": "seed-cases-single-line",
+      "source": "\\begin{cases} x & x \\geq 0 \\\\ -x & x < 0 \\end{cases}",
+      "domains": ["algebra"],
+      "commandFamilies": ["environments", "relations"],
+      "structuralPatterns": ["binary-relation"],
+      "completionTaskTypes": ["structural-snippet"],
+      "complexity": "level-4-dense-single-line"
+    },
+    {
+      "id": "seed-incomplete-frac",
+      "source": "\\frac{",
+      "domains": ["general-note-taking"],
+      "commandFamilies": ["structures"],
+      "structuralPatterns": ["fraction"],
+      "completionTaskTypes": ["diagnostic-invalid"],
+      "complexity": "level-1-atomic",
+      "intendedValidity": "invalid-incomplete"
+    }
+  ]
+}
