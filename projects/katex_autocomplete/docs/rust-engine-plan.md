@@ -44,7 +44,7 @@ rust/
     katex-catalog/        generated command, symbol, macro and environment tables
     katex-complete/       the core: lexer, grammar state, checker, engine
     katex-complete-memory/  optional: remembered formulas (rusqlite + FTS5)
-    katex-lsp/            language server binary (tower-lsp)
+    katex-lsp/            language server binary (lsp-server)
     katex-complete-cli/   debugging CLI (analyze / check / complete, JSON out)
     katex-complete-wasm/  wasm-bindgen bindings (npm release at M9)
     tauri-plugin-katex/   Tauri v2 plugin with JS guest bindings
@@ -206,7 +206,9 @@ its process. M6 is done (2026-12-29): the engine builds to WebAssembly, a typed
 npm package wraps it (not published) and the playground runs on it in the
 browser. Still pending: a CI run on GitHub and a hand test of undo and IME in a
 browser. Results and what is still open are in
-[the M6 design](rust-wasm-design.md), section 16.
+[the M6 design](rust-wasm-design.md), section 16. M7's code is done
+(2026-12-30), but the milestone is not: the owner's hand trial and a CI run are
+pending ([the M7 design](rust-lsp-design.md), section 21).
 
 |     | Milestone                  | Days  | Done when                                                                                                                                                |
 | --- | -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -219,12 +221,12 @@ browser. Results and what is still open are in
 
 ### After that (about 7–12 days)
 
-|     | Milestone                 | Days | Done when                                                                                                               |
-| --- | ------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------- |
-| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI and hand test pending. `wasm-pack` build, private npm package, playground on it.              |
-| M7  | Language server           | 2–3  | `katex-lsp` handles completion and diagnostics in `.tex` and Markdown math; tried in VS Code and Neovim.                |
-| M8  | Memory                    | 1–2  | Optional `katex-complete-memory` provider; remembered formulas offered as candidates in Lattice.                        |
-| M9  | Evaluation, docs, release | 3–5  | Evaluation set of several hundred prefix cases cut from real formulas; README and API docs; crates.io and npm releases. |
+|     | Milestone                 | Days | Done when                                                                                                                                                   |
+| --- | ------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI and hand test pending. `wasm-pack` build, private npm package, playground on it.                                                  |
+| M7  | Language server           | 2–3  | Code done (2026-12-30); hand trial and CI pending. `katex-lsp` handles completion and diagnostics in `.tex` and Markdown math; tried in VS Code and Neovim. |
+| M8  | Memory                    | 1–2  | Optional `katex-complete-memory` provider; remembered formulas offered as candidates in Lattice.                                                            |
+| M9  | Evaluation, docs, release | 3–5  | Evaluation set of several hundred prefix cases cut from real formulas; README and API docs; crates.io and npm releases.                                     |
 
 ## Lattice integration
 

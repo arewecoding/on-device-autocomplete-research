@@ -1,6 +1,8 @@
 # M7 design: the KaTeX language server
 
-Status: design, 2026-12-29. Designed on branch `rust-engine` at `92150a6`.
+Status: implemented, 2026-12-30; the owner's hand trial and the GitHub CI
+run are pending (results in section 21). Design of 2026-12-29, made on branch
+`rust-engine` at `92150a6`.
 Builds on [the plan](rust-engine-plan.md) (M7 row, D3, D4, D7, "Math
 regions"), [the M4 engine](rust-engine-design.md), [the M3
 checker](rust-checker-design.md) and the adapter pattern of
@@ -1046,7 +1048,7 @@ Run, from PowerShell (Git Bash's `link.exe` shadows MSVC):
 ```powershell
 cd rust; cargo build --release -p katex-lsp; cd ..
 cd editors\vscode; npm ci; cd ..\..
-& "$env:LOCALAPPDATA\Programs\Microsoft VS Code\bin\code" `
+& "$env:LOCALAPPDATA\Programs\Microsoft VS Code\bin\code.cmd" `
   --disable-extensions `
   --extensionDevelopmentPath="$PWD\editors\vscode" "$PWD\editors\sample"
 ```
@@ -1065,8 +1067,7 @@ a temporary workspace with synthetic files. It asserts:
 - removing the macro in the test flags it again, which shows the restart on
   change.
 
-That this runs against the installed VS Code on this machine is **Assumed**
-until T12 runs it.
+T12 ran this against the installed VS Code on this machine (section 21).
 
 Known limits, written in the README:
 
@@ -1096,7 +1097,7 @@ return {
 `editors/nvim/example-init.lua`:
 
 ```lua
-vim.opt.rtp:append(vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':h'))
+vim.opt.rtp:append(vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p:h'))
 vim.opt.completeopt = { 'menuone', 'noselect', 'popup' }  -- Enter stays a newline; <C-y> accepts
 vim.lsp.enable('katex_lsp')
 vim.api.nvim_create_autocmd('LspAttach', {
@@ -1109,11 +1110,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
 })
 ```
 
-Try it: `nvim -u editors/nvim/example-init.lua editors/sample/sample.md`.
+Try it: `nvim --clean -u editors/nvim/example-init.lua editors/sample/sample.md`.
 `noselect` matches the engine's intent exactly: nothing is selected unless
 the user moves into the list, so accepting is `<C-n>` then `<C-y>`. `vim.lsp.config`, `vim.lsp.enable` and
 `vim.lsp.completion` exist from 0.11 (report). Neovim is not installed on the
-dev machine (open question 2).
+dev machine; the smoke test used a zip in scratch (open question 2).
 
 Known limits of Neovim's built-in completion, written in `editors/README.md`:
 
@@ -1218,9 +1219,9 @@ results section, for VS Code and Neovim on Windows:
   (physics, siunitx) still produce `unknownCommand`, at Warning severity.
 - **VS Code's Enter behaviour** and sortText order for same-prefix items:
   **Assumed**; trial items 1 and 2 check them.
-- **Neovim specifics**: whether Neovim inserts multi-line snippets as sent,
-  the smoke test's API calls, a Windows install (`winget`, **Assumed**
-  package id `Neovim.Neovim`).
+- **Neovim specifics**: whether Neovim inserts multi-line snippets as sent
+  (**Assumed**; trial item 11), a Windows install (`winget`, **Assumed**
+  package id `Neovim.Neovim`; the smoke test used the official zip).
 - **Helix and Zed behaviour**: **Assumed**, untested.
 - **Latency budgets** (section 12): **Assumed**, measured by the ignored test.
 - **8 MiB stack is enough**: **Assumed**; a stack overflow and out-of-memory
@@ -1234,8 +1235,9 @@ results section, for VS Code and Neovim on Windows:
 Decided 2026-12-29: Q1 keep `katex`. Q3 keep `["math"]`: Lattice today
 renders inline `$...$` only (Pandoc's rule: no newline or backtick inside, no
 digit after the closer), with display math and fences not built yet. Q4
-document the limit. Q2 is still open; T13 follows its "without approval" path
-until the owner answers.
+document the limit. Q2's download was approved later: the official Neovim
+0.13.0 Windows zip, SHA-256 checked, unpacked in scratch. The hand trial and
+the push are still open.
 
 | #   | Question                                                                                                                                                                                                                          | Recommendation                                                         |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -1329,3 +1331,127 @@ plan only after both.
 Waves: (1) T1; (2) T2, T3, T4, T5, T6, T7; (3) T8; (4) T9, T10; (5) T11,
 T12, T13; (6) T14. The owner can try completion in VS Code after wave 5's T12,
 about two days in. Estimated total 2.5-3 days (**Assumed**).
+
+## 21. Results
+
+Measured 2026-12-30 on Windows 11, AMD Ryzen 7 7730U, after wave 6. The code
+is done; the hand trial (15.4) and the GitHub run are not.
+
+### Tests and gates
+
+`cargo test -p katex-lsp` passes 203 tests and ignores 3, on stable and on
+1.85 with `--locked`:
+
+| Target                         | Passed | Ignored            |
+| ------------------------------ | ------ | ------------------ |
+| unit tests (library)           | 125    | 2 (linear time)    |
+| unit tests (binary)            | 1      | 0                  |
+| `tests/fuzz.rs`                | 9      | 0                  |
+| `tests/latency.rs`             | 0      | 1 (prints figures) |
+| `tests/readme_keys.rs`         | 1      | 0                  |
+| `tests/session.rs`             | 15     | 0                  |
+| `tests/session_completion.rs`  | 16     | 0                  |
+| `tests/session_diagnostics.rs` | 27     | 0                  |
+| `tests/stdio.rs`               | 9      | 0                  |
+
+The two linear-time tests pass when run in release. `cargo fmt --all --check`
+and `cargo clippy -p katex-lsp --all-targets -- -D warnings` pass.
+
+### Latency
+
+From one release run of `tests/latency.rs`, in ms. It does not gate.
+
+| Measure (p50 / p99)           | Budget (p99) | In process  | Stdio       |
+| ----------------------------- | ------------ | ----------- | ----------- |
+| change and completion, 100 KB | 3            | 3.4 / 5.2   | 4.5 / 7.2   |
+| change and completion, 1 MB   | 20           | 30.1 / 47.3 | 39.7 / 63.9 |
+| completion alone, 100 KB      | -            | 0.27 / 0.45 | 0.54 / 0.77 |
+| completion alone, 1 MB        | -            | 0.31 / 0.81 | 0.58 / 0.86 |
+| change and warm pass, 100 KB  | 5            | 3.1 / 5.6   | 4.6 / 6.2   |
+| cold LaTeX pass               | 50           | 10.3 / 11.2 | 12.4 / 22.4 |
+
+Only the cold LaTeX pass is within budget. Completion alone takes under 1 ms,
+so the cost is in handling `didChange`. This is the condition under which L6
+says to revisit incremental sync; that decision is open.
+
+### Editor smoke tests
+
+- Neovim 0.13.0 (the official Windows zip), `tests/nvim/smoke.lua` against the
+  release binary: passes. It attaches with utf-8, gets 3 items after `$\fr`
+  with `\frac` first as a snippet, gets one `unclosed` diagnostic that clears
+  when the line is fixed, and the server exits with 0.
+- VS Code 1.151 (the installed one), `npm test` in `editors/vscode`: passes.
+  Completion and `unclosed` work in `.md` and `.tex`; macros from
+  `katex.macros` and `markdown.math.macros` are not flagged, and are flagged
+  once removed; `maxCandidates` 2 turns 20 items into 2; a new
+  `katex.server.path` takes effect. `npm ci` and `npm run check` pass.
+- Helix: not tried.
+
+### Deviations from the design
+
+- 13.2: the injected-panic test is a `#[cfg(test)]` unit test in `server.rs`
+  (its trigger, `katex/testPanic`, exists in test builds only), and the
+  cache-hit counter test is in `diagnostics.rs`, because integration tests
+  cannot reach `cfg(test)` items. No hidden hook ships.
+- 6.1: `Document::update` computes the new analysis first and then assigns it,
+  which is as safe against a panic as a swap.
+- Settings: warnings and unknown keys that the client has already been told
+  about are not repeated on a push. Refused settings macros are kept out of the
+  settings in force, so a document's own `\newcommand` of that name is
+  harvested.
+- 6.2: the kind of a document is read from its URI with any `?query` and
+  `#fragment` stripped before the suffix is tested.
+- 8.2: the continuation of a multi-line template also takes a lone `\r` line
+  ending. A list marker on the opener's line becomes spaces.
+- 10.1, row C6: "kind 24" applies only to a client whose `valueSet` lists 24. A
+  client with no `valueSet` gets 14. Tests check both.
+- 7.1: in quote markers, only extra markers are allowed inside a holding
+  display formula. Fewer markers end the segment, as `notes.mjs` does.
+- 7.2: text commands have argument counts: `\fcolorbox` 3, `\textcolor` and
+  `\colorbox` 2, the rest 1.
+- 7.4: harvesting stops at `\end{document}`. A `\newcommand` inside a math
+  region is not harvested. An unused declared argument is wrapped in
+  `\vphantom{#k}`, so `\ignore{a_b_c}` still reports `DoubleSubscript` (a
+  known limit).
+- 9: messages show at most 40 characters of the token's first line, and control
+  characters become U+FFFD. `MissingArgument` says "X is missing an argument"
+  when X is the opener. The range of an unclosed `\begin` covers its `{name}`.
+- 13.1: the linear-time test compares 1 MB with 4 MB against a limit of 8
+  times, and never a limit under 20 ms.
+- `position::LineIndex::range` and `CompletionContext.trigger_character` are
+  compiled for tests only.
+
+### Still open
+
+- The owner's hand trial (15.4), recorded below.
+- A CI run on GitHub. The `lsp-editors` job, its Neovim log step and everything
+  else on Linux have not run.
+- The latency budgets above.
+- Not exercised: the "Run katex-lsp" (F5) launch configuration, VS Code's
+  Restricted Mode, a `katex.trace.server` trace in the UI.
+- The launch command of 15.1: T12 saw VS Code, started from an agent's shell
+  without `--verbose`, exit within seconds. A later review run without it, with
+  its own user data and extensions folders, stayed open and started the server.
+  A run from an ordinary PowerShell window with the owner's profile is not
+  verified.
+- M7 is marked done in the plan only after the trial and the CI run.
+
+### Hand trial (for the owner)
+
+Items are those of 15.4. Write pass, or what happened.
+
+| #   | Item                                   | VS Code | Neovim |
+| --- | -------------------------------------- | ------- | ------ |
+| 1   | `\frac` list, Tab stops                |         |        |
+| 2   | order of `\sqrt`, `\sum`, `\sin`       |         |        |
+| 3   | `aligned` block, in quote and list too |         |        |
+| 4   | `\right)` first                        |         |        |
+| 5   | `x^` shows `{}`, `2` closes it         |         |        |
+| 6   | squiggle appears and clears            |         |        |
+| 7   | `.tex` macros and `\label`             |         |        |
+| 8   | code excluded, `math` fence included   |         |        |
+| 9   | astral character, CRLF, undo           |         |        |
+| 10  | a settings change takes effect         |         |        |
+| 11  | `<C-n>`, `<C-y>`, Enter, indentation   | -       |        |
+| 12  | mid-word and `\begin{}` completion     |         |        |
+| 13  | new formula before existing ones       |         |        |
