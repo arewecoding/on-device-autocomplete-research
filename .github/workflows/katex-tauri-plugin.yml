@@ -13,6 +13,8 @@ on:
       - "projects/katex_autocomplete/rust/Cargo.toml"
       # clippy finds it from the plugin's folder.
       - "projects/katex_autocomplete/rust/clippy.toml"
+      # tests/golden/wasm-types.ts imports these.
+      - "projects/katex_autocomplete/packages/katex-complete-wasm/src/types.ts"
       - ".github/workflows/katex-tauri-plugin.yml"
   pull_request:
     paths:
@@ -23,6 +25,8 @@ on:
       - "projects/katex_autocomplete/rust/Cargo.toml"
       # clippy finds it from the plugin's folder.
       - "projects/katex_autocomplete/rust/clippy.toml"
+      # tests/golden/wasm-types.ts imports these.
+      - "projects/katex_autocomplete/packages/katex-complete-wasm/src/types.ts"
       - ".github/workflows/katex-tauri-plugin.yml"
 
 # The plugin is a Cargo workspace of its own, with its own lock and target.

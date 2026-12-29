@@ -11,6 +11,8 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # Far above a run with cold caches; ends a hung build or download.
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: projects/katex_autocomplete
@@ -20,17 +22,50 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      # For the WASM engine, which `typecheck`, `test`, `build`, `wasm:parity`
+      # and the playground need. Pinned so that the size budget of
+      # scripts/build-wasm.mjs does not move on an unrelated push.
+      - uses: dtolnay/rust-toolchain@1.101
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: projects/katex_autocomplete/rust
+          # Apart from the cache of katex-rust.yml, whose job is also `verify`.
+          key: wasm
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.14.0
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
-          cache-dependency-path: projects/katex_autocomplete/package-lock.json
+          cache-dependency-path: |
+            projects/katex_autocomplete/package-lock.json
+            projects/katex_autocomplete/rust/crates/tauri-plugin-katex/package-lock.json
       - run: npm ci
+      # These need no WASM build, and run before it so that a new need for one
+      # fails here.
       - run: npm run format:check
       - run: npm run lint
+      - run: npm run eval:check
       - run: npm run profile:check
       - run: npm run oracle:check
+      # On its own, for a readable log; the `pre*` scripts below build it again,
+      # which then takes seconds.
+      - run: npm run wasm:build
+      # Also writes the package's dist/.
       - run: npm run typecheck
+      # The types of the WASM package against the Rust golden files.
+      - run: npx tsc -p packages/katex-complete-wasm/tsconfig.golden.json
+      # The same types against those of the Tauri plugin, whose guest bindings
+      # have dependencies of their own.
+      - run: npm ci
+        working-directory: projects/katex_autocomplete/rust/crates/tauri-plugin-katex
+      - run: npx tsc -p rust/crates/tauri-plugin-katex/tsconfig.golden.json
       - run: npm test
       - run: npm run build
+      # The native library and the .wasm must give the same answers.
+      - run: npm run wasm:parity
       - run: npm run playground:check
+      - run: npm run playground:build

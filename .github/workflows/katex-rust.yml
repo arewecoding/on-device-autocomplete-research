@@ -9,6 +9,9 @@ on:
       - "projects/katex_autocomplete/rust/**"
       # A workspace of its own, with a workflow of its own.
       - "!projects/katex_autocomplete/rust/crates/tauri-plugin-katex/**"
+      # The wasm crate's tests/golden.rs reads both sets of golden files.
+      - "projects/katex_autocomplete/rust/crates/tauri-plugin-katex/tests/golden/*.json"
+      - "projects/katex_autocomplete/packages/katex-complete-wasm/golden/**"
       # profile:check, build-corpus.mjs and notes.mjs read these.
       - "projects/katex_autocomplete/packages/katex-language-profile/data/**"
       - "projects/katex_autocomplete/packages/katex-language-profile/src/generated-profile.ts"
@@ -28,6 +31,9 @@ on:
       - "projects/katex_autocomplete/rust/**"
       # A workspace of its own, with a workflow of its own.
       - "!projects/katex_autocomplete/rust/crates/tauri-plugin-katex/**"
+      # The wasm crate's tests/golden.rs reads both sets of golden files.
+      - "projects/katex_autocomplete/rust/crates/tauri-plugin-katex/tests/golden/*.json"
+      - "projects/katex_autocomplete/packages/katex-complete-wasm/golden/**"
       # profile:check, build-corpus.mjs and notes.mjs read these.
       - "projects/katex_autocomplete/packages/katex-language-profile/data/**"
       - "projects/katex_autocomplete/packages/katex-language-profile/src/generated-profile.ts"
@@ -55,6 +61,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: projects/katex_autocomplete/rust
@@ -67,6 +74,8 @@ jobs:
       # unification), so the library without it is linted and built only by
       # a run of its own. That run also builds katex-catalog without `serde`.
       - run: cargo clippy -p katex-complete --all-targets -- -D warnings
+      # The runs above lint the wasm crate for the host only.
+      - run: cargo clippy -p katex-complete-wasm --lib --target wasm32-unknown-unknown -- -D warnings
       # Runs the CLI's tests too.
       - run: cargo test --workspace
       # `serde` only adds serialization code and its tests, so running the
