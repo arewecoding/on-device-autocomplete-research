@@ -1,0 +1,28 @@
+[package]
+name = "katex-lsp"
+description = "Language server for KaTeX math in Markdown and LaTeX documents."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "katex-lsp"
+path = "src/main.rs"
+doc = false
+
+[dependencies]
+# The engine; `serde` gives the camelCase `ErrorKind` names.
+katex-complete = { path = "../katex-complete", features = ["serde"] }
+# The stdio threads, message framing and the in-memory connection for tests.
+lsp-server = "0.10"
+# `recv_deadline` and `RecvTimeoutError` on lsp-server's receiver.
+crossbeam-channel = "0.5"
+# The hand-written protocol subset.
+serde.workspace = true
+# JSON parameters, results and client capabilities.
+serde_json = "1"
+
+[lints]
+workspace = true

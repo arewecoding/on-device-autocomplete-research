@@ -1,0 +1,22 @@
+{
+  "capabilities": {
+    "completionProvider": {
+      "resolveProvider": false,
+      "triggerCharacters": [
+        "\\",
+        "{",
+        "^",
+        "_"
+      ]
+    },
+    "positionEncoding": "utf-8",
+    "textDocumentSync": {
+      "change": 1,
+      "openClose": true
+    }
+  },
+  "serverInfo": {
+    "name": "katex-lsp",
+    "version": "0.0.0"
+  }
+}
