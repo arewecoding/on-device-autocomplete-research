@@ -1,249 +1,487 @@
 <script lang="ts">
   import "katex/dist/katex.min.css";
 
-  import { onMount, tick } from "svelte";
+  import { onMount } from "svelte";
 
-  import type { CompletionCandidate } from "@arewecoding/katex-completion-core";
+  import {
+    KatexError,
+    type Definitions,
+    type EngineOptions,
+    type MathMode,
+    type Span,
+    type Strictness
+  } from "@arewecoding/katex-complete-wasm";
 
-  import type {
-    PlaygroundHealthResponse,
-    PlaygroundInspectResponse
-  } from "$lib/contracts";
-  import type { PlaygroundClient } from "$lib/services/playground-client";
+  import CandidateList from "./CandidateList.svelte";
+  import Panels from "./Panels.svelte";
+  import { planAccept, type Insertable } from "$lib/editor/edits";
+  import {
+    classifyChange,
+    CLOSED_LIST,
+    decideKey,
+    listFor,
+    type EditorSnapshot,
+    type ListCause
+  } from "$lib/editor/keys";
+  import {
+    acceptInSession,
+    moveCaret,
+    nextStop,
+    previousStop,
+    updateSession,
+    type SessionMove,
+    type SnippetSession
+  } from "$lib/editor/snippet-session";
+  import { Session, type LoadEngine, type Outcome } from "$lib/engine/session";
+  import { addSample, formatMs, summarize } from "$lib/engine/timing";
   import {
     DEFAULT_MAX_CANDIDATES,
-    DEFAULT_SCOPE_ID,
-    DEFAULT_SCOPE_KIND,
+    MAX_MAX_CANDIDATES,
     parseMacroEditorValue,
-    PLAYGROUND_PRESETS,
-    type PlaygroundPreset
-  } from "$lib/services/playground-inspection";
+    PLAYGROUND_PRESETS
+  } from "$lib/presets";
+  import { renderPreview, type Preview } from "$lib/preview";
 
   type Props = {
-    client: PlaygroundClient;
+    loadEngine: LoadEngine;
     initialSource?: string;
     initialSelectionStart?: number;
     initialSelectionEnd?: number;
   };
 
   let {
-    client,
+    loadEngine,
     initialSource = "\\sq",
     initialSelectionStart,
     initialSelectionEnd
   }: Props = $props();
 
-  let textareaEl = $state<HTMLTextAreaElement | null>(null);
-  let source = $state("\\sq");
-  let health = $state<PlaygroundHealthResponse | null>(null);
-  let result = $state<PlaygroundInspectResponse | null>(null);
-  let pending = $state(false);
-  let error = $state<string | null>(null);
-  let activeCandidateIndex = $state(0);
-  let dropdownOpen = $state(false);
-  let scopeKind = $state(DEFAULT_SCOPE_KIND);
-  let scopeId = $state(DEFAULT_SCOPE_ID);
+  type Status = "loading" | "ready" | "failed" | "crashed";
+
+  const OPERATIONS = ["complete", "check", "analyze"] as const;
+
+  let textareaEl: HTMLTextAreaElement;
+  let session: Session | null = null;
+
+  let status = $state<Status>("loading");
+  let failure = $state<string | null>(null);
+  let macroError = $state<string | null>(null);
+
+  let mode = $state<MathMode>("inline");
+  /** The mode picked by hand, which a preset without one returns to. */
+  let chosenMode: MathMode = "inline";
+  let strictness = $state<Strictness>("default");
+  let definitions = $state<Definitions>("allow");
   let maxCandidates = $state(DEFAULT_MAX_CANDIDATES);
   let macrosEditorValue = $state("");
-  let selectedPresetId = $state(PLAYGROUND_PRESETS[0]?.id ?? "sqrt");
+  let selectedPresetId = $state(PLAYGROUND_PRESETS[0]?.id ?? "");
   let showDebugJson = $state(false);
-  let suppressSelectionInspect = $state(false);
 
-  let requestVersion = 0;
+  // The textarea is not bound: assigning its value would break native undo.
+  // These mirror it, as of the last engine run.
+  let snapshot: EditorSnapshot = { value: "", selection: { start: 0, end: 0 } };
+  let composing = false;
+  let accepting = false;
+  let snippet: SnippetSession | null = null;
+  /** What each accept replaced, to put the caret back when it is undone. */
+  let undoable: (EditorSnapshot & { readonly range: Span })[] = [];
 
-  const candidates = $derived(result?.completion.candidates ?? []);
-  const activeCandidate = $derived(candidates[activeCandidateIndex] ?? null);
-  const parsedMacros = $derived(parseMacroEditorValue(macrosEditorValue));
-  const selectedPreset = $derived(
-    PLAYGROUND_PRESETS.find((preset) => preset.id === selectedPresetId) ?? null
+  let list = $state.raw(CLOSED_LIST);
+  let outcome = $state.raw<Outcome | null>(null);
+  let preview = $state.raw<(Preview & { disagrees: boolean }) | null>(null);
+  /** The options of the engine in use, which the preview follows. */
+  let engineOptions: EngineOptions = {};
+
+  let loadMs = $state<number | null>(null);
+  let newMs = $state<number | null>(null);
+  let katexMs = $state<number | null>(null);
+  let meanMs = $state<number | null>(null);
+  let samples = $state.raw({
+    complete: [] as number[],
+    check: [] as number[],
+    analyze: [] as number[]
+  });
+  let previewFrame = 0;
+
+  const candidates = $derived(outcome?.completion.candidates ?? []);
+  const stats = $derived(
+    OPERATIONS.map((name) => ({ name, summary: summarize(samples[name]) }))
   );
 
-  const clamp = (value: number, minimum: number, maximum: number): number =>
-    Math.min(Math.max(value, minimum), maximum);
+  const describe = (error: unknown): string =>
+    error instanceof Error ? error.message : String(error);
 
-  const getSelection = (): { start: number; end: number } => {
-    const start = textareaEl?.selectionStart ?? source.length;
-    const end = textareaEl?.selectionEnd ?? start;
-
-    return {
-      start: clamp(start, 0, source.length),
-      end: clamp(end, 0, source.length)
-    };
+  const fail = (error: unknown): void => {
+    status =
+      error instanceof KatexError && error.code === "crashed"
+        ? "crashed"
+        : "failed";
+    failure = describe(error);
+    list = CLOSED_LIST;
   };
 
-  const getCaretOffset = (candidate: CompletionCandidate): number => {
-    if (candidate.snippet?.tabStops.length) {
-      return candidate.snippet.tabStops[0] ?? candidate.textEdit.newText.length;
+  const read = (): EditorSnapshot => ({
+    value: textareaEl.value,
+    selection: {
+      start: textareaEl.selectionStart,
+      end: textareaEl.selectionEnd
     }
+  });
 
-    const firstPlaceholderIndex = candidate.textEdit.newText.indexOf("{}");
-    if (firstPlaceholderIndex >= 0) {
-      return firstPlaceholderIndex + 1;
-    }
+  const schedulePreview = (): void => {
+    cancelAnimationFrame(previewFrame);
+    previewFrame = requestAnimationFrame(() => {
+      if (!outcome) {
+        return;
+      }
 
-    return candidate.textEdit.newText.length;
-  };
-
-  const setSelection = async (start: number, end: number = start): Promise<void> => {
-    await tick();
-    textareaEl?.focus();
-    textareaEl?.setSelectionRange(start, end);
-  };
-
-  const inspectFromEditor = async (): Promise<void> => {
-    const selection = getSelection();
-    const currentRequest = ++requestVersion;
-
-    pending = true;
-    error = null;
-
-    try {
-      const payload = await client.inspect({
-        text: source,
-        selectionStart: selection.start,
-        selectionEnd: selection.end,
-        maxCandidates,
-        scopeKind,
-        scopeId,
-        macros: parsedMacros
+      const start = performance.now();
+      const rendered = renderPreview(outcome.value, {
+        display: mode,
+        strictness: engineOptions.strictness ?? "default",
+        macros: engineOptions.macros ?? []
       });
 
-      if (currentRequest !== requestVersion) {
+      katexMs = performance.now() - start;
+      preview = {
+        ...rendered,
+        disagrees:
+          (rendered.error === undefined) !==
+          (outcome.check.diagnostics.length === 0)
+      };
+    });
+  };
+
+  /** The three engine calls for the snapshot, and what the list does then. */
+  const run = (cause: ListCause): void => {
+    if (status !== "ready" || !session) {
+      return;
+    }
+
+    try {
+      const result = session.run({
+        ...snapshot,
+        mode,
+        maxCandidates,
+        trigger: cause === "invoke" ? "invoked" : "automatic"
+      });
+
+      if (!result) {
         return;
       }
 
-      result = payload;
-      activeCandidateIndex = 0;
-      dropdownOpen = payload.completion.candidates.length > 0;
-    } catch (caught) {
-      if (currentRequest !== requestVersion) {
-        return;
-      }
+      outcome = result;
+      samples = {
+        complete: addSample(samples.complete, result.timings.complete),
+        check: addSample(samples.check, result.timings.check),
+        analyze: addSample(samples.analyze, result.timings.analyze)
+      };
+      meanMs = null;
+      list = listFor(cause, snapshot.value, result.completion);
+      schedulePreview();
+    } catch (error) {
+      fail(error);
+    }
+  };
 
-      error = caught instanceof Error ? caught.message : String(caught);
-      result = null;
-      dropdownOpen = false;
+  /** Every editor event ends here; the engine runs only if something differs. */
+  const sync = (): void => {
+    // A queued `select` can arrive after unmounting.
+    if (!session || composing || accepting) {
+      return;
+    }
+
+    const next = read();
+    const change = classifyChange(snapshot, next);
+
+    if (change === "none") {
+      return;
+    }
+
+    snippet =
+      change === "edit"
+        ? updateSession(snippet, snapshot.value, next.value, next.selection)
+        : snippet && moveCaret(snippet, next.selection);
+    snapshot = next;
+    run(change);
+  };
+
+  const select = (span: Span): void => {
+    textareaEl.focus();
+    textareaEl.setSelectionRange(span.start, span.end);
+  };
+
+  /** Through the browser's editing, so that Ctrl+Z undoes it. */
+  const replaceRange = (range: Span, text: string): void => {
+    select(range);
+
+    if (
+      typeof document.execCommand === "function" &&
+      document.execCommand("insertText", false, text)
+    ) {
+      return;
+    }
+
+    textareaEl.setRangeText(text, range.start, range.end, "end");
+    textareaEl.dispatchEvent(
+      new InputEvent("input", {
+        bubbles: true,
+        inputType: "insertText",
+        data: text
+      })
+    );
+  };
+
+  const accept = (candidate: Insertable | null | undefined): void => {
+    if (!candidate) {
+      return;
+    }
+
+    const plan = planAccept(snapshot.value, candidate);
+
+    undoable.push({ ...snapshot, range: plan.range });
+
+    // The insertion's own events are not an edit by the user.
+    accepting = true;
+    try {
+      replaceRange(plan.range, plan.newText);
+      select(plan.selection);
     } finally {
-      if (currentRequest === requestVersion) {
-        pending = false;
+      accepting = false;
+    }
+
+    snippet = acceptInSession(snippet, plan);
+    snapshot = read();
+    run("accept");
+  };
+
+  const goTo = (move: SessionMove): void => {
+    snippet = move.session;
+    select(move.selection);
+    snapshot = read();
+    run("caret");
+  };
+
+  const handleKeydown = (event: KeyboardEvent): void => {
+    if (composing || event.isComposing) {
+      return;
+    }
+
+    // The caret may have moved without its event having arrived yet.
+    sync();
+
+    const action = decideKey(event, {
+      list,
+      candidateCount: candidates.length,
+      preselect: outcome?.completion.preselect ?? false,
+      hasClose: Boolean(outcome?.completion.close),
+      session: snippet
+    });
+
+    if (action.type === "default") {
+      return;
+    }
+
+    event.preventDefault();
+
+    switch (action.type) {
+      case "move":
+        list = action.list;
+        break;
+      case "accept":
+        accept(candidates[action.index]);
+        break;
+      case "dismissList":
+        list = CLOSED_LIST;
+        break;
+      case "endSession":
+        snippet = null;
+        break;
+      case "nextStop":
+        if (snippet) {
+          goTo(nextStop(snippet));
+        }
+        break;
+      case "previousStop": {
+        const move = snippet && previousStop(snippet);
+
+        if (move) {
+          goTo(move);
+        }
+        break;
       }
+      case "invoke":
+        run("invoke");
+        break;
+      case "applyCloser":
+        accept(outcome?.completion.close);
+        break;
     }
   };
 
-  const acceptCandidate = async (candidate: CompletionCandidate): Promise<void> => {
-    const { range, newText } = candidate.textEdit;
-    const nextSource =
-      source.slice(0, range.start) + newText + source.slice(range.end);
-    const caretOffset = getCaretOffset(candidate);
-    const nextCaret = range.start + caretOffset;
+  /**
+   * Native undo restores the range that the accept selected to replace it, so
+   * the next key would overwrite it. Puts back the selection from before.
+   */
+  const restoreSelection = (): void => {
+    const now = read();
+    const undone = undoable.findLast(
+      ({ value, range }) =>
+        value === now.value &&
+        range.start === now.selection.start &&
+        range.end === now.selection.end
+    );
 
-    source = nextSource;
-    dropdownOpen = false;
-
-    await setSelection(nextCaret);
-    await inspectFromEditor();
+    if (undone) {
+      select(undone.selection);
+    }
   };
 
-  const acceptActiveCandidate = async (): Promise<void> => {
-    if (!activeCandidate) {
+  const handleInput = (event: Event): void => {
+    const { isComposing, inputType } = event as InputEvent;
+
+    if (inputType === "historyUndo") {
+      restoreSelection();
+    }
+
+    // compositionend runs once for the whole composition.
+    if (!isComposing) {
+      sync();
+    }
+  };
+
+  const handleCompositionEnd = (): void => {
+    composing = false;
+    sync();
+  };
+
+  /** Puts a new source in the editor and runs, whatever it was before. */
+  const load = (source: string, start: number, end: number): void => {
+    textareaEl.value = source;
+    select({ start, end });
+    snippet = null;
+    undoable = [];
+    snapshot = read();
+    run("edit");
+  };
+
+  const applyPreset = (): void => {
+    const preset = PLAYGROUND_PRESETS.find(
+      (entry) => entry.id === selectedPresetId
+    );
+
+    if (preset) {
+      const cursor = preset.cursor ?? preset.source.length;
+
+      mode = preset.mode ?? chosenMode;
+      load(preset.source, cursor, cursor);
+    }
+  };
+
+  const rerun = (): void => {
+    run(list.open ? "edit" : "dismiss");
+  };
+
+  const wantedOptions = (): EngineOptions => ({
+    strictness,
+    definitions,
+    macros: parseMacroEditorValue(macrosEditorValue)
+  });
+
+  const rebuild = async (): Promise<void> => {
+    try {
+      const built = await session?.build(wantedOptions());
+
+      if (!built) {
+        return;
+      }
+
+      engineOptions = built.options;
+      macroError = built.macroError;
+      newMs = built.newMs;
+      rerun();
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  const setMaxCandidates = (event: Event): void => {
+    const input = event.currentTarget as HTMLInputElement;
+    // An empty box means the default; 0 is a number, and clamps to 1.
+    const wanted = Math.round(
+      input.value === "" ? DEFAULT_MAX_CANDIDATES : Number(input.value)
+    );
+
+    maxCandidates = Math.min(Math.max(wanted, 1), MAX_MAX_CANDIDATES);
+    input.value = String(maxCandidates);
+    rerun();
+  };
+
+  const measure = (): void => {
+    if (!outcome) {
       return;
     }
 
-    await acceptCandidate(activeCandidate);
-  };
-
-  const moveActiveCandidate = (direction: 1 | -1): void => {
-    if (!candidates.length) {
-      return;
-    }
-
-    activeCandidateIndex =
-      (activeCandidateIndex + direction + candidates.length) % candidates.length;
-  };
-
-  const handleInput = async (event: Event): Promise<void> => {
-    source = (event.currentTarget as HTMLTextAreaElement).value;
-    await inspectFromEditor();
-  };
-
-  const handleSelectionChange = async (): Promise<void> => {
-    if (suppressSelectionInspect) {
-      suppressSelectionInspect = false;
-      return;
-    }
-
-    if (!result) {
-      return;
-    }
-
-    await inspectFromEditor();
-  };
-
-  const applyPreset = async (preset: PlaygroundPreset): Promise<void> => {
-    selectedPresetId = preset.id;
-    source = preset.source;
-
-    const start = preset.selectionStart ?? preset.source.length;
-    const end = preset.selectionEnd ?? start;
-
-    await setSelection(start, end);
-    await inspectFromEditor();
-  };
-
-  const handleControlChange = async (): Promise<void> => {
-    await inspectFromEditor();
-  };
-
-  const handleKeydown = async (event: KeyboardEvent): Promise<void> => {
-    if (!dropdownOpen || !candidates.length) {
-      return;
-    }
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      suppressSelectionInspect = true;
-      moveActiveCandidate(1);
-      return;
-    }
-
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      suppressSelectionInspect = true;
-      moveActiveCandidate(-1);
-      return;
-    }
-
-    if (event.key === "Tab" || event.key === "Enter") {
-      event.preventDefault();
-      suppressSelectionInspect = true;
-      await acceptActiveCandidate();
-      return;
-    }
-
-    if (event.key === "Escape") {
-      event.preventDefault();
-      suppressSelectionInspect = true;
-      dropdownOpen = false;
+    try {
+      meanMs = session?.measureComplete(outcome.requests.complete) ?? null;
+    } catch (error) {
+      fail(error);
     }
   };
 
-  onMount(async () => {
-    source = initialSource;
-    health = await client.loadHealth();
+  const start = async (): Promise<void> => {
+    const current = session;
 
-    await tick();
+    status = "loading";
+    failure = null;
 
-    const start =
-      initialSelectionStart === undefined
-        ? source.length
-        : clamp(initialSelectionStart, 0, source.length);
-    const end =
-      initialSelectionEnd === undefined
-        ? start
-        : clamp(initialSelectionEnd, 0, source.length);
+    try {
+      const built = await current?.start(wantedOptions());
 
-    await setSelection(start, end);
-    await inspectFromEditor();
+      if (!built) {
+        return;
+      }
+
+      engineOptions = built.options;
+      macroError = built.macroError;
+      loadMs = built.loadMs;
+      newMs = built.newMs;
+      status = "ready";
+      snippet = null;
+      snapshot = read();
+      run("edit");
+      textareaEl.focus();
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  onMount(() => {
+    session = new Session(loadEngine);
+
+    const length = initialSource.length;
+    const from = Math.min(initialSelectionStart ?? length, length);
+
+    textareaEl.value = initialSource;
+    select({ start: from, end: Math.min(initialSelectionEnd ?? from, length) });
+    snapshot = read();
+
+    // jsdom and older browsers fire `selectionchange` on the document only.
+    const onSelectionChange = (): void => {
+      if (document.activeElement === textareaEl) {
+        sync();
+      }
+    };
+
+    document.addEventListener("selectionchange", onSelectionChange);
+    void start();
+
+    return () => {
+      document.removeEventListener("selectionchange", onSelectionChange);
+      cancelAnimationFrame(previewFrame);
+      session?.dispose();
+      session = null;
+    };
   });
 </script>
 
@@ -252,72 +490,101 @@
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">K</span>
       <div>
-        <p class="eyebrow">Standalone engine playground</p>
+        <p class="eyebrow">Rust engine in WebAssembly</p>
         <h1>KaTeX Playground</h1>
       </div>
     </div>
-    <div class:ready={health !== null} class="status">
-      {#if health}
-        Ready • {health.workspace}
+    <div class:ready={status === "ready"} class="status" role="status">
+      {#if status === "ready"}
+        Ready
+      {:else if status === "loading"}
+        Loading the engine
+      {:else if status === "failed"}
+        The engine failed
       {:else}
-        Loading local engine
+        The engine crashed
       {/if}
     </div>
   </header>
+
+  {#if status === "failed" || status === "crashed"}
+    <div class="problem" role="alert">
+      <p>{failure}</p>
+      {#if status === "failed"}
+        <button type="button" onclick={() => void start()}>Retry</button>
+      {:else}
+        <button type="button" onclick={() => location.reload()}>Reload</button>
+      {/if}
+    </div>
+  {/if}
 
   <section class="workspace">
     <div class="workspace-head">
       <div>
         <p class="section-number">01 / SOURCE</p>
-        <h2>Type KaTeX and inspect the deterministic engine.</h2>
+        <h2>Type KaTeX and inspect the engine.</h2>
       </div>
-      <div class="meta">{pending ? "Inspecting…" : "Local only"}</div>
+      <div class="meta">Runs in this page</div>
     </div>
 
     <section class="controls-grid">
       <section class="panel control-panel">
-        <h3>Local controls</h3>
+        <h3>Controls</h3>
         <div class="control-fields">
           <label class="field">
             <span>Preset</span>
             <select
               aria-label="Preset"
               bind:value={selectedPresetId}
-              onchange={() => {
-                const preset = selectedPreset;
-                if (preset) {
-                  void applyPreset(preset);
-                }
-              }}
+              onchange={applyPreset}
             >
               {#each PLAYGROUND_PRESETS as preset}
-                <option value={preset.id}>{preset.label} — {preset.description}</option>
+                <option value={preset.id}>
+                  {preset.label} — {preset.description}
+                </option>
               {/each}
             </select>
           </label>
 
           <label class="field">
-            <span>Scope kind</span>
+            <span>Math mode</span>
             <select
-              aria-label="Scope kind"
-              bind:value={scopeKind}
-              onchange={() => void handleControlChange()}
+              aria-label="Math mode"
+              bind:value={mode}
+              onchange={() => {
+                chosenMode = mode;
+                rerun();
+              }}
             >
-              <option value="session">session</option>
-              <option value="document">document</option>
-              <option value="workspace">workspace</option>
-              <option value="global">global</option>
+              <option value="inline">Inline</option>
+              <option value="display">Display</option>
             </select>
           </label>
 
           <label class="field">
-            <span>Scope ID</span>
-            <input
-              aria-label="Scope ID"
-              type="text"
-              bind:value={scopeId}
-              onblur={() => void handleControlChange()}
-            />
+            <span>Strictness</span>
+            <select
+              aria-label="Strictness"
+              bind:value={strictness}
+              disabled={status !== "ready"}
+              onchange={() => void rebuild()}
+            >
+              <option value="default">Default</option>
+              <option value="error">Error</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Definitions</span>
+            <select
+              aria-label="Definitions"
+              bind:value={definitions}
+              disabled={status !== "ready"}
+              onchange={() => void rebuild()}
+            >
+              <option value="allow">Allow</option>
+              <option value="refuse">Refuse</option>
+            </select>
           </label>
 
           <label class="field">
@@ -326,27 +593,29 @@
               aria-label="Candidate count"
               type="number"
               min="1"
-              max="10"
-              bind:value={maxCandidates}
-              onblur={() => void handleControlChange()}
+              max={MAX_MAX_CANDIDATES}
+              value={maxCandidates}
+              onchange={setMaxCandidates}
             />
           </label>
         </div>
       </section>
 
       <section class="panel control-panel">
-        <h3>Optional macros</h3>
-        <p class="helper">
-          One per line, using <code>\name=\expansion</code>.
-        </p>
+        <h3>Macros</h3>
+        <p class="helper">One per line, using <code>\name=expansion</code>.</p>
         <textarea
           class="macro-editor"
-          aria-label="Optional macros"
+          aria-label="Macros"
           bind:value={macrosEditorValue}
+          disabled={status !== "ready"}
           rows="4"
           spellcheck="false"
-          onblur={() => void handleControlChange()}
+          onchange={() => void rebuild()}
         ></textarea>
+        {#if macroError}
+          <p class="problem" role="alert">invalidMacro: {macroError}</p>
+        {/if}
       </section>
     </section>
 
@@ -356,7 +625,6 @@
         <textarea
           id="katex-source"
           bind:this={textareaEl}
-          bind:value={source}
           class="editor"
           rows="3"
           spellcheck="false"
@@ -364,128 +632,80 @@
           autocomplete="off"
           aria-label="KaTeX source"
           oninput={handleInput}
-          onclick={handleSelectionChange}
-          onkeyup={handleSelectionChange}
-          onselect={handleSelectionChange}
           onkeydown={handleKeydown}
+          onkeyup={sync}
+          onpointerup={sync}
+          onselect={sync}
+          oncompositionstart={() => {
+            composing = true;
+          }}
+          oncompositionend={handleCompositionEnd}
         ></textarea>
 
-        {#if dropdownOpen && candidates.length}
+        {#if list.open && candidates.length}
           <div class="dropdown-frame">
-            <ul class="dropdown" role="listbox" aria-label="Completion suggestions">
-              {#each candidates as candidate, index}
-                <li
-                  role="option"
-                  aria-selected={index === activeCandidateIndex ? "true" : "false"}
-                  class:active={index === activeCandidateIndex}
-                >
-                  <button
-                    type="button"
-                    class="candidate-button"
-                    onmousedown={(event) => {
-                      event.preventDefault();
-                      void acceptCandidate(candidate);
-                    }}
-                  >
-                    <span class="candidate-label">{candidate.label}</span>
-                    <span class="candidate-meta">
-                      {candidate.kind} • {candidate.source}
-                    </span>
-                  </button>
-                </li>
-              {/each}
-            </ul>
+            <CandidateList
+              {candidates}
+              active={Math.min(list.active, candidates.length - 1)}
+              onaccept={(index) => accept(candidates[index])}
+            />
           </div>
+        {/if}
+      </div>
+      <p class="helper">
+        Tab accepts, then walks the tab stops. Enter accepts a preselected or
+        chosen row. Ctrl+Space asks, Ctrl+Enter closes, Escape dismisses.
+      </p>
+
+      <div class="timing" role="group" aria-label="Timing">
+        <div>
+          engine:
+          {#if loadMs !== null && newMs !== null}
+            load {formatMs(loadMs)} ms, new {formatMs(newMs)} ms
+          {:else}
+            not loaded
+          {/if}
+          {#if stats.every((stat) => stat.summary)}
+            · last run:
+            {stats
+              .map((stat) => `${stat.name} ${formatMs(stat.summary?.last ?? 0)}`)
+              .join(", ")} ms
+          {/if}
+          {#if katexMs !== null}
+            · KaTeX {formatMs(katexMs)} ms
+          {/if}
+        </div>
+        {#if stats.every((stat) => stat.summary)}
+          <div>
+            p50/p99 of the last {samples.complete.length}:
+            {stats
+              .map(
+                (stat) =>
+                  `${stat.name} ${formatMs(stat.summary?.p50 ?? 0)}/${formatMs(
+                    stat.summary?.p99 ?? 0
+                  )}`
+              )
+              .join(", ")} ms
+          </div>
+        {/if}
+        <button type="button" disabled={status !== "ready"} onclick={measure}>
+          Measure this input
+        </button>
+        {#if meanMs !== null}
+          complete: mean of 200 calls {meanMs.toFixed(3)} ms
         {/if}
       </div>
     </section>
 
-    <div class="grid">
-      <section class="panel">
-        <h3>Completions</h3>
-        {#if error}
-          <div class="empty">{error}</div>
-        {:else if candidates.length}
-          <ul class="candidate-list">
-            {#each candidates as candidate, index}
-              <li class:active={index === activeCandidateIndex}>
-                <div class="candidate-row">
-                  <strong>{candidate.textEdit.newText}</strong>
-                  <span>{candidate.kind} • {candidate.source}</span>
-                </div>
-                {#if candidate.detail}
-                  <p>{candidate.detail}</p>
-                {/if}
-              </li>
-            {/each}
-          </ul>
-        {:else}
-          <div class="empty">No completion results yet.</div>
-        {/if}
-      </section>
-
-      <section class="panel">
-        <h3>Validation</h3>
-        {#if result}
-          <p>{result.validation.valid ? "Valid" : "Needs attention"}</p>
-          {#if result.validation.diagnostics.length}
-            <ul class="diagnostic-list">
-              {#each result.validation.diagnostics as diagnostic}
-                <li>{diagnostic.message}</li>
-              {/each}
-            </ul>
-          {:else}
-            <div class="empty">No validation diagnostics.</div>
-          {/if}
-        {:else}
-          <div class="empty">No validation state yet.</div>
-        {/if}
-      </section>
-
-      <section class="panel">
-        <h3>LSP diagnostics</h3>
-        {#if result}
-          {#if result.lsp.diagnostics.length}
-            <ul class="diagnostic-list">
-              {#each result.lsp.diagnostics as diagnostic}
-                <li>{diagnostic.message}</li>
-              {/each}
-            </ul>
-          {:else}
-            <div class="empty">No LSP diagnostics.</div>
-          {/if}
-        {:else}
-          <div class="empty">No LSP state yet.</div>
-        {/if}
-      </section>
-
-      <section class="panel">
-        <h3>Analyzer</h3>
-        {#if result}
-          <p>Mode: {result.analysis.mode}</p>
-          <p>Command: {result.analysis.activeCommand ?? "(none)"}</p>
-          <p>Replacement: {result.analysis.replacementRange.start}–{result.analysis.replacementRange.end}</p>
-          <p>Open groups: {result.analysis.openGroupCount}</p>
-          <p>Row index: {result.analysis.rowIndex}</p>
-        {:else}
-          <div class="empty">No analyzer state yet.</div>
-        {/if}
-      </section>
-
-      <section class="panel panel-wide">
-        <h3>Preview</h3>
-        {#if result}
-          <div class="preview" data-testid="preview-html">
-            {@html result.preview.html}
-          </div>
-          {#if result.preview.error}
-            <p class="preview-error">{result.preview.error}</p>
-          {/if}
-        {:else}
-          <div class="empty">No preview yet.</div>
-        {/if}
-      </section>
-    </div>
+    <Panels
+      {outcome}
+      {preview}
+      onselect={(span) => {
+        select(span);
+        sync();
+      }}
+      onclose={() => accept(outcome?.completion.close)}
+    />
 
     <section class="panel debug-panel">
       <button
@@ -499,25 +719,23 @@
         {showDebugJson ? "Hide" : "Show"} request/response JSON
       </button>
 
-      {#if showDebugJson}
+      {#if showDebugJson && outcome}
         <div class="debug-grid">
           <div>
-            <h3>Request</h3>
-            <pre>{JSON.stringify(
-              {
-                text: source,
-                scopeKind,
-                scopeId,
-                maxCandidates,
-                macros: parsedMacros
-              },
-              null,
-              2
-            )}</pre>
+            <h3>Requests</h3>
+            <pre>{JSON.stringify(outcome.requests, null, 2)}</pre>
           </div>
           <div>
-            <h3>Response</h3>
-            <pre>{JSON.stringify(result, null, 2)}</pre>
+            <h3>Responses</h3>
+            <pre>{JSON.stringify(
+                {
+                  complete: outcome.completion,
+                  check: outcome.check,
+                  analyze: outcome.analysis
+                },
+                null,
+                2
+              )}</pre>
           </div>
         </div>
       {/if}
@@ -594,15 +812,31 @@
     background: #181916;
   }
 
+  .shell :global(button:not(.candidate-button)) {
+    font: inherit;
+    color: #f0eee8;
+    background: #12130f;
+    border: 1px solid #30312b;
+    border-radius: 8px;
+    padding: 4px 10px;
+    cursor: pointer;
+  }
+
+  .timing {
+    color: #98958c;
+    font: 12px/1.6 "JetBrains Mono", Consolas, monospace;
+  }
+
+  .problem {
+    color: #ffb4a8;
+    font-size: 12px;
+  }
+
   .controls-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
     margin-top: 20px;
-  }
-
-  .control-panel {
-    min-height: initial;
   }
 
   .control-fields {
@@ -675,52 +909,7 @@
     z-index: 10;
   }
 
-  .dropdown {
-    margin: 0;
-    padding: 8px;
-    list-style: none;
-    border-radius: 14px;
-    border: 1px solid #30312b;
-    background: #141510;
-    box-shadow: 0 12px 30px rgb(0 0 0 / 35%);
-  }
-
-  .candidate-button {
-    width: 100%;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    padding: 10px 12px;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-
-  li.active .candidate-button,
-  .candidate-button:hover {
-    background: #22241d;
-  }
-
-  .candidate-label,
-  .candidate-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .candidate-meta,
-  .candidate-row span {
-    color: #98958c;
-    font-size: 12px;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .panel {
+  .shell :global(.panel) {
     min-height: 160px;
     border: 1px solid #30312b;
     border-radius: 14px;
@@ -728,11 +917,11 @@
     padding: 16px;
   }
 
-  .panel-wide {
-    grid-column: 1 / -1;
+  .shell :global(.control-panel) {
+    min-height: initial;
   }
 
-  .debug-panel {
+  .shell .debug-panel {
     margin-top: 14px;
     min-height: initial;
   }
@@ -763,26 +952,10 @@
     overflow: auto;
   }
 
-  .candidate-list,
-  .diagnostic-list {
-    margin: 0;
-    padding-left: 18px;
-  }
-
-  .candidate-list li.active {
-    color: #c9f55a;
-  }
-
-  .empty {
-    color: #6e6b64;
-  }
-
-  .preview :global(.katex-display) {
-    margin: 0;
-  }
-
-  .preview-error {
-    color: #ffb4a8;
-    margin-top: 12px;
+  @media (max-width: 720px) {
+    .controls-grid,
+    .debug-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

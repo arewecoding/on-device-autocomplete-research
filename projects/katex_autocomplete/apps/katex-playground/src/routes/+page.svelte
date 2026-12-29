@@ -1,16 +1,21 @@
 <script lang="ts">
-  import PlaygroundShell from "$lib/components/PlaygroundShell.svelte";
-  import { createPlaygroundClient } from "$lib/services/playground-client";
+  import { createEngine, init } from "@arewecoding/katex-complete-wasm";
 
-  const client = createPlaygroundClient();
+  import PlaygroundShell from "$lib/components/PlaygroundShell.svelte";
+  import type { LoadEngine } from "$lib/engine/session";
+
+  const loadEngine: LoadEngine = async (options) => {
+    await init();
+    return createEngine(options);
+  };
 </script>
 
 <svelte:head>
   <title>KaTeX Playground</title>
   <meta
     name="description"
-    content="Standalone Svelte playground for the non-neural KaTeX completion engine."
+    content="KaTeX completion, analysis and checking by the Rust engine, in the browser."
   />
 </svelte:head>
 
-<PlaygroundShell {client} />
+<PlaygroundShell {loadEngine} />

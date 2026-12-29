@@ -1,390 +1,525 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within
+} from "@testing-library/svelte";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import type {
-  PlaygroundHealthResponse,
-  PlaygroundInspectResponse
-} from "$lib/contracts";
-import type { PlaygroundClient } from "$lib/services/playground-client";
+import {
+  createEngine,
+  KatexError,
+  type EngineOptions,
+  type KatexEngine
+} from "@arewecoding/katex-complete-wasm";
+import { initNode } from "@arewecoding/katex-complete-wasm/node";
+
+import type { LoadEngine } from "$lib/engine/session";
 
 import PlaygroundShell from "./PlaygroundShell.svelte";
 
-type InspectRequest = Parameters<PlaygroundClient["inspect"]>[0];
+beforeAll(async () => {
+  await initNode();
+});
 
-const HEALTH: PlaygroundHealthResponse = {
-  status: "ready",
-  localOnly: true,
-  workspace: "@arewecoding/katex-autocomplete-workspace",
-  runtime: {
-    node: "v22.0.0"
-  },
-  capabilities: {
-    positionEncoding: "utf-16",
-    textDocumentSync: "full",
-    completionProvider: {
-      triggerCharacters: ["\\", "_", "^", "{", "}"],
-      resolveProvider: false
-    },
-    diagnosticProvider: {
-      interFileDependencies: false,
-      workspaceDiagnostics: false
-    }
-  }
+afterEach(() => {
+  cleanup();
+});
+
+/** The real engine, with every `complete` request recorded. */
+const recording = () => {
+  const requests: Parameters<KatexEngine["complete"]>[0][] = [];
+  const built: EngineOptions[] = [];
+  const loadEngine: LoadEngine = async (options) => {
+    const engine = createEngine(options);
+
+    built.push(options);
+
+    return {
+      complete: (request) => {
+        requests.push(request);
+        return engine.complete(request);
+      },
+      check: (request) => engine.check(request),
+      analyze: (request) => engine.analyze(request),
+      dispose: () => engine.dispose()
+    };
+  };
+
+  return { requests, built, loadEngine };
 };
 
-const inspectCalls: InspectRequest[] = [];
+const ready = async () => {
+  await waitFor(() => {
+    expect(screen.getByRole("status").textContent).toContain("Ready");
+  });
+};
 
-const createResponse = (
-  text: string,
-  candidateTexts: readonly string[],
-  range: { start: number; end: number }
-): PlaygroundInspectResponse => ({
-  request: {
-    source: text,
-    selection: {
-      start: range.end,
-      end: range.end
-    },
-    scope: {
-      kind: "document",
-      scopeId: "test"
-    },
-    maxCandidates: 8
-  },
-  analysis: {
-    replacementRange: range,
-    activeCommand: text.startsWith("\\") ? text : undefined,
-    activeCommandRange: text.startsWith("\\")
-      ? {
-          start: range.start,
-          end: range.end
-        }
-      : undefined,
-    openGroupCount: 0,
-    openGroups: [],
-    environmentStack: [],
-    inMathMode: true,
-    mode: "math",
-    selectionLength: 0,
-    sourceLength: text.length,
-    rowIndex: 0,
-    scannedWindow: {
-      start: 0,
-      end: text.length
-    },
-    truncated: false
-  },
-  validation: {
-    valid: !text.endsWith("{"),
-    diagnostics: text.endsWith("{")
-      ? [
-          {
-            severity: "error",
-            message: "Unclosed group.",
-            range: {
-              start: text.length - 1,
-              end: text.length
-            }
-          }
-        ]
-      : []
-  },
-  completion: {
-    requestId: "test",
-    documentVersion: 1,
-    selection: {
-      start: range.end,
-      end: range.end
-    },
-    diagnostics: [],
-    candidates: candidateTexts.map((candidateText, index) => ({
-      id: `candidate-${index}`,
-      label: candidateText,
-      kind: candidateText.includes("{") ? "snippet" : "command",
-      source: "deterministic",
-      score: 1 - index * 0.1,
-      scoreEvidence: {
-        prefix: 1
-      },
-      textEdit: {
-        range,
-        newText: candidateText
-      },
-      detail: `detail for ${candidateText}`
-    }))
-  },
-  lsp: {
-    diagnostics: [],
-    capabilities: HEALTH.capabilities
-  },
-  preview: {
-    html: "<span class=\"katex\">preview</span>"
-  },
-  metrics: {
-    analysisMs: 0.2,
-    validationMs: 0.2,
-    completionMs: 0.3
-  }
-});
+const mount = async (source = "", cursor?: number) => {
+  const recorded = recording();
 
-const createClient = (): PlaygroundClient => ({
-  loadHealth: vi.fn(async () => HEALTH),
-  inspect: vi.fn(async (request) => {
-    inspectCalls.push(request);
+  render(PlaygroundShell, {
+    loadEngine: recorded.loadEngine,
+    initialSource: source,
+    ...(cursor === undefined ? {} : { initialSelectionStart: cursor })
+  });
+  await ready();
 
-    if (request.text === "\\sq") {
-      return createResponse("\\sq", ["\\sqrt{}", "\\square"], {
-        start: 0,
-        end: 3
-      });
-    }
+  const editor = screen.getByRole<HTMLTextAreaElement>("textbox", {
+    name: "KaTeX source"
+  });
 
-    if (request.text === "\\e") {
-      return createResponse("\\e", ["\\epsilon", "\\eta", "\\exists"], {
-        start: 0,
-        end: 2
-      });
-    }
+  return { ...recorded, editor };
+};
 
-    if (request.text === "\\fra + 1") {
-      return createResponse("\\fra + 1", ["\\frac{}{}"], {
-        start: 0,
-        end: 4
-      });
-    }
+/** Types at the caret, as one input event. */
+const type = async (editor: HTMLTextAreaElement, text: string) => {
+  editor.setRangeText(
+    text,
+    editor.selectionStart,
+    editor.selectionEnd,
+    "end"
+  );
+  await fireEvent.input(editor);
+};
 
-    if (request.text === "\\RR") {
-      return {
-        ...createResponse("\\RR", [], {
-          start: 0,
-          end: 3
-        }),
-        validation: {
-          valid: true,
-          diagnostics: []
-        },
-        preview: {
-          html: "<span class=\"katex\">R</span>"
-        }
-      };
-    }
+const press = (
+  editor: HTMLTextAreaElement,
+  key: string,
+  extra: KeyboardEventInit = {}
+) => fireEvent.keyDown(editor, { key, ...extra });
 
-    if (request.text === "\\frac{\n") {
-      return {
-        ...createResponse("\\frac{\n", [], {
-          start: 6,
-          end: 6
-        }),
-        validation: {
-          valid: false,
-          diagnostics: [
-            {
-              severity: "error" as const,
-              message: "Unclosed group.",
-              range: {
-                start: 5,
-                end: 6
-              }
-            }
-          ]
-        },
-        lsp: {
-          diagnostics: [
-            {
-              severity: "error" as const,
-              message: "Standalone KaTeX LSP currently supports exactly one physical line.",
-              range: {
-                start: { line: 0, character: 6 },
-                end: { line: 1, character: 0 }
-              }
-            }
-          ],
-          capabilities: HEALTH.capabilities
-        },
-        preview: {
-          html: "<pre>error</pre>",
-          error: "Standalone KaTeX LSP currently supports exactly one physical line."
-        }
-      };
-    }
+const list = () =>
+  screen.queryByRole("listbox", { name: "Completion suggestions" });
 
-    return createResponse(request.text, [], {
-      start: request.selectionStart ?? request.cursor ?? request.text.length,
-      end: request.selectionEnd ?? request.cursor ?? request.text.length
-    });
-  })
-});
+const options = () => within(list()!).getAllByRole("option");
+
+const selection = (editor: HTMLTextAreaElement) => [
+  editor.selectionStart,
+  editor.selectionEnd
+];
+
+const panel = (name: string) => screen.getByRole("region", { name });
+
+const choose = (name: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(name), { target: { value } });
+
+const previewHtml = () => screen.getByTestId("preview-html").innerHTML;
 
 describe("PlaygroundShell", () => {
-  beforeEach(() => {
-    inspectCalls.length = 0;
+  it("opens the list while typing", async () => {
+    const { editor } = await mount();
+
+    expect(list()).toBeNull();
+    await type(editor, "\\sq");
+
+    expect(options()[0]?.textContent).toContain("\\sqrt");
   });
 
-  it("opens a dropdown on a matching prefix", async () => {
-    render(PlaygroundShell, {
-      client: createClient(),
-      initialSource: "\\sq"
+  it("moves with the arrows, which lets Enter accept", async () => {
+    const { editor } = await mount("\\al");
+
+    await press(editor, "ArrowDown");
+    expect(options()[1]?.getAttribute("aria-selected")).toBe("true");
+
+    await press(editor, "ArrowUp");
+    // `false` from fireEvent means that the default was prevented.
+    expect(await press(editor, "Enter")).toBe(false);
+    expect(editor.value).toBe("\\alpha");
+    expect(list()).toBeNull();
+  });
+
+  it("leaves Enter alone without a preselection", async () => {
+    const { editor } = await mount("x_");
+
+    expect(list()).not.toBeNull();
+    expect(await press(editor, "Enter")).toBe(true);
+    expect(editor.value).toBe("x_");
+  });
+
+  it("closes the list, then ends the session, with Escape", async () => {
+    const { editor } = await mount("\\fr");
+
+    await press(editor, "Tab");
+    await type(editor, "\\al");
+    expect(list()).not.toBeNull();
+
+    expect(await press(editor, "Escape")).toBe(false);
+    expect(list()).toBeNull();
+    expect(await press(editor, "Escape")).toBe(false);
+    // Nothing is left to take Tab.
+    expect(await press(editor, "Tab")).toBe(true);
+  });
+
+  it("walks the tab stops of an accepted snippet", async () => {
+    const { editor } = await mount("\\fr");
+
+    await press(editor, "Tab");
+    expect(editor.value).toBe("\\frac{}{}");
+    expect(selection(editor)).toEqual([6, 6]);
+
+    await type(editor, "\\alp");
+    await press(editor, "Tab");
+    expect(editor.value).toBe("\\frac{\\alpha}{}");
+
+    // The exact command returns itself, and does not take Tab again.
+    await press(editor, "Tab");
+    expect(selection(editor)).toEqual([14, 14]);
+
+    // Back on the first stop, which grew around what was typed in it.
+    await press(editor, "Tab", { shiftKey: true });
+    expect(selection(editor)).toEqual([6, 12]);
+  });
+
+  it("accepts a row by click", async () => {
+    const { editor } = await mount("\\sq");
+
+    await fireEvent.click(within(options()[0]!).getByRole("button"));
+
+    expect(editor.value).toBe("\\sqrt{}");
+    expect(selection(editor)).toEqual([6, 6]);
+  });
+
+  it("inserts through execCommand when the document has it", async () => {
+    const { editor } = await mount("\\sq");
+    const execCommand = vi.fn((_command: string, _ui: boolean, text: string) => {
+      editor.setRangeText(
+        text,
+        editor.selectionStart,
+        editor.selectionEnd,
+        "end"
+      );
+      void fireEvent.input(editor);
+      return true;
     });
 
+    Object.assign(document, { execCommand });
+    try {
+      await press(editor, "Tab");
+    } finally {
+      Reflect.deleteProperty(document, "execCommand");
+    }
+
+    expect(execCommand).toHaveBeenCalledWith("insertText", false, "\\sqrt{}");
+    expect(editor.value).toBe("\\sqrt{}");
+    expect(selection(editor)).toEqual([6, 6]);
+    expect(list()).toBeNull();
+  });
+
+  it("asks again after a caret move without an input event", async () => {
+    const { editor, requests } = await mount("\\sq");
+    const count = requests.length;
+
+    editor.focus();
+    editor.setSelectionRange(1, 1);
+    await fireEvent.select(editor);
+
+    expect(requests).toHaveLength(count + 1);
+    expect(requests.at(-1)?.selection).toEqual({ start: 1, end: 1 });
+    expect(list()).toBeNull();
+
+    // Nothing differs, so nothing runs.
+    await fireEvent.keyUp(editor, { key: "Home" });
+    await fireEvent.pointerUp(editor);
+    expect(requests).toHaveLength(count + 1);
+  });
+
+  it("opens the list with Ctrl+Space", async () => {
+    const { editor, requests } = await mount("\\sq");
+
+    await press(editor, "Escape");
+    await press(editor, " ", { ctrlKey: true });
+
+    expect(list()).not.toBeNull();
+    expect(requests.at(-1)?.trigger).toBe("invoked");
+  });
+
+  it("runs once after a composition, and ignores its keys", async () => {
+    const { editor, requests } = await mount();
+    const count = requests.length;
+
+    await fireEvent.compositionStart(editor);
+    editor.value = "\\sq";
+    editor.setSelectionRange(3, 3);
+    await fireEvent.input(editor, { isComposing: true });
+    expect(await press(editor, "Tab", { isComposing: true })).toBe(true);
+    expect(requests).toHaveLength(count);
+
+    await fireEvent.compositionEnd(editor);
+
+    expect(requests).toHaveLength(count + 1);
+    expect(list()).not.toBeNull();
+  });
+
+  it("applies the closer with Ctrl+Enter and with its button", async () => {
+    const { editor } = await mount("\\frac{a");
+
+    expect(list()).toBeNull();
+    await press(editor, "Enter", { ctrlKey: true });
+    expect(editor.value).toBe("\\frac{a}{}");
+
+    await choose("Preset", "left");
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Close with \\right)" })
+    );
+    expect(editor.value).toBe("\\left(\\right)");
+  });
+
+  it("wraps a selection", async () => {
+    const { editor } = await mount("abc");
+
+    editor.focus();
+    editor.setSelectionRange(0, 3);
+    await fireEvent.select(editor);
+    await press(editor, " ", { ctrlKey: true });
+    await press(editor, "Tab");
+
+    expect(editor.value).toBe("(abc)");
+  });
+
+  it("changes check and preview with Strictness", async () => {
+    const { editor } = await mount();
+
+    await type(editor, "é");
+    await waitFor(() => expect(previewHtml()).toContain("katex"));
+    expect(panel("Check").textContent).toContain("No problems found.");
+
+    await choose("Strictness", "error");
+
+    await waitFor(() => {
+      expect(panel("Check").textContent).toContain("invalidCharacter");
+      expect(previewHtml()).toContain("<pre>");
+    });
+    expect(panel("Preview").textContent).not.toContain("disagree");
+  });
+
+  it("changes check and preview with the math mode", async () => {
+    await mount("\\tag{1} x");
+
+    expect(panel("Check").textContent).toContain("displayOnly");
+
+    await choose("Math mode", "display");
+
+    expect(panel("Check").textContent).toContain("No problems found.");
+    await waitFor(() => expect(previewHtml()).toContain("katex-display"));
+  });
+
+  it("marks where KaTeX and check disagree", async () => {
+    await mount("\\def\\x{1}\\x");
+
+    await choose("Definitions", "refuse");
+
+    await waitFor(() => {
+      expect(panel("Check").textContent).toContain("definitionRefused");
+      expect(panel("Preview").textContent).toContain("disagree");
+    });
+  });
+
+  it("builds macros into the engine and keeps it on a macro error", async () => {
+    const { built } = await mount("\\RR");
+    const setMacros = async (value: string) => {
+      const box = screen.getByRole("textbox", { name: "Macros" });
+
+      await fireEvent.input(box, { target: { value } });
+      await fireEvent.change(box);
+    };
+
+    expect(panel("Check").textContent).toContain("unknownCommand");
+
+    await setMacros("\\RR=\\mathbb{R}");
+    await waitFor(() => {
+      expect(panel("Check").textContent).toContain("No problems found.");
+    });
+
+    await setMacros("\\x={");
+    await waitFor(() => screen.getByText(/invalidMacro:/));
+
+    expect(panel("Check").textContent).toContain("No problems found.");
+    expect(built.at(-1)?.macros).toEqual([
+      { name: "\\RR", expansion: "\\mathbb{R}" }
+    ]);
+  });
+
+  it("limits the candidate count", async () => {
+    const { requests } = await mount("\\s");
+
+    await choose("Candidate count", "99");
+    expect(requests.at(-1)?.maxCandidates).toBe(50);
+
+    await choose("Candidate count", "2");
+    expect(requests.at(-1)?.maxCandidates).toBe(2);
     expect(
-      await screen.findByRole("listbox", { name: "Completion suggestions" })
-    ).toBeTruthy();
-    expect(screen.getByRole("option", { name: /\\sqrt/ })).toBeTruthy();
+      within(panel("Completions")).getAllByRole("listitem")
+    ).toHaveLength(2);
   });
 
-  it("changes the active item with arrow navigation", async () => {
-    render(PlaygroundShell, {
-      client: createClient(),
-      initialSource: "\\e"
-    });
+  it("selects the span of a clicked diagnostic", async () => {
+    const { editor, requests } = await mount("a}b");
 
-    const textbox = (await screen.findByRole("textbox", {
-      name: "KaTeX source"
-    })) as HTMLTextAreaElement;
-    const listbox = await screen.findByRole("listbox", {
-      name: "Completion suggestions"
-    });
+    await fireEvent.click(
+      within(panel("Check")).getByRole("button", { name: /unmatchedCloser/ })
+    );
 
-    textbox.focus();
-    await fireEvent.keyDown(textbox, {
-      key: "ArrowDown",
-      code: "ArrowDown"
-    });
-
-    await waitFor(() => {
-      const options = listbox.querySelectorAll('[role="option"]');
-      expect(options[1]?.getAttribute("aria-selected")).toBe("true");
-    });
+    expect(selection(editor)).toEqual([1, 2]);
+    expect(requests.at(-1)?.selection).toEqual({ start: 1, end: 2 });
   });
 
-  it("accepts the active suggestion with Tab", async () => {
-    render(PlaygroundShell, {
-      client: createClient(),
-      initialSource: "\\sq"
-    });
+  it("selects a span that follows astral characters", async () => {
+    const { editor } = await mount("\\text{𝑥}}");
 
-    const textbox = (await screen.findByRole("textbox", {
-      name: "KaTeX source"
-    })) as HTMLTextAreaElement;
-    await screen.findByRole("listbox", { name: "Completion suggestions" });
+    await fireEvent.click(
+      within(panel("Check")).getByRole("button", { name: /unmatchedCloser/ })
+    );
 
-    await fireEvent.keyDown(textbox, { key: "Tab" });
-
-    await waitFor(() => {
-      expect(textbox.value).toBe("\\sqrt{}");
-    });
+    expect(selection(editor)).toEqual([9, 10]);
   });
 
-  it("dismisses the dropdown with Escape", async () => {
-    render(PlaygroundShell, {
-      client: createClient(),
-      initialSource: "\\sq"
-    });
+  it("puts the caret back when an accept is undone", async () => {
+    const { editor } = await mount("x+\\fr");
 
-    const textbox = (await screen.findByRole("textbox", {
-      name: "KaTeX source"
-    })) as HTMLTextAreaElement;
-    await screen.findByRole("listbox", { name: "Completion suggestions" });
+    await press(editor, "Tab");
+    // As Chromium undoes: the old text, with the replaced range selected.
+    editor.value = "x+\\fr";
+    editor.setSelectionRange(2, 5);
+    await fireEvent.input(editor, { inputType: "historyUndo" });
 
-    await fireEvent.keyDown(textbox, { key: "Escape" });
-
-    await waitFor(() => {
-      expect(
-        screen.queryByRole("listbox", { name: "Completion suggestions" })
-      ).toBeNull();
-    });
+    expect(selection(editor)).toEqual([5, 5]);
   });
 
-  it("applies engine ranges for selection-aware replacement", async () => {
-    render(PlaygroundShell, {
-      client: createClient(),
-      initialSource: "\\fra + 1",
-      initialSelectionStart: 4,
-      initialSelectionEnd: 4
-    });
+  it("returns to the chosen mode after a preset that sets one", async () => {
+    await mount();
+    const mode = screen.getByLabelText<HTMLSelectElement>("Math mode");
 
-    const textbox = (await screen.findByRole("textbox", {
-      name: "KaTeX source"
-    })) as HTMLTextAreaElement;
-    await screen.findByRole("listbox", { name: "Completion suggestions" });
+    await choose("Preset", "aligned");
+    expect(mode.value).toBe("display");
 
-    await fireEvent.keyDown(textbox, { key: "Tab" });
-
-    await waitFor(() => {
-      expect(textbox.value).toBe("\\frac{}{} + 1");
-    });
+    await choose("Preset", "sqrt");
+    expect(mode.value).toBe("inline");
   });
 
-  it("forwards macros and scope controls to the app client", async () => {
-    render(PlaygroundShell, {
-      client: createClient(),
-      initialSource: "\\RR"
-    });
+  it("says which word the closers replace", async () => {
+    await mount("\\alpha+\\be");
 
-    const macroEditor = (await screen.findByRole("textbox", {
-      name: "Optional macros"
-    })) as HTMLTextAreaElement;
-    const scopeKind = screen.getByRole("combobox", { name: "Scope kind" });
-    const scopeId = screen.getByRole("textbox", { name: "Scope ID" });
-    const candidateCount = screen.getByRole("spinbutton", {
-      name: "Candidate count"
-    });
-
-    await fireEvent.input(macroEditor, {
-      target: { value: "\\RR=\\mathbb{R}" }
-    });
-    await fireEvent.blur(macroEditor);
-    await fireEvent.change(scopeKind, { target: { value: "workspace" } });
-    await fireEvent.input(scopeId, { target: { value: "vault-a" } });
-    await fireEvent.blur(scopeId);
-    await fireEvent.input(candidateCount, { target: { value: "3" } });
-    await fireEvent.blur(candidateCount);
-
-    await waitFor(() => {
-      const lastCall = inspectCalls.at(-1);
-      expect(lastCall?.scopeKind).toBe("workspace");
-      expect(lastCall?.scopeId).toBe("vault-a");
-      expect(lastCall?.maxCandidates).toBe(3);
-      expect(lastCall?.macros).toEqual([
-        {
-          name: "\\RR",
-          expansion: "\\mathbb{R}"
-        }
-      ]);
-    });
+    expect(panel("At the cursor").textContent?.replace(/\s+/g, " ")).toContain(
+      "(replaces \\be at 7–10)"
+    );
   });
 
-  it("renders validation diagnostics, lsp diagnostics, and updated preview content", async () => {
-    render(PlaygroundShell, {
-      client: createClient(),
-      initialSource: "\\frac{\n"
-    });
+  it("offers a reload when the engine crashes", async () => {
+    const loadEngine: LoadEngine = async (wanted) => {
+      const engine = createEngine(wanted);
 
-    expect(await screen.findByText("Unclosed group.")).toBeTruthy();
-    expect(
-      screen.getAllByText(
-        "Standalone KaTeX LSP currently supports exactly one physical line."
-      ).length
-    ).toBe(2);
-    expect(screen.getByText("error")).toBeTruthy();
+      return {
+        complete: (request) => {
+          if (request.source.includes("boom")) {
+            throw new KatexError("crashed", "the engine trapped");
+          }
+          return engine.complete(request);
+        },
+        check: (request) => engine.check(request),
+        analyze: (request) => engine.analyze(request),
+        dispose: () => engine.dispose()
+      };
+    };
+
+    render(PlaygroundShell, { loadEngine, initialSource: "" });
+    await ready();
+    await type(
+      screen.getByRole<HTMLTextAreaElement>("textbox", {
+        name: "KaTeX source"
+      }),
+      "boom"
+    );
+
+    expect(screen.getByRole("status").textContent).toContain("crashed");
+    expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy();
   });
 
-  it("shows request and response JSON in the debug drawer", async () => {
-    render(PlaygroundShell, {
-      client: createClient(),
-      initialSource: "\\sq"
-    });
+  it("recovers on Retry although the macro box holds a bad macro", async () => {
+    let fail = false;
+    const loadEngine: LoadEngine = async (wanted) => {
+      const engine = createEngine(wanted);
 
-    const toggle = await screen.findByRole("button", {
-      name: "Show request/response JSON"
-    });
+      return {
+        complete: (request) => {
+          if (fail) {
+            fail = false;
+            throw new Error("one bad call");
+          }
+          return engine.complete(request);
+        },
+        check: (request) => engine.check(request),
+        analyze: (request) => engine.analyze(request),
+        dispose: () => engine.dispose()
+      };
+    };
 
-    await fireEvent.click(toggle);
+    render(PlaygroundShell, { loadEngine });
+    await ready();
+    const box = screen.getByRole("textbox", { name: "Macros" });
+    await fireEvent.input(box, { target: { value: "\\x={" } });
+    await fireEvent.change(box);
+    await screen.findByText(/invalidMacro:/);
 
-    expect(screen.getByText("Request")).toBeTruthy();
-    expect(screen.getByText("Response")).toBeTruthy();
-    expect(screen.getByText(/"text": "\\\\sq"/)).toBeTruthy();
+    fail = true;
+    await choose("Preset", "greek");
+    await fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    await ready();
+    expect(screen.getByText(/invalidMacro:/)).toBeTruthy();
+  });
+
+  it("clamps a candidate count of 0 to 1", async () => {
+    const { requests } = await mount("\\s");
+
+    await choose("Candidate count", "0");
+
+    expect(requests.at(-1)?.maxCandidates).toBe(1);
+  });
+
+  it("shows the analysis, the timing and the JSON", async () => {
+    await mount("\\frac{a");
+
+    expect(panel("At the cursor").textContent).toContain("\\frac argument 0");
+    expect(screen.getByLabelText("Timing").textContent).toMatch(
+      /load .+ ms, new .+ ms/
+    );
+
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Measure this input" })
+    );
+    expect(screen.getByLabelText("Timing").textContent).toContain(
+      "mean of 200 calls"
+    );
+
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Show request/response JSON" })
+    );
+    expect(screen.getByText(/"source": "\\\\frac\{a"/)).toBeTruthy();
+  });
+
+  it("offers a retry when the engine does not load", async () => {
+    let attempts = 0;
+    const loadEngine: LoadEngine = async (wanted) => {
+      attempts += 1;
+      if (attempts === 1) {
+        throw new Error("no wasm here");
+      }
+      return createEngine(wanted);
+    };
+
+    render(PlaygroundShell, { loadEngine });
+
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "no wasm here"
+    );
+
+    await fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await ready();
+    expect(list()).not.toBeNull();
   });
 });
