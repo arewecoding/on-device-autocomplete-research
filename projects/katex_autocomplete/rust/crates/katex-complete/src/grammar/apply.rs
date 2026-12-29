@@ -17,7 +17,10 @@ pub(super) fn apply(state: &mut GrammarState, action: &Action, terminal: Termina
     state.open_verb = action.open_verb;
     // An open `\verb` was read as a closed one.
     let terminal = match terminal {
-        Terminal::OpenVerb { .. } => Terminal::Verb { terminated: true },
+        Terminal::OpenVerb { drawable, .. } => Terminal::Verb {
+            terminated: true,
+            drawable,
+        },
         other => other,
     };
     state.splices = action.splices;

@@ -78,7 +78,7 @@ pub(super) fn open(tx: &mut Tx<'_>, id: EnvId, columns: u16) {
     };
     let mut ctx = tx
         .ctx()
-        .without(Ctx::STYLE)
+        .without(Ctx::STYLE | Ctx::OPERATOR)
         .without(Ctx::NO_INFIX | Ctx::NO_OVER);
     if environment.has_cr {
         ctx = ctx.with(Ctx::HAS_CR);

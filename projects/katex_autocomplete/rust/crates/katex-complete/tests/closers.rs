@@ -236,10 +236,10 @@ fn colors() {
 #[test]
 fn char_numbers() {
     check(&[
-        (false, "\\char", "\\char0"),
-        (false, "\\char\"", "\\char\"0"),
+        (false, "\\char", "\\char65"),
+        (false, "\\char\"", "\\char\"41"),
         (false, "\\char`", "\\char`a"),
-        (false, "\\char'", "\\char'0"),
+        (false, "\\char'", "\\char'101"),
         (false, "\\char12", "\\char12"),
     ]);
 }
@@ -572,12 +572,12 @@ fn a_delimiter_command_in_a_delimited_macro_argument() {
         (
             false,
             "\\def\\a#10{#1x}\\a\\char",
-            "\\def\\a#10{#1x}\\a\\char10",
+            "\\def\\a#10{#1x}\\a\\char650",
         ),
         (
             false,
             "\\def\\a#11{#1x}\\a\\char\"",
-            "\\def\\a#11{#1x}\\a\\char\"01",
+            "\\def\\a#11{#1x}\\a\\char\"41",
         ),
     ]);
 }
@@ -686,5 +686,63 @@ fn refused(sources: &[&str]) {
     for &source in sources {
         assert_ne!(at_end(source, false).diagnostics, [], "{source:?}");
         assert!(is_invalid_fixture(source), "{source:?}");
+    }
+}
+
+#[test]
+fn a_char_number_closes_around_a_macro_delimiter_under_error() {
+    let grammar = Grammar::new(MathMode::Inline, Strictness::Error, &[]).unwrap();
+    for (source, expected) in [
+        ("\\def\\a#1 {#1}\\a\\char", "\\def\\a#1 {#1}\\a\\char65 "),
+        (
+            "\\def\\a#1 {#1}\\textit{\\a\\char6",
+            "\\def\\a#1 {#1}\\textit{\\a\\char61 }",
+        ),
+        (
+            "\\def\\a#10{#1x}\\a\\char\"D",
+            "\\def\\a#10{#1x}\\a\\char\"D70",
+        ),
+        (
+            "\\def\\a#12{#1x}\\a\\char17",
+            "\\def\\a#12{#1x}\\a\\char1762",
+        ),
+        (
+            "\\def\\a#1 {#10}\\a\\char",
+            "\\def\\a#1 {#10}\\a\\char65{} ",
+        ),
+        (
+            "\\def\\a#1 {#10}\\textit{\\a\\char",
+            "\\def\\a#1 {#10}\\textit{\\a\\char65{} }",
+        ),
+        (
+            "\\def\\a#10{#10x}\\a\\char23",
+            "\\def\\a#10{#10x}\\a\\char230",
+        ),
+    ] {
+        let analysis = analyze(source, source.len(), PositionEncoding::Utf8, &grammar);
+        assert_eq!(completed(source, &analysis), expected, "{source:?}");
+        assert!(
+            FIXTURES
+                .lines()
+                .any(|line| line.starts_with(&json(expected))),
+            "{expected:?} is not in the fixtures"
+        );
+    }
+}
+
+#[test]
+fn a_char_number_that_only_a_macro_delimiter_could_finish_is_refused() {
+    let grammar = Grammar::new(MathMode::Inline, Strictness::Error, &[]).unwrap();
+    // 230 is the one drawable code here, and `0` would end the argument.
+    let source = "\\def\\a#10{#1x}\\a\\char23";
+    let analysis = analyze(source, source.len(), PositionEncoding::Utf8, &grammar);
+    let found: Vec<_> = analysis.diagnostics.iter().map(|d| d.kind).collect();
+    assert_eq!(found, [ErrorKind::InvalidNumber]);
+    assert!(analysis.closers().complete, "{:?}", analysis.closers());
+    // The body goes on with the digit that the delimiter took.
+    for source in ["\\def\\a#10{#10x}\\a\\char23", "\\def\\a#10{#1}\\a\\char23"] {
+        let analysis = analyze(source, source.len(), PositionEncoding::Utf8, &grammar);
+        assert_eq!(analysis.diagnostics, [], "{source}");
+        assert!(analysis.closers().complete, "{source}");
     }
 }

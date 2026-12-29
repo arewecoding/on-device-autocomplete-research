@@ -154,6 +154,10 @@ pub enum Terminal<'a> {
     Verb {
         /// Whether the closing delimiter is there.
         terminated: bool,
+        /// Whether `KaTeX`'s typewriter font has every glyph of the body.
+        /// [`Strictness::Error`](crate::grammar::Strictness) refuses a
+        /// `\verb` that shows any other.
+        drawable: bool,
     },
     /// A `\` at the end of the input.
     LoneBackslash,
@@ -165,6 +169,9 @@ pub enum Terminal<'a> {
     OpenVerb {
         /// The delimiter, or `None` if `\verb` or `\verb*` has none yet.
         delimiter: Option<char>,
+        /// As [`drawable`](Self::Verb::drawable), for what is typed of the
+        /// body.
+        drawable: bool,
     },
 }
 
@@ -192,11 +199,24 @@ impl<'s> Token<'s> {
             TokenKind::Hash => Terminal::Hash,
             TokenKind::Space => Terminal::Space,
             TokenKind::Comment { terminated } => Terminal::Comment { terminated },
-            TokenKind::Verb { terminated: true } => Terminal::Verb { terminated: true },
-            TokenKind::Verb { terminated: false } => {
+            TokenKind::Verb { terminated } => {
                 let body = self.text.strip_prefix("\\verb").unwrap_or_default();
-                Terminal::OpenVerb {
-                    delimiter: body.strip_prefix('*').unwrap_or(body).chars().next(),
+                let mut chars = body.strip_prefix('*').unwrap_or(body).chars();
+                let delimiter = chars.next();
+                if terminated {
+                    chars.next_back();
+                }
+                let drawable = !chars.any(katex_catalog::lacks_verb_glyph);
+                if terminated {
+                    Terminal::Verb {
+                        terminated,
+                        drawable,
+                    }
+                } else {
+                    Terminal::OpenVerb {
+                        delimiter,
+                        drawable,
+                    }
                 }
             }
             TokenKind::LoneBackslash => Terminal::LoneBackslash,

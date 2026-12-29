@@ -218,7 +218,10 @@ pub(super) fn operand(
         }
         Terminal::Command(id) => command(tx, id, script)?,
         Terminal::ControlSpace => command(tx, expr::control_space()?, script)?,
-        Terminal::Verb { .. } => deliver(tx, Carried::default()),
+        Terminal::Verb { drawable, .. } => {
+            expr::verb(tx, drawable)?;
+            deliver(tx, Carried::default());
+        }
         Terminal::Name("\\begingroup") => expr::open_group(tx, End::SemiSimple, true)?,
         Terminal::Name(_) => return Err(ErrorKind::UnknownCommand),
         _ => return Err(refused),
@@ -236,7 +239,10 @@ fn character(tx: &mut Tx<'_>, c: char, marks: &str) -> Result<(), Reject> {
     }
     let strictness = tx.strictness();
     let math = tx.mode() == Mode::Math;
-    if !expr::draws_character(tx.ctx(), tx.mode(), c) {
+    let ctx = expr::operand_ctx(tx);
+    if !expr::draws_character(strictness, ctx, tx.mode(), c)
+        || !expr::draws_marks(strictness, ctx, tx.mode(), c, marks)
+    {
         return Err(ErrorKind::InvalidCharacter);
     }
     let mut utf8 = [0; 4];

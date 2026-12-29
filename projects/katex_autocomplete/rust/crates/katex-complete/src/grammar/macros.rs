@@ -111,7 +111,10 @@ impl Tok {
                 | Terminal::Hash
                 | Terminal::Space
                 | Terminal::ControlSpace
-                | Terminal::Verb { terminated: true }
+                | Terminal::Verb {
+                    terminated: true,
+                    ..
+                }
         )
     }
 
@@ -129,7 +132,10 @@ impl Tok {
             Terminal::Hash => Self::Hash,
             Terminal::Space => Self::Space,
             Terminal::ControlSpace => Self::ControlSpace,
-            Terminal::Verb { terminated: true } => Self::Verb,
+            Terminal::Verb {
+                terminated: true,
+                drawable,
+            } => Self::Verb(drawable),
             _ => return None,
         })
     }
@@ -147,7 +153,10 @@ impl Tok {
             Self::Hash => Terminal::Hash,
             Self::Space => Terminal::Space,
             Self::ControlSpace => Terminal::ControlSpace,
-            Self::Verb => Terminal::Verb { terminated: true },
+            &Self::Verb(drawable) => Terminal::Verb {
+                terminated: true,
+                drawable,
+            },
             Self::Param(_) => return None,
         })
     }
@@ -193,7 +202,7 @@ impl Definition {
         // A delimiter that the closers could not write around, or a `\verb`,
         // whose text a stored token does not keep.
         usable &= !delimiters.iter().flatten().chain(&prefix).any(|t| {
-            matches!(t, Tok::BeginGroup | Tok::EndGroup | Tok::Verb)
+            matches!(t, Tok::BeginGroup | Tok::EndGroup | Tok::Verb(_))
                 || matches!(t, Tok::Command(id) if id.command().name == "\\relax")
         });
         usable &= body.len() <= MAX_BODY;
@@ -803,6 +812,60 @@ pub(super) fn floors(tx: &Tx<'_>) -> Result<(), Reject> {
         }
     }
     Ok(())
+}
+
+/// What the delimiter of a macro argument asks of a `\char` number in it.
+pub(super) struct DigitDelimiter {
+    /// The delimiter, which would end the argument.
+    pub(super) digit: char,
+    /// The digits that the body has after the argument.
+    pub(super) tail: Vec<u32>,
+    /// Nothing in the body ends the number after them, and no parameter
+    /// follows: more digits can follow the delimiter.
+    pub(super) open: bool,
+}
+
+/// The [`DigitDelimiter`] of an argument that is being read outside braces,
+/// for a number in base `base`.
+pub(super) fn digit_delimiter<'a>(
+    splices: &[Splice],
+    binding: impl Fn(DefRef) -> Option<&'a Binding>,
+    base: u32,
+) -> Option<DigitDelimiter> {
+    // Only the innermost call can be reading such an argument: `start`
+    // refuses a macro use while one is.
+    let call = splices.last()?;
+    if call.phase != Phase::Delimited || call.braces > 0 {
+        return None;
+    }
+    let Meaning::Macro(definition) = &binding(call.definition)?.meaning else {
+        return None;
+    };
+    let digit = match definition.delimiter(call.param)? {
+        Tok::Char(c, marks) if marks.is_empty() && c.is_ascii_hexdigit() => *c,
+        _ => return None,
+    };
+    let at = definition.position(call.param + 1)?;
+    let mut rest = definition.body.get(at + 1..).unwrap_or_default().iter();
+    let mut tail = Vec::new();
+    let open = loop {
+        match rest.next() {
+            None => break true,
+            // A later argument is read in a list, where the library does not
+            // carry the number on (`KaTeX` does: over-strict), so it has to
+            // end inside this one.
+            Some(Tok::Param(_)) => {
+                tail.clear();
+                break false;
+            }
+            Some(Tok::Char(c, marks)) if marks.is_empty() => match c.to_digit(base) {
+                Some(value) => tail.push(value),
+                None => break false,
+            },
+            Some(_) => break false,
+        }
+    };
+    Some(DigitDelimiter { digit, tail, open })
 }
 
 /// Whether an argument of a macro call is being read in the list that is the

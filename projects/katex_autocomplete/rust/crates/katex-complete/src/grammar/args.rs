@@ -120,7 +120,11 @@ pub(super) fn literal(tx: &Tx<'_>, call: Call, slot: Slot) -> Option<Literal> {
         Slot::Url | Slot::Raw => Literal::Verbatim(Verbatim::default()),
         Slot::HtmlData => Literal::HtmlData(HtmlData::default()),
         Slot::IncludeOptions => Literal::Include(IncludeOptions::default()),
-        Slot::Number => Literal::Number(CharNumber::default()),
+        Slot::Number => Literal::Number(CharNumber::new(expr::code_font(
+            tx.strictness(),
+            tx.ctx(),
+            tx.mode(),
+        ))),
         _ => return None,
     })
 }
@@ -185,12 +189,24 @@ fn is_delimited(call: Call) -> bool {
     })
 }
 
+/// Whether `KaTeX` writes the argument of this macro straight into the list
+/// around it, where it is still part of the body of an operator name.
+pub(super) fn splices_argument(name: &str) -> bool {
+    matches!(
+        name,
+        "\\mod" | "\\pod" | "\\pmod" | "\\set" | "\\TextOrMath"
+    )
+}
+
 /// The expression of an argument of the call on top.
 fn argument(tx: &Tx<'_>, call: Call, mode: Mode, end: End) -> Expr {
     let mut ctx = tx
         .ctx()
         .without(Ctx::STYLE | Ctx::DELIMITER)
         .with(Ctx::SCANNED);
+    if !callee(call).is_some_and(|id| splices_argument(id.command().name)) {
+        ctx = ctx.without(Ctx::OPERATOR);
+    }
     // A walker expands a macro inside an option before the option is read,
     // which takes the braces off its arguments.
     let stripped = tx.ctx().has(Ctx::WALKED)
@@ -209,8 +225,11 @@ fn argument(tx: &Tx<'_>, call: Call, mode: Mode, end: End) -> Expr {
     }
     // The body of an operator name looks every symbol up in the font around
     // it, AMS relations too, which bold and italic do not have.
-    if ctx.heavy() && matches!(name, Some("\\operatorname" | "\\operatornamewithlimits")) {
-        ctx = ctx.with(Ctx::PLAIN);
+    if matches!(name, Some("\\operatorname" | "\\operatornamewithlimits")) {
+        ctx = ctx.with(Ctx::OPERATOR);
+        if ctx.heavy() {
+            ctx = ctx.with(Ctx::PLAIN);
+        }
     }
     match name {
         // They expand their argument before it is parsed.

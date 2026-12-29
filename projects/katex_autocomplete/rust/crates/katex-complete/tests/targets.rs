@@ -342,9 +342,19 @@ fn random_terminal(random: &mut Random) -> Terminal<'static> {
             Terminal::LoneBackslash,
             Terminal::Invalid,
             Terminal::Comment { terminated: true },
-            Terminal::Verb { terminated: true },
-            Terminal::Verb { terminated: false },
-        ][random.below(7)],
+            Terminal::Verb {
+                terminated: true,
+                drawable: true,
+            },
+            Terminal::Verb {
+                terminated: false,
+                drawable: true,
+            },
+            Terminal::Verb {
+                terminated: true,
+                drawable: false,
+            },
+        ][random.below(8)],
         _ => Terminal::Char {
             c: 'e',
             marks: "\u{301}",

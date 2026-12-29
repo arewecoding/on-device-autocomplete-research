@@ -51,6 +51,35 @@ pub(crate) trait Automaton: Copy + Eq + Hash + Debug {
     fn closing(&self, out: &mut String);
 }
 
+/// The letterlike blackboard capitals, in order.
+pub(super) const BLACKBOARD: [char; 7] = [
+    '\u{2102}', '\u{210D}', '\u{2115}', '\u{2119}', '\u{211A}', '\u{211D}', '\u{2124}',
+];
+
+/// The letterlike blackboard capitals, such as `ℂ` and `ℝ`.
+pub(super) fn is_blackboard(c: char) -> bool {
+    BLACKBOARD.contains(&c)
+}
+
+/// Characters drawn from the AMS font, which has no bold or italic. `text`
+/// says that they are read in text mode.
+pub(super) fn is_ams_character(text: bool, c: char) -> bool {
+    match c {
+        '\u{A5}' | '\u{2102}' | '\u{210D}' | '\u{2115}' | '\u{2119}' | '\u{211A}' | '\u{211D}'
+        | '\u{2124}' => true,
+        '\u{F0}'
+        | '\u{3DD}'
+        | '\u{2132}'
+        | '\u{2136}'..='\u{2138}'
+        | '\u{2141}'
+        | '\u{2201}'
+        | '\u{2221}'
+        | '\u{2222}'
+        | '\u{2713}' => !text,
+        _ => false,
+    }
+}
+
 /// The character of a terminal that is one unmarked character.
 fn plain_char(terminal: Terminal<'_>) -> Option<char> {
     match terminal {

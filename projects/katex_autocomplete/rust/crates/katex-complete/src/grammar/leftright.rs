@@ -102,7 +102,9 @@ pub(super) fn delimiter(
             mode: Mode::Math,
             atom: AtomFlags::default(),
             infix_seen: false,
-            ctx: outer.ctx.without(Ctx::NO_INFIX | Ctx::NO_OVER),
+            ctx: outer
+                .ctx
+                .without(Ctx::OPERATOR | Ctx::NO_INFIX | Ctx::NO_OVER),
         }));
         tx.leftright_depth = tx.leftright_depth.saturating_add(1);
     } else {

@@ -406,6 +406,18 @@
 {"source":"\\begin{CD}@V\\set{\\displaystyle}VV\\end{CD}","display":true,"warn":["token",11,1,"cd-arrow"]}
 {"source":"\\begin{CD}@>\\set{\\mod{\\bf}}>>\\end{CD}","display":true,"warn":["token",11,1,"cd-arrow"]}
 {"source":"\\def\\a#1.{#1}\\a\\set{x\\odot}.","display":false,"warn":["ok"]}
+{"source":"\\char65","display":false,"warn":["ok"]}
+{"source":"\\char\"41","display":false,"warn":["ok"]}
+{"source":"\\char'101","display":false,"warn":["ok"]}
+{"source":"\\def\\a#10{#1x}\\a\\char650","display":false,"warn":["ok"]}
+{"source":"\\def\\a#11{#1x}\\a\\char\"41","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\def\\a#1 {#1}\\a\\char65 ","display":false,"warn":["ok"]}
+{"source":"\\def\\a#1 {#1}\\textit{\\a\\char61 }","display":false,"warn":["ok"]}
+{"source":"\\def\\a#10{#1x}\\a\\char\"D70","display":false,"warn":["ok"]}
+{"source":"\\def\\a#12{#1x}\\a\\char1762","display":false,"warn":["ok"]}
+{"source":"\\def\\a#1 {#10}\\a\\char65{} ","display":false,"warn":["ok"]}
+{"source":"\\def\\a#1 {#10}\\textit{\\a\\char65{} }","display":false,"warn":["ok"]}
+{"source":"\\def\\a#10{#10x}\\a\\char230","display":false,"warn":["ok"]}
 {"source":"\\text{α}","display":false,"warn":["ok"],"error":["token",6,1,"strict-unknown-symbol"]}
 {"source":"\\text{ሀ}","display":false,"warn":["ok"],"error":["token",6,1,"strict-unknown-symbol"]}
 {"source":"\\text{😀}","display":false,"warn":["ok"],"error":["token",6,2,"strict-unknown-symbol"]}
@@ -528,7 +540,6 @@
 {"source":"\\Braket{x | y}","display":false,"warn":["ok"]}
 {"source":"\\Braket{x \\middle| y}","display":false,"warn":["foreign",null,null,"function-no-arguments"]}
 {"source":"\\hspace{1em}","display":false,"warn":["ok"]}
-{"source":"\\char\"41","display":false,"warn":["ok"]}
 {"source":"\\bgroup a\\egroup","display":false,"warn":["ok"]}
 {"source":"x^\\bgroup a\\egroup","display":false,"warn":["ok"]}
 {"source":"\\bgroup a}","display":false,"warn":["ok"]}
@@ -635,8 +646,6 @@
 {"source":"\\mskip1em","display":false,"warn":["ok"],"error":["none",null,null,"strict-math-vs-text-units"]}
 {"source":"\\hskip1mu","display":false,"warn":["ok"],"error":["none",null,null,"strict-math-vs-text-units"]}
 {"source":"\\rule[]{1em}{2em}","display":false,"warn":["token",5,2,"invalid-size"]}
-{"source":"\\char65","display":false,"warn":["ok"]}
-{"source":"\\char'101","display":false,"warn":["ok"]}
 {"source":"\\char`\\a","display":false,"warn":["ok"]}
 {"source":"\\char{65}","display":false,"warn":["none",null,null,"char-digit"]}
 {"source":"\\char\"110000","display":false,"warn":["none",null,null,"char-code"]}
@@ -1176,6 +1185,124 @@
 {"source":"\\textbf{\\texttt{$\\tag{1}$}}","display":true,"warn":["ok"]}
 {"source":"\\textbf{$\\tag{\\text{ℝ}}$}","display":true,"warn":["ok"]}
 {"source":"\\texttt{$\\tag{\\textbf{a}}$}","display":true,"warn":["ok"]}
+{"source":"\\imageof","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\origof","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"a \\imageof b","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\char\"10FFFF","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\char1114111","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\char1114112","display":false,"warn":["none",null,null,"char-code"]}
+{"source":"\\char\"A0","display":false,"warn":["ok"]}
+{"source":"\\char32","display":false,"warn":["ok"]}
+{"source":"\\text{\\char32}","display":false,"warn":["ok"]}
+{"source":"\\char\"2102","display":false,"warn":["ok"]}
+{"source":"\\mathbf{\\char65}","display":false,"warn":["ok"]}
+{"source":"\\char`😀","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\text{\\char`😀}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\text{\\char\"10FFFF}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\text{\\char0}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\char0}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\char65}","display":false,"warn":["ok"]}
+{"source":"\\textit{\\char60}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\char`<}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\char`\\{}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\mathbf{\\char0}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textbf{\\char60}","display":false,"warn":["ok"]}
+{"source":"\\textit{<}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{>}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{|}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{£}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{©}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{®}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{·}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{⋮}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\emph{<}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\emph{\\emph{<}}","display":false,"warn":["ok"]}
+{"source":"\\text{<}","display":false,"warn":["ok"]}
+{"source":"\\textbf{<}","display":false,"warn":["ok"]}
+{"source":"\\textit{\\S}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\P}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\dag}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\ddag}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\textbardbl}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\$}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\textdollar}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\pounds}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\textbackslash}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\{}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\copyright}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\textcircled{a}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\emph{\\S}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\text{\\S}","display":false,"warn":["ok"]}
+{"source":"\\text{\\copyright}","display":false,"warn":["ok"]}
+{"source":"\\textbf{\\S}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textbf{\\P}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textbf{\\vdots}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textbf{$\\vdots$}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textbf{\\copyright}","display":false,"warn":["ok"]}
+{"source":"\\textbf{\\dag}","display":false,"warn":["ok"]}
+{"source":"\\textsf{\\textit{<}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textsf{\\textit{\\S}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\textsf{\\S}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textbf{\\textsf{\\S}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textsf{\\textbf{\\vdots}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\textbf{<}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\textrm{<}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\textup{<}}","display":false,"warn":["ok"]}
+{"source":"\\textit{\\text{<}}","display":false,"warn":["ok"]}
+{"source":"\\textit{$<$}","display":false,"warn":["ok"]}
+{"source":"\\textit{$\\{$}","display":false,"warn":["ok"]}
+{"source":"\\textit{$\\$$}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\it\\S}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\it\\S","display":false,"warn":["ok"]}
+{"source":"\\texttt{<}","display":false,"warn":["ok"]}
+{"source":"\\textit{\\texttt{<}}","display":false,"warn":["crash",null,null,"crash"]}
+{"source":"\\textit{--- `` x}","display":false,"warn":["ok"]}
+{"source":"\\textit{\\TeX}","display":false,"warn":["ok"]}
+{"source":"\\textit{\\verb|<|}","display":false,"warn":["ok"]}
+{"source":"\\verb|<|","display":false,"warn":["ok"]}
+{"source":"\\verb|→|","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\verb|é|","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\verb|α|","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\verb|~|","display":false,"warn":["ok"]}
+{"source":"\\verb*| |","display":false,"warn":["ok"]}
+{"source":"\\verb|\t|","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\text{\\char65}","display":false,"warn":["ok"]}
+{"source":"\\text{\\char\"41}","display":false,"warn":["ok"]}
+{"source":"\\textit{\\char'101}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{\\alpha}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\operatorname{α}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\operatorname{a<b}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{\\leqslant}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{\\sum}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{\\mathbf{\\alpha}}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{\\textit{<}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\operatorname*{\\alpha}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\operatorname{x^\\alpha}","display":false,"warn":["ok"]}
+{"source":"\\textit{$\\hat x$}","display":false,"warn":["ok"]}
+{"source":"\\textbf{$\\hat x$}","display":false,"warn":["ok"]}
+{"source":"\\mathbb{\\char\"41}","display":false,"warn":["ok"]}
+{"source":"\\mathit{\\S}","display":false,"warn":["ok"]}
+{"source":"\\mathbf{\\S}","display":false,"warn":["ok"]}
+{"source":"\\mathrm{\\S}","display":false,"warn":["ok"]}
+{"source":"\\def\\a#1{\\textit{#1}}\\a<","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{\\def\\a#1{#1}\\a<}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{$ñ$}","display":false,"warn":["ok"]}
+{"source":"\\textit{$Á$}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{\\color{red}\\alpha}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{\\begin{matrix}\\alpha\\end{matrix}}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{\\left(\\alpha\\right)}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{a\\over\\alpha}","display":false,"warn":["ok"]}
+{"source":"\\textit{$í$}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\textit{$ĵ$}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\operatorname{\\sqrt\\alpha}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{\\mathop\\alpha}","display":false,"warn":["ok"]}
+{"source":"\\operatorname{\\pod\\alpha}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\operatorname{\\pod{\\alpha}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\operatorname{\\pmod{\\alpha}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\operatorname{\\set{\\alpha}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\def\\a#10{#1x}\\a\\char230","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
+{"source":"\\def\\a#10{#1x}\\a\\char23{}0","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
 {"source":"\\def[x]{x}","display":true,"warn":["ok"]}
 {"source":"\\global\\def\\foo{x} \\foo","display":true,"warn":["ok"]}
 {"source":"\\long\\def\\foo{x} \\foo","display":true,"warn":["ok"]}

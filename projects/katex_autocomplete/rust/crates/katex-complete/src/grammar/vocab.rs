@@ -5,7 +5,8 @@ use std::fmt;
 use std::sync::Arc;
 
 use katex_catalog::{
-    ArgType, Command, character_macro, commands, is_delimiter, is_function_character,
+    ArgType, Command, character_glyph_gaps, character_macro, command_glyph_gaps, commands,
+    is_delimiter, is_function_character,
 };
 
 use super::apply::apply;
@@ -236,10 +237,22 @@ impl Owned {
             Terminal::Space => Self::Plain(Terminal::Space),
             Terminal::ControlSpace => Self::Plain(Terminal::ControlSpace),
             Terminal::Comment { terminated } => Self::Plain(Terminal::Comment { terminated }),
-            Terminal::Verb { terminated } => Self::Plain(Terminal::Verb { terminated }),
+            Terminal::Verb {
+                terminated,
+                drawable,
+            } => Self::Plain(Terminal::Verb {
+                terminated,
+                drawable,
+            }),
             Terminal::LoneBackslash => Self::Plain(Terminal::LoneBackslash),
             Terminal::Invalid => Self::Plain(Terminal::Invalid),
-            Terminal::OpenVerb { delimiter } => Self::Plain(Terminal::OpenVerb { delimiter }),
+            Terminal::OpenVerb {
+                delimiter,
+                drawable,
+            } => Self::Plain(Terminal::OpenVerb {
+                delimiter,
+                drawable,
+            }),
         }
     }
 
@@ -400,7 +413,10 @@ impl Vocabulary {
                 terminal,
                 Terminal::LoneBackslash
                     | Terminal::Invalid
-                    | Terminal::Verb { terminated: false }
+                    | Terminal::Verb {
+                        terminated: false,
+                        ..
+                    }
                     | Terminal::OpenVerb { .. }
             );
             if never || self.deny.denies(terminal) {
@@ -779,15 +795,20 @@ fn character_key(strictness: Strictness, c: char) -> String {
                 c.is_ascii_alphanumeric(),
             ],
             [
-                expr::draws_character(bold.with(Ctx::MONO), Mode::Text, c),
+                expr::draws_character(strictness, bold.with(Ctx::MONO), Mode::Text, c),
                 // A named family takes its blackboard letters elsewhere.
-                expr::draws_character(bold.with(Ctx::ROMAN), Mode::Text, c),
-                expr::draws_character(bold, Mode::Text, c),
-                expr::draws_character(bold, Mode::Math, c),
+                expr::draws_character(strictness, bold.with(Ctx::ROMAN), Mode::Text, c),
+                expr::draws_character(strictness, bold, Mode::Text, c),
+                expr::draws_character(strictness, bold, Mode::Math, c),
                 // Math in text that has no font of its own, and an operator
                 // name in bold or italic text, take only some characters.
-                expr::draws_character(bold.with(Ctx::MONO), Mode::Math, c),
-                expr::draws_character(Ctx::default().with(Ctx::PLAIN), Mode::Math, c),
+                expr::draws_character(strictness, bold.with(Ctx::MONO), Mode::Math, c),
+                expr::draws_character(strictness, Ctx::default().with(Ctx::PLAIN), Mode::Math, c),
+            ],
+            // The fonts that lack its glyph.
+            [
+                character_glyph_gaps(c, false),
+                character_glyph_gaps(c, true),
             ],
         )
     )
@@ -866,11 +887,20 @@ fn shape_key(grammar: &Grammar, command: &Command) -> String {
             expr::supported(command),
             command.source,
             is_delimiter(name),
-            expr::draws_command(bold.with(Ctx::MONO), Mode::Text, name),
-            expr::draws_command(bold, Mode::Text, name),
-            expr::draws_command(bold, Mode::Math, name),
-            expr::draws_command(bold.with(Ctx::MONO), Mode::Math, name),
-            expr::draws_command(Ctx::default().with(Ctx::PLAIN), Mode::Math, name),
+            expr::draws_command(strictness, bold.with(Ctx::MONO), Mode::Text, name),
+            expr::draws_command(strictness, bold, Mode::Text, name),
+            expr::draws_command(strictness, bold, Mode::Math, name),
+            expr::draws_command(strictness, bold.with(Ctx::MONO), Mode::Math, name),
+            expr::draws_command(
+                strictness,
+                Ctx::default().with(Ctx::PLAIN),
+                Mode::Math,
+                name
+            ),
+            [
+                command_glyph_gaps(name, false),
+                command_glyph_gaps(name, true)
+            ],
         )
     )
 }

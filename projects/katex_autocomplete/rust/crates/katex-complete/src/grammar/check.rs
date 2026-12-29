@@ -5,7 +5,6 @@
 
 use katex_catalog::{Command, MacroBody, Strictness};
 
-use super::literal::number::CharNumber;
 use super::literal::verbatim::Verbatim;
 use super::literal::{Automaton, Step};
 use super::state::Tx;
@@ -60,10 +59,19 @@ pub(super) fn check(state: &GrammarState, terminal: Terminal<'_>) -> Result<Acti
             return Ok(tx.finish());
         }
         Terminal::LoneBackslash | Terminal::Invalid => return Err(ErrorKind::InvalidCharacter),
-        Terminal::Verb { terminated: false } => return Err(ErrorKind::UnterminatedVerb),
+        Terminal::Verb {
+            terminated: false, ..
+        } => return Err(ErrorKind::UnterminatedVerb),
         // It stands where a closed one can, and waits for its delimiter.
-        Terminal::OpenVerb { delimiter } => {
-            read(&mut tx, Terminal::Verb { terminated: true })?;
+        Terminal::OpenVerb {
+            delimiter,
+            drawable,
+        } => {
+            let closed = Terminal::Verb {
+                terminated: true,
+                drawable,
+            };
+            read(&mut tx, closed)?;
             macros::floors(&tx)?;
             let mut action = tx.finish();
             action.open_verb = Some(delimiter.map_or(OpenVerb::Bare, OpenVerb::Delimiter));
@@ -73,7 +81,37 @@ pub(super) fn check(state: &GrammarState, terminal: Terminal<'_>) -> Result<Acti
     }
     read(&mut tx, terminal)?;
     macros::floors(&tx)?;
+    number_can_end(&tx)?;
     Ok(tx.finish())
+}
+
+/// Refuses, under strict `"error"`, a `\char` number in a macro argument that
+/// no digits can make one with a glyph: those that would are the delimiter.
+/// Read here, after a whole terminal, as a body may spell several digits.
+fn number_can_end(tx: &Tx<'_>) -> Result<(), Reject> {
+    if tx.strictness() != Strictness::Error {
+        return Ok(());
+    }
+    let Frame::Literal(Literal::Number(number)) = tx.top() else {
+        return Ok(());
+    };
+    if number.accepting() {
+        return Ok(());
+    }
+    let binding = |definition: macros::DefRef| {
+        if definition.host {
+            tx.host_binding(definition.index)
+        } else {
+            tx.defs.get(usize::from(definition.index))
+        }
+    };
+    let Some(end) = macros::digit_delimiter(tx.splices(), binding, number.base()) else {
+        return Ok(());
+    };
+    match number.completion(&[end.digit], &end.tail, end.open) {
+        Some(_) => Ok(()),
+        None => Err(ErrorKind::InvalidNumber),
+    }
 }
 
 /// Whether the lexer takes all whitespace that follows the terminal as part of
@@ -291,7 +329,7 @@ fn read_literal(
     terminal: Terminal<'_>,
 ) -> Result<Flow, Reject> {
     // In a scanned argument `KaTeX` counts the brace after a backtick.
-    if literal == Literal::Number(CharNumber::Backtick)
+    if matches!(literal, Literal::Number(number) if number.after_backtick_mark())
         && matches!(terminal, Terminal::BeginGroup | Terminal::EndGroup)
         && tx.ctx().has(Ctx::SCANNED)
     {
@@ -306,15 +344,7 @@ fn read_literal(
     {
         return Err(ErrorKind::NotAllowedAsArgument);
     }
-    let before = literal;
     let step = push_literal(&mut literal, terminal)?;
-    // In bold or italic text some code points have no font.
-    if let (Literal::Number(before), Literal::Number(after)) = (before, literal) {
-        let code = char_code(before, after, terminal);
-        if code.is_some_and(|c| !expr::draws_character(tx.ctx(), tx.mode(), c)) {
-            return Err(ErrorKind::InvalidNumber);
-        }
-    }
     // `matrix*` looks for its `[` before it has defined `\cr`.
     if matches!(literal, Literal::Preamble { .. })
         && matches!(terminal, Terminal::Command(id) if id.command().name == "\\cr")
@@ -360,27 +390,6 @@ fn read_literal(
             Ok(Flow::Again)
         }
     }
-}
-
-/// The character that `\char` would draw if its number ended after `terminal`.
-fn char_code(before: CharNumber, after: CharNumber, terminal: Terminal<'_>) -> Option<char> {
-    match (before, after) {
-        (CharNumber::Backtick, _) => match terminal {
-            Terminal::Char { c, .. } => Some(c),
-            // `` `\x `` is the code of `x`.
-            Terminal::Command(id) => sole_char(id.command().name),
-            Terminal::Name(name) => sole_char(name),
-            _ => None,
-        },
-        (_, CharNumber::Digits { value, .. }) => char::from_u32(value),
-        _ => None,
-    }
-}
-
-/// The `x` of a control symbol `\x`.
-fn sole_char(name: &str) -> Option<char> {
-    let mut rest = name.strip_prefix('\\')?.chars();
-    rest.next().filter(|_| rest.next().is_none())
 }
 
 /// Whether the input may end here.

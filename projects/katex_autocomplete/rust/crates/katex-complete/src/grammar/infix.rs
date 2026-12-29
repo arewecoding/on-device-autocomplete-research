@@ -14,6 +14,8 @@ pub(super) fn open(tx: &mut Tx<'_>, mut expression: Expr, id: CmdId) -> Result<(
         return Err(ErrorKind::DoubleInfix);
     }
     expression.infix_seen = true;
+    // What follows is inside a fraction: no symbol of an operator name.
+    expression.ctx = expression.ctx.without(Ctx::OPERATOR);
     if args::count(command) == 0 {
         expr::deliver(tx, expression, Some(id), Carried::default());
         Ok(())

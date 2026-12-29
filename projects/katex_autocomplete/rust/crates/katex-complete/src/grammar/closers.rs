@@ -8,12 +8,13 @@
 use super::args::{self, Slot};
 use super::check::{end_literal, literal_accepting};
 use super::literal::Automaton;
+use super::literal::number::CharNumber;
 use super::state::Tx;
 use super::types::{
     Call, CloserPiece, Closers, Def, DefKind, DefStage, Delim, End, Expr, Frame, GroupOpener,
     Literal, Meaning, OpenVerb, Phase, Splice, StateFlags, Tok,
 };
-use super::{GrammarState, apply::apply, env};
+use super::{GrammarState, apply::apply, env, macros};
 use crate::{Terminal, next_token};
 
 /// More steps than any stack needs.
@@ -284,16 +285,29 @@ fn argument(state: &GrammarState, mut call: Call) -> Vec<String> {
             };
             // The delimiter of a macro argument may be a digit or a letter
             // of the first spelling.
-            let other: &[&str] = match literal {
-                Literal::Size(_) => &["1pt"],
-                Literal::Number(_) => &["1"],
-                _ => &[],
-            };
             let mut pieces = vec![closing(literal)];
-            pieces.extend(strings(other));
+            match literal {
+                Literal::Size(_) => pieces.push("1pt".to_owned()),
+                Literal::Number(number) => pieces.extend(other_numbers(state, number)),
+                _ => {}
+            }
             pieces
         }
     }
+}
+
+/// What else can stand for the rest of a `\char` number: digits that the
+/// delimiter of a macro argument does not end, where the automaton's own have
+/// it, then one more digit, where the delimiter is to be the first.
+fn other_numbers(state: &GrammarState, number: CharNumber) -> Vec<String> {
+    let binding = |definition| state.binding(definition);
+    let found = macros::digit_delimiter(state.splices(), binding, number.base())
+        .and_then(|end| number.completion(&[end.digit], &end.tail, end.open));
+    found
+        .filter(|digits| !digits.is_empty())
+        .into_iter()
+        .chain(["1".to_owned()])
+        .collect()
 }
 
 /// The automaton's own shortest completion.
@@ -315,9 +329,8 @@ fn closing(literal: Literal) -> String {
 fn literal_text(state: &GrammarState, literal: Literal) -> Vec<String> {
     if !literal_accepting(&literal) {
         let mut pieces = vec![closing(literal)];
-        // Another digit, where a macro's delimiter is the first.
-        if matches!(literal, Literal::Number(_)) {
-            pieces.push("1".to_owned());
+        if let Literal::Number(number) = literal {
+            pieces.extend(other_numbers(state, number));
         }
         return pieces;
     }
@@ -392,7 +405,9 @@ fn splice(state: &GrammarState, call: Splice, used: bool) -> Vec<String> {
         let text = source(tok);
         // A control word takes a space after it, so put a digit first.
         if *tok == Tok::Space {
-            vec![format!("0{text}")]
+            // Without the digit, or with `{}` ending a `\char` number before
+            // it, where the digit would make one that cannot be drawn.
+            vec![format!("0{text}"), text.clone(), format!("{{}}{text}")]
         } else {
             vec![
                 text.clone(),
@@ -434,7 +449,7 @@ fn source(token: &Tok) -> String {
         Tok::Space => " ".to_owned(),
         Tok::ControlSpace => "\\ ".to_owned(),
         // Definitions with these are not used.
-        Tok::Verb | Tok::Param(_) => String::new(),
+        Tok::Verb(_) | Tok::Param(_) => String::new(),
     }
 }
 

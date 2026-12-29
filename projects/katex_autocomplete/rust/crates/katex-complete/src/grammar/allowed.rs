@@ -57,7 +57,10 @@ impl GrammarState {
             Terminal::Hash,
             Terminal::Space,
             Terminal::ControlSpace,
-            Terminal::Verb { terminated: true },
+            Terminal::Verb {
+                terminated: true,
+                drawable: true,
+            },
             Terminal::Name("\\begingroup"),
             Terminal::Name("\\endgroup"),
         ] {

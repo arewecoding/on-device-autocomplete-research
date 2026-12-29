@@ -190,3 +190,16 @@
 {"source":"\\begin{CD}@V\\set{\\displaystyle}VV\\end{CD}","display":true,"valid":false}
 {"source":"\\begin{CD}@>\\set{\\mod{\\bf}}>>\\end{CD}","display":true,"valid":false}
 {"source":"\\def\\a#1.{#1}\\a\\set{x\\odot}.","display":false,"valid":true}
+{"source":"\\char65","display":false,"valid":true}
+{"source":"\\char\"41","display":false,"valid":true}
+{"source":"\\char'101","display":false,"valid":true}
+{"source":"\\def\\a#10{#1x}\\a\\char650","display":false,"valid":true}
+{"source":"\\def\\a#11{#1x}\\a\\char\"41","display":false,"valid":true,"strict":"default"}
+{"source":"\\def\\a#11{#1x}\\a\\char\"41","display":false,"valid":false,"strict":"error"}
+{"source":"\\def\\a#1 {#1}\\a\\char65 ","display":false,"valid":true}
+{"source":"\\def\\a#1 {#1}\\textit{\\a\\char61 }","display":false,"valid":true}
+{"source":"\\def\\a#10{#1x}\\a\\char\"D70","display":false,"valid":true}
+{"source":"\\def\\a#12{#1x}\\a\\char1762","display":false,"valid":true}
+{"source":"\\def\\a#1 {#10}\\a\\char65{} ","display":false,"valid":true}
+{"source":"\\def\\a#1 {#10}\\textit{\\a\\char65{} }","display":false,"valid":true}
+{"source":"\\def\\a#10{#10x}\\a\\char230","display":false,"valid":true}

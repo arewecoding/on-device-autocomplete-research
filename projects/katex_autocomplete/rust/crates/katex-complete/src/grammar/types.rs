@@ -289,7 +289,8 @@ pub(super) enum Tok {
     Hash,
     Space,
     ControlSpace,
-    Verb,
+    /// With [`Terminal::Verb::drawable`](crate::Terminal::Verb).
+    Verb(bool),
     /// `#n` in a body.
     Param(u8),
 }
@@ -507,62 +508,65 @@ impl AtomFlags {
 
 /// Facts inherited from the enclosing frames.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub(super) struct Ctx(pub(super) u16);
+pub(super) struct Ctx(pub(super) u32);
 
 impl Ctx {
     /// Inside a scanned argument or option. Never clears.
-    pub(super) const SCANNED: u16 = 1;
+    pub(super) const SCANNED: u32 = 1;
     /// Inside `[...]`. Clears inside a group.
-    pub(super) const IN_BRACKET: u16 = 1 << 1;
+    pub(super) const IN_BRACKET: u32 = 1 << 1;
     /// `\cr` is defined.
-    pub(super) const HAS_CR: u16 = 1 << 2;
+    pub(super) const HAS_CR: u32 = 1 << 2;
     /// An argument that is spliced into the outer expression (`\pod`), so an
     /// infix command in it could be a second one there.
-    pub(super) const NO_INFIX: u16 = 1 << 3;
+    pub(super) const NO_INFIX: u32 = 1 << 3;
     /// The math style of `\genfrac` or the option of `\smash`: letters and
     /// digits only.
-    pub(super) const STYLE: u16 = 1 << 4;
+    pub(super) const STYLE: u32 = 1 << 4;
     /// The text weight is bold.
-    pub(super) const BOLD: u16 = 1 << 5;
+    pub(super) const BOLD: u32 = 1 << 5;
     /// The text shape is italic.
-    pub(super) const ITALIC: u16 = 1 << 6;
+    pub(super) const ITALIC: u32 = 1 << 6;
     /// The text family is sans serif.
-    pub(super) const SANS: u16 = 1 << 7;
+    pub(super) const SANS: u32 = 1 << 7;
     /// The text family is typewriter.
-    pub(super) const MONO: u16 = 1 << 8;
+    pub(super) const MONO: u32 = 1 << 8;
     /// The text family was set to roman.
-    pub(super) const ROMAN: u16 = 1 << 9;
+    pub(super) const ROMAN: u32 = 1 << 9;
     /// Inside the argument of `\tag`, which `KaTeX` reads again later.
-    pub(super) const IN_TAG: u16 = 1 << 10;
+    pub(super) const IN_TAG: u32 = 1 << 10;
     /// A delimiter argument of `\genfrac`, outside any braces nested in it.
-    pub(super) const DELIMITER: u16 = 1 << 11;
+    pub(super) const DELIMITER: u32 = 1 << 11;
     /// Inside the argument of `\set`, `\Set` or `\Braket`.
-    pub(super) const WALKED: u16 = 1 << 12;
+    pub(super) const WALKED: u32 = 1 << 12;
     /// The argument of `\set`, which is spliced into the expression around it,
     /// so an infix command in it could be a second one there.
-    pub(super) const NO_OVER: u16 = 1 << 13;
+    pub(super) const NO_OVER: u32 = 1 << 13;
     /// The body of an operator name in bold or italic text: ASCII and commands
     /// that draw no glyph.
-    pub(super) const PLAIN: u16 = 1 << 14;
+    pub(super) const PLAIN: u32 = 1 << 14;
     /// Inside the argument of `\Set` or `\Braket`, where a bar is a
     /// `\middle` delimiter.
-    pub(super) const MIDDLE_BAR: u16 = 1 << 15;
+    pub(super) const MIDDLE_BAR: u32 = 1 << 15;
+    /// The body of an operator name, outside any group or argument in it: its
+    /// symbols are looked up as text ones.
+    pub(super) const OPERATOR: u32 = 1 << 16;
     /// The bits of the family; none is set until a command names one.
-    pub(super) const FAMILY: u16 = Self::ROMAN | Self::SANS | Self::MONO;
+    pub(super) const FAMILY: u32 = Self::ROMAN | Self::SANS | Self::MONO;
 
-    pub(super) fn has(self, flag: u16) -> bool {
+    pub(super) fn has(self, flag: u32) -> bool {
         self.0 & flag != 0
     }
 
-    pub(super) fn with(self, flag: u16) -> Self {
+    pub(super) fn with(self, flag: u32) -> Self {
         Self(self.0 | flag)
     }
 
-    pub(super) fn without(self, flag: u16) -> Self {
+    pub(super) fn without(self, flag: u32) -> Self {
         Self(self.0 & !flag)
     }
 
-    pub(super) fn toggled(self, flag: u16) -> Self {
+    pub(super) fn toggled(self, flag: u32) -> Self {
         Self(self.0 ^ flag)
     }
 

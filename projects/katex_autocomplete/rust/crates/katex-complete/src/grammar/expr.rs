@@ -1,14 +1,19 @@
 //! A terminal read in list position: atoms, groups and the commands that
 //! start something.
 
-use katex_catalog::{BodyKind, Command, Declaration, character_macro};
+use katex_catalog::{
+    BodyKind, Command, Declaration, FontContext, character_macro, lacks_character_glyph,
+    lacks_command_glyph, lacks_mark_glyph,
+};
 
 use super::args::{self, Carried};
 use super::check::Flow;
+use super::literal::number::CharFont;
 use super::literal::size::{Form, Size, Units};
+use super::literal::{is_ams_character, is_blackboard};
 use super::state::Tx;
 use super::types::{
-    AtomFlags, Brace, Call, CmdRef, Ctx, End, Expr, Frame, Literal, Reject, StateFlags,
+    AtomFlags, Brace, Call, CmdRef, Ctx, End, Expr, Frame, Literal, Reject, StateFlags, Strictness,
 };
 use super::{ErrorKind, Mode, budget, cd, defs, env, infix, leftright, macros, script, text};
 use crate::{CmdId, MathMode, Terminal};
@@ -96,7 +101,7 @@ pub(super) fn admit(tx: &mut Tx<'_>, command: &Command) -> Result<(), Reject> {
             ErrorKind::BlockedByStrict
         });
     }
-    if !draws_command(tx.ctx(), tx.mode(), command.name) {
+    if !draws_command(tx.strictness(), operand_ctx(tx), tx.mode(), command.name) {
         return Err(ErrorKind::InvalidCharacter);
     }
     if command.display_only && tx.math_mode() != MathMode::Display {
@@ -123,6 +128,8 @@ pub(super) fn deliver(tx: &mut Tx<'_>, mut expression: Expr, id: Option<CmdId>, 
         } else if let Some(declaration) = facts.declaration {
             // The rest of the expression is its body, which starts empty.
             atom = 0;
+            // The body is no longer a symbol of an operator name.
+            expression.ctx = expression.ctx.without(Ctx::OPERATOR);
             if declaration == Declaration::Sizing {
                 expression.infix_seen = false;
             }
@@ -166,7 +173,9 @@ pub(super) fn open_row_size(tx: &mut Tx<'_>) -> Result<(), Reject> {
 /// Pushes the expression of a `{`, `\bgroup` or `\begingroup`.
 pub(super) fn open_group(tx: &mut Tx<'_>, end: End, argument: bool) -> Result<(), Reject> {
     let outer = tx.expr();
-    let mut ctx = outer.ctx.without(Ctx::STYLE | Ctx::DELIMITER);
+    let mut ctx = outer
+        .ctx
+        .without(Ctx::STYLE | Ctx::DELIMITER | Ctx::OPERATOR);
     // Braces hide a `]` from the option around them; `\bgroup` does not.
     if end == (End::Group { bgroup: false }) {
         ctx = ctx
@@ -250,7 +259,7 @@ pub(super) fn step(
     env::leave_row_start(tx, &mut expression, terminal);
     match terminal {
         Terminal::Space => {
-            if !draws_character(expression.ctx, expression.mode, ' ') {
+            if !draws_character(tx.strictness(), expression.ctx, expression.mode, ' ') {
                 return Err(ErrorKind::InvalidCharacter);
             }
             // It ends a run of primes; in text it is a symbol.
@@ -268,7 +277,10 @@ pub(super) fn step(
         Terminal::Char { c, marks } => character(tx, expression, c, marks)?,
         Terminal::Command(id) => return command(tx, expression, id),
         Terminal::ControlSpace => return command(tx, expression, control_space()?),
-        Terminal::Verb { .. } => deliver(tx, expression, None, Carried::default()),
+        Terminal::Verb { drawable, .. } => {
+            verb(tx, drawable)?;
+            deliver(tx, expression, None, Carried::default());
+        }
         // `KaTeX`'s parser reads these two itself, so no table has them.
         Terminal::Name("\\begingroup") => open_group(tx, End::SemiSimple, false)?,
         Terminal::Name("\\endgroup") => {
@@ -353,6 +365,11 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
             return Err(ErrorKind::InvalidCharacter);
         }
         if math && c == '\'' {
+            // A prime is a script, not a symbol of an operator name.
+            let ctx = expression.ctx.without(Ctx::OPERATOR);
+            if !draws_character(tx.strictness(), ctx, expression.mode, c) {
+                return Err(ErrorKind::InvalidCharacter);
+            }
             return script::prime(tx, expression);
         }
         // With nothing to attach to, a Unicode script is an ordinary symbol.
@@ -374,7 +391,10 @@ fn character(tx: &mut Tx<'_>, mut expression: Expr, c: char, marks: &str) -> Res
     }
     let mut utf8 = [0; 4];
     let text: &str = c.encode_utf8(&mut utf8);
-    if !draws_character(expression.ctx, expression.mode, c) {
+    let strictness = tx.strictness();
+    if !draws_character(strictness, expression.ctx, expression.mode, c)
+        || !draws_marks(strictness, expression.ctx, expression.mode, c, marks)
+    {
         return Err(ErrorKind::InvalidCharacter);
     }
     let mut limits = false;
@@ -582,8 +602,109 @@ fn no_text_font(ctx: Ctx, mode: Mode) -> bool {
     mode == Mode::Text && ctx.lacks_font() && !ctx.has(Ctx::STYLE)
 }
 
+/// The context of the glyphs of what is read here. The operand of a script,
+/// or of most commands, is not one of the symbols of an operator name.
+pub(super) fn operand_ctx(tx: &Tx<'_>) -> Ctx {
+    let operand = match tx.top() {
+        Frame::Script(_) => true,
+        Frame::Call(call) => !args::callee(call).is_some_and(|id| {
+            let name = id.command().name;
+            args::splices_argument(name)
+                || matches!(name, "\\operatorname" | "\\operatornamewithlimits")
+        }),
+        _ => false,
+    };
+    if operand {
+        tx.ctx().without(Ctx::OPERATOR)
+    } else {
+        tx.ctx()
+    }
+}
+
+/// Refuses a `\verb` with a glyph that the typewriter font lacks.
+pub(super) fn verb(tx: &Tx<'_>, drawable: bool) -> Result<(), Reject> {
+    if drawable || tx.strictness() == Strictness::Default {
+        Ok(())
+    } else {
+        Err(ErrorKind::InvalidCharacter)
+    }
+}
+
+/// The font that decides which glyphs there are.
+fn font_context(ctx: Ctx, mode: Mode) -> FontContext {
+    let text = mode == Mode::Text;
+    // The families have no font in the other weights and shapes, which
+    // `Ctx::lacks_font` sees to.
+    if text && ctx.has(Ctx::MONO) {
+        return FontContext::Typewriter;
+    }
+    let sans = text && ctx.has(Ctx::SANS);
+    match (ctx.has(Ctx::BOLD), ctx.has(Ctx::ITALIC)) {
+        (false, false) if sans => FontContext::Sans,
+        (false, false) => FontContext::Regular,
+        (true, false) if sans => FontContext::SansBold,
+        (true, false) => FontContext::Bold,
+        (false, true) if sans => FontContext::SansItalic,
+        (false, true) => FontContext::Italic,
+        (true, true) => FontContext::BoldItalic,
+    }
+}
+
+/// Whether `lacks` holds in one of the fonts that the glyph is looked up in
+/// here. Only strict `"error"` minds, and the style of `\genfrac` is not
+/// drawn.
+fn lacks_glyph(
+    strictness: Strictness,
+    ctx: Ctx,
+    mode: Mode,
+    lacks: impl Fn(FontContext) -> bool,
+) -> bool {
+    strictness == Strictness::Error
+        && !ctx.has(Ctx::STYLE)
+        && (lacks(font_context(ctx, mode))
+            || mode == Mode::Math && ctx.has(Ctx::OPERATOR) && lacks(FontContext::OperatorName))
+}
+
+/// Whether the combining marks of a character can be drawn here.
+pub(super) fn draws_marks(
+    strictness: Strictness,
+    ctx: Ctx,
+    mode: Mode,
+    base: char,
+    marks: &str,
+) -> bool {
+    let text = mode == Mode::Text;
+    !marks.chars().any(|mark| {
+        lacks_glyph(strictness, ctx, mode, |font| {
+            lacks_mark_glyph(base, mark, text, font)
+        })
+    })
+}
+
 /// Whether the character, or a space in text, can be drawn here.
-pub(super) fn draws_character(ctx: Ctx, mode: Mode, c: char) -> bool {
+pub(super) fn draws_character(strictness: Strictness, ctx: Ctx, mode: Mode, c: char) -> bool {
+    let text = mode == Mode::Text;
+    has_font(ctx, mode, c)
+        && !lacks_glyph(strictness, ctx, mode, |font| {
+            lacks_character_glyph(c, text, font)
+        })
+}
+
+/// What decides which code points a `\char` read here can name.
+pub(super) fn code_font(strictness: Strictness, ctx: Ctx, mode: Mode) -> CharFont {
+    CharFont {
+        strictness,
+        context: font_context(ctx, mode),
+        text: mode == Mode::Text,
+        // See `has_font`.
+        ascii_only: ctx.has(Ctx::PLAIN) || mode == Mode::Math && ctx.lacks_font(),
+        heavy: ctx.heavy(),
+        named_family: ctx.has(Ctx::FAMILY),
+    }
+}
+
+/// Whether there is a font to look the character up in.
+fn has_font(ctx: Ctx, mode: Mode, c: char) -> bool {
     // Text in a named family takes its blackboard letters from another font.
     let replaced = mode == Mode::Text && ctx.has(Ctx::FAMILY) && is_blackboard(c);
     // Math inside such text draws what is not ASCII with the text font.
@@ -593,12 +714,18 @@ pub(super) fn draws_character(ctx: Ctx, mode: Mode, c: char) -> bool {
     !(no_text_font(ctx, mode)
         || unfit
         || unknown
-        || ctx.heavy() && is_ams_character(mode, c) && !replaced)
+        || ctx.heavy() && is_ams_character(mode == Mode::Text, c) && !replaced)
 }
 
 /// Whether the command can be drawn here. Its arguments are checked as they
 /// are read.
-pub(super) fn draws_command(ctx: Ctx, mode: Mode, name: &str) -> bool {
+pub(super) fn draws_command(strictness: Strictness, ctx: Ctx, mode: Mode, name: &str) -> bool {
+    let text = mode == Mode::Text;
+    if lacks_glyph(strictness, ctx, mode, |font| {
+        lacks_command_glyph(name, text, font)
+    }) {
+        return false;
+    }
     if no_text_font(ctx, mode) && !draws_no_glyph(name) {
         return false;
     }
@@ -707,32 +834,6 @@ fn draws_no_glyph(name: &str) -> bool {
             | "\\negmedspace"
             | "\\negthickspace"
     )
-}
-
-/// The letterlike blackboard capitals, such as `ℂ` and `ℝ`.
-fn is_blackboard(c: char) -> bool {
-    matches!(
-        c,
-        '\u{2102}' | '\u{210D}' | '\u{2115}' | '\u{2119}' | '\u{211A}' | '\u{211D}' | '\u{2124}'
-    )
-}
-
-/// Characters drawn from the AMS font, which has no bold or italic.
-fn is_ams_character(mode: Mode, c: char) -> bool {
-    match c {
-        '\u{A5}' | '\u{2102}' | '\u{210D}' | '\u{2115}' | '\u{2119}' | '\u{211A}' | '\u{211D}'
-        | '\u{2124}' => true,
-        '\u{F0}'
-        | '\u{3DD}'
-        | '\u{2132}'
-        | '\u{2136}'..='\u{2138}'
-        | '\u{2141}'
-        | '\u{2201}'
-        | '\u{2221}'
-        | '\u{2222}'
-        | '\u{2713}' => mode == Mode::Math,
-        _ => false,
-    }
 }
 
 /// Commands that draw an AMS glyph which changes with the weight and shape.

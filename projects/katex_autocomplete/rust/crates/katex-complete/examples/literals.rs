@@ -27,7 +27,7 @@ mod literal;
 use grammar::Strictness;
 use literal::color::Color;
 use literal::envname::EnvName;
-use literal::number::CharNumber;
+use literal::number::{CharFont, CharNumber};
 use literal::preamble::{Kind, Preamble};
 use literal::size::{Form, Size, Units};
 use literal::verbatim::{HtmlData, IncludeOptions, Verb, Verbatim};
@@ -242,7 +242,7 @@ fn colors(out: &mut Vec<Record>) {
     }
 }
 
-fn numbers(out: &mut Vec<Record>) {
+fn numbers(out: &mut Vec<Record>, strictness: Strictness) {
     const CHUNKS: &[&str] = &[
         "0", "1", "3", "4", "5", "6", "8", "A", "D", "F", "a", "g", "'", "\"", "`", " ", "{", "}",
         "\\alpha", "\\{", "&", "%c\n",
@@ -250,7 +250,12 @@ fn numbers(out: &mut Vec<Record>) {
     // `\char` is no script operand, so the script host has braces.
     for (prefix, finish) in [("\\char", ""), ("x^{\\char", "}"), ("\\text{\\char", "}")] {
         let first = out.len();
-        host(out, CharNumber::Start, prefix, CHUNKS, false, fixed(finish));
+        let start = CharNumber::new(CharFont {
+            strictness,
+            text: prefix.starts_with("\\text"),
+            ..CharFont::default()
+        });
+        host(out, start, prefix, CHUNKS, false, fixed(finish));
         // `KaTeX` counts the braces of a scanned argument before `\char` sees
         // them; the caller, which knows where it is, refuses a brace there.
         if prefix.starts_with("\\text") {
@@ -268,7 +273,11 @@ fn numbers(out: &mut Vec<Record>) {
         "111411", "'41777", "'153", "55", "5534", "55349", "12048",
     ] {
         let text = format!("\\char{digits}");
-        if let Some(state) = feed(CharNumber::Start, &text, 5, false) {
+        let start = CharNumber::new(CharFont {
+            strictness,
+            ..CharFont::default()
+        });
+        if let Some(state) = feed(start, &text, 5, false) {
             let mut closing = String::new();
             state.closing(&mut closing);
             out.push(Record {
@@ -488,7 +497,7 @@ fn main() -> io::Result<()> {
         // The other literals do not depend on the mode.
         if !display {
             colors(&mut records);
-            numbers(&mut records);
+            numbers(&mut records, strictness);
             preambles(&mut records);
             verbatims(&mut records, strictness);
             verbs(&mut records);
