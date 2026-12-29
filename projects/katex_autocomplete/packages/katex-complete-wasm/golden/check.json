@@ -1,0 +1,23 @@
+{
+  "diagnostics": [
+    {
+      "kind": "unknownCommand",
+      "opener": null,
+      "span": {
+        "end": 14,
+        "start": 9
+      }
+    },
+    {
+      "kind": "unclosed",
+      "opener": {
+        "end": 15,
+        "start": 14
+      },
+      "span": {
+        "end": 15,
+        "start": 15
+      }
+    }
+  ]
+}

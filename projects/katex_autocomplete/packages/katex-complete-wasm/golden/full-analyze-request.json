@@ -1,0 +1,13 @@
+{
+  "cursor": 3,
+  "encoding": "utf8",
+  "macros": [
+    {
+      "expansion": "\\mathbb{R}",
+      "name": "\\RR",
+      "parameters": 0
+    }
+  ],
+  "mode": "display",
+  "source": "\\RR"
+}

@@ -15,18 +15,32 @@ export default defineConfig({
     svelteTesting()
   ],
   resolve: {
-    alias: {
-      "$lib": fromRoot("./apps/katex-playground/src/lib"),
-      "@arewecoding/katex-language-profile": fromRoot(
-        "./packages/katex-language-profile/src/index.ts"
-      ),
-      "@arewecoding/katex-completion-core": fromRoot(
-        "./packages/katex-completion-core/src/index.ts"
-      ),
-      "@arewecoding/katex-memory-sqlite": fromRoot(
-        "./packages/katex-memory-sqlite/src/index.ts"
-      )
-    }
+    alias: [
+      { find: "$lib", replacement: fromRoot("./apps/katex-playground/src/lib") },
+      {
+        find: "@arewecoding/katex-language-profile",
+        replacement: fromRoot(
+          "./packages/katex-language-profile/src/index.ts"
+        )
+      },
+      {
+        find: "@arewecoding/katex-completion-core",
+        replacement: fromRoot("./packages/katex-completion-core/src/index.ts")
+      },
+      {
+        find: "@arewecoding/katex-memory-sqlite",
+        replacement: fromRoot("./packages/katex-memory-sqlite/src/index.ts")
+      },
+      // Anchored at both ends, so that neither rewrites the other or "/wasm".
+      {
+        find: /^@arewecoding\/katex-complete-wasm\/node$/,
+        replacement: fromRoot("./packages/katex-complete-wasm/src/node.ts")
+      },
+      {
+        find: /^@arewecoding\/katex-complete-wasm$/,
+        replacement: fromRoot("./packages/katex-complete-wasm/src/index.ts")
+      }
+    ]
   },
   test: {
     include: ["packages/**/*.test.ts", "apps/**/*.test.ts"],

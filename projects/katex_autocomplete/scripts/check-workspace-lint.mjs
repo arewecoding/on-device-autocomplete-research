@@ -8,7 +8,8 @@ const expectedPackages = [
   "@arewecoding/katex-completion-core",
   "@arewecoding/katex-memory-sqlite",
   "@arewecoding/katex-lsp",
-  "@arewecoding/katex-completion-cli"
+  "@arewecoding/katex-completion-cli",
+  "@arewecoding/katex-complete-wasm"
 ];
 
 const packageFiles = [
@@ -16,8 +17,13 @@ const packageFiles = [
   "packages/katex-completion-core/package.json",
   "packages/katex-memory-sqlite/package.json",
   "packages/katex-lsp/package.json",
-  "packages/katex-completion-cli/package.json"
+  "packages/katex-completion-cli/package.json",
+  "packages/katex-complete-wasm/package.json"
 ];
+
+// The packages that bind the Rust engine are versioned apart from the
+// TypeScript phases.
+const versionRules = new Map([["@arewecoding/katex-complete-wasm", "0.0.0"]]);
 
 const failures = [];
 
@@ -44,8 +50,9 @@ for (const packageFile of packageFiles) {
     failures.push(`${packageFile}: packages must use ESM`);
   }
 
-  if (packageJson.version !== "0.0.0-phase-7") {
-    failures.push(`${packageFile}: version must stay pinned to 0.0.0-phase-7 during the hardening phase`);
+  const version = versionRules.get(packageJson.name) ?? "0.0.0-phase-7";
+  if (packageJson.version !== version) {
+    failures.push(`${packageFile}: version must stay pinned to ${version}`);
   }
 }
 

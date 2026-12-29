@@ -8,7 +8,18 @@ const workspaceRoot = resolve(scriptDirectory, "..");
 const ensureBuildArtifacts = () => {
   execFileSync(
     process.execPath,
-    ["./node_modules/typescript/bin/tsc", "-b", "tsconfig.json", "--pretty", "false"],
+    // Only what is imported below: the whole workspace would need the built
+    // .wasm, and so Rust, to lint. `--force`, because `tsc -b` trusts its
+    // tsbuildinfo and does not emit a deleted dist/ again.
+    [
+      "./node_modules/typescript/bin/tsc",
+      "-b",
+      "--force",
+      "packages/katex-completion-cli",
+      "packages/katex-lsp",
+      "--pretty",
+      "false"
+    ],
     {
       cwd: workspaceRoot,
       stdio: "pipe"

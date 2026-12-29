@@ -1,0 +1,24 @@
+{
+  "name": "@arewecoding/katex-complete-wasm",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The katex-complete engine compiled to WebAssembly, with TypeScript types.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "wasm"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    },
+    "./wasm": "./wasm/katex_complete_bg.wasm"
+  }
+}

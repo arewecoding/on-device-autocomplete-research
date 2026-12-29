@@ -1,0 +1,11 @@
+{
+  "definitions": "refuse",
+  "macros": [
+    {
+      "expansion": "\\mathbb{R}",
+      "name": "\\RR",
+      "parameters": 0
+    }
+  ],
+  "strictness": "error"
+}

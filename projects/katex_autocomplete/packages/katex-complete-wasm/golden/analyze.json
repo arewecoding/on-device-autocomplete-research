@@ -1,0 +1,56 @@
+{
+  "closers": {
+    "complete": true,
+    "replacePartial": {
+      "end": 35,
+      "start": 32
+    },
+    "steps": [
+      {
+        "text": "\\alef"
+      },
+      {
+        "text": "}"
+      },
+      {
+        "text": "\\end{matrix}"
+      }
+    ],
+    "suffix": "\\alef}\\end{matrix}"
+  },
+  "diagnostics": [
+    {
+      "kind": "unmatchedCloser",
+      "opener": null,
+      "span": {
+        "end": 10,
+        "start": 9
+      }
+    }
+  ],
+  "mode": "math",
+  "open": [
+    {
+      "argument": null,
+      "column": null,
+      "command": null,
+      "row": null
+    },
+    {
+      "argument": 1,
+      "column": null,
+      "command": "\\sqrt",
+      "row": null
+    },
+    {
+      "argument": null,
+      "column": 1,
+      "command": "matrix",
+      "row": 0
+    }
+  ],
+  "partial": {
+    "end": 35,
+    "start": 32
+  }
+}
