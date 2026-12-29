@@ -1,0 +1,136 @@
+{
+  "name": "katex-lsp-dev",
+  "displayName": "KaTeX LSP (development)",
+  "description": "Local development client for the katex-lsp language server. Not published.",
+  "version": "0.0.0",
+  "private": true,
+  "publisher": "local",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "A workspace's settings can name the server binary to run."
+    }
+  },
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onLanguage:latex",
+    "onLanguage:tex"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "KaTeX LSP",
+      "properties": {
+        "katex.server.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "Absolute path of the katex-lsp binary; ~ is not expanded. Empty: KATEX_LSP_PATH, then rust/target/release, then rust/target/debug, then PATH."
+        },
+        "katex.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces the messages between VS Code and the server in the KaTeX output channel. It has an effect only while that channel's log level is Trace, and then off still traces the messages. A trace holds document text."
+        },
+        "katex.strictness": {
+          "type": "string",
+          "enum": [
+            "default",
+            "error"
+          ],
+          "default": "default",
+          "description": "KaTeX strictness."
+        },
+        "katex.definitions": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "refuse"
+          ],
+          "default": "allow",
+          "description": "Whether definition commands such as \\newcommand are accepted inside a formula."
+        },
+        "katex.macros": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "Macros in KaTeX's own `macros` shape. These win over `#markdown.math.macros#`."
+        },
+        "katex.maxCandidates": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20,
+          "description": "Most completion items in one list."
+        },
+        "katex.diagnostics.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether formulas are checked."
+        },
+        "katex.diagnostics.delay": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "default": 300,
+          "description": "Delay in milliseconds between a change and its diagnostics."
+        },
+        "katex.markdown.mathFences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "math"
+          ],
+          "description": "Info strings of the fenced blocks that hold display math."
+        },
+        "katex.markdown.brackets": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether \\( \\) and \\[ \\] delimit math in Markdown."
+        },
+        "katex.latex.harvestMacros": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the macros a LaTeX document defines are known to the server."
+        },
+        "katex.logLevel": {
+          "type": "string",
+          "enum": [
+            "error",
+            "warn",
+            "info",
+            "debug"
+          ],
+          "default": "warn",
+          "description": "What the server logs to the output channel."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "tsc -p jsconfig.json --noEmit",
+    "test": "node test/run.js"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "@types/vscode": "1.91.0",
+    "@vscode/test-electron": "4.0.0",
+    "typescript": "6.0.3"
+  }
+}
