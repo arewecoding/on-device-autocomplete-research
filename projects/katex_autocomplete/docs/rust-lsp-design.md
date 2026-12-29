@@ -1,7 +1,7 @@
 # M7 design: the KaTeX language server
 
-Status: implemented, 2026-12-30; the owner's hand trial and the GitHub CI
-run are pending (results in section 21). Design of 2026-12-29, made on branch
+Status: done, 2026-12-30: CI passed on GitHub and the owner did the VS Code
+hand trial (results in section 21). Design of 2026-12-29, made on branch
 `rust-engine` at `92150a6`.
 Builds on [the plan](rust-engine-plan.md) (M7 row, D3, D4, D7, "Math
 regions"), [the M4 engine](rust-engine-design.md), [the M3
@@ -1335,7 +1335,8 @@ about two days in. Estimated total 2.5-3 days (**Assumed**).
 ## 21. Results
 
 Measured 2026-12-30 on Windows 11, AMD Ryzen 7 7730U, after wave 6. The code
-is done; the hand trial (15.4) and the GitHub run are not.
+is done. CI passed on GitHub for `aafa617`, including the `lsp-editors` job,
+and the owner did the VS Code hand trial.
 
 ### Tests and gates
 
@@ -1423,9 +1424,8 @@ says to revisit incremental sync; that decision is open.
 
 ### Still open
 
-- The owner's hand trial (15.4), recorded below.
-- A CI run on GitHub. The `lsp-editors` job, its Neovim log step and everything
-  else on Linux have not run.
+- Neovim by hand: only the headless smoke test has run (on Windows and in CI).
+- The Neovim log step of the `lsp-editors` job has not run, since nothing failed.
 - The latency budgets above.
 - Not exercised: the "Run katex-lsp" (F5) launch configuration, VS Code's
   Restricted Mode, a `katex.trace.server` trace in the UI.
@@ -1434,11 +1434,14 @@ says to revisit incremental sync; that decision is open.
   its own user data and extensions folders, stayed open and started the server.
   A run from an ordinary PowerShell window with the owner's profile is not
   verified.
-- M7 is marked done in the plan only after the trial and the CI run.
 
 ### Hand trial (for the owner)
 
 Items are those of 15.4. Write pass, or what happened.
+
+2026-12-30: the owner reports the VS Code trial done with no problems. The
+results per item were not recorded. Neovim was tried only by the headless smoke
+test.
 
 | #   | Item                                   | VS Code | Neovim |
 | --- | -------------------------------------- | ------- | ------ |
