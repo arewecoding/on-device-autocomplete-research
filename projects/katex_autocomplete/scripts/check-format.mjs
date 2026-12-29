@@ -92,7 +92,8 @@ const filesToCheck = [
   "scripts/check-workspace-lint.mjs",
   "scripts/generate-katex-profile.mjs",
   "scripts/generate-phase5-report.mjs",
-  "scripts/smoke-adapters.mjs"
+  "scripts/smoke-adapters.mjs",
+  "scripts/wasm-parity.mjs"
 ];
 
 const failures = [];
