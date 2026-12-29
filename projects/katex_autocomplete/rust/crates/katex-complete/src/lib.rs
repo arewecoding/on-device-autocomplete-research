@@ -7,6 +7,8 @@
 
 mod engine;
 pub mod grammar;
+#[cfg(feature = "host")]
+pub mod host;
 mod lexer;
 mod position;
 mod token;

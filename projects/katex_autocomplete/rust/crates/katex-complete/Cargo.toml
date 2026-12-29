@@ -10,6 +10,8 @@ publish.workspace = true
 [features]
 # Serialization of requests, responses and results, with camelCase names.
 serde = ["dep:serde", "katex-catalog/serde"]
+# The requests and engine options a JavaScript host sends: `katex_complete::host`.
+host = ["serde"]
 
 [dependencies]
 katex-catalog.workspace = true
