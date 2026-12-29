@@ -1,6 +1,6 @@
 //! `\TextOrMath`: the first argument in text, the second in math, and the
 //! other one is taken as tokens and never read. The verdicts are `KaTeX`
-//! 0.17.0's.
+//! 0.19.1's.
 
 use katex_complete::MathMode;
 use katex_complete::grammar::{Grammar, Strictness, feed_source};

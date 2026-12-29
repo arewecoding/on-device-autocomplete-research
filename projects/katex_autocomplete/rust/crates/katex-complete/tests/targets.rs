@@ -685,7 +685,7 @@ fn random_terminals_never_panic_or_reach_a_dead_end() {
     }
 }
 
-/// Each case holds what `KaTeX` 0.17.0 does with it: whether it renders under
+/// Each case holds what `KaTeX` 0.19.1 does with it: whether it renders under
 /// this `strict` setting, inline.
 fn agrees_with_katex(strictness: Strictness, renders: bool, sources: &[&str]) {
     for source in sources {
@@ -1358,7 +1358,7 @@ fn host_macros() {
         host_macro("\\loop", "\\loop", 0),
         host_macro("\\twice", "#1#1", 1),
     ];
-    // Checked against `KaTeX` 0.17.0 with its `macros` option.
+    // Checked against `KaTeX` 0.19.1 with its `macros` option.
     with_macros(
         &macros,
         true,

@@ -4,13 +4,14 @@ The Rust rebuild of the deterministic engine, following
 [the Rust engine plan](../docs/rust-engine-plan.md) and
 [ADR 0009](../docs/adr/0009-rust-library.md).
 
-| Crate                   | What it holds                                       |
-| ----------------------- | --------------------------------------------------- |
-| `crates/katex-catalog`  | Tables generated from the pinned KaTeX source       |
-| `crates/katex-complete` | Lexer, grammar state, checker and completion engine |
+| Crate                       | What it holds                                                                                   |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `crates/katex-catalog`      | Tables generated from the pinned KaTeX source                                                   |
+| `crates/katex-complete`     | Lexer, grammar state, checker and completion engine                                             |
+| `crates/katex-complete-cli` | `katex-complete` command: `complete`, `analyze`, `check`                                        |
+| `crates/tauri-plugin-katex` | Tauri v2 plugin; its own workspace on Rust 1.92 ([README](crates/tauri-plugin-katex/README.md)) |
 
-More crates (CLI, language server, WASM, Tauri plugin) are added in the
-milestones that need them.
+A language server and a WASM build come in later milestones.
 
 ## Commands
 

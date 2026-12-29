@@ -5,8 +5,8 @@ grammar. These scripts run it with `trust: false` and `throwOnError: true`. Run
 them from the project root.
 
 Each takes `--strict=error` (the default, KaTeX's `strict: "error"`) or
-`--strict=default` (`strict: "warn"`, KaTeX's own default, which Lattice renders
-with). `npm run oracle:check` covers both.
+`--strict=default` (`strict: "warn"`, KaTeX's own default; Lattice renders with
+`"ignore"`, which accepts the same input). `npm run oracle:check` covers both.
 
 | Script               | What it does                                               |
 | -------------------- | ---------------------------------------------------------- |
@@ -241,10 +241,14 @@ One line per `source` and `display` pair of a stratum:
 
 To find `scan`, `label.mjs` puts an undefined command after each opener that
 is still open and keeps the first that leaves the end error unchanged. A `[`
-left behind by a `}` is tried last (`\substack{a\\[x}`). Its tokens follow
-KaTeX in one more way: `\url`, `\href` and `\includegraphics` read their url
-argument with `%` as an ordinary character, unless an outer argument was
-scanned first.
+left behind by a `}` is tried last (`\substack{a\\[x}`).
+
+Its tokens follow KaTeX in one more way: some arguments are read with `%` as an
+ordinary character, not as the start of a comment. KaTeX 0.19.1 does this for
+url arguments (`\url`, `\href`, `\includegraphics`) and for raw arguments
+(`\htmlClass`, `\htmlData`, `\htmlId`, `\htmlStyle` and the options of
+`\includegraphics`), so `\htmlClass{a%b}{x}` renders under `"warn"`. It does not
+hold if an outer argument was scanned first: `\frac{\url{a%b}}{}` fails.
 
 ## allow.jsonl
 

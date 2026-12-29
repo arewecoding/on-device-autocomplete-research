@@ -1864,7 +1864,7 @@ mod tests {
         );
     }
 
-    // The KaTeX outcomes below are of 0.17.0's `renderToString` with
+    // The KaTeX outcomes below are of 0.19.1's `renderToString` with
     // `throwOnError`, in display mode.
 
     #[test]
