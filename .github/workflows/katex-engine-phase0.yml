@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
+          cache-dependency-path: projects/katex_autocomplete/package-lock.json
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
