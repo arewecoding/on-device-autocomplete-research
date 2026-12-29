@@ -13,8 +13,9 @@ becomes the grammar layer for the transformer track. Its designs, by milestone,
 are [M2 grammar](rust-grammar-design.md), [M3 checker](rust-checker-design.md),
 [M4 engine](rust-engine-design.md),
 [M5 KaTeX 0.19.1 and Tauri plugin](rust-tauri-design.md),
-[M6 WASM, npm package and playground](rust-wasm-design.md) and
-[M7 language server](rust-lsp-design.md). To use the library in
+[M6 WASM, npm package and playground](rust-wasm-design.md),
+[M7 language server](rust-lsp-design.md) and
+[M8 remembered formulas](rust-memory-design.md). To use the library in
 Lattice, read [the integration guide](lattice-integration.md).
 
 For current data and transformer work, first read the
