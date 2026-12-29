@@ -46,7 +46,7 @@ rust/
     katex-complete-memory/  optional: remembered formulas (rusqlite + FTS5)
     katex-lsp/            language server binary (tower-lsp)
     katex-complete-cli/   debugging CLI (analyze / check / complete, JSON out)
-    katex-complete-wasm/  wasm-bindgen bindings, published to npm
+    katex-complete-wasm/  wasm-bindgen bindings (npm release at M9)
     tauri-plugin-katex/   Tauri v2 plugin with JS guest bindings
   oracle/                 Node scripts that run real KaTeX to produce test expectations
   fixtures/               shared golden cases (ported from the TypeScript tests)
@@ -202,7 +202,11 @@ sections 12 to 15. M5 is done (2026-12-29): the library targets KaTeX 0.19.1,
 a host can refuse macro definitions, `tauri-plugin-katex` is built and
 [the Lattice guide](lattice-integration.md) is written; results are in
 [the M5 design](rust-tauri-design.md), section 10. Lattice's own work follows
-its process.
+its process. M6 is done (2026-12-29): the engine builds to WebAssembly, a typed
+npm package wraps it (not published) and the playground runs on it in the
+browser. Still pending: a CI run on GitHub and a hand test of undo and IME in a
+browser. Results and what is still open are in
+[the M6 design](rust-wasm-design.md), section 16.
 
 |     | Milestone                  | Days  | Done when                                                                                                                                                |
 | --- | -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -217,7 +221,7 @@ its process.
 
 |     | Milestone                 | Days | Done when                                                                                                               |
 | --- | ------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------- |
-| M6  | WASM and npm package      | 1–2  | `wasm-pack` build; npm package with typings; the Svelte playground runs on it instead of the TypeScript engine.         |
+| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI and hand test pending. `wasm-pack` build, private npm package, playground on it.              |
 | M7  | Language server           | 2–3  | `katex-lsp` handles completion and diagnostics in `.tex` and Markdown math; tried in VS Code and Neovim.                |
 | M8  | Memory                    | 1–2  | Optional `katex-complete-memory` provider; remembered formulas offered as candidates in Lattice.                        |
 | M9  | Evaluation, docs, release | 3–5  | Evaluation set of several hundred prefix cases cut from real formulas; README and API docs; crates.io and npm releases. |

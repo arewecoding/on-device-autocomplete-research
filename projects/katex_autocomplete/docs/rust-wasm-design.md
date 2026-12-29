@@ -1,6 +1,7 @@
 # M6 design: WASM build, npm package and the playground on Rust
 
-Status: draft, 2026-12-29, on branch `rust-engine` at `911a398`. Builds on
+Status: built, 2026-12-29 (results in section 16). Designed on branch
+`rust-engine` at `911a398`. Builds on
 [the plan](rust-engine-plan.md) (M6 row, D1-D7, "Lattice integration") and
 [the M5 design](rust-tauri-design.md), whose plugin this design reuses. It
 merges two design reports, one library-first and one playground-first, and a
@@ -544,12 +545,16 @@ The toolchain is pinned so that the size budget (section 6), the default
 wasm features and the warning text do not move on an unrelated push; raise it
 deliberately.
 
-Then: `npm ci`, `npm run wasm:build` (explicit, for a readable log), format,
-lint, profile, oracle, `typecheck` (also emits `dist/`), the package's golden
-`tsc`, `test`, `build`, `wasm:parity`, `playground:check`, and a new
-`playground:build`. One job, not an artifact hand-off: each leg builds once
+Then: `npm ci`, format, lint, `eval:check`, profile, oracle, `wasm:build` (on
+its own, for a readable log), `typecheck` (also emits `dist/`), the package's
+golden `tsc`, `npm ci` in `rust/crates/tauri-plugin-katex`, the plugin's golden
+`tsc`, `test`, `build`, `wasm:parity`, `playground:check` and
+`playground:build`. The checks before `wasm:build` need no WASM, so a new need
+for it fails there. One job, not an artifact hand-off: each leg builds once
 (about a minute uncached, **Assumed** on the runner) and every generated input
-(`wasm/`, `dist/`, `.svelte-kit`) is made by a step CI runs (F16).
+(`wasm/`, `dist/`, `.svelte-kit`) is made by a step CI runs (F16). The job has
+`timeout-minutes: 30`, and its rust-cache step has `key: wasm`, apart from the
+`verify` job of `katex-rust.yml`.
 `install-action` support for wasm-pack 0.14.0 and the wasm-bindgen CLI
 download on the runner are **Assumed**; pin the actions by SHA if the owner
 wants.
@@ -561,7 +566,7 @@ step and one step,
 so the wasm cfg is linted. Its clippy runs with and without features also
 cover `host`. Both its `push` and `pull_request` path filters gain, after the
 plugin exclusion (a later positive pattern includes again),
-`projects/katex_autocomplete/rust/crates/tauri-plugin-katex/tests/golden/**`,
+`projects/katex_autocomplete/rust/crates/tauri-plugin-katex/tests/golden/*.json`,
 and also `projects/katex_autocomplete/packages/katex-complete-wasm/golden/**`:
 `tests/golden.rs` reads both, and no other workflow runs it.
 
@@ -579,7 +584,7 @@ for `wasm/` in lint shows), then every workflow step in order, then
 
 ## 11. Developer use
 
-Prerequisites, once: Node 22+, rustup (with the MSVC build tools on Windows),
+Prerequisites, once: Node 22.12 or later, rustup (with the MSVC build tools on Windows),
 `rustup target add wasm32-unknown-unknown`, and wasm-pack 0.14.0
 (`cargo install wasm-pack --version 0.14.0 --locked`, or its installer).
 Run npm scripts that call cargo from PowerShell on Windows; Git Bash's
@@ -590,17 +595,16 @@ npm ci
 npm run playground
 ```
 
-| Step                                    | Time                                    |
-| --------------------------------------- | --------------------------------------- |
-| `npm ci`                                | 30-90 s (**Assumed**)                   |
-| first `wasm:build`, compile             | 51-57 s measured (crates downloaded)    |
-| first `wasm:build`, downloads           | 10-60 s (**Assumed**)                   |
-| `tsc -b` of the package, Vite start     | a few seconds (**Assumed**)             |
-| **First run**                           | **about 2-3 minutes (Assumed overall)** |
-| Later runs, engine unchanged            | about 1 s of build, then Vite           |
-| After a Rust change                     | about a minute; then reload             |
+| Step                                    | Time                                              |
+| --------------------------------------- | ------------------------------------------------- |
+| `npm ci`                                | about 10 s with a warm npm cache                  |
+| first `wasm:build`, compile             | about 47 s (crates downloaded)                    |
+| first `wasm:build`, downloads           | 10-60 s (**Assumed**)                             |
+| `npm run playground`, WASM already built | about 12 s until the page answers                |
+| **First run**                           | **about 2 minutes (Assumed for a cold machine)** |
+| After a Rust change                     | about a minute (**Assumed**); then reload         |
 
-No Rust watcher. The project README gets these lines.
+No Rust watcher. The project README has these lines.
 
 ## 12. Tasks
 
@@ -754,3 +758,43 @@ characters; `unsafe_code = "forbid"` and pedantic clippy on
   wasm-opt 117 on the stripped file fails without flags and succeeds with the
   `--enable-*` flags of Q8.
 - The CLI for `\alpha‸` and `\frac{\alpha‸}{}` returns `\alpha` and `\Alpha`.
+
+## 16. Results
+
+M6 is built in commits `5f6b6ca` to `95253a0` (T1-T6); CI (T7) and these docs
+(T8) follow. Measured on 2026-12-29 on a fresh clone at `95253a0`, on Windows 11
+with Rust 1.101.0, wasm-pack 0.14.0 and Node 24.
+
+| What                                        | Result                                                        |
+| ------------------------------------------- | ------------------------------------------------------------- |
+| `katex_complete_bg.wasm`, raw               | 774,896 bytes (budget 850,000)                                |
+| The same, gzip level 9                      | 261,658 bytes (budget 285,000)                                |
+| `npm run wasm:parity`                       | 6,781 requests compared (10 of them refusals), 0 differences  |
+| `npm test`                                  | 233 tests passed, in 24 files                                 |
+| `cargo test -p katex-complete-wasm`         | 16 passed: 12 unit tests and 4 golden tests                   |
+| `lint`, `format:check`, `typecheck`         | pass                                                          |
+| `playground:check`, `playground:build`      | pass (341 files, 0 errors, 0 warnings)                        |
+| `npm run playground` (port 5199)            | the page loads the `.wasm` and shows completions in a browser |
+
+Where the build differs from the design above:
+
+- The `.wasm` is 220 bytes smaller and 2,673 bytes larger gzipped than the
+  design's measurement (section 6). `build-wasm.mjs` also remaps home paths, so
+  the builder's user name does not end up in the file.
+- The root scripts run `tsc -b --force` on the package, not `tsc -b`.
+- There is one more script than section 6 lists: `preplayground:dev` builds the
+  WASM and the package.
+
+Still open:
+
+- The workflows have not run on GitHub: nothing of M6 is pushed. They were not
+  linted with actionlint. Linux runners and Node 22 are **Assumed** to work.
+- `engines` in the root `package.json` says `>=22.0.0`, but Vite needs
+  `^20.19.0 || >=22.12.0`.
+- Undo after accepting (`execCommand`) and IME composition in a real browser or
+  WebView2 have no recorded hand test: **Assumed**.
+- Publishing and the package names (D7). The package stays `private`.
+- The wasm build on Rust 1.85, and an installed (not linked) copy of the package
+  under `vite dev` (section 13).
+- A Web Worker for very long inputs, and the questions of section 14.
+

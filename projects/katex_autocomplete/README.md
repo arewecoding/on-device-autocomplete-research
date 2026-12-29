@@ -1,90 +1,145 @@
 # KaTeX Autocomplete
 
-Status: active research and implementation track
+A Rust library that completes KaTeX math while you type. It also tells you what
+is open at the cursor and what is wrong in a formula. It runs locally and uses
+no neural model.
 
-## What this project is
+Nothing is published to crates.io or npm yet. Package names are not final.
 
-This project reframes the autocomplete work around a narrower and more useful
-target: single-line KaTeX source completion. The goal is not a general writing
-assistant. The goal is a local completion engine that can understand partial
-math syntax, reuse prior formulas, and return a few short high-confidence
-suggestions.
+## What is here
 
-## Why this exists
+| Part | Where |
+| ---- | ----- |
+| Core library (lexer, grammar, checker, engine) | [rust/crates/katex-complete](rust/crates/katex-complete) |
+| Command-line tool | [rust/crates/katex-complete-cli](rust/crates/katex-complete-cli) |
+| Tauri v2 plugin | [rust/crates/tauri-plugin-katex](rust/crates/tauri-plugin-katex/README.md) |
+| WASM npm package with TypeScript types | [packages/katex-complete-wasm](packages/katex-complete-wasm/README.md) |
+| Browser playground (Svelte) | [apps/katex-playground](apps/katex-playground) |
 
-The earlier prose-autocomplete experiments taught an important lesson: a small
-local language model can look acceptable on paper and still feel poor in an
-editor when the task itself is too ambiguous. KaTeX is a better fit because:
+The library follows KaTeX 0.19.1. Its command tables are generated from KaTeX,
+and the real KaTeX is used in tests to check its answers.
 
-- the command language is finite;
-- useful completions are short;
-- syntax can be validated;
-- and personal notation can be retrieved and ranked without sending data away.
+The other folders in `packages/` are the earlier TypeScript prototype. They are
+kept for reference. `katex-language-profile` also holds the data extracted from
+KaTeX that the Rust tables are generated from.
 
-## What we considered
+## Try it
 
-- deterministic command and snippet completion;
-- note-local and workspace-local formula retrieval;
-- n-gram and rule-based ranking;
-- a future constrained small Transformer;
-- KaTeX version pinning and supported-syntax boundaries;
-- standalone LSP and CLI adapters;
-- host-neutral contracts so editors can integrate later.
+You need:
 
-## Current decision
+- Node 22.12 or later;
+- Rust stable, from rustup (tested with 1.101; on Windows, with the MSVC build
+  tools);
+- the WASM target: `rustup target add wasm32-unknown-unknown`;
+- wasm-pack 0.14.0: `cargo install wasm-pack --version 0.14.0 --locked`.
 
-Build the system as an independent TypeScript workspace first. Host integration,
-including Sushi, becomes a later adapter problem once the core contracts,
-language profile, retrieval system, and evaluation loop are stable.
+On Windows, use PowerShell. In Git Bash, its own `link.exe` hides the MSVC
+linker.
 
-## Where the implementation lives
+### Playground
 
-- Workspace manifest: [package.json](package.json)
-- Phase plan: [docs/implementation-plan.md](docs/implementation-plan.md)
-- Standalone Svelte playground plan: [docs/phase-1-implementation-plan.md](docs/phase-1-implementation-plan.md)
-- Phase 2A data taxonomy: [docs/data/phase-2a-taxonomy.md](docs/data/phase-2a-taxonomy.md)
-- Phase 2A data planning artifacts: [data/phase-2a](data/phase-2a)
-- Phase 2B dataset contracts: [docs/data/phase-2b-dataset-contracts.md](docs/data/phase-2b-dataset-contracts.md)
-- Phase 2B contract artifacts: [data/phase-2b](data/phase-2b)
-- Current phase note: [docs/phases/phase-7-hardening-v1.md](docs/phases/phase-7-hardening-v1.md)
-- Standalone playground handoff contract: [docs/standalone-playground-handoff.md](docs/standalone-playground-handoff.md)
-- ADRs: [docs/adr/0001-standalone-engine.md](docs/adr/0001-standalone-engine.md), [docs/adr/0002-versioned-katex-profile.md](docs/adr/0002-versioned-katex-profile.md), [docs/adr/0003-bounded-structural-analyzer.md](docs/adr/0003-bounded-structural-analyzer.md), [docs/adr/0004-strict-hypothetical-validation.md](docs/adr/0004-strict-hypothetical-validation.md), [docs/adr/0005-authoritative-records-derived-indexes.md](docs/adr/0005-authoritative-records-derived-indexes.md), [docs/adr/0006-frozen-evaluation-fixtures.md](docs/adr/0006-frozen-evaluation-fixtures.md), [docs/adr/0007-thin-adapter-boundaries.md](docs/adr/0007-thin-adapter-boundaries.md), and [docs/adr/0008-non-neural-v1.md](docs/adr/0008-non-neural-v1.md)
+From this folder:
 
-## Canonical demo surface
+```powershell
+npm ci
+npm run playground
+```
 
-The canonical demo surface is now the standalone Svelte playground:
+This builds the engine to WASM, builds the package, starts Vite and opens the
+page. Vite prints the address, normally <http://localhost:5173/>. The engine
+runs in the page; there is no server API. The first build compiles Rust and
+takes about a minute. wasm-pack also downloads a tool on its first run.
 
-- App source: [apps/katex-playground](apps/katex-playground)
-- Health and inspect routes:
-  - [apps/katex-playground/src/routes/api/health/+server.ts](apps/katex-playground/src/routes/api/health/+server.ts)
-  - [apps/katex-playground/src/routes/api/inspect/+server.ts](apps/katex-playground/src/routes/api/inspect/+server.ts)
+These warnings are expected and can be ignored:
 
-Useful commands:
+- wasm-pack: the `target_features` custom section is missing. The build strips
+  that section on purpose.
+- Vite, on a fresh clone: cannot find `./.svelte-kit/tsconfig.json`.
+- npm 11.19, during `npm ci`: install scripts not yet covered by
+  `allowScripts`.
 
-- `npm run playground:check`
-- `npm run smoke:playground`
-- `npm run playground:dev`
+In the editor, Tab accepts a suggestion and then moves through its tab stops.
+Enter accepts only a preselected row, or one you moved to with the arrows.
+Ctrl+Space asks for suggestions. Ctrl+Enter closes what is open. Escape
+dismisses the list.
 
-The older Python `local_web` playground should now be considered legacy reference material rather than the main proof surface.
+### Command line
 
-## Current adapter surfaces
+From the `rust/` folder:
 
-- CLI package: [packages/katex-completion-cli/src/index.ts](packages/katex-completion-cli/src/index.ts)
-- LSP package: [packages/katex-lsp/src/index.ts](packages/katex-lsp/src/index.ts)
+```powershell
+cargo run -q -p katex-complete-cli -- complete '\frac{\al'
+cargo run -q -p katex-complete-cli -- analyze '\left( x'
+cargo run -q -p katex-complete-cli -- check --display '\begin{aligned} a &= b'
+cargo run -q -p katex-complete-cli -- --help
+```
 
-The CLI is meant for inspection and debugging. The LSP package currently offers
-session/document management plus LSP-shaped completion and diagnostic surfaces,
-without binding us to one transport runtime yet.
+Each command prints JSON. `check` exits with code 1 when it finds errors, as the
+third line does. The CLI counts positions in UTF-8 bytes unless you pass
+`--encoding utf16`.
 
-## V1 decision
+## Develop
 
-The current project decision is to carry the standalone engine forward as a
-non-neural v1. That means deterministic completion, validation, retrieval, and
-thin adapters are considered sufficient to integrate into a host before we add a
-learned reranker or small model layer. The standalone Svelte playground is the
-current proof surface for that decision.
+From this folder:
+
+```powershell
+npm test
+npm run typecheck
+npm run wasm:parity
+npm run lint
+npm run format:check
+```
+
+`npm test`, `npm run typecheck`, `npm run build`, `npm run wasm:parity` and the
+`playground:*` scripts build the WASM first, so they need Rust and wasm-pack.
+`lint`, `format:check`, `eval:check` and `profile:check` do not.
+`wasm:parity` checks that the native library and the WASM build give the same
+answers. Rust commands are in [rust/README.md](rust/README.md).
+
+## Continuous integration
+
+Three GitHub workflows, in `.github/workflows/` at the repository root:
+
+- `katex-engine-phase0.yml`, on Node 22 and 24: format, lint, evaluation,
+  profile and oracle checks, the WASM build, type checks (also against the
+  golden files), tests, build, native and WASM parity, and the playground check
+  and build.
+- `katex-rust.yml`: format, clippy, tests, docs and the comparisons with KaTeX,
+  plus a build and test run on Rust 1.85.
+- `katex-tauri-plugin.yml`: the Tauri plugin, which has its own Cargo workspace.
+
+## Read more
+
+- [Docs index](docs/README.md)
+- [Plan and progress](docs/rust-engine-plan.md)
+- Designs: [grammar](docs/rust-grammar-design.md),
+  [checker](docs/rust-checker-design.md), [engine](docs/rust-engine-design.md),
+  [Tauri plugin](docs/rust-tauri-design.md),
+  [WASM and playground](docs/rust-wasm-design.md)
+- [Using the library in Lattice](docs/lattice-integration.md)
+- [ADR 0009: Rust library](docs/adr/0009-rust-library.md)
+
+## The TypeScript prototype
+
+The project began as a TypeScript workspace with a CLI, an LSP package and a
+memory store. Its documents describe that version:
+
+- [Phase plan](docs/implementation-plan.md) and
+  [playground plan](docs/phase-1-implementation-plan.md)
+- [Phase 7 note](docs/phases/phase-7-hardening-v1.md)
+- [Playground handoff contract](docs/standalone-playground-handoff.md)
+- ADRs [0001](docs/adr/0001-standalone-engine.md),
+  [0002](docs/adr/0002-versioned-katex-profile.md),
+  [0003](docs/adr/0003-bounded-structural-analyzer.md),
+  [0004](docs/adr/0004-strict-hypothetical-validation.md),
+  [0005](docs/adr/0005-authoritative-records-derived-indexes.md),
+  [0006](docs/adr/0006-frozen-evaluation-fixtures.md),
+  [0007](docs/adr/0007-thin-adapter-boundaries.md) and
+  [0008](docs/adr/0008-non-neural-v1.md)
 
 ## Data planning track
+
+This track feeds the later transformer work. It is TypeScript and Node.
 
 Execution policy: [Cloud execution plan](docs/data/cloud-execution-plan.md).
 Develop code and small tests locally; run corpus collection, processing, and

@@ -9,9 +9,10 @@ The Rust rebuild of the deterministic engine, following
 | `crates/katex-catalog`      | Tables generated from the pinned KaTeX source                                                   |
 | `crates/katex-complete`     | Lexer, grammar state, checker and completion engine                                             |
 | `crates/katex-complete-cli` | `katex-complete` command: `complete`, `analyze`, `check`                                        |
+| `crates/katex-complete-wasm`| WebAssembly bindings for JavaScript; built by `npm run wasm:build` from the project root        |
 | `crates/tauri-plugin-katex` | Tauri v2 plugin; its own workspace on Rust 1.92 ([README](crates/tauri-plugin-katex/README.md)) |
 
-A language server and a WASM build come in later milestones.
+A language server comes in a later milestone.
 
 ## Commands
 

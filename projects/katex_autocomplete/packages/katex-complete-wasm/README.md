@@ -53,6 +53,11 @@ engine.dispose();
 - `UPDATE_GOLDEN=1 cargo test -p katex-complete-wasm --test golden` (in
   `rust/`) rewrites `golden/`. Read the diff, then check it from the project
   root with `npx tsc -p packages/katex-complete-wasm/tsconfig.golden.json`.
+  In PowerShell, set `$env:UPDATE_GOLDEN = "1"` first, then
+  `Remove-Item env:UPDATE_GOLDEN` after the run.
+  The run writes LF line endings. With `core.autocrlf=true`, `git status` then
+  lists every golden file, even one whose content did not change; `git diff`
+  shows only real changes.
 - The Tauri plugin's `tests/golden/wasm-types.ts` requires these types to equal
   its own.
 - `src/drift.test.ts` compares the unions with the Rust enums.
