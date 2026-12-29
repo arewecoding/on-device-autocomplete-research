@@ -14,7 +14,7 @@ publish = false
 links = "tauri-plugin-katex"
 
 [dependencies]
-katex-complete = { path = "../katex-complete", features = ["serde"] }
+katex-complete = { path = "../katex-complete", features = ["serde", "host"] }
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2.13", default-features = false }
 

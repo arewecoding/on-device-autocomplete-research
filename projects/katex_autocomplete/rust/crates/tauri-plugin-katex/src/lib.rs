@@ -18,7 +18,6 @@
 
 mod commands;
 mod error;
-mod models;
 
 use katex_complete::{CandidateProvider, Definitions, Engine, EngineConfig, Macro, Strictness};
 use tauri::plugin::TauriPlugin;
