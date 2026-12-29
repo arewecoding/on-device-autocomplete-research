@@ -1,0 +1,72 @@
+{
+  "id": 2,
+  "jsonrpc": "2.0",
+  "result": {
+    "isIncomplete": true,
+    "items": [
+      {
+        "detail": "environments",
+        "filterText": "aligned",
+        "insertTextFormat": 2,
+        "kind": 9,
+        "label": "aligned",
+        "sortText": "0000",
+        "textEdit": {
+          "newText": "aligned\\} $1 \\\\end{aligned\\}",
+          "range": {
+            "end": {
+              "character": 9,
+              "line": 0
+            },
+            "start": {
+              "character": 8,
+              "line": 0
+            }
+          }
+        }
+      },
+      {
+        "detail": "environments",
+        "filterText": "pmatrix",
+        "insertTextFormat": 2,
+        "kind": 9,
+        "label": "pmatrix",
+        "sortText": "0001",
+        "textEdit": {
+          "newText": "pmatrix\\} $1 \\\\end{pmatrix\\}",
+          "range": {
+            "end": {
+              "character": 9,
+              "line": 0
+            },
+            "start": {
+              "character": 8,
+              "line": 0
+            }
+          }
+        }
+      },
+      {
+        "detail": "environments",
+        "filterText": "cases",
+        "insertTextFormat": 2,
+        "kind": 9,
+        "label": "cases",
+        "sortText": "0002",
+        "textEdit": {
+          "newText": "cases\\} $1 \\\\end{cases\\}",
+          "range": {
+            "end": {
+              "character": 9,
+              "line": 0
+            },
+            "start": {
+              "character": 8,
+              "line": 0
+            }
+          }
+        }
+      }
+    ]
+  }
+}

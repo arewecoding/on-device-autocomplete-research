@@ -1,0 +1,44 @@
+{
+  "jsonrpc": "2.0",
+  "method": "textDocument/publishDiagnostics",
+  "params": {
+    "diagnostics": [
+      {
+        "code": "unclosed",
+        "message": "`{` is not closed before the formula ends",
+        "range": {
+          "end": {
+            "character": 10,
+            "line": 0
+          },
+          "start": {
+            "character": 9,
+            "line": 0
+          }
+        },
+        "relatedInformation": [
+          {
+            "location": {
+              "range": {
+                "end": {
+                  "character": 11,
+                  "line": 0
+                },
+                "start": {
+                  "character": 11,
+                  "line": 0
+                }
+              },
+              "uri": "file:///c%3A/notes/a.md"
+            },
+            "message": "the formula ends here"
+          }
+        ],
+        "severity": 1,
+        "source": "katex"
+      }
+    ],
+    "uri": "file:///c%3A/notes/a.md",
+    "version": 3
+  }
+}

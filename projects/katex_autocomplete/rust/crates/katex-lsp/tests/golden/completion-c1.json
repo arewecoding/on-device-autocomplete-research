@@ -1,0 +1,73 @@
+{
+  "id": 2,
+  "jsonrpc": "2.0",
+  "result": {
+    "isIncomplete": true,
+    "items": [
+      {
+        "detail": "symbols",
+        "filterText": "\\alpha",
+        "insertTextFormat": 1,
+        "kind": 3,
+        "label": "\\alpha",
+        "preselect": true,
+        "sortText": "0000",
+        "textEdit": {
+          "newText": "\\alpha",
+          "range": {
+            "end": {
+              "character": 19,
+              "line": 0
+            },
+            "start": {
+              "character": 16,
+              "line": 0
+            }
+          }
+        }
+      },
+      {
+        "detail": "macros",
+        "filterText": "\\alef",
+        "insertTextFormat": 1,
+        "kind": 3,
+        "label": "\\alef",
+        "sortText": "0001",
+        "textEdit": {
+          "newText": "\\alef",
+          "range": {
+            "end": {
+              "character": 19,
+              "line": 0
+            },
+            "start": {
+              "character": 16,
+              "line": 0
+            }
+          }
+        }
+      },
+      {
+        "detail": "symbols",
+        "filterText": "\\aleph",
+        "insertTextFormat": 1,
+        "kind": 3,
+        "label": "\\aleph",
+        "sortText": "0002",
+        "textEdit": {
+          "newText": "\\aleph",
+          "range": {
+            "end": {
+              "character": 19,
+              "line": 0
+            },
+            "start": {
+              "character": 16,
+              "line": 0
+            }
+          }
+        }
+      }
+    ]
+  }
+}
