@@ -87,6 +87,8 @@ pub(crate) struct CompletionContext {
     /// 1 invoked, 2 trigger character, 3 incomplete list.
     #[serde(default, deserialize_with = "or_default")]
     pub trigger_kind: u8,
+    /// Read by tests only: the server goes by `trigger_kind` (section 8.4).
+    #[cfg(test)]
     #[serde(default)]
     pub trigger_character: Option<String>,
 }

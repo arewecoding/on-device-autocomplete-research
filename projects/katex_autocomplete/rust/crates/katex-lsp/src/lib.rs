@@ -13,9 +13,6 @@
         clippy::dbg_macro
     )
 )]
-// The modules are stubs until the server loop and the handlers use them.
-// Remove this once completion and diagnostics are wired in.
-#![allow(dead_code)]
 
 mod capabilities;
 mod completion;

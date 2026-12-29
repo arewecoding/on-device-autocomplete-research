@@ -1,10 +1,8 @@
 //! Line index, position encodings and the ranged-change applier (design 6.3).
 
-use std::ops::Range;
-
 use katex_complete::PositionEncoding;
 
-use crate::protocol::{self, ContentChange, Position};
+use crate::protocol::{ContentChange, Position};
 
 /// How the `character` of a position is counted.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -110,14 +108,16 @@ impl LineIndex {
             })
     }
 
-    /// The positions of a range of document bytes.
+    /// The positions of a range of document bytes. Tests compare with it;
+    /// the handlers count positions along a line instead.
+    #[cfg(test)]
     pub(crate) fn range(
         &self,
         text: &str,
-        bytes: Range<usize>,
+        bytes: std::ops::Range<usize>,
         encoding: Encoding,
-    ) -> protocol::Range {
-        protocol::Range {
+    ) -> crate::protocol::Range {
+        crate::protocol::Range {
             start: self.position(text, bytes.start, encoding),
             end: self.position(text, bytes.end, encoding),
         }
