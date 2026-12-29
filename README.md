@@ -19,16 +19,15 @@ apps such as Sushi.
 
 The active work is the standalone KaTeX completion engine. Instead of trying to
 solve general prose prediction with a tiny local model, we are building a
-host-neutral completion system for single-line KaTeX source with explicit
-contracts for:
+host-neutral completion library in Rust for KaTeX source. It checks formulas
+the way KaTeX does, suggests only what KaTeX would accept, and ships as:
 
-- syntax-aware completion;
-- strict validation;
-- local memory and retrieval;
-- a CLI;
-- and a standalone LSP.
+- a Rust library and a command-line tool;
+- a Tauri v2 plugin, for desktop notes apps;
+- a WebAssembly npm package, with a browser playground built on it.
 
-This work is being implemented phase by phase inside
+A TypeScript prototype came first and stays in the repo for reference. A small
+grammar-constrained transformer is the planned next track. The work lives in
 [projects/katex_autocomplete/](projects/katex_autocomplete/README.md).
 
 ## Why this pivot happened
@@ -42,8 +41,8 @@ validate, which makes it a better place to pursue useful on-device completion.
 ## Reading order
 
 1. Start with [projects/katex_autocomplete/README.md](projects/katex_autocomplete/README.md) for the current problem statement.
-2. Continue to [projects/katex_autocomplete/docs/implementation-plan.md](projects/katex_autocomplete/docs/implementation-plan.md) for the execution plan.
-3. See [projects/katex_autocomplete/docs/phases/phase-7-hardening-v1.md](projects/katex_autocomplete/docs/phases/phase-7-hardening-v1.md), [projects/katex_autocomplete/docs/adr/0001-standalone-engine.md](projects/katex_autocomplete/docs/adr/0001-standalone-engine.md), [projects/katex_autocomplete/docs/adr/0002-versioned-katex-profile.md](projects/katex_autocomplete/docs/adr/0002-versioned-katex-profile.md), [projects/katex_autocomplete/docs/adr/0003-bounded-structural-analyzer.md](projects/katex_autocomplete/docs/adr/0003-bounded-structural-analyzer.md), [projects/katex_autocomplete/docs/adr/0004-strict-hypothetical-validation.md](projects/katex_autocomplete/docs/adr/0004-strict-hypothetical-validation.md), [projects/katex_autocomplete/docs/adr/0005-authoritative-records-derived-indexes.md](projects/katex_autocomplete/docs/adr/0005-authoritative-records-derived-indexes.md), [projects/katex_autocomplete/docs/adr/0006-frozen-evaluation-fixtures.md](projects/katex_autocomplete/docs/adr/0006-frozen-evaluation-fixtures.md), [projects/katex_autocomplete/docs/adr/0007-thin-adapter-boundaries.md](projects/katex_autocomplete/docs/adr/0007-thin-adapter-boundaries.md), and [projects/katex_autocomplete/docs/adr/0008-non-neural-v1.md](projects/katex_autocomplete/docs/adr/0008-non-neural-v1.md) for the current implementation decisions.
+2. Continue to [projects/katex_autocomplete/docs/rust-engine-plan.md](projects/katex_autocomplete/docs/rust-engine-plan.md) for the Rust plan and its milestones, and [ADR 0009](projects/katex_autocomplete/docs/adr/0009-rust-library.md) for why it is a Rust library. The older [implementation plan](projects/katex_autocomplete/docs/implementation-plan.md) describes the TypeScript prototype.
+3. See [projects/katex_autocomplete/docs/phases/phase-7-hardening-v1.md](projects/katex_autocomplete/docs/phases/phase-7-hardening-v1.md), [projects/katex_autocomplete/docs/adr/0001-standalone-engine.md](projects/katex_autocomplete/docs/adr/0001-standalone-engine.md), [projects/katex_autocomplete/docs/adr/0002-versioned-katex-profile.md](projects/katex_autocomplete/docs/adr/0002-versioned-katex-profile.md), [projects/katex_autocomplete/docs/adr/0003-bounded-structural-analyzer.md](projects/katex_autocomplete/docs/adr/0003-bounded-structural-analyzer.md), [projects/katex_autocomplete/docs/adr/0004-strict-hypothetical-validation.md](projects/katex_autocomplete/docs/adr/0004-strict-hypothetical-validation.md), [projects/katex_autocomplete/docs/adr/0005-authoritative-records-derived-indexes.md](projects/katex_autocomplete/docs/adr/0005-authoritative-records-derived-indexes.md), [projects/katex_autocomplete/docs/adr/0006-frozen-evaluation-fixtures.md](projects/katex_autocomplete/docs/adr/0006-frozen-evaluation-fixtures.md), [projects/katex_autocomplete/docs/adr/0007-thin-adapter-boundaries.md](projects/katex_autocomplete/docs/adr/0007-thin-adapter-boundaries.md), and [projects/katex_autocomplete/docs/adr/0008-non-neural-v1.md](projects/katex_autocomplete/docs/adr/0008-non-neural-v1.md) for the prototype's design decisions.
 4. Read the earlier project READMEs if you want the full research trail that led here.
 
 ## Key references
@@ -55,8 +54,9 @@ validate, which makes it a better place to pursue useful on-device completion.
 
 ## Notes
 
-- The repository is intentionally unlicensed for now, so the new workspace
-  packages remain private.
+- The KaTeX project in `projects/katex_autocomplete/` is licensed under
+  Apache-2.0; see its `LICENSE` and `NOTICE`. The other projects have no
+  license yet. The npm packages stay private until their names are chosen.
 - Large datasets, checkpoints, and generated artifacts are excluded where
   appropriate.
 - Private note content used during local experiments is not redistributed.
