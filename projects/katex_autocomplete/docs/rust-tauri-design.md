@@ -1,12 +1,13 @@
 # M5 design: KaTeX 0.19.1, host options, Tauri plugin and Lattice guide
 
-Status: draft, 2026-12-28, on branch `rust-engine`. Builds on
+Status: done, 2026-12-29, on branch `rust-engine`; results in
+section 10. Builds on
 [the plan](rust-engine-plan.md) and the [M2](rust-grammar-design.md),
 [M3](rust-checker-design.md) and [M4](rust-engine-design.md) designs. It
 merges three research reports (KaTeX diff, Lattice, Tauri plugin); where they
 disagreed, the decisions say which won and why.
 
-**Changes to the plan.** The plan's "Lattice integration" section has Lattice
+**Changes to the plan.** The plan's "Lattice integration" section had Lattice
 use the plugin. This design changes that: Lattice calls `katex-complete` from
 its own backend service and generated commands (K1). The plugin is still built,
 for other Tauri apps. The plan's M5 row also says "Lattice shows suggestions
@@ -20,7 +21,7 @@ Paths: `L:` is `C:\Users\ADMIN\Development\Lattice` (read-only for this work).
 Source paths without a prefix are under `rust/crates/katex-complete/src/`.
 "error" is `strict: "error"` (`Strictness::Error`); "default" is KaTeX's
 default `"warn"` (`Strictness::Default`). Section 9 lists what was not
-verified.
+verified and where each item stands.
 
 ## 1. Goals and non-goals
 
@@ -179,7 +180,9 @@ Under `grammar/` (report R1, file names checked):
 
 ### 4.5 Gates
 
-All must pass before M5's upgrade is done, as in CI (`katex-rust.yml`):
+All must pass before M5's upgrade is done, as in CI (`katex-rust.yml`; gate 6
+runs in `katex-engine-phase0.yml`, the plugin gates of section 6.6 in
+`katex-tauri-plugin.yml`):
 
 1. `npm run profile:check`, `npm run oracle:check`, `npm run oracle:expectations -- --check`.
 2. `npm run prefix:check`, `npm run walk:check`, `npm run oracle:completions`
@@ -392,7 +395,8 @@ plugin, `rust/crates/katex-complete/**`, `rust/crates/katex-catalog/**`,
   `cargo clippy --all-targets --locked -- -D warnings`; `cargo test --locked`;
   `cargo doc --no-deps`; a step that fails if
   `cargo tree --locked -e features -i tauri` mentions `common-controls-v6`;
-  `git diff --exit-code -- permissions`; then `npm ci`, `npm run build`,
+  a step that fails if `git status --porcelain -- permissions` shows a change
+  or a new file; then `npm ci`, `npm run build`,
   `npx tsc -p tsconfig.golden.json`.
 - `windows` (windows-latest): `cargo test --locked`.
 - `msrv` (windows-latest, so it needs no system libraries): Rust 1.92,
@@ -513,31 +517,41 @@ afterwards (7.5).
 
 ## 9. Risks and what is not verified
 
-Not verified:
+The items below were "not verified" when this design was written. Each now says
+where it stands on 2026-12-29.
 
-- Report R1's regeneration results (catalog drops, `grammar:extract` failing on
-  `\char`, the gate failure counts against 0.19.1, the 23,000 sampled `\char`
-  refusals, label identity between 0.19.1 and 0.19.4). The source diff and ten
-  of its probes were re-run; the regeneration was not.
-- R2's figures: the 18,200-row comparison of 0.17 and 0.19.1 under Lattice's
-  options, the latency timings (F21), and that a path dependency builds from an
-  edition 2021 crate.
-- The Tauri invoke round trip (Assumed a few ms or less).
-- That `"katex:default"` grants access in a real app (Assumed; T6 checks by
-  hand).
-- R3's Windows failure with default tauri features (`common-controls-v6`), not
-  re-run; the design avoids default features anyway.
-- That `recover.rs`, `allowed.rs` and `vocab.rs`, which consult `defs::kind`,
-  behave correctly under `Refuse` without change.
-- The plugin on Linux (system libraries Assumed enough), on Rust 1.92 (not
-  installed here) and on mobile.
-- That clippy pedantic passes on the plugin (R3 saw `needless_pass_by_value` on
-  `State`, `must_use` on `init` and missing docs; each needs a fix or a local
-  `allow` with a reason).
+- Report R1's regeneration results. **Verified** by running the regeneration
+  (T1, 9edca13): the catalog went from 1,030 to 1,031 entries, `\imageof` and
+  `\origof` lost completion and `\char` got the example `\char"41`. **Open:**
+  the count of 23,000 sampled `\char` refusals was not repeated (the
+  differential and the fonts fixtures cover the rule), and label identity
+  between 0.19.1 and 0.19.4 was not repeated (0.19.4 is not targeted).
+- R2's figures. **Verified:** a path dependency builds from an edition 2021
+  crate ([the Lattice guide](lattice-integration.md), section 2.1), and latency
+  was measured again (section 10.2 and the guide, section 4). **Open:** the
+  18,200-row comparison of 0.17 and 0.19.1.
+- The Tauri invoke round trip. **Open:** not measured (Assumed a few ms or
+  less).
+- That `"katex:default"` grants access in a real app. **Verified** by hand on
+  2026-12-28 (Windows 11, tauri 2.13.1, WebView2); see the plugin's README.
+- R3's Windows failure with default tauri features (`common-controls-v6`).
+  **Open:** not re-run. The plugin turns default features off and its CI fails
+  if the feature appears.
+- `recover.rs`, `allowed.rs` and `vocab.rs` under `Refuse`. **Verified** for
+  `check` diagnostics and completion by `tests/definitions.rs`. **Open:** no
+  test of the decoder mask (`allowed.rs`, `vocab.rs`) under `Refuse`.
+- The plugin on Linux, on Rust 1.92 and on mobile. **Open:** the Linux and 1.92
+  jobs are in CI, which has not run, and mobile was not built.
+- Clippy pedantic on the plugin. **Verified** as part of T6 (not re-run for
+  this section): the three `needless_pass_by_value` warnings on `State` have a
+  local `allow` with a reason.
 - `document.execCommand("insertText")` in WebView2, and an overlay for later
-  ghost text.
-- Whether the TypeScript legacy tests and the playground pass on KaTeX 0.19.1.
-- CI: neither workflow has run, since nothing is pushed.
+  ghost text. **Open.**
+- The TypeScript legacy tests and the playground on KaTeX 0.19.1. **Verified**
+  on 2026-12-29: `npm test` passed 136 tests in 19 files and
+  `npm run playground:check` reported 0 errors and 0 warnings in 342 files.
+- CI. **Open:** neither the M5 changes nor the plugin workflow has run, since
+  nothing is pushed.
 
 Risks:
 
@@ -554,3 +568,131 @@ Risks:
 - Lattice may move to a newer KaTeX; the library must follow in one change
   (7.1's version test catches it).
 - Disk: C: is 96% full; the plugin adds about 1 GB of build output.
+
+## 10. Results
+
+M5 is done: T1 to T9 are committed (10.3 lists the commits up to T5; the T8
+and T9 commits follow).
+
+### 10.1 What was delivered
+
+- KaTeX 0.19.1 everywhere, one version at a time.
+- The host option `Definitions::{Allow, Refuse}`, `AnalysisReport` and the CLI
+  flag `--refuse-definitions`.
+- Under `strict: "error"`, the `symbolNotInFont` refusals from generated font
+  tables (K3).
+- `tauri-plugin-katex` (tauri 2.13.1, Rust 1.92) as its own workspace with its
+  own CI workflow.
+- [The Lattice integration guide](lattice-integration.md).
+
+### 10.2 Gates
+
+From the final run on the T8 tree, 2026-12-29 (every gate of 4.5 passed). Both
+settings unless one is named.
+
+- Release differential: 0 over-lenient rows in either setting. Pooled agreement
+  99.73% (default) and 99.75% ("error"), against a floor of 99.5%. 151 listed
+  disagreements, one per row and setting over all strata (77 default, 74
+  "error"), from the 76 entries of `fixtures/check/allow.jsonl`; 0 unlisted.
+- Token-span agreement, `mutants-corpus` / `mutants-composed`: 99.49 / 99.44%
+  (default), 99.40 / 99.20% ("error"), against floors of 98.53 / 98.55%.
+- `prefix:check`: 78,899 ("error") and 82,029 (default) prefixes, 0 failed.
+- `walk:check`: 0 failed. `oracle:completions`: 239,272 requests, 0 failures.
+- Grammar fixtures: 8 files, with the new `katex-0-19.jsonl` (69 rows) for rows
+  6 to 9 and 11 of section 4.1.
+- Validity per stratum (floor 99.5%, same in both settings): `corpus` 99.84%,
+  `composed` 99.93%, `mutants-corpus` 99.76%, `mutants-composed` 99.90%.
+  `composed-definitions` (no floor) is 86.50%; all its 27 disagreements are
+  listed.
+- End spans over both mutant strata (floor 99.08%): without scan 99.46%
+  (default) and 99.45% ("error"); with scan 99.90% in both.
+- `engine_latency` p99: 412 µs up to 200 characters (budget 1 ms) and 1.63 ms
+  up to 4,000 (budget 5 ms). Runs during T8 ranged 0.38 to 0.47 ms and 1.4 to
+  1.8 ms.
+- The mask test passes. Rust 1.85: 473 tests pass. The plugin's tests pass.
+- Also passed: gate 1 (`profile:check`; `oracle:check` with 1,619 ("error") and
+  1,616 (default) fixtures in 8 files; `oracle:expectations -- --check`,
+  18,753 rows), `oracle:notes:selftest`, gate 3 (fmt, the three clippy runs,
+  `cargo test --workspace` with 473 passed and 6 ignored, doc tests,
+  `cargo doc`, `cargo bench --no-run`), `many_mutated_rows`, gate 6
+  (`typecheck`, `npm test` with 136 tests, `build`, `playground:check`), and
+  the plugin's fmt, clippy, tests, doc, Rust 1.92 check and `permissions/`
+  check.
+- Gate 4.5.8, the owner's notes: 69,600 formulas (32,867 unique), run by the
+  owner's session with counts only. Agreement is 100.00% in both settings, with
+  0 over-strict and 0 over-lenient rows.
+
+### 10.3 Commits
+
+| Commit  | Task   | Subject                                                       |
+| ------- | ------ | ------------------------------------------------------------- |
+| 736cce9 | design | design M5, KaTeX 0.19.1, host option, Tauri plugin and guide  |
+| 9edca13 | T1     | move to KaTeX 0.19.1 and regenerate the catalog               |
+| d267a52 | -      | let the random walk name an environment from `\begin`         |
+| 4874a91 | T2     | let a host refuse macro definitions                           |
+| 940d4b8 | T6     | add a Tauri v2 plugin for KaTeX completion                    |
+| 3b36336 | T7     | add a guide for wiring completion into Lattice                |
+| 1965d37 | T3     | follow KaTeX 0.19.1 on alignat counts and reserved names      |
+| 7c57871 | T4     | accept `\big{(}` and literal `%` in raw arguments             |
+| 680d2d9 | T3, T4 | point errors in counts and braced delimiters where KaTeX does |
+| 9bd61a1 | T5     | generate the glyphs KaTeX's fonts lack                        |
+| e700921 | T5     | refuse glyphs KaTeX lacks under strict "error"                |
+
+The task labels of the last five rows are inferred from the files each commit
+touched. The T8 and T9 commits come after this list.
+
+### 10.4 Known limits
+
+Each was run with the release CLI and KaTeX 0.19.1 on 2026-12-29. All but the
+prefix cases are formulas KaTeX renders and the library refuses, which is the
+safe direction. This is not the full list:
+[the M3 design](rust-checker-design.md), table 6.4, and
+`rust/fixtures/check/allow.jsonl` hold more.
+
+Under "error" only:
+
+- Font rescue is not modelled (K3): a math or old-style font around a glyph the
+  outer font lacks is refused, as in `\textit{$\mathrm{\S}$}`,
+  `\mathbb{\char"AE}` and `\textit{$\operatorname{|}$}`.
+- `\operatorname` refuses `{'}`, `{x'}` and `{|}` in italic text, a Greek letter
+  with a combining mark (`α` then U+0301), scripted Greek
+  (`\operatorname{\alpha^2}`, `\operatorname{\alpha'}`) and
+  `\operatorname{\alpha\over b}`.
+
+Under both settings:
+
+- A number that a digit-delimited macro continues into a later parameter is
+  refused: `\def\a#10#2{#1#2}\a\char2300`.
+- Names that KaTeX's own macros use cannot be redefined
+  (`\renewcommand\Delta{x}\Delta`; the list is `grammar/reserved.rs`, from M2).
+  M5 added `\mapsfrom` and `\mathreflectbox`, which KaTeX's `↤` and `\mapsfrom`
+  use. A host macro with a listed name is an error when the grammar is built
+  (`MacroError`, so `Engine::new` fails, the CLI exits with 2 and an app using
+  the plugin fails to start).
+- A macro that reads arguments is refused as an unbraced argument
+  (`\set\set{x}`).
+- `\relax` and `\nonumber` are refused inside environment names and counts
+  (`\begin{aligned\nonumber}`, `\begin{alignedat}{1\relax}`).
+- `\@char` is not in the catalog (`\@char{65}`).
+- Only ASCII characters and commands can be redefined
+  (`\renewcommand{↤}{x}`, `\newcommand{é}{x}`).
+- A definition inside a braced `\big` delimiter is refused
+  (`\big{\def x{y} (}`).
+- `\show` cannot take the closing brace of a scanned argument
+  (`\frac{x}{\show}`).
+- Older than M5: `\char` in math inside bold or italic text is refused, because
+  it can name an AMS glyph that those fonts lack (`\textbf{$\char65$}`,
+  `\textit{$\char65$}`). `\mathbf{\char65}` is accepted.
+
+Prefix cases:
+
+- A combining mark that re-lexes the last token can make a refused prefix
+  extendable: `\char1114112` is refused and `\char1114112` then U+0301 is
+  accepted under default; `\let e\)e` is refused and `\let e\)é` (`e` and
+  U+0301) is accepted. The same after a macro's delimiter letter is Assumed
+  (not reproduced here). For the `\let` case,
+  [the M2 design](rust-grammar-design.md) ("Changes found during
+  implementation") says long random walks meet it about once in a million steps.
+
+Public API: `Terminal::Verb` and `Terminal::OpenVerb` gained a `drawable` field.
+The crates are unpublished, so this is no semver concern yet.

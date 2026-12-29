@@ -9,7 +9,11 @@ phase notes with the project that they describe.
 For the current direction, start with the
 [Rust deterministic engine plan](rust-engine-plan.md): the engine is being
 rebuilt as a Rust library (crate, npm/WASM, LSP, Tauri plugin) that later
-becomes the grammar layer for the transformer track.
+becomes the grammar layer for the transformer track. Its designs, by milestone,
+are [M2 grammar](rust-grammar-design.md), [M3 checker](rust-checker-design.md),
+[M4 engine](rust-engine-design.md) and
+[M5 KaTeX 0.19.1 and Tauri plugin](rust-tauri-design.md). To use the library in
+Lattice, read [the integration guide](lattice-integration.md).
 
 For current data and transformer work, first read the
 [cloud execution plan](data/cloud-execution-plan.md), which maps Phase 2A–2G

@@ -6,7 +6,9 @@ Status: implemented (T1 to T15), 2026-12-28, on branch `rust-engine` from
 [the M3 design](rust-checker-design.md). It merges three competing designs; the
 decisions below say which idea won and why.
 
-KaTeX facts are for 0.17.0 with `throwOnError: true`. `‸` marks the cursor.
+The code now targets KaTeX 0.19.1; the M5 changes are in
+[the M5 design](rust-tauri-design.md). KaTeX facts are for 0.17.0, as measured
+then, with `throwOnError: true`. `‸` marks the cursor.
 Source paths are under `rust/crates/`. Section 15 lists what was not verified.
 
 ## 1. Scope and principles
@@ -1054,7 +1056,8 @@ listed cases (13.3). The oracle's cuts after a typed `\left` also cover the
 
 Not verified:
 
-- How Lattice's editor handles snippets, auto-pairs and preselection (M5).
+- How Lattice's editor handles snippets, auto-pairs and preselection. M5 left
+  this to Lattice's own process ([the guide](lattice-integration.md), section 5).
 - CI has never run: nothing is pushed. The MSRV job's commands pass
   locally with Rust 1.85.1, but not on a CI runner.
 - The latency gate on a CI runner. CI runs it without failing the job
@@ -1071,8 +1074,9 @@ Still open:
 - `\tmspace` is not read by the grammar (M2 section 13), so its sources get
   the relative rule of section 8, and closers may be withheld after it (6.5).
 - A `\left(\par\ ` O1 case that one reviewer saw, probed again in T15: KaTeX
-  0.17 has no `\par`, so nothing after it renders, and the grammar refuses it
-  as an unknown command. The engine still offers `\right)` in `close`, and also
+  0.17 has no `\par` (nor does 0.19.1), so nothing after it renders, and
+  the grammar refuses it as an unknown command. The engine still offers
+  `\right)` in `close`, and also
   lists it when completion is invoked, because the closer guard of 6.5 does
   not count unknown names. `\left(\foo\ ` behaves the same. The O1 skip rule
   of 13.3 covers such a source, so the oracle cannot see it.

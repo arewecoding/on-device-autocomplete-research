@@ -1,6 +1,8 @@
 # M2 design: lexer and grammar state
 
 Status: accepted for M2 (2026-12-23). Part of the [Rust engine plan](rust-engine-plan.md).
+The code now targets KaTeX 0.19.1; the KaTeX 0.17.0 claims below are as measured
+then. The M5 changes are in [the M5 design](rust-tauri-design.md).
 
 This design came out of a review round: three independent designs (one mirroring
 KaTeX's parser, one shaped as a decoder automaton for the transformer track, one
@@ -11,8 +13,9 @@ adopted, with no mismatch.
 
 Decisions taken when adopting it:
 
-- **Strictness.** Lattice renders with KaTeX's default settings (`strict:
-"warn"`), so the library must accept what KaTeX's default accepts. KaTeX's
+- **Strictness.** Lattice renders with `strict: "ignore"`, which accepts what
+  KaTeX's default (`"warn"`) accepts ([M5 design](rust-tauri-design.md), F1 and
+  F3), so the library must accept what KaTeX's default accepts. KaTeX's
   `strict` option only gates nine non-LaTeX behaviours (`unknownSymbol`,
   `unicodeTextInMathMode`, `mathVsTextUnits`, `mathVsTextAccents`, `mathVsSout`,
   `commentAtEnd`, `textEnv` (more cells than array columns),
@@ -84,9 +87,15 @@ pub enum Terminal<'a> {
     Command(CmdId), Name(&'a str),            // Name: user, host or unknown
     Char { c: char, marks: &'a str },
     BeginGroup, EndGroup, Sup, Sub, Amp, Hash, Space, ControlSpace,
-    Comment { terminated: bool }, Verb { terminated: bool }, LoneBackslash, Invalid,
+    Comment { terminated: bool },
+    Verb { terminated: bool, drawable: bool },
+    OpenVerb { delimiter: Option<char>, drawable: bool }, // no closing delimiter yet
+    LoneBackslash, Invalid,
 }
 ```
+
+`drawable` says whether KaTeX's typewriter font has every glyph of the body;
+`strict: "error"` refuses a `\verb` that shows any other.
 
 ## 2. Macro handling (`MacroExpander.ts`, `macros.ts`, `functions/def.ts`)
 
@@ -338,7 +347,7 @@ Loop: finish the partial lexeme; add `\n` if a comment is open; then, until comp
 | Size                               | `{}` when nothing is typed (`{0mu}` for mu-only, `{0em}` for `\hspace`); otherwise the shortest DFA path (`em`, `1em`, partner unit letter) |
 | Size after `\\[`                   | `0em]`                                                                                                                                      |
 | Color                              | `{red}`; partial hex padded to the next legal length                                                                                        |
-| `\char`                            | `0`; after a backtick, `a`                                                                                                                  |
+| `\char`                            | `65`; after `"`, `41`; after `'`, `101`; after a backtick, `a`; else digits up to a code point that renders                                 |
 | Env name                           | shortest legal name with the prefix, then `}`                                                                                               |
 | Preamble, url, raw                 | `{}` or the missing `}`                                                                                                                     |
 | Unterminated `\verb`               | its delimiter; bare `\verb` gets `\|\|`                                                                                                     |
@@ -346,7 +355,7 @@ Loop: finish the partial lexeme; add `\n` if a comment is open; then, until comp
 
 **Partial word.** Keep it if it is already an acceptable command (`\in` stays). Otherwise take accepted, unblocked commands with that prefix, ordered by shortest name plus closers. A lone `\` tries space, `{`, `|`, `}` in that order. `\begin{al` gives `igned}\end{aligned}` inline.
 
-**Why it terminates and renders:** each step pops a frame, advances an argument or shortens an automaton's distance to acceptance. Each token passed `check`. The fillers were probed: `\frac{}{}`, `\sqrt[]{}`, `x^{}`, `x^\relax{}`, `\left.\middle.\right.`, `\big.`, `\kern{}`, `\mkern{0mu}`, `\hspace{0em}`, `\rule{}{}`, `\genfrac{}{}{}{}{}{}`, `\char"0`, `\verb||`, `\def\x#1{}`, `\let\a\relax`, `a\\[0em]`, empty environments, and `\begin{CD}@.\end{CD}` in display. "Shortest" means greedy-minimal, not proven minimal.
+**Why it terminates and renders:** each step pops a frame, advances an argument or shortens an automaton's distance to acceptance. Each token passed `check`. The fillers were probed: `\frac{}{}`, `\sqrt[]{}`, `x^{}`, `x^\relax{}`, `\left.\middle.\right.`, `\big.`, `\kern{}`, `\mkern{0mu}`, `\hspace{0em}`, `\rule{}{}`, `\genfrac{}{}{}{}{}{}`, `\char65`, `\char"41`, `\char'101`, `\verb||`, `\def\x#1{}`, `\let\a\relax`, `a\\[0em]`, empty environments, and `\begin{CD}@.\end{CD}` in display. "Shortest" means greedy-minimal, not proven minimal.
 
 ## 9. Public API
 
@@ -676,7 +685,7 @@ Wave 4 (T8) found these:
   `\bgroup}`. A closer never starts with a space, which a control word at the
   end of the source would take.
 - **Unterminated `\verb`** is `Terminal::OpenVerb`, which carries the
-  delimiter.
+  delimiter and `drawable`.
 - **`matrix*`** expands while it looks for `[`: `\begin{matrix*}\message{a}[`
   fails with "Expected l or c or r".
 - **A walker takes the braces off macro arguments** before an option is read,

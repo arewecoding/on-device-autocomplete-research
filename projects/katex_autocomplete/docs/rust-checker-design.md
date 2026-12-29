@@ -4,8 +4,11 @@ Status: implemented (T1 to T7), 2026-12-23; results in 5.3. Builds on [the plan]
 [the M2 design](rust-grammar-design.md) (sections 6, 9, 11, 13 and "Changes
 found during implementation").
 
-KaTeX facts below are for 0.17.0 with `throwOnError: true` and `trust: false`.
-"warn" is `Strictness::Default`, "error" is `Strictness::Error`.
+The code now targets KaTeX 0.19.1; the M5 changes are in
+[the M5 design](rust-tauri-design.md). KaTeX facts below are for 0.17.0, as
+measured then, with `throwOnError: true` and `trust: false`.
+"warn" is `Strictness::Default`, "error" is `Strictness::Error`. The six rows of
+table 6.4 from "Redefining a name" down are measured on 0.19.1.
 
 ## 1. Scope
 
@@ -612,29 +615,35 @@ Two misleading kinds, not validity bugs: `$x` gives `UnmatchedCloser` (KaTeX:
 
 ### 6.4 Not fixed: allow-listed
 
-| Refusal                                                                                         | Evidence: KaTeX renders                                   |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Expansion tricks                                                                                | `\expandafter`, `\noexpand`, `'\noexpand`                 |
-| A command inside a braced size                                                                  | `\kern{1em\color}`, `\kern{\hline 1em}`, `\kern{1em\foo}` |
-| Trailing content in `\hspace`                                                                   | `\hspace{1em1em}`                                         |
-| Lookahead loses or reorders a token                                                             | `\rule1em}{1em}`, `\raisebox1em xy`                       |
-| A KaTeX macro after a character is redefined                                                    | `\def[x]{x} \grayH{x}`, `\sum_{\xdef[x]{x}}^{\Eqcolon}`   |
-| Definitions inside `[...]`, `\futurelet` of a structural token                                  | research mutant samples (not reprobed here)               |
-| A catalog macro that looks ahead, or gets a command that does                                   | `\pmod\frac12`, `\mod\mod{x}`                             |
-| `\\` as the argument of `\mod` or `\pmod`                                                       | `\pmod \\ y`, `\pmod{\\} y`                               |
-| A space, brace or `\\` after `\futurelet` of a character                                        | `x \futurelet y , z`, `x \futurelet y\\`                  |
-| A redefined character that occurs in the environment's name (`\end{...}`)                       | `\begin{matrix}\def a{a}\end{matrix}`                     |
-| A definition beside a `\tag`                                                                    | `a\tag{1}\def\foo{x}` (display)                           |
-| `\tmspace`                                                                                      | `\tmspace{+}{1mu}{1mu}`                                   |
-| Some forms in `CD`                                                                              | `\begin{CD}a\over b\end{CD}`, `@_`                        |
-| `\tag` in a font the grammar does not follow                                                    | `\textbf{\texttt{$\tag{1}$}}` (display)                   |
-| `\genfrac` delimiter, `\mathchoice` with `\dotsb`                                               | `\genfrac{}{a!}{0pt}{}{a}{b}`, `\mathchoice\dotsb{}{}{}`  |
-| `alignedat` above 512 columns                                                                   | `\begin{alignedat}{513}a\end{alignedat}`                  |
-| `\hline` or `&` in `\substack`                                                                  | `\sum_{\substack{0 \\ \hline 1}} x`                       |
-| A macro parameter as an unbraced argument                                                       | `\def\d#1{\operatorname#1} \d{x}`                         |
-| `bug:` `\let`, `\futurelet` or `\show` takes the closing brace of a scanned argument as a token | `\mathrm{\show}`, `\mathbf{x \let y}`                     |
-| `bug:` a command that leaves nothing in an environment name                                     | `\begin{matrix\relax}a\end{matrix}`                       |
-| `bug:` a `\genfrac` style with a character that is no digit or letter (`'`, `.`, `?`, `"`)      | `\genfrac{}{}{1em}{'1}{a}{b}`                             |
+| Refusal                                                                                         | Evidence: KaTeX renders                                                       |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Expansion tricks                                                                                | `\expandafter`, `\noexpand`, `'\noexpand`                                     |
+| A command inside a braced size                                                                  | `\kern{1em\color}`, `\kern{\hline 1em}`, `\kern{1em\foo}`                     |
+| Trailing content in `\hspace`                                                                   | `\hspace{1em1em}`                                                             |
+| Lookahead loses or reorders a token                                                             | `\rule1em}{1em}`, `\raisebox1em xy`                                           |
+| A KaTeX macro after a character is redefined                                                    | `\def[x]{x} \grayH{x}`, `\sum_{\xdef[x]{x}}^{\Eqcolon}`                       |
+| Definitions inside `[...]`, `\futurelet` of a structural token                                  | research mutant samples (not reprobed here)                                   |
+| A catalog macro that looks ahead, or gets a command that does                                   | `\pmod\frac12`, `\mod\mod{x}`                                                 |
+| `\\` as the argument of `\mod` or `\pmod`                                                       | `\pmod \\ y`, `\pmod{\\} y`                                                   |
+| A space, brace or `\\` after `\futurelet` of a character                                        | `x \futurelet y , z`, `x \futurelet y\\`                                      |
+| A redefined character that occurs in the environment's name (`\end{...}`)                       | `\begin{matrix}\def a{a}\end{matrix}`                                         |
+| A definition beside a `\tag`                                                                    | `a\tag{1}\def\foo{x}` (display)                                               |
+| `\tmspace`                                                                                      | `\tmspace{+}{1mu}{1mu}`                                                       |
+| Some forms in `CD`                                                                              | `\begin{CD}a\over b\end{CD}`, `@_`                                            |
+| `\tag` in a font the grammar does not follow                                                    | `\textbf{\texttt{$\tag{1}$}}` (display)                                       |
+| `\genfrac` delimiter, `\mathchoice` with `\dotsb`                                               | `\genfrac{}{a!}{0pt}{}{a}{b}`, `\mathchoice\dotsb{}{}{}`                      |
+| `alignedat` above 512 columns                                                                   | `\begin{alignedat}{513}a\end{alignedat}`                                      |
+| `\hline` or `&` in `\substack`                                                                  | `\sum_{\substack{0 \\ \hline 1}} x`                                           |
+| A macro parameter as an unbraced argument                                                       | `\def\d#1{\operatorname#1} \d{x}`                                             |
+| `bug:` `\let`, `\futurelet` or `\show` takes the closing brace of a scanned argument as a token | `\mathrm{\show}`, `\mathbf{x \let y}`                                         |
+| `bug:` a command that leaves nothing in an environment name                                     | `\begin{matrix\relax}a\end{matrix}`                                           |
+| `bug:` a `\genfrac` style with a character that is no digit or letter (`'`, `.`, `?`, `"`)      | `\genfrac{}{}{1em}{'1}{a}{b}`                                                 |
+| Redefining a name that KaTeX's own macros use                                                   | `\renewcommand\mapsfrom{x}\mapsfrom`, `\renewcommand{\mathreflectbox}[1]{#1}` |
+| A macro that reads arguments as an unbraced argument                                            | `\set\set{x}`                                                                 |
+| `bug:` `\@char`, which `\char` expands to, is not in the catalog                                | `\@char{65}`                                                                  |
+| `bug:` only an ASCII character or a command can be given a meaning                              | `\renewcommand{↤}{x}↤`, `\newcommand{é}{x}`                                   |
+| `bug:` a definition inside a braced `\big` delimiter                                            | `\big{\def x{y} (}`                                                           |
+| `bug:` `\show` takes the closing brace of a scanned argument (see the `\let` row)               | `\frac{x}{\show}`                                                             |
 
 `\TextOrMath{x}{y}` left this table in M4: the grammar reads it as a macro call
 (a183f86, grammar design section 2), and its remaining refusals are in grammar

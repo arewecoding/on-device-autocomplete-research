@@ -9,7 +9,8 @@ truth for the exact KaTeX subset supported by the standalone engine.
 
 ## Delivered in this phase
 
-- Pinned KaTeX runtime dependency at `0.17.0`
+- Pinned KaTeX runtime dependency at `0.17.0` (moved to `0.19.1` in
+  [M5](../rust-tauri-design.md))
 - Curated checked-in source catalog with provenance URLs, completion metadata,
   safety classification, snippet signatures, and examples
 - Deterministic profile generator with a stable checksum and drift-check mode

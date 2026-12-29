@@ -182,7 +182,7 @@ Day counts are focused working days.
 
 ### Minimal usable version (about 13–23 days)
 
-Progress as of 2026-12-28: M0, M1 and M2 are done. M2 met its gates except the
+Progress as of 2026-12-29: M0, M1 and M2 are done. M2 met its gates except the
 mask speed: `feed` takes about 0.4 µs per token against a 10 µs target, but the
 vocabulary mask takes 0.4–0.5 ms on its slowest states against 100 µs. That
 only matters for model decoding, not for completion. Measurements, known
@@ -198,7 +198,11 @@ failure. Typing the corpus, p99 per keystroke was 0.39–0.53 ms up to 200
 characters and 0.85–1.50 ms up to 4,000 over nine runs on 2026-12-28,
 against budgets of 1 and 5 ms.
 Results and what is still open are in [the M4 design](rust-engine-design.md),
-sections 12 to 15. Next is M5: the Tauri plugin and its use in Lattice.
+sections 12 to 15. M5 is done (2026-12-29): the library targets KaTeX 0.19.1,
+a host can refuse macro definitions, `tauri-plugin-katex` is built and
+[the Lattice guide](lattice-integration.md) is written; results are in
+[the M5 design](rust-tauri-design.md), section 10. Lattice's own work follows
+its process.
 
 |     | Milestone                  | Days  | Done when                                                                                                                                                |
 | --- | -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -207,7 +211,7 @@ sections 12 to 15. Next is M5: the Tauri plugin and its use in Lattice.
 | M2  | Lexer and grammar state    | 4–7   | Every correctness target above has a passing test; prefix completability is 100% on the catalog examples and fixtures; per-token benchmark meets target. |
 | M3  | Checker and oracle harness | 3–5   | `oracle/` generates expectations; differential test reaches at least 99.5% agreement on the committed corpus; error spans point at the right token.      |
 | M4  | Completion engine          | 2–4   | Prefix, `\begin{`, closer and script triggers work; core-before-extended and exact-match ranking; ported TypeScript tests pass; CLI prints JSON.         |
-| M5  | Tauri plugin and Lattice   | 2–4   | `tauri-plugin-katex` exposes `complete`, `analyze` and `check`; Lattice shows suggestions while typing math. Depends on Lattice's editor component.      |
+| M5  | Tauri plugin and Lattice   | 2–4   | **Done.** KaTeX 0.19.1; `tauri-plugin-katex` exposes `complete`, `analyze` and `check`; Lattice guide written. Lattice's suggestions are its own work.   |
 
 ### After that (about 7–12 days)
 
@@ -220,17 +224,20 @@ sections 12 to 15. Next is M5: the Tauri plugin and its use in Lattice.
 
 ## Lattice integration
 
-- **Plugin:** a Tauri v2 plugin wraps one `Engine` in plugin state. The webview
-  calls it through `invoke`; a round trip is well under a millisecond, so calling
-  on each keystroke is fine (the editor should still drop stale responses).
-- **Editor adapter:** a small JS package turns candidates into the editor's
-  dropdown, and later ghost text. The shape depends on what Lattice's editor is
-  (CodeMirror 6, ProseMirror/Tiptap, Monaco or a plain textarea).
+- **Backend:** Lattice depends on `katex-complete` and wraps it in its own
+  backend service and generated commands (decision K1 of
+  [the M5 design](rust-tauri-design.md)). It does not use the plugin, which is
+  for other Tauri apps. "Lattice shows suggestions while typing math" is done
+  under Lattice's own process, from [the guide](lattice-integration.md). The
+  invoke round trip was not measured (Assumed a few ms or less), so calling on
+  each keystroke should be fine; the editor should still drop stale responses.
+- **Editor:** Lattice edits text in a textarea, so a Svelte component there
+  turns candidates into the dropdown, and later ghost text.
 - **Math regions:** Lattice decides where math starts and ends (`$…$`, `$$…$$`,
   fenced blocks) and sends only that region plus the mode. The library stays
   unaware of Markdown.
-- **Later:** the same plugin hosts the transformer (candle or ONNX in the Rust
-  backend) and, with consent, uses the user's own notes as memory.
+- **Later:** the same backend service hosts the transformer (candle or ONNX)
+  and, with consent, uses the user's own notes as memory.
 - **Fallback:** the WASM package (M6) can run inside the webview with no Rust
   backend, for web builds of Lattice.
 
@@ -256,8 +263,8 @@ sections 12 to 15. Next is M5: the Tauri plugin and its use in Lattice.
 ## Open questions for the owner
 
 1. The public crate and npm names (D7). The license is decided: Apache-2.0.
-2. Which editor component Lattice uses. (Answered in part: Lattice has
-   delimited inline math and separate LaTeX blocks, so both modes are needed.)
-3. Whether Lattice offers user-defined macros. Undecided; the API accepts
-   host-supplied macros either way, so this does not block M0 to M4.
+2. ~~Which editor component Lattice uses~~: a textarea (F18 of
+   [the M5 design](rust-tauri-design.md)).
+3. ~~Whether Lattice offers user-defined macros~~: no. It renders with fresh
+   `macros: {}` and refuses definitions (F1, F2 and K4).
 4. ~~Whether to start in this repository~~: yes, decided (D6).

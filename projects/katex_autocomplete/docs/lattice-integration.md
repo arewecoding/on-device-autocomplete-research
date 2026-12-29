@@ -120,7 +120,8 @@ pub struct MathCompletionService {
 impl MathCompletionService {
     /// Builds the engine. With no host macros this cannot fail.
     pub fn new() -> Result<Self, MacroError> {
-        // The renderer refuses definitions, and `strict: "ignore"` is the library's default.
+        // The renderer refuses definitions. The library's default strictness accepts
+        // what the renderer's `strict: "ignore"` accepts.
         let config = EngineConfig::default().with_definitions(Definitions::Refuse);
         Ok(Self { engine: Engine::new(config)? })
     }
