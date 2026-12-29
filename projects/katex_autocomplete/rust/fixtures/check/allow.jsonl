@@ -1,53 +1,47 @@
 {"source":"\\pmod\\frac12","display":false,"strict":"both","reason":"expansion-lookahead"}
 {"source":"\\mod\\mod{x}","display":true,"strict":"both","reason":"expansion-lookahead"}
-{"source":"\\sqrt{\\pmod\\overleftharpoon{x} + \\gimel} \\sqrt{\\rm}","display":false,"strict":"both","reason":"expansion-lookahead"}
-{"source":"{\\Rrightarrow \\over \\pmod\\mintC{x}} \\gcd","display":false,"strict":"both","reason":"expansion-lookahead"}
 {"source":"\\expandafter","display":false,"strict":"both","reason":"expand-tricks"}
 {"source":"\\expandafter","display":true,"strict":"both","reason":"expand-tricks"}
 {"source":"\\noexpand","display":false,"strict":"both","reason":"expand-tricks"}
 {"source":"\\noexpand","display":true,"strict":"both","reason":"expand-tricks"}
-{"source":"\\sum_{\\noexpand}^{\\LARGE} x","display":false,"strict":"both","reason":"expand-tricks"}
 {"source":"{\\begin{darray}{c} x \\end{darray} \\over \\text{\\ss}} \\expandafter","display":false,"strict":"both","reason":"expand-tricks"}
 {"source":"{\\expandafter \\over \\nabla}","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\sqrt{\\noexpand + \\S} \\sqrt{\\sum}","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\begin{pmatrix} \\noexpand & \\quad \\\\ \\lessapprox & 0 \\end{pmatrix}","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\left( \\noexpand , \\maroonD{x} \\right) = \\daleth","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\text{if $\\owns$ and $\\ldots$} \\expandafter","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\begin{pmatrix} \\noexpand & x \\| y \\\\ \\xleftharpoonup{x} & 0 \\end{pmatrix}","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\left( \\blue{x} , \\noexpand \\right)","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\left( \\maltese , \\infin \\right) = \\expandafter","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\sum_{\\csc}^{\\lVert} \\expandafter","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\left( \\text{\\r{x}} , \\expandafter \\right) = x \\mskip1mu y","display":false,"strict":"both","reason":"expand-tricks"}
 {"source":"\\sqrt{{\\def\\a{x} \\a} + {\\newcommand\\a{y} \\a} + \\expandafter} \\sqrt{\\gg}","display":true,"strict":"both","reason":"expand-tricks"}
 {"source":"\\frac{\\expandafter}{\\nwarrow}","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\begin{aligned} \\lesseqqgtr &= \\ket{x} \\\\ &= \\expandafter \\end{aligned}","display":true,"strict":"both","reason":"expand-tricks"}
 {"source":"\\sqrt{\\mathbf{x} + \\expandafter}","display":true,"strict":"both","reason":"expand-tricks"}
-{"source":"\\left( \\thetasym , \\expandafter \\right) = \\sum\\nolimits_{i}","display":false,"strict":"both","reason":"expand-tricks"}
 {"source":"\\text{if $\\xrightharpoonup{x}$ and $\\expandafter$} \\global\\def\\g{G} \\long\\def\\h#1{#1} \\g\\h{H}","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\sqrt{\\noexpand + \\colon}","display":true,"strict":"both","reason":"expand-tricks"}
 {"source":"\\frac{\\expandafter}{\\begin{array}{c|c:c} a & b & c \\\\ \\hline d & e & f \\\\ \\hdashline g & h & i \\end{array}}","display":false,"strict":"both","reason":"expand-tricks"}
-{"source":"\\frac{\\maroonD{x}}{\\begin{aligned} f(x) &= (x+1)^2 \\\\ &= x^2 + 2x + 1 \\end{aligned}} + \\noexpand","display":true,"strict":"both","reason":"expand-tricks"}
-{"source":"\\left( \\orange{x} , \\noexpand \\right)","display":true,"strict":"both","reason":"expand-tricks"}
 {"source":"\\noexpand\\noexpand","display":false,"strict":"both","reason":"expand-tricks"}
+{"source":"\\sqrt{\\noexpand + \\rVert} \\sqrt{\\sum}","display":false,"strict":"both","reason":"expand-tricks"}
+{"source":"\\begin{pmatrix} \\noexpand & \\text{\\r{x}} \\\\ \\lessdot & 0 \\end{pmatrix}","display":false,"strict":"both","reason":"expand-tricks"}
+{"source":"\\begin{pmatrix} \\dots & \\expandafter \\\\ \\triangleright & 0 \\end{pmatrix}","display":false,"strict":"both","reason":"expand-tricks"}
+{"source":"\\text{if $\\P$ and $\\leadsto$} \\expandafter","display":false,"strict":"both","reason":"expand-tricks"}
+{"source":"\\left( \\mapsfrom , \\injlim \\right) = \\expandafter","display":false,"strict":"both","reason":"expand-tricks"}
+{"source":"\\sum_{\\csc}^{\\maltese} \\expandafter","display":false,"strict":"both","reason":"expand-tricks"}
+{"source":"\\left( \\text{\\r{x}} , \\expandafter \\right) = \\mp","display":false,"strict":"both","reason":"expand-tricks"}
+{"source":"\\begin{aligned} \\lessgtr &= \\Ket{x} \\\\ &= \\expandafter \\end{aligned}","display":true,"strict":"both","reason":"expand-tricks"}
+{"source":"\\left( \\thetasym , \\expandafter \\right) = \\noexpand","display":false,"strict":"both","reason":"expand-tricks"}
 {"source":"\\raisebox1em xy","display":false,"strict":"both","reason":"size-lookahead"}
+{"source":"{\\beth \\over \\DOTSI} \\rule1em}{1em}","display":false,"strict":"both","reason":"size-lookahead","note":"The unbraced first size of \\rule, then a scanned second one: KaTeX has already read the } after 1em, which joins the second size; its unanchored size pattern ignores it."}
 {"source":"\\hspace{1em1em}","display":false,"strict":"both","reason":"size-contents"}
 {"source":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mathbf{B} &= 0 \\\\[2pt]\n  \\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\[1em\\hline]\n  \\nabla \\times \\mathbf{B} &= \\mu_0 \\mathbf{J}\n\\end{aligned}","display":true,"strict":"both","reason":"size-contents"}
 {"source":"\\raisebox{0.25e\\qquad m}{\\text{up $y^2$}} \\raisebox{-2pt}{down}","display":true,"strict":"both","reason":"size-contents"}
 {"source":"\\raisebox{\\hline0.25em}{\\text{up $y^2$}} \\raisebox{-2pt}{down}","display":true,"strict":"both","reason":"size-contents"}
 {"source":"\\kern{}x \\mkern{0\\pmod mu} \\hspace{0em} \\rule{}{}","display":false,"strict":"both","reason":"size-contents"}
 {"source":"\\text{if $\\above{1em\\\\}$ and $\\backsimeq$}","display":true,"strict":"both","reason":"size-contents"}
+{"source":"{\\beth \\over \\DOTSI} \\rule{1em}{\\begin1em}","display":false,"strict":"both","reason":"size-contents"}
 {"source":"{\\tag*{($\\dagger$)} \\int_M d\\omega = \\int_{\\partial M} \\omega}^{\\grayD{x}}_{\\edef[x]{x}}","display":true,"strict":"both","reason":"definition-place","note":"A definition beside a pending \\tag."}
-{"source":"\\begin{pmatrix} \\begin{align} a &= b \\tag{1} \\\\ c &= d \\tag*{$\\star$} \\end{align} & \\global\\def\\foo{x} \\foo \\\\ \\pitchfork & 0 \\end{pmatrix}","display":true,"strict":"both","reason":"definition-place","note":"A definition beside a \\tag."}
 {"source":"\\sum_{\\begin{align} a &= b \\tag{1} \\\\ c &= d \\tag*{$\\star$} \\end{align}}^{\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v}} \\bcancel{x}","display":true,"strict":"both","reason":"definition-place","note":"A definition beside a \\tag."}
-{"source":"{\\gdef[x]{x} \\over \\varsupsetneq}","display":true,"strict":"both","reason":"redefined-character"}
+{"source":"\\begin{pmatrix} \\begin{align} a &= b \\tag{1} \\\\ c &= d \\tag*{$\\star$} \\end{align} & \\global\\def\\foo{x} \\foo \\\\ \\plim & 0 \\end{pmatrix}","display":true,"strict":"both","reason":"definition-place","note":"A definition beside a \\tag."}
 {"source":"{\\xdef[x]{x} \\over \\Bra{\\alpha} \\Ket{\\beta} \\bra{\\gamma} \\ket{\\delta} \\braket{a|b} \\set{y}} \\nleq","display":true,"strict":"both","reason":"redefined-character"}
-{"source":"\\left( x \\futurelet y , \\overline{\\underline{\\widehat{\\widetilde{\\vec{\\hat{x}}}}}} \\right) = \\text{\\textregistered}","display":true,"strict":"both","reason":"redefined-character","note":"\\futurelet gives the character y a meaning; then only plain characters may follow it, not a space, a brace or \\\\."}
 {"source":"\\sum_{x \\futurelet y}^{\\cancel{x} + \\bcancel{y} + \\xcancel{\\frac{a}{b}} + \\text{\\sout{z}} + \\phase{-78^\\circ}} x","display":false,"strict":"both","reason":"redefined-character","note":"\\futurelet gives the character y a meaning; then only plain characters may follow it, not a space, a brace or \\\\."}
 {"source":"\\begin{pmatrix} \\xdef[x]{x} & \\goldD{x} \\end{pmatrix}","display":true,"strict":"both","reason":"redefined-character"}
 {"source":"\\sum_{\\xdef[x]{x}}^{\\rq} \\mathopen{x}","display":true,"strict":"both","reason":"redefined-character"}
-{"source":"\\begin{pmatrix} \\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < \\left\\lceil \\frac{1}{\\varepsilon} \\right\\rceil \\right\\} & \\renewcommand{x}{x} \\\\ \\utilde{x} & 0 \\end{pmatrix}","display":false,"strict":"both","reason":"redefined-character"}
 {"source":"\\mathrm{\\xdef[x]{x}} \\mathrm{\\big(} \\vdots","display":true,"strict":"both","reason":"redefined-character"}
 {"source":"x \\futurelet y\\\\","display":true,"strict":"both","reason":"redefined-character","note":"\\futurelet gives the character y a meaning; then only plain characters may follow it, not a space, a brace or \\\\."}
+{"source":"{\\gdef[x]{x} \\over \\varsubsetneqq}","display":true,"strict":"both","reason":"redefined-character"}
+{"source":"\\begin{pmatrix} \\xrightharpoondown{x} & x \\let y \\\\ \\begin{matrix} a \\cr b \\cr[1em] c \\end{matrix} & 0 \\end{pmatrix}","display":true,"strict":"both","reason":"redefined-character","note":"\\let y \\\\ gives the character y the meaning of \\\\; \\begin and \\cr are refused after that."}
+{"source":"\\mathrm{\\xdef[x]{x}} \\mathrm{\\uarr} \\sqsupset","display":true,"strict":"both","reason":"redefined-character"}
 {"source":"\\begin{CD}a\\over b\\end{CD}","display":true,"strict":"both","reason":"cd"}
 {"source":"\\begin{CD}A@_a>b>B\\end{CD}","display":true,"strict":"both","reason":"cd"}
 {"source":"\\begin{CD}A@'a>b>B\\end{CD}","display":true,"strict":"both","reason":"cd"}
@@ -64,14 +58,19 @@
 {"source":"\\genfrac{}{a!}{0pt}{}{a}{b}","display":false,"strict":"both","reason":"other","note":"Section 13: ! in a \\genfrac delimiter outside nested braces."}
 {"source":"\\mathchoice\\dotsb{}{}{}","display":false,"strict":"both","reason":"other","note":"Section 13: an unbraced \\dotsb as an argument of \\mathchoice."}
 {"source":"\\begin{alignedat}{513}a\\end{alignedat}","display":false,"strict":"both","reason":"other","note":"Section 13: an alignedat number above 512."}
-{"source":"\\frac{\\intercal}{\\show} + \\cnums","display":false,"strict":"both","reason":"other","note":"bug: \\let, \\futurelet or \\show that takes the closing brace of a scanned argument as a token renders in KaTeX, as \\mathrm{\\show} does; it is refused (not listed in section 13)."}
-{"source":"\\frac{x \\futurelet y}{\\blueE{x}} + \\dfrac{\\partial^2 u}{\\partial x^2} + \\tfrac{1}{c^2}\\frac{\\partial^2 u}{\\partial t^2}","display":true,"strict":"both","reason":"other","note":"bug: \\let, \\futurelet or \\show that takes the closing brace of a scanned argument as a token renders in KaTeX, as \\mathrm{\\show} does; it is refused (not listed in section 13). Also section 13: after \\futurelet of the character y only plain characters may follow, not this brace."}
-{"source":"\\boldsymbol{x^\\frac12 + x^\\mathbf{a} + x^{\\sqrt{2}} \\cdot 0} \\boldsymbol{x \\let y} \\Big(","display":true,"strict":"both","reason":"other","note":"bug: \\let, \\futurelet or \\show that takes the closing brace of a scanned argument as a token renders in KaTeX, as \\mathrm{\\show} does; it is refused (not listed in section 13)."}
-{"source":"\\mathbf{x \\let y} \\mathbf{\\rceil} \\Huge","display":false,"strict":"both","reason":"other","note":"bug: \\let, \\futurelet or \\show that takes the closing brace of a scanned argument as a token renders in KaTeX, as \\mathrm{\\show} does; it is refused (not listed in section 13)."}
 {"source":"\\pmod \\\\ y","display":false,"strict":"both","reason":"other","note":"Section 13: \\\\ as the argument of a macro, here the unbraced \\pmod of KaTeX, moves the list around it."}
 {"source":"\\def\\d[#1]{\\operatorname#1)} \\d[x+1]","display":false,"strict":"both","reason":"other","note":"Section 13: a macro whose parameter stands unbraced as an argument (\\operatorname#1)."}
 {"source":"{\\begin{matrix\\relax  }\\hline \\hline a \\end{matrix} \\over \\operatorname*{arg\\,max}_{\\theta \\in \\Theta} \\mathcal{L}(\\theta)} \\varsupsetneqq","display":true,"strict":"both","reason":"other","note":"bug: a command that leaves nothing, such as \\relax or \\nonumber, inside an environment name renders in KaTeX; the name is refused (not listed in section 13)."}
-{"source":"\\begin{aligned\\nonumber  }&= \\impliedby \\end{aligned}","display":false,"strict":"both","reason":"other","note":"bug: a command that leaves nothing, such as \\relax or \\nonumber, inside an environment name renders in KaTeX; the name is refused (not listed in section 13)."}
-{"source":"\\mathbf{\\curvearrowright} \\mathbf{g'^\\circ \\circ h_{n}'} \\sum_{\\substack{0 \\le i \\le m \\\\ \\hline0 < j < n}} P(i,j)","display":true,"strict":"both","reason":"other","note":"Section 13: \\hline in \\substack."}
 {"source":"\\begin{pmatrix} \\purpleE{x} & \\sum_{\\substack{0 \\le i \\le m \\\\ 0 < j < &n}} P(i,j) \\end{pmatrix}","display":true,"strict":"both","reason":"other","note":"Section 13: & in a later row of subarray, which \\substack is."}
-{"source":"\\text{if $\\varprojlim$ and $\\genfrac{1em}{1em}{1em}{'1em}{1em}{1em}$} \\fallingdotseq","display":true,"strict":"both","reason":"other","note":"bug: a \\genfrac style argument with a character that is no digit or letter, such as {'1}, renders in KaTeX; it is refused (not listed in section 13)."}
+{"source":"\\frac{x \\mskip1mu y}{\\show}","display":true,"strict":"both","reason":"other","note":"bug: \\let, \\futurelet or \\show that takes the closing brace of a scanned argument as a token renders in KaTeX, as \\mathrm{\\show} does; it is refused (not listed in section 13)."}
+{"source":"\\frac{\\iota}{\\show} + \\colon","display":false,"strict":"both","reason":"other","note":"bug: \\let, \\futurelet or \\show that takes the closing brace of a scanned argument as a token renders in KaTeX, as \\mathrm{\\show} does; it is refused (not listed in section 13)."}
+{"source":"\\begin{pmatrix} (x+y) & \\pmod\\\\ \\huge & 0 \\end{pmatrix}","display":false,"strict":"both","reason":"other","note":"Section 13: \\\\ as the argument of a macro, here the unbraced \\pmod of KaTeX, moves the list around it."}
+{"source":"\\begin{aligned} \\nVDash &= \\set\\set{x} \\end{aligned}","display":false,"strict":"both","reason":"other","note":"Section 13: a macro that reads arguments, here KaTeX's \\set, as an unbraced argument. \\set{\\set{x}} is accepted."}
+{"source":"\\renewcommand\\mapsfrom{x}\\mapsfrom","display":false,"strict":"both","reason":"other","note":"Section 13: redefining a name that KaTeX's own macros use (grammar/reserved.rs): \\mapsfrom expands through \\mathreflectbox, and the character ↤ expands to \\mapsfrom."}
+{"source":"\\renewcommand{\\mathreflectbox}[1]{#1}\\mathreflectbox{x}","display":false,"strict":"both","reason":"other","note":"Section 13: redefining a name that KaTeX's own macros use (grammar/reserved.rs): \\mapsfrom expands through \\mathreflectbox, and the character ↤ expands to \\mapsfrom."}
+{"source":"\\renewcommand{↤}{x}↤","display":false,"strict":"both","reason":"other","note":"bug: only an ASCII character or a command can be given a meaning (grammar/defs.rs, definable), so \\renewcommand{↤}{x} is refused (not listed in section 13)."}
+{"source":"\\@char{65}","display":false,"strict":"both","reason":"other","note":"bug: \\@char, the KaTeX function that \\char expands to, is not in the catalog and is refused as unknown (not listed in section 13)."}
+{"source":"\\@char{97}x","display":false,"strict":"both","reason":"other","note":"bug: \\@char, the KaTeX function that \\char expands to, is not in the catalog and is refused as unknown (not listed in section 13)."}
+{"source":"\\big{\\def x{y} (}","display":false,"strict":"both","reason":"other","note":"bug: a definition inside the braced delimiter of a \\big size, which KaTeX applies before it unwraps the group, renders in KaTeX; the delimiter is refused (not listed in section 13)."}
+{"source":"\\big{\\def\\x{y} (}","display":false,"strict":"both","reason":"other","note":"bug: a definition inside the braced delimiter of a \\big size, which KaTeX applies before it unwraps the group, renders in KaTeX; the delimiter is refused (not listed in section 13)."}
+{"source":"\\big{\\futurelet\\s(}","display":false,"strict":"both","reason":"other","note":"bug: a definition inside the braced delimiter of a \\big size, which KaTeX applies before it unwraps the group, renders in KaTeX; the delimiter is refused (not listed in section 13)."}

@@ -14,9 +14,10 @@ use katex_complete::{MathMode, Terminal, next_token};
 mod json;
 use json::{field, json_string};
 
-/// Fixtures that need a construct the core machine does not read yet, with the
-/// task that adds it. Valid ones are refused for now; invalid ones must never
-/// be accepted, and are checked like any other.
+/// Fixtures that need a construct the core machine does not read, with the
+/// reason or the task that adds it. Valid ones are refused for now; invalid ones
+/// must never be accepted, and are checked like any other. An entry that no
+/// fixture needs any more fails the test.
 const OUT_OF_SCOPE: &[(&str, &str)] = &[
     (
         "\\raisebox1em xy",
@@ -90,6 +91,32 @@ const OUT_OF_SCOPE: &[(&str, &str)] = &[
         "\\texttt{$\\tag{\\textbf{a}}$}",
         "design 13: \\tag keeps the font around it",
     ),
+    (
+        "\\renewcommand\\mapsfrom{x}\\mapsfrom",
+        "design 13: a name that KaTeX's own macros use is reserved",
+    ),
+    (
+        "\\renewcommand{\\mathreflectbox}[1]{#1}\\mathreflectbox{x}",
+        "design 13: a name that KaTeX's own macros use is reserved",
+    ),
+    (
+        "\\renewcommand{↤}{x}↤",
+        "over-strict: only an ASCII character or a command can be redefined",
+    ),
+    ("\\@char{65}", "over-strict: \\@char is not in the catalog"),
+    ("\\@char{97}x", "over-strict: \\@char is not in the catalog"),
+    (
+        "\\big{\\def x{y} (}",
+        "over-strict: a definition inside a braced \\big delimiter",
+    ),
+    (
+        "\\big{\\def\\x{y} (}",
+        "over-strict: a definition inside a braced \\big delimiter",
+    ),
+    (
+        "\\big{\\futurelet\\s(}",
+        "over-strict: a definition inside a braced \\big delimiter",
+    ),
 ];
 
 struct Fixture {
@@ -146,8 +173,9 @@ fn grammar(display: bool, strictness: Strictness) -> Arc<Grammar> {
 fn fixtures_agree_with_the_core_machine() {
     let mut failures = String::new();
     let (mut passed, mut skipped) = (0, 0);
+    let mut needed = [false; OUT_OF_SCOPE.len()];
     for fixture in fixtures() {
-        let out_of_scope = OUT_OF_SCOPE.iter().any(|&(s, _)| s == fixture.source);
+        let out_of_scope = OUT_OF_SCOPE.iter().position(|&(s, _)| s == fixture.source);
         let settings = match fixture.strict {
             Some(one) => vec![one],
             None => vec![Strictness::Error, Strictness::Default],
@@ -156,7 +184,8 @@ fn fixtures_agree_with_the_core_machine() {
             let mut state = grammar(fixture.display, strictness).start();
             let result = feed_source(&mut state, &fixture.source);
             let accepted = result.is_ok() && state.is_complete();
-            if out_of_scope && fixture.valid && !accepted {
+            if let Some(entry) = out_of_scope.filter(|_| fixture.valid && !accepted) {
+                needed[entry] = true;
                 skipped += 1;
             } else if accepted == fixture.valid {
                 passed += 1;
@@ -170,6 +199,11 @@ fn fixtures_agree_with_the_core_machine() {
         }
     }
     println!("in scope passed: {passed}; out of scope skipped: {skipped}");
+    for (&(source, _), needed) in OUT_OF_SCOPE.iter().zip(needed) {
+        if !needed {
+            let _ = writeln!(failures, "stale OUT_OF_SCOPE entry {source:?}");
+        }
+    }
     assert!(failures.is_empty(), "{failures}");
 }
 
