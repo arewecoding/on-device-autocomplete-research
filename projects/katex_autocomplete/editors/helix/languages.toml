@@ -1,0 +1,16 @@
+# katex-lsp for Helix. Untested: nobody has run this in Helix yet.
+# Copy to %AppData%\helix\ (Linux, macOS: ~/.config/helix/) or to a project's
+# .helix/. `language-servers` replaces Helix's default list for the language:
+# add back any other default server you use (markdown-oxide, rumdl).
+
+[language-server.katex-lsp]
+command = "katex-lsp" # or the absolute path to rust/target/release/katex-lsp(.exe)
+config = { maxCandidates = 20 } # sent as initializationOptions
+
+[[language]]
+name = "markdown"
+language-servers = ["marksman", "katex-lsp"]
+
+[[language]]
+name = "latex"
+language-servers = ["texlab", "katex-lsp"]

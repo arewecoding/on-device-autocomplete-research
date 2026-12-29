@@ -7,6 +7,8 @@ on:
       - rust-engine
     paths:
       - "projects/katex_autocomplete/rust/**"
+      # The lsp-editors job checks these.
+      - "projects/katex_autocomplete/editors/**"
       # A workspace of its own, with a workflow of its own.
       - "!projects/katex_autocomplete/rust/crates/tauri-plugin-katex/**"
       # The wasm crate's tests/golden.rs reads both sets of golden files.
@@ -29,6 +31,8 @@ on:
   pull_request:
     paths:
       - "projects/katex_autocomplete/rust/**"
+      # The lsp-editors job checks these.
+      - "projects/katex_autocomplete/editors/**"
       # A workspace of its own, with a workflow of its own.
       - "!projects/katex_autocomplete/rust/crates/tauri-plugin-katex/**"
       # The wasm crate's tests/golden.rs reads both sets of golden files.
@@ -151,3 +155,52 @@ jobs:
       - run: cargo build --workspace --lib --locked
       # Tests and examples, not benches: `cargo test` does not build those.
       - run: cargo test --workspace --locked
+
+  # The language server in real editors (rust-lsp-design.md, section 14). The
+  # VS Code extension is only type-checked here; its smoke test is local.
+  lsp-editors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: projects/katex_autocomplete/rust
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: projects/katex_autocomplete/rust
+      - run: cargo build --release -p katex-lsp --locked
+      # The official release, pinned by version and SHA-256. To move to another
+      # release, take the digest from its asset list on GitHub.
+      - name: Install Neovim
+        env:
+          NVIM_VERSION: v0.13.0
+          NVIM_SHA256: c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
+        run: |
+          archive="$RUNNER_TEMP/nvim-linux-x86_64.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/nvim-linux-x86_64.tar.gz"
+          echo "$NVIM_SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Neovim smoke test
+        run: nvim --clean --headless -l crates/katex-lsp/tests/nvim/smoke.lua
+        env:
+          KATEX_LSP: ${{ github.workspace }}/projects/katex_autocomplete/rust/target/release/katex-lsp
+      # Neovim's LSP log holds what the server wrote to stderr.
+      - name: Neovim LSP log
+        if: failure()
+        run: |
+          log=$(nvim --clean --headless -c 'lua io.stdout:write(vim.lsp.log.get_filename())' -c q)
+          cat "$log" || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: projects/katex_autocomplete/editors/vscode/package-lock.json
+      - run: npm ci
+        working-directory: projects/katex_autocomplete/editors/vscode
+      - run: npx tsc -p jsconfig.json --noEmit
+        working-directory: projects/katex_autocomplete/editors/vscode
