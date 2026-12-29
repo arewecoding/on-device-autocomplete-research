@@ -25,10 +25,6 @@ const MAX_NESTING: u8 = 24;
 /// The most body tokens one terminal may splice.
 const MAX_SPLICED: u16 = 4096;
 
-// The names that cannot be redefined: `KaTeX`'s parser, its environments or
-// its own macros use them, so a new meaning would change more than the name.
-include!("reserved.rs");
-
 /// Whether a definition of the control sequence `name` is refused.
 pub(super) fn reserved(name: &str) -> bool {
     name.contains('@') || RESERVED.binary_search(&name).is_ok()
@@ -983,3 +979,8 @@ fn placeholders_are_valid(body: &[Tok], count: u8) -> bool {
     }
     true
 }
+
+// The names that cannot be redefined: `KaTeX`'s parser, its environments or
+// its own macros use them, so a new meaning would change more than the name.
+// The file ends in its own test module, so it stays the last item here.
+include!("reserved.rs");
