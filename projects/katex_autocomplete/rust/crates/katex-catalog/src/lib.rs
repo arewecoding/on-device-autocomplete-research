@@ -700,6 +700,155 @@ pub fn is_text_operand_char(c: char) -> bool {
     is_text_char(c) && !in_ranges(generated::TEXT_NON_OPERANDS, c)
 }
 
+/// The font that `KaTeX` looks a glyph up in, as far as it decides whether
+/// there is one: the text weight, shape and family around the glyph, or the
+/// body of an operator name.
+///
+/// Under [`Strictness::Error`] `KaTeX` refuses a glyph that this font, and the
+/// one it falls back to, lack (`symbolNotInFont`); the `lacks_*` functions say
+/// which. Under [`Strictness::Default`] it draws them all.
+///
+/// A family matters in text only. A font that does not exist at all, such as
+/// bold typewriter, is not a matter of these functions.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum FontContext {
+    /// Upright, medium, with no family of its own.
+    #[default]
+    Regular,
+    /// Bold.
+    Bold,
+    /// Italic.
+    Italic,
+    /// Bold italic.
+    BoldItalic,
+    /// Sans serif.
+    Sans,
+    /// Bold sans serif.
+    SansBold,
+    /// Italic sans serif.
+    SansItalic,
+    /// Typewriter.
+    Typewriter,
+    /// The body of `\operatorname`, in math: its symbols are looked up as text
+    /// ones, in the upright roman font or the one around.
+    OperatorName,
+}
+
+impl FontContext {
+    fn bit(self) -> u16 {
+        1 << self as u16
+    }
+}
+
+/// Whether strict `"error"` refuses the command `name` there, for a glyph that
+/// it draws itself. `text` says that the command is read in text mode.
+#[must_use]
+pub fn lacks_command_glyph(name: &str, text: bool, font: FontContext) -> bool {
+    command_glyph_gaps(name, text) & font.bit() != 0
+}
+
+/// The [`FontContext`]s in which [`lacks_command_glyph`] holds, one bit for
+/// each in the order of the variants.
+#[must_use]
+pub fn command_glyph_gaps(name: &str, text: bool) -> u16 {
+    generated::COMMAND_GAPS
+        .binary_search_by(|entry| entry.0.cmp(name))
+        .ok()
+        .and_then(|index| generated::COMMAND_GAPS.get(index))
+        .map_or(
+            0,
+            |&(_, math_gaps, text_gaps)| {
+                if text { text_gaps } else { math_gaps }
+            },
+        )
+}
+
+/// The [`FontContext`]s, as bits, in which strict `"error"` refuses the typed
+/// character `c`, among those it accepts in plain math or text.
+#[must_use]
+pub fn character_glyph_gaps(c: char, text: bool) -> u16 {
+    let table = if text {
+        generated::TEXT_CHARACTER_GAPS
+    } else {
+        generated::MATH_CHARACTER_GAPS
+    };
+    gaps_at(table, u32::from(c))
+}
+
+/// Whether strict `"error"` refuses the typed character there, as
+/// [`character_glyph_gaps`] says.
+#[must_use]
+pub fn lacks_character_glyph(c: char, text: bool, font: FontContext) -> bool {
+    character_glyph_gaps(c, text) & font.bit() != 0
+}
+
+/// Whether strict `"error"` refuses the combining mark on `base` there. `i`
+/// and `j` lose their dot under it, which a font may lack too.
+#[must_use]
+pub fn lacks_mark_glyph(base: char, mark: char, text: bool, font: FontContext) -> bool {
+    let (all, dotless) = if text {
+        (generated::TEXT_MARK_GAPS, generated::TEXT_DOTLESS_MARK_GAPS)
+    } else {
+        (generated::MATH_MARK_GAPS, generated::MATH_DOTLESS_MARK_GAPS)
+    };
+    let mut gaps = gaps_at(all, u32::from(mark));
+    if matches!(base, 'i' | 'j') {
+        gaps |= gaps_at(dotless, u32::from(mark));
+    }
+    gaps & font.bit() != 0
+}
+
+/// Whether strict `"error"` refuses what `\char` names with `code`, which may
+/// be a surrogate.
+#[must_use]
+pub fn lacks_char_code_glyph(code: u32, text: bool, font: FontContext) -> bool {
+    gaps_at(char_code_gaps(text), code) & font.bit() != 0
+}
+
+/// The first code point from `from` up to `to` that `\char` can draw there
+/// under strict `"error"`.
+#[must_use]
+pub fn first_char_code_glyph(from: u32, to: u32, text: bool, font: FontContext) -> Option<u32> {
+    let table = char_code_gaps(text);
+    let mut code = from;
+    let mut index = table.partition_point(|&(_, last, _)| last < from);
+    while code <= to {
+        match table.get(index) {
+            Some(&(first, last, mask)) if first <= code => {
+                if mask & font.bit() == 0 {
+                    return Some(code);
+                }
+                code = last + 1;
+                index += 1;
+            }
+            _ => return Some(code),
+        }
+    }
+    None
+}
+
+/// Whether strict `"error"` refuses a `\verb` that shows `c`.
+#[must_use]
+pub fn lacks_verb_glyph(c: char) -> bool {
+    in_ranges(generated::VERB_GAPS, c)
+}
+
+fn char_code_gaps(text: bool) -> &'static [(u32, u32, u16)] {
+    if text {
+        generated::TEXT_CHAR_CODE_GAPS
+    } else {
+        generated::MATH_CHAR_CODE_GAPS
+    }
+}
+
+fn gaps_at(table: &[(u32, u32, u16)], code: u32) -> u16 {
+    let index = table.partition_point(|&(_, last, _)| last < code);
+    table
+        .get(index)
+        .filter(|&&(first, ..)| first <= code)
+        .map_or(0, |&(.., mask)| mask)
+}
+
 fn in_ranges(table: &[(u32, u32)], c: char) -> bool {
     let code = u32::from(c);
     let index = table.partition_point(|&(_, last)| last < code);
@@ -1142,6 +1291,31 @@ mod tests {
             assert!(is_delimiter(name), "{name}");
         }
         assert!(!is_delimiter("\\llbracket"));
+    }
+
+    #[test]
+    fn glyph_gaps() {
+        let italic = FontContext::Italic;
+        assert!(lacks_command_glyph("\\S", true, italic));
+        assert_ne!(command_glyph_gaps("\\S", true) & italic.bit(), 0);
+        assert!(!lacks_command_glyph("\\S", true, FontContext::Regular));
+        assert!(lacks_character_glyph('<', true, italic));
+        assert!(!lacks_character_glyph('a', true, italic));
+        assert_eq!(character_glyph_gaps('a', true), 0);
+        // Only the dotless letter lacks the accent.
+        assert!(lacks_mark_glyph('i', '\u{301}', false, italic));
+        assert!(!lacks_mark_glyph('n', '\u{301}', false, italic));
+        assert!(lacks_char_code_glyph(0, false, FontContext::Regular));
+        assert_eq!(
+            first_char_code_glyph(0, 0x7F, false, FontContext::Regular),
+            Some(32)
+        );
+        assert_eq!(
+            first_char_code_glyph(0, 8, false, FontContext::Regular),
+            None
+        );
+        assert!(lacks_verb_glyph('\u{1}'));
+        assert!(!lacks_verb_glyph('a'));
     }
 
     #[test]

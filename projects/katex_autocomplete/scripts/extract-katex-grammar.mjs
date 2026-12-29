@@ -89,6 +89,8 @@ const loadTables = async () => {
         'export { _macros } from "./defineMacro";',
         'export { default as symbols } from "./symbols";',
         'export { __delimiters } from "./functions/delimsizing";',
+        'export { getCharacterMetrics } from "./fontMetrics";',
+        'export { wideCharacterFont } from "./wide-character";',
       ].join("\n"),
       resolveDir: join(katexDirectory, "src"),
       loader: "ts",
@@ -1406,6 +1408,281 @@ for (const name of nonCommandFunctions.filter((n) => n.codePointAt(0) > 0x7f)) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Glyphs that a font lacks
+// ---------------------------------------------------------------------------
+
+// Under strict "error" KaTeX refuses a glyph that the font in effect, and the
+// font it falls back to, have no metrics for (`symbolNotInFont`). The text
+// weight, shape and family decide that font, and an operator name looks its
+// symbols up as text ones. Each context has a bit; what a bit does not say is
+// drawable. KaTeX's default draws all of it.
+const GLYPH_CONTEXTS = [
+  { bit: 0 },
+  { bit: 1, bold: true },
+  { bit: 2, italic: true },
+  { bit: 3, bold: true, italic: true },
+  { bit: 4, family: "textsf" },
+  { bit: 5, family: "textsf", bold: true },
+  { bit: 6, family: "textsf", italic: true },
+  { bit: 7, family: "texttt" },
+];
+const OPERATOR_BIT = 8;
+
+const inContext = (mode, context, source) => {
+  let wrapped = mode === "math" ? `$${source}$` : source;
+  if (context.italic) wrapped = `\\textit{${wrapped}}`;
+  if (context.bold) wrapped = `\\textbf{${wrapped}}`;
+  if (context.family) wrapped = `\\${context.family}{${wrapped}}`;
+  if (context.bit !== 0) return wrapped;
+  return mode === "math" ? source : `\\text{${source}}`;
+};
+// The contexts in which a typed symbol can lack a glyph that it has in plain
+// text or math: a family only ever adds a font to look in.
+const symbolContexts = (mode) => [
+  ...GLYPH_CONTEXTS.filter(
+    ({ bit }) => bit > 0 && bit < 4 && (mode === "math" || bit !== 0),
+  ).map((context) => ({
+    bit: context.bit,
+    wrap: (source) => inContext(mode, context, source),
+  })),
+  ...(mode === "text"
+    ? GLYPH_CONTEXTS.filter(({ bit }) => bit === 5 || bit === 6).map(
+        (context) => ({
+          bit: context.bit,
+          wrap: (source) => inContext(mode, context, source),
+        }),
+      )
+    : [
+        {
+          bit: OPERATOR_BIT,
+          wrap: (source) => `\\operatorname{${source}}`,
+        },
+      ]),
+];
+
+const lacksGlyph = (source) => {
+  const saved = silenced.map(([method]) => console[method]);
+  for (const [method] of silenced) console[method] = () => {};
+  try {
+    katex.renderToString(source, settings(false));
+    return false;
+  } catch (error) {
+    return error.message.includes("No character metrics for");
+  } finally {
+    silenced.forEach(([method], index) => {
+      console[method] = saved[index];
+    });
+  }
+};
+
+// `[first, last, mask]` of the code points with a non-zero mask.
+const maskRanges = (masks) => {
+  const result = [];
+  for (const [code, mask] of [...masks].sort(([a], [b]) => a - b)) {
+    if (mask === 0) continue;
+    const last = result.at(-1);
+    if (last !== undefined && last[1] + 1 === code && last[2] === mask) {
+      last[1] = code;
+    } else result.push([code, code, mask]);
+  }
+  return result;
+};
+
+// The bits of each item, found by rendering blocks and halving those that fail.
+const measureGaps = (mode, items, sourceOf) => {
+  const masks = new Map(items.map((item) => [item, 0]));
+  for (const { bit, wrap } of symbolContexts(mode)) {
+    // `{}` keeps neighbours from forming a ligature.
+    const source = (block) => wrap(block.map(sourceOf).join("{}"));
+    const sift = (block) => {
+      if (renders(source(block))) return;
+      if (block.length > 1) {
+        const half = block.length >> 1;
+        sift(block.slice(0, half));
+        sift(block.slice(half));
+      } else if (lacksGlyph(source(block))) {
+        masks.set(block[0], masks.get(block[0]) | (1 << bit));
+      }
+    };
+    for (let start = 0; start < items.length; start += 128) {
+      sift(items.slice(start, start + 128));
+    }
+  }
+  return masks;
+};
+
+const typedCodePoints = (mode) => {
+  const codes = new Set([0x20]);
+  for (const [first, last] of codePoints[mode].characters) {
+    for (let code = first; code <= last; code += 1) codes.add(code);
+  }
+  for (const name of characterNames(mode)) {
+    if ([...name].length === 1) codes.add(name.codePointAt(0));
+  }
+  return [...codes].sort((a, b) => a - b);
+};
+
+const characterGaps = (mode) =>
+  maskRanges(
+    measureGaps(mode, typedCodePoints(mode), (code) =>
+      String.fromCodePoint(code),
+    ),
+  );
+
+// The accent of a combining mark. `i` and `j` lose their dot under it, so a
+// font can lack that too: `dotless` holds what they lack beyond the others.
+const markGaps = (mode) => {
+  const marks = codePoints[mode].marks.flatMap(([first, last]) =>
+    Array.from({ length: last - first + 1 }, (_, index) => first + index),
+  );
+  const gapsOn = (base) =>
+    measureGaps(mode, marks, (mark) =>
+      String.fromCodePoint(base.codePointAt(0), mark),
+    );
+  const all = gapsOn("a");
+  const dotted = [gapsOn("i"), gapsOn("j")];
+  const dotless = new Map(
+    marks.map((mark) => [
+      mark,
+      (dotted[0].get(mark) | dotted[1].get(mark)) & ~all.get(mark),
+    ]),
+  );
+  return { all: maskRanges(all), dotless: maskRanges(dotless) };
+};
+
+// `\char` and `\verb` can name any code point, so these two are computed from
+// the font metrics, as `makeOrd` and `lookupSymbol` in buildCommon.ts do.
+const hasMetrics = (value, font, mode) => {
+  const glyph = symbols[mode][value]?.replace || value;
+  try {
+    return Boolean(tables.getCharacterMetrics(glyph, font, mode));
+  } catch {
+    // There is no such font, such as AMS-Bold.
+    return false;
+  }
+};
+const styleOf = ({ bold, italic }) =>
+  bold && italic ? "BoldItalic" : bold ? "Bold" : italic ? "Italic" : "Regular";
+const FAMILY_FONTS = { textsf: "SansSerif", texttt: "Typewriter" };
+
+const drawsCharCode = (code, mode, context) => {
+  const text = String.fromCodePoint(code);
+  if (text.charCodeAt(0) === 0xd835) {
+    if (text.length === 1) return false;
+    let font;
+    try {
+      ({ font } = tables.wideCharacterFont(text));
+    } catch {
+      // Italic dotless i: KaTeX refuses it under either setting.
+      return false;
+    }
+    if (font) return hasMetrics(text, font, mode);
+  }
+  const style = styleOf(context);
+  if (mode === "text" && context.family) {
+    const preferred = `${FAMILY_FONTS[context.family]}-${style}`;
+    if (hasMetrics(text, preferred, mode)) return true;
+  }
+  const base = symbols[mode][text]?.font === "ams" ? "AMS" : "Main";
+  return hasMetrics(text, `${base}-${style}`, mode);
+};
+
+// A family that has no font in that weight and shape is refused anyway.
+const charContexts = (mode) =>
+  GLYPH_CONTEXTS.filter(({ family }) => mode === "text" || !family);
+
+const charCodeGaps = (mode) => {
+  const result = [];
+  const contexts = charContexts(mode);
+  for (let code = 0; code <= HIGHEST_CODE_POINT; code += 1) {
+    let mask = 0;
+    for (const context of contexts) {
+      if (!drawsCharCode(code, mode, context)) mask |= 1 << context.bit;
+    }
+    if (mask === 0) continue;
+    const last = result.at(-1);
+    if (last !== undefined && last[1] + 1 === code && last[2] === mask) {
+      last[1] = code;
+    } else result.push([code, code, mask]);
+  }
+  // Rendering confirms both ends of every range and what is next to them.
+  const edges = new Set(
+    result
+      .flatMap(([first, last]) => [first - 1, first, last, last + 1])
+      .filter((code) => code >= 0 && code <= HIGHEST_CODE_POINT),
+  );
+  for (const code of edges) {
+    const call = `\\char"${code.toString(16).toUpperCase()}`;
+    for (const context of contexts) {
+      // AMS symbols have no bold or italic, which is a different error.
+      const drawn = drawsCharCode(code, mode, context);
+      if (renders(inContext(mode, context, call)) !== drawn) {
+        throw new Error(
+          `${mode} ${call}, context ${context.bit}: the metrics say ${drawn}.`,
+        );
+      }
+    }
+  }
+  return result;
+};
+
+const verbGaps = () => {
+  const units = new Map();
+  const draws = (unit) => {
+    if (!units.has(unit)) {
+      const character = String.fromCharCode(unit);
+      const value =
+        { "~": "\\textasciitilde", " ": "\u00a0" }[character] ?? character;
+      units.set(unit, hasMetrics(value, "Typewriter-Regular", "text"));
+    }
+    return units.get(unit);
+  };
+  const lacking = [];
+  for (let code = 0; code <= HIGHEST_CODE_POINT; code += 1) {
+    if (
+      !String.fromCodePoint(code)
+        .split("")
+        .every((c) => draws(c.charCodeAt(0)))
+    )
+      lacking.push(code);
+  }
+  const result = ranges(lacking);
+  for (const code of result.flat()) {
+    const character = String.fromCodePoint(code);
+    // The lexer ends a line at these.
+    if (/[\n\r\u2028\u2029]/.test(character)) continue;
+    const source = `\\verb|${character}|`;
+    if (renders(source)) throw new Error(`${source} renders.`);
+  }
+  return result;
+};
+
+// What the command draws itself; the glyphs of its arguments are the reader's.
+const commandGaps = () =>
+  [...commands.values()]
+    .filter(({ name }) => !["\\char", "\\verb", "\\tag"].includes(name))
+    .map((entry) => {
+      const call = callsOf(entry).at(-1);
+      const [math, text] = ["math", "text"].map((mode) => {
+        if (!entry.facts.modes.includes(mode)) return 0;
+        return symbolContexts(mode)
+          .filter(({ wrap }) => lacksGlyph(wrap(call)))
+          .reduce((mask, { bit }) => mask | (1 << bit), 0);
+      });
+      return { name: entry.name, math, text };
+    })
+    .filter(({ math, text }) => math !== 0 || text !== 0)
+    .sort((a, b) => byCodePoint(a.name, b.name));
+
+const glyphGaps = {
+  commands: commandGaps(),
+  characters: { math: characterGaps("math"), text: characterGaps("text") },
+  marks: { math: markGaps("math"), text: markGaps("text") },
+  charCodes: { math: charCodeGaps("math"), text: charCodeGaps("text") },
+  verb: verbGaps(),
+};
+
 const relaxedCharacterMacros = characterMacros.map((entry) => ({
   name: entry.name,
   ...defaultCharacterFacts.get(entry.name),
@@ -1452,6 +1729,7 @@ const grammar = {
     "expansionCost is how much of KaTeX's maxExpand one use takes with x as each argument. Each further argument token adds argTokenCost and each | adds argBarCost. A macro inside an argument costs argCopies times its own, except where argTokenCost is set: that command walks its argument, and a command with a walkedCost then adds it instead of argTokenCost, once for each walker around it. walkedCost is for math: in text inside a walked argument, no command with an expansionCost or walkedCost is safe.",
     "Macro argument types math and text are probed.",
     "defaultStrictness lists only what differs under KaTeX's default strict setting (warn): whole facts objects for commands and character macros, cell limits, added literal characters and the code point tables that differ. Everything else holds under both settings.",
+    'glyphGaps lists what strict "error" refuses because a font lacks a glyph. A mask has one bit for each font context: 0 plain, 1 bold, 2 italic, 3 bold italic, 4 sans serif, 5 bold sans serif, 6 italic sans serif, 7 typewriter, 8 the body of an operator name. commands, characters and marks are probed; charCodes (what \\char names) and verb (what \\verb shows) are computed from the font metrics and confirmed by rendering.',
     "characterMacros are macros named by a literal character, with probed modes; those names are also listed in characters. An empty mode list means the strict policy rejects it.",
   ],
   commands: [...commands.values()].sort((a, b) => byCodePoint(a.name, b.name)),
@@ -1464,6 +1742,7 @@ const grammar = {
     functions: nonCommandFunctions,
   },
   codePoints,
+  glyphGaps,
   defaultStrictness,
 };
 
