@@ -484,7 +484,7 @@ the document to get offsets, so the table and the fixture cannot drift.
 | R32 | md   | `$$↵\begin{al‸`                                   | open Display `↵\begin{al`                                                                                   |
 | R33 | md   | `<!-- $x$ -->`                                    | Inline `x` (HTML comments are not handled, 7.1)                                                             |
 | R34 | tex  | `Text $x$ and \(y\).`                             | Inline `x`; Inline `y`                                                                                      |
-| R35 | tex  | `\[ a \]` and `$$a$$`                             | Display `a`; Display `a`                                                                                    |
+| R35 | tex  | `\[ a \]` and `$$a$$`                             | Display `a` with its two spaces (`␣a␣`); Display `a`                                                        |
 | R36 | tex  | `% $x$`                                           | none                                                                                                        |
 | R37 | tex  | `50\% of $x$`                                     | Inline `x`                                                                                                  |
 | R38 | tex  | `\verb\|$x$\| and $y$`                            | Inline `y`                                                                                                  |
