@@ -9,6 +9,7 @@ const filesToCheck = [
   "vitest.config.ts",
   "docs/README.md",
   "docs/rust-engine-plan.md",
+  "docs/rust-lsp-design.md",
   "docs/rust-tauri-design.md",
   "docs/rust-wasm-design.md",
   "docs/implementation-plan.md",
