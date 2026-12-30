@@ -1,0 +1,103 @@
+name: KaTeX Release Check
+
+# Checks that everything meant to be published is ready to be, and keeps the
+# packages it built. Publishes nothing. Also the first job of katex-release.yml.
+# Design: projects/katex_autocomplete/docs/rust-release-design.md, section 7.5.
+
+on:
+  push:
+    # Without this, a tag push would start it too: paths are not looked at for
+    # tags.
+    branches:
+      - main
+      - rust-engine
+    paths:
+      - "projects/katex_autocomplete/rust/**"
+      - "projects/katex_autocomplete/packages/katex-complete-wasm/**"
+      - "projects/katex_autocomplete/LICENSE"
+      - "projects/katex_autocomplete/NOTICE"
+      - "projects/katex_autocomplete/THIRD_PARTY_NOTICES.md"
+      - "projects/katex_autocomplete/CHANGELOG.md"
+      - "projects/katex_autocomplete/scripts/release-*.mjs"
+      - "projects/katex_autocomplete/scripts/sync-licenses.mjs"
+      - "projects/katex_autocomplete/scripts/check-workspace-lint.mjs"
+      - "projects/katex_autocomplete/scripts/build-wasm.mjs"
+      - "projects/katex_autocomplete/apps/katex-playground/package.json"
+      - "projects/katex_autocomplete/package.json"
+      - "projects/katex_autocomplete/package-lock.json"
+      - "projects/katex_autocomplete/tsconfig.base.json"
+      - ".github/workflows/katex-release-check.yml"
+      - ".github/workflows/katex-release.yml"
+  pull_request:
+    paths:
+      - "projects/katex_autocomplete/rust/**"
+      - "projects/katex_autocomplete/packages/katex-complete-wasm/**"
+      - "projects/katex_autocomplete/LICENSE"
+      - "projects/katex_autocomplete/NOTICE"
+      - "projects/katex_autocomplete/THIRD_PARTY_NOTICES.md"
+      - "projects/katex_autocomplete/CHANGELOG.md"
+      - "projects/katex_autocomplete/scripts/release-*.mjs"
+      - "projects/katex_autocomplete/scripts/sync-licenses.mjs"
+      - "projects/katex_autocomplete/scripts/check-workspace-lint.mjs"
+      - "projects/katex_autocomplete/scripts/build-wasm.mjs"
+      - "projects/katex_autocomplete/apps/katex-playground/package.json"
+      - "projects/katex_autocomplete/package.json"
+      - "projects/katex_autocomplete/package-lock.json"
+      - "projects/katex_autocomplete/tsconfig.base.json"
+      - ".github/workflows/katex-release-check.yml"
+      - ".github/workflows/katex-release.yml"
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: projects/katex_autocomplete
+
+    # Third-party actions are pinned by commit: what this job builds is what a
+    # release publishes.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # Pinned as in katex-engine-phase0.yml, for the size budget of the .wasm.
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.101"
+          targets: wasm32-unknown-unknown
+      # A release is built without a cache: nothing from an earlier run gets in.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        if: github.ref_type != 'tag'
+        with:
+          workspaces: projects/katex_autocomplete/rust
+      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2
+        with:
+          tool: wasm-pack@0.14.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: npm ci
+      # The guest package: `npm ci` builds dist-js/ (its `prepare` script).
+      - run: npm ci
+        working-directory: projects/katex_autocomplete/rust/crates/tauri-plugin-katex
+      - run: npm run wasm:build
+      - run: npx tsc -b --force packages/katex-complete-wasm
+      - name: release check
+        run: |
+          tag=()
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tag=(--tag "$GITHUB_REF_NAME")
+          fi
+          npm run release:check -- --verify --out "$RUNNER_TEMP/release" "${tag[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: katex-release-packages
+          path: |
+            ${{ runner.temp }}/release/*.crate
+            ${{ runner.temp }}/release/*.tgz
+          if-no-files-found: error

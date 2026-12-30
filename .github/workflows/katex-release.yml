@@ -1,0 +1,140 @@
+name: KaTeX Release
+
+# Publishes the crates and npm packages when the owner pushes a katex-v* tag and
+# approves the run. A manual run stops after the checks (a dry run).
+# Owner checklist: projects/katex_autocomplete/docs/releasing.md.
+# Design: projects/katex_autocomplete/docs/rust-release-design.md, section 7.5.
+
+on:
+  push:
+    tags:
+      - "katex-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: katex-release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/katex-release-check.yml
+
+  # Three jobs, each on a fresh machine: the one that compiles (package-plugin)
+  # has no environment, no secret and no `id-token`, and nothing is compiled and
+  # no package script runs in the two that do. No `npm ci` in any of them.
+  #
+  # The owner is the required reviewer of the katex-release environment, so each
+  # publishing job waits for an approval of its own. Only katex-v* tags may
+  # deploy to it, and the two tokens are secrets of that environment, never of
+  # the repository.
+  publish-core:
+    needs: check
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/katex-v')
+    environment: katex-release
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: projects/katex_autocomplete
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.101"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: publish katex-catalog
+        run: node scripts/release-publish.mjs --execute --only katex-catalog
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      - name: publish katex-complete
+        run: node scripts/release-publish.mjs --execute --only katex-complete
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      - name: publish katex-complete-memory
+        run: node scripts/release-publish.mjs --execute --only katex-complete-memory
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      - name: publish katex-lsp
+        run: node scripts/release-publish.mjs --execute --only katex-lsp
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+  # The plugin cannot be packaged before katex-complete is on crates.io.
+  package-plugin:
+    needs: publish-core
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/katex-v')
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: projects/katex_autocomplete
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      # tauri needs webkit2gtk and gtk.
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y libwebkit2gtk-4.1-dev
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.101"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: compile the plugin's package (no token)
+        run: node scripts/release-publish.mjs --execute --only tauri-plugin-katex --prepare
+
+  publish-rest:
+    needs: package-plugin
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/katex-v')
+    environment: katex-release
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: projects/katex_autocomplete
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: katex-release-packages
+          path: ${{ runner.temp }}/release
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.101"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: publish tauri-plugin-katex
+        run: node scripts/release-publish.mjs --execute --only tauri-plugin-katex
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      - name: publish @arewecoding/katex-complete-wasm (npm)
+        run: node scripts/release-publish.mjs --execute --only "@arewecoding/katex-complete-wasm" --artifacts "$RUNNER_TEMP/release"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: publish tauri-plugin-katex-api (npm)
+        run: node scripts/release-publish.mjs --execute --only "tauri-plugin-katex-api" --artifacts "$RUNNER_TEMP/release"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

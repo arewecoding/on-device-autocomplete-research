@@ -138,6 +138,17 @@ jobs:
       # The memory evaluation too is run only by the owner of the notes.
       - run: npm run memory:eval:selftest
         working-directory: projects/katex_autocomplete
+      # The evaluation on the owner's notes too is run by the owner only.
+      - run: npm run eval:notes:selftest
+        working-directory: projects/katex_autocomplete
+      # The evaluation set (rust-release-design.md, section 4.7): the
+      # committed cases and report must come out byte for byte, and KaTeX
+      # must accept every candidate.
+      - run: npm run evalset:check
+        working-directory: projects/katex_autocomplete
+      # The harvest and filter scripts of the v1 set, on invented files only.
+      - run: npm run evalset:harvest:selftest
+        working-directory: projects/katex_autocomplete
       - run: npm run prefix:check
         working-directory: projects/katex_autocomplete
       - run: npm run walk:check
