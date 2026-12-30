@@ -132,4 +132,4 @@ The current contract is verified by:
 - `npm test`
 - `npm run playground:check`
 - `npm run build`
-- `npm run smoke:playground`
+- `npm run smoke:ts-engine`
