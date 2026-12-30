@@ -21,7 +21,7 @@ const COMMANDS: [&str; 3] = ["complete", "analyze", "check"];
 /// An app with the plugin whose window may call `commands`.
 ///
 /// `__allow_command` is hidden in Tauri: the mock runtime has no capability
-/// files. Whether `katex-complete:default` grants the commands is checked by hand.
+/// files. `acl.rs` checks what `katex-complete:default` grants.
 fn app(plugin: tauri::plugin::TauriPlugin<MockRuntime>, commands: &[&str]) -> App<MockRuntime> {
     let mut context = tauri::test::mock_context(noop_assets());
     for command in commands {

@@ -23,6 +23,13 @@ Source paths without a prefix are under `rust/crates/katex-complete/src/`.
 default `"warn"` (`Strictness::Default`). Section 9 lists what was not
 verified and where each item stands.
 
+The packages were renamed after M5. Outside section 9, this file uses the old
+names: the plugin `tauri-plugin-katex` is now `tauri-plugin-katex-complete`, its
+commands are under `plugin:katex-complete|` and its permission is
+`katex-complete:default`. The crate `katex-catalog` is now
+`katex-complete-catalog`. Their folders, `rust/crates/tauri-plugin-katex` and
+`rust/crates/katex-catalog`, kept their names.
+
 ## 1. Goals and non-goals
 
 Goals:
@@ -35,8 +42,8 @@ Goals:
 4. Write a guide that a Lattice session can follow under Lattice's own process.
 
 Non-goals: any edit in Lattice; display-mode completion in Lattice (its slice
-6f); ghost text; publishing (names are still open, D7); a WASM or npm build of
-the engine (M6); an example Tauri app in this repository.
+6f); ghost text; publishing (the names, D7, were chosen later); a WASM or npm
+build of the engine (M6); an example Tauri app in this repository.
 
 ## 2. Facts that drive the design
 
@@ -377,7 +384,9 @@ golden file holds can still drift.
   golden file.
 - Once, by hand: a throwaway app outside this repository with
   `"katex:default"` calls the three commands. The README records the date.
-  The mock tests cannot prove the permission set grants access.
+  `tests/ipc.rs` cannot prove that the permission set grants access;
+  `tests/acl.rs`, added after the rename, checks that over the mock IPC
+  (section 9).
 - No example app in the plugin's workspace: with default tauri features it
   would turn on `common-controls-v6`, which R3 found breaks the test binary on
   Windows (`STATUS_ENTRYPOINT_NOT_FOUND`; not re-run here).
@@ -440,12 +449,13 @@ relative to `newText`. Anchor the list with `rangeRect` at `replace`.
 
 At most about 1 ms per call in release up to 2,000 characters (F21; M4's p99
 was 0.39 to 0.53 ms at 200 characters). Debug builds are about 8 times slower;
-`[profile.dev.package.katex-complete]` and `katex-catalog` with `opt-level = 3`
-fix that. The invoke round trip was not measured (a few ms or less, Assumed).
-Calling on each keystroke is fine. Drop a response if the value or caret
-changed since the request. Reuse the preview's cached `mathAtCaret` answer
-rather than parsing again. Lattice's release profile has `panic = "abort"`, so
-a library panic ends the app; the fuzz gates guard this.
+`opt-level = 3` for the packages `katex-complete` and `katex-complete-catalog`
+(`[profile.dev.package.<name>]`) fixes that. The invoke round trip was not
+measured (a few ms or less, Assumed). Calling on each keystroke is fine. Drop a
+response if the value or caret changed since the request. Reuse the preview's
+cached `mathAtCaret` answer rather than parsing again. Lattice's release
+profile has `panic = "abort"`, so a library panic ends the app; the fuzz gates
+guard this.
 
 ### 7.4 Editor rules
 
@@ -521,7 +531,7 @@ afterwards (7.5).
 ## 9. Risks and what is not verified
 
 The items below were "not verified" when this design was written. Each now says
-where it stands on 2026-12-29.
+where it stands on 2026-12-30.
 
 - Report R1's regeneration results. **Verified** by running the regeneration
   (T1, 9edca13): the catalog went from 1,030 to 1,031 entries, `\imageof` and
@@ -534,27 +544,36 @@ where it stands on 2026-12-29.
   was measured again (section 10.2 and the guide, section 4). **Open:** the
   18,200-row comparison of 0.17 and 0.19.1.
 - The Tauri invoke round trip. **Open:** not measured (Assumed a few ms or
-  less).
-- That `"katex:default"` grants access in a real app. **Verified** by hand on
-  2026-12-28 (Windows 11, tauri 2.13.1, WebView2); see the plugin's README.
+  less). It needs a throwaway app, which was not built because the disk was too
+  full.
+- That the default permission grants access. **Verified** by hand in a real
+  app on 2026-12-28 under the old name, `"katex:default"` (Windows 11, tauri
+  2.13.1, WebView2). Under the new name, `"katex-complete:default"`,
+  `tests/acl.rs` in the plugin resolves the permission files with Tauri's own
+  resolver and calls the commands over the mock IPC: it allows `complete`,
+  `analyze` and `check` and nothing else. **Open:** no real app has been built
+  or run since the rename (not done yet: disk space).
 - R3's Windows failure with default tauri features (`common-controls-v6`).
   **Open:** not re-run. The plugin turns default features off and its CI fails
   if the feature appears.
 - `recover.rs`, `allowed.rs` and `vocab.rs` under `Refuse`. **Verified** for
   `check` diagnostics and completion by `tests/definitions.rs`. **Open:** no
   test of the decoder mask (`allowed.rs`, `vocab.rs`) under `Refuse`.
-- The plugin on Linux, on Rust 1.92 and on mobile. **Open:** the Linux and 1.92
-  jobs are in CI, which has not run, and mobile was not built.
+- The plugin on Linux, on Rust 1.92 and on mobile. **Verified:** the plugin
+  workflow has run and passed. It runs the tests on Linux with stable Rust, and
+  on 1.92 only `cargo check`, on Windows. **Open:** the tests and
+  dev-dependencies have not been built on 1.92, CI has not yet run
+  `tests/acl.rs`, and mobile has not been built.
 - Clippy pedantic on the plugin. **Verified** as part of T6 (not re-run for
   this section): the three `needless_pass_by_value` warnings on `State` have a
   local `allow` with a reason.
-- `document.execCommand("insertText")` in WebView2, and an overlay for later
-  ghost text. **Open.**
+- `document.execCommand("insertText")` in WebView2 (undo, to try in
+  the same throwaway app), and an overlay for later ghost text. **Open:** not
+  tried yet.
 - The TypeScript legacy tests and the playground on KaTeX 0.19.1. **Verified**
   on 2026-12-29: `npm test` passed 136 tests in 19 files and
   `npm run playground:check` reported 0 errors and 0 warnings in 342 files.
-- CI. **Open:** neither the M5 changes nor the plugin workflow has run, since
-  nothing is pushed.
+- CI. **Verified:** the M5 changes and the plugin workflow have run and passed.
 
 Risks:
 

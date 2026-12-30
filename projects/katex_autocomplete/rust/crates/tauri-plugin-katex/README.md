@@ -122,6 +122,13 @@ arguments it cannot read and for a missing permission.
 `cargo test`. The IPC tests use Tauri's mock runtime, which is unstable, so a
 tauri update may break them.
 
+`tests/acl.rs` checks the permission. It builds the plugin's ACL manifest from
+the permission files the build script lists, resolves a capability with the
+function Tauri's build uses, and calls the commands over the mock IPC.
+`katex-complete:default` allows `complete`, `analyze` and `check` and nothing
+else; a capability without it is refused all three. It also checks the command
+names that `guest-js` calls.
+
 `tests/golden/` holds one response of each kind, and `golden.ts`, the same JSON
 as typed literals. After a deliberate change, run `UPDATE_GOLDEN=1 cargo test`,
 then `npx tsc -p tsconfig.golden.json`, which checks the hand-written types of
@@ -134,13 +141,18 @@ committed ones. Commit them as written; do not run prettier on them.
 
 ### Check in a real app
 
-The mock tests cannot show that `katex-complete:default` grants access, so it
-is checked by hand, in a throwaway app outside the repository that calls the
-commands.
+The mock tests run neither `tauri-build` nor a `WebView`, so a pass in a
+throwaway app outside the repository is still worth doing by hand. It has not
+been done since the plugin was renamed. It should check that:
 
-- 2026-12-28, Windows 11, tauri 2.13.1, WebView2: passed. This was under the
-  plugin's old name, and has not been repeated since the rename: with a
-  capability that held only `katex:default`, a page called `complete`,
-  `analyze` and `check` through the built `guest-js` and got their responses,
-  with UTF-16 positions. An unknown field was refused with Tauri's string, and a
-  bad macro with `{ code, message }`.
+- an app whose capability holds only `katex-complete:default` builds;
+- a page calls `complete`, `analyze` and `check` through the built `guest-js`;
+- `document.execCommand("insertText")` keeps native undo in WebView2.
+
+The invoke round trip has not been timed.
+
+The one pass so far was on 2026-12-28 (Windows 11, tauri 2.13.1, WebView2),
+under the plugin's old name: with a capability that held only `katex:default`,
+a page called the three commands through `guest-js` and got their responses,
+with UTF-16 positions. An unknown field was refused with Tauri's string, and a
+bad macro with `{ code, message }`.
