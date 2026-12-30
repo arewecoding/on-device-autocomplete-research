@@ -185,14 +185,14 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "katex-catalog"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "katex-complete"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "criterion",
  "katex-catalog",
@@ -202,15 +202,25 @@ dependencies = [
 
 [[package]]
 name = "katex-complete-cli"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "katex-complete",
  "serde_json",
 ]
 
 [[package]]
+name = "katex-complete-eval"
+version = "0.1.0"
+dependencies = [
+ "katex-catalog",
+ "katex-complete",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "katex-complete-memory"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "criterion",
  "katex-complete",
@@ -220,7 +230,7 @@ dependencies = [
 
 [[package]]
 name = "katex-complete-wasm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "katex-complete",
  "serde",
@@ -230,7 +240,7 @@ dependencies = [
 
 [[package]]
 name = "katex-lsp"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "crossbeam-channel",
  "katex-complete",

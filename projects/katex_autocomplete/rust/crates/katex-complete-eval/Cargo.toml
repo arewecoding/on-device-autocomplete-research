@@ -1,0 +1,22 @@
+[package]
+name = "katex-complete-eval"
+description = "The evaluation harness of katex-complete: cuts, runs and scores prefix cases."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+# Never published (design R14): an internal tool.
+publish = false
+
+[[bin]]
+name = "katex-eval"
+path = "src/main.rs"
+
+[dependencies]
+katex-catalog = { path = "../katex-catalog" }
+katex-complete = { path = "../katex-complete", features = ["serde"] }
+serde.workspace = true
+serde_json = "1"
+
+[lints]
+workspace = true
