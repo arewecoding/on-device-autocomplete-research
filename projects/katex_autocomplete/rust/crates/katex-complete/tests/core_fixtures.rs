@@ -100,12 +100,6 @@ const OUT_OF_SCOPE: &[(&str, &str)] = &[
         "design 13: a name that KaTeX's own macros use is reserved",
     ),
     (
-        "\\renewcommand{↤}{x}↤",
-        "over-strict: only an ASCII character or a command can be redefined",
-    ),
-    ("\\@char{65}", "over-strict: \\@char is not in the catalog"),
-    ("\\@char{97}x", "over-strict: \\@char is not in the catalog"),
-    (
         "\\big{\\def x{y} (}",
         "over-strict: a definition inside a braced \\big delimiter",
     ),

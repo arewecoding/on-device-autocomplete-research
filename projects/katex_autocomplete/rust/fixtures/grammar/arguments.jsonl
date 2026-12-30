@@ -243,3 +243,49 @@
 {"source":"\\htmlData{a=1{,x}2}{x}","display":false,"valid":false}
 {"source":"\\htmlData{a=\\{,}{x}","display":false,"valid":false}
 {"source":"\\htmlData{,a=1}{x}","display":false,"valid":false}
+{"source":"\\newcommand{é}{x}é","display":false,"valid":true}
+{"source":"\\def é{x}é","display":false,"valid":true}
+{"source":"\\providecommand{é}{x}é","display":false,"valid":true}
+{"source":"\\newcommand{é}{\\frac}é12","display":false,"valid":true}
+{"source":"\\newcommand{é}{x}\\text{é}","display":false,"valid":true}
+{"source":"\\let é=x é","display":false,"valid":true}
+{"source":"\\renewcommand{↤}{x}↤","display":false,"valid":true}
+{"source":"\\renewcommand{é}{x}","display":false,"valid":false}
+{"source":"\\newcommand{↤}{x}↤","display":false,"valid":false}
+{"source":"\\newcommand{α}{x}","display":false,"valid":false}
+{"source":"\\renewcommand{α}{x}α","display":false,"valid":true}
+{"source":"\\newcommand{é}{\\frac}é","display":false,"valid":false}
+{"source":"\\def⟨{x}\\left⟨ y\\right.","display":false,"valid":false}
+{"source":"\\def⟨{(}\\left⟨ y\\right.","display":false,"valid":true}
+{"source":"\\@char{65}","display":false,"valid":true}
+{"source":"\\@char{97}x","display":false,"valid":true}
+{"source":"\\text{\\@char{65}}","display":false,"valid":true}
+{"source":"x^{\\@char{65}}","display":false,"valid":true}
+{"source":"\\@char {065}","display":false,"valid":true}
+{"source":"\\@char{6 5}","display":false,"valid":true}
+{"source":"\\text{\\@char{ 65}}","display":false,"valid":false}
+{"source":"\\@char{}","display":false,"valid":false}
+{"source":"\\@char{x}","display":false,"valid":false}
+{"source":"\\@char{1114112}","display":false,"valid":false}
+{"source":"\\@char{-1}","display":false,"valid":false}
+{"source":"x^\\@char{65}","display":false,"valid":false}
+{"source":"\\frac\\@char{65}x","display":false,"valid":false}
+{"source":"\\genfrac{}{}{1em}{'}{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{}{}{1em}{'1}{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{}{}{1em}{.}{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{}{}{1em}{?}{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{}{}{1em}{\"}{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{}{}{1em}'{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{}{}{1em}.{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{}{}{1em}?{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{}{}{1em}\"{a}{b}","display":false,"valid":true}
+{"source":"\\genfrac{}{}{1em}{~}{a}{b}","display":false,"valid":false}
+{"source":"\\begin{matrix\\relax}a\\end{matrix}","display":false,"valid":true}
+{"source":"\\begin{mat\\relax rix}a\\end{matrix\\nonumber}","display":false,"valid":true}
+{"source":"\\begin{\\relax\\notag\\DOTSB\\DOTSI\\DOTSX matrix}a\\end{matrix}","display":false,"valid":true}
+{"source":"\\begin{matrix\\relax  }\\hline \\hline a \\end{matrix}","display":false,"valid":true}
+{"source":"\\begin{array\\relax}{c}a\\end{array}","display":false,"valid":true}
+{"source":"\\begin\\relax{matrix}a\\end{matrix}","display":false,"valid":false}
+{"source":"\\begin{matrix}a\\end\\relax{matrix}","display":false,"valid":false}
+{"source":"\\begin{matrix \\relax}a\\end{matrix}","display":false,"valid":false}
+{"source":"\\begin{pmatrix\\relax}a\\end{matrix}","display":false,"valid":false}

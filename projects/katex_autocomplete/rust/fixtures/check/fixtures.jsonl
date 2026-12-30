@@ -220,6 +220,52 @@
 {"source":"\\htmlData{a=1{,x}2}{x}","display":false,"warn":["none",null,null,"html-data"],"error":["none",null,null,"strict-html-extension"]}
 {"source":"\\htmlData{a=\\{,}{x}","display":false,"warn":["none",null,null,"html-data"],"error":["none",null,null,"strict-html-extension"]}
 {"source":"\\htmlData{,a=1}{x}","display":false,"warn":["none",null,null,"html-data"],"error":["none",null,null,"strict-html-extension"]}
+{"source":"\\newcommand{é}{x}é","display":false,"warn":["ok"]}
+{"source":"\\def é{x}é","display":false,"warn":["ok"]}
+{"source":"\\providecommand{é}{x}é","display":false,"warn":["ok"]}
+{"source":"\\newcommand{é}{\\frac}é12","display":false,"warn":["ok"]}
+{"source":"\\newcommand{é}{x}\\text{é}","display":false,"warn":["ok"]}
+{"source":"\\let é=x é","display":false,"warn":["ok"]}
+{"source":"\\renewcommand{↤}{x}↤","display":false,"warn":["ok"]}
+{"source":"\\renewcommand{é}{x}","display":false,"warn":["none",null,null,"renewcommand-missing"]}
+{"source":"\\newcommand{↤}{x}↤","display":false,"warn":["none",null,null,"newcommand-exists"]}
+{"source":"\\newcommand{α}{x}","display":false,"warn":["none",null,null,"newcommand-exists"]}
+{"source":"\\renewcommand{α}{x}α","display":false,"warn":["ok"]}
+{"source":"\\newcommand{é}{\\frac}é","display":false,"warn":["eof",22,0,"end-in-argument"]}
+{"source":"\\def⟨{x}\\left⟨ y\\right.","display":false,"warn":["token",6,1,"invalid-delimiter",{"def_end":7}]}
+{"source":"\\def⟨{(}\\left⟨ y\\right.","display":false,"warn":["ok"]}
+{"source":"\\@char{65}","display":false,"warn":["ok"]}
+{"source":"\\@char{97}x","display":false,"warn":["ok"]}
+{"source":"\\text{\\@char{65}}","display":false,"warn":["ok"]}
+{"source":"x^{\\@char{65}}","display":false,"warn":["ok"]}
+{"source":"\\@char {065}","display":false,"warn":["ok"]}
+{"source":"\\@char{6 5}","display":false,"warn":["ok"]}
+{"source":"\\text{\\@char{ 65}}","display":false,"warn":["token",12,5,"char-code"]}
+{"source":"\\@char{}","display":false,"warn":["none",null,null,"char-code"]}
+{"source":"\\@char{x}","display":false,"warn":["token",6,3,"char-code"]}
+{"source":"\\@char{1114112}","display":false,"warn":["none",null,null,"char-code"]}
+{"source":"\\@char{-1}","display":false,"warn":["token",6,4,"char-code"]}
+{"source":"x^\\@char{65}","display":false,"warn":["token",2,6,"function-no-arguments"]}
+{"source":"\\frac\\@char{65}x","display":false,"warn":["token",5,6,"end-in-argument"]}
+{"source":"\\genfrac{}{}{1em}{'}{a}{b}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{}{}{1em}{'1}{a}{b}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{}{}{1em}{.}{a}{b}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{}{}{1em}{?}{a}{b}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{}{}{1em}{\"}{a}{b}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{}{}{1em}'{a}{b}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{}{}{1em}.{a}{b}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{}{}{1em}?{a}{b}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{}{}{1em}\"{a}{b}","display":false,"warn":["ok"]}
+{"source":"\\genfrac{}{}{1em}{~}{a}{b}","display":false,"warn":["crash",null,null,"crash"]}
+{"source":"\\begin{matrix\\relax}a\\end{matrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{mat\\relax rix}a\\end{matrix\\nonumber}","display":false,"warn":["ok"]}
+{"source":"\\begin{\\relax\\notag\\DOTSB\\DOTSI\\DOTSX matrix}a\\end{matrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{matrix\\relax  }\\hline \\hline a \\end{matrix}","display":false,"warn":["ok"]}
+{"source":"\\begin{array\\relax}{c}a\\end{array}","display":false,"warn":["ok"]}
+{"source":"\\begin\\relax{matrix}a\\end{matrix}","display":false,"warn":["token",6,6,"unknown-environment"]}
+{"source":"\\begin{matrix}a\\end\\relax{matrix}","display":false,"warn":["token",15,4,"environment-mismatch"]}
+{"source":"\\begin{matrix \\relax}a\\end{matrix}","display":false,"warn":["token",6,15,"unknown-environment"]}
+{"source":"\\begin{pmatrix\\relax}a\\end{matrix}","display":false,"warn":["token",22,4,"environment-mismatch"]}
 {"source":"{x}","display":false,"warn":["ok"]}
 {"source":"\\bgroup x\\egroup","display":false,"warn":["ok"]}
 {"source":"\\begingroup x\\endgroup","display":false,"warn":["ok"]}
@@ -1339,17 +1385,13 @@
 {"source":"\\newcommand{\\mathreflectbox}[1]{#1}","display":false,"warn":["none",null,null,"newcommand-exists"]}
 {"source":"\\renewcommand{\\mathreflectbox}[1]{#1}\\mathreflectbox{x}","display":false,"warn":["ok"]}
 {"source":"\\newcommand{↤}{x}","display":false,"warn":["none",null,null,"newcommand-exists"]}
-{"source":"\\renewcommand{↤}{x}↤","display":false,"warn":["ok"]}
 {"source":"\\char\"10FFFF","display":true,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
 {"source":"\\char\"10FFFF x","display":false,"warn":["ok"],"error":["none",null,null,"strict-symbol-not-in-font"]}
 {"source":"\\@char{a}","display":false,"warn":["token",6,3,"char-code"]}
 {"source":"\\@char{a}","display":true,"warn":["token",6,3,"char-code"]}
 {"source":"\\@char{1a}","display":false,"warn":["token",6,4,"char-code"]}
 {"source":"\\@char{{1}}","display":false,"warn":["token",6,5,"char-code"]}
-{"source":"\\@char{}","display":false,"warn":["none",null,null,"char-code"]}
 {"source":"\\text{\\@char{a}}","display":false,"warn":["none",null,null,"char-code"]}
-{"source":"\\@char{65}","display":false,"warn":["ok"]}
-{"source":"\\@char{97}x","display":false,"warn":["ok"]}
 {"source":"\\href{a%b}{x}","display":false,"warn":["ok"]}
 {"source":"\\href{a%b}{x}","display":true,"warn":["ok"]}
 {"source":"\\url{a%}","display":false,"warn":["ok"]}

@@ -298,9 +298,14 @@ pub(super) fn step(
     Ok(Flow::Done)
 }
 
+/// A character that may stand in the math style of `\genfrac`.
+pub(super) fn is_style_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, '\'' | '.' | '?' | '"')
+}
+
 fn is_style(terminal: Terminal<'_>) -> bool {
     match terminal {
-        Terminal::Char { c, marks: "" } => c.is_ascii_alphanumeric(),
+        Terminal::Char { c, marks: "" } => is_style_char(c),
         Terminal::EndGroup => true,
         _ => false,
     }

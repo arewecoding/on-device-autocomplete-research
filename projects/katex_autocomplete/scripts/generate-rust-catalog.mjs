@@ -410,6 +410,7 @@ assertKeys("katex-grammar.json", grammar, [
   "environments",
   "characterMacros",
   "delimiters",
+  "definedCharacters",
   "characters",
   "codePoints",
   "glyphGaps",
@@ -550,6 +551,7 @@ const output = [
     ),
   ),
   strings("DELIMITERS", "delimiter", grammar.delimiters),
+  rangeTable("DEFINED_CHARACTERS", grammar.definedCharacters),
   strings("MATH_CHARACTERS", "math character", grammar.characters.math),
   strings("TEXT_CHARACTERS", "text character", grammar.characters.text),
   // Only those that KaTeX's default adds.

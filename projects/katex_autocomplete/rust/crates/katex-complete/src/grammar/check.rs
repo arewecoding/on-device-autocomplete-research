@@ -263,6 +263,20 @@ fn step(tx: &mut Tx<'_>, terminal: Terminal<'_>) -> Result<Flow, Reject> {
     }
 }
 
+/// The command of `terminal` if `KaTeX` makes nothing of it in an environment
+/// name. Definitions and `\message` leave nothing too and are not followed.
+fn silent_command(terminal: Terminal<'_>) -> Option<&'static Command> {
+    let Terminal::Command(id) = terminal else {
+        return None;
+    };
+    let command = id.command();
+    matches!(
+        command.name,
+        "\\relax" | "\\nonumber" | "\\notag" | "\\DOTSB" | "\\DOTSI" | "\\DOTSX"
+    )
+    .then_some(command)
+}
+
 /// Whether `terminal` is the unmarked character `c`.
 pub(super) fn is_char(terminal: Terminal<'_>, c: char) -> bool {
     matches!(terminal, Terminal::Char { c: found, marks: "" } if found == c)
@@ -343,6 +357,17 @@ fn read_literal(
         && budget::expands(tx, terminal)
     {
         return Err(ErrorKind::NotAllowedAsArgument);
+    }
+    // `KaTeX` parses the `{name}` of an environment, so a command that leaves
+    // nothing there is no part of the name.
+    if matches!(literal, Literal::Begin(name) | Literal::End(name) if name.in_braces()) {
+        if let Some(command) = silent_command(terminal) {
+            if macros::reads_redefined(tx, command) {
+                return Err(ErrorKind::NotAllowedAsArgument);
+            }
+            tx.expand(command.facts_for(tx.strictness()).expansion_cost)?;
+            return Ok(Flow::Done);
+        }
     }
     let step = push_literal(&mut literal, terminal)?;
     // `matrix*` looks for its `[` before it has defined `\cr`.

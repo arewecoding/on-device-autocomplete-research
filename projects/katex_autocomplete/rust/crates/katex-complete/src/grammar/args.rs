@@ -58,7 +58,7 @@ pub(super) fn callee(call: Call) -> Option<CmdId> {
 pub(super) fn slot(call: Call, mode: Mode) -> Option<(Slot, bool)> {
     let command = callee(call)?.command();
     let index = usize::from(call.next_arg);
-    if command.name == "\\char" {
+    if matches!(command.name, "\\char" | "\\@char") {
         return Some((Slot::Number, false));
     }
     let kind = *command.args.get(index)?;
@@ -120,11 +120,15 @@ pub(super) fn literal(tx: &Tx<'_>, call: Call, slot: Slot) -> Option<Literal> {
         Slot::Url | Slot::Raw => Literal::Verbatim(Verbatim::default()),
         Slot::HtmlData => Literal::HtmlData(HtmlData::default()),
         Slot::IncludeOptions => Literal::Include(IncludeOptions::default()),
-        Slot::Number => Literal::Number(CharNumber::new(expr::code_font(
-            tx.strictness(),
-            tx.ctx(),
-            tx.mode(),
-        ))),
+        Slot::Number => {
+            let font = expr::code_font(tx.strictness(), tx.ctx(), tx.mode());
+            // `\char` expands to `\@char`, whose number stands in braces.
+            Literal::Number(if callee(call)?.command().name == "\\@char" {
+                CharNumber::braced(font)
+            } else {
+                CharNumber::new(font)
+            })
+        }
         _ => return None,
     })
 }
@@ -303,7 +307,14 @@ pub(super) fn step(
         // `\char` takes the very next token. The lexer folds the space after
         // the word into it, so a space that is left, as after a comment, is
         // one that `KaTeX` reads as a digit.
-        Slot::Number if terminal == Terminal::Space => Err(ErrorKind::InvalidNumber),
+        // `\@char` takes an argument, and spaces before it are skipped.
+        Slot::Number if terminal == Terminal::Space => {
+            if callee(call).is_some_and(|id| id.command().name == "\\@char") {
+                Ok(Flow::Done)
+            } else {
+                Err(ErrorKind::InvalidNumber)
+            }
+        }
         _ => {
             let literal = literal(tx, call, slot).ok_or(ErrorKind::UnknownCommand)?;
             tx.push_argument(Frame::Literal(literal))?;
@@ -427,7 +438,9 @@ pub(super) fn scanned_with<'a>(
     Ok(())
 }
 
-/// The math style of `\genfrac`: nothing, or a word of letters and digits.
+/// The math style of `\genfrac`: nothing, or a word of the characters that
+/// [`expr::is_style_char`] lists. `KaTeX` styles by the digit `0` to `3` only;
+/// any other such character leaves the style alone.
 fn style(tx: &mut Tx<'_>, call: Call, terminal: Terminal<'_>) -> Result<Flow, Reject> {
     match terminal {
         Terminal::Space => {}
@@ -436,7 +449,7 @@ fn style(tx: &mut Tx<'_>, call: Call, terminal: Terminal<'_>) -> Result<Flow, Re
             frame.ctx = frame.ctx.with(Ctx::STYLE);
             tx.push_argument(Frame::Expr(frame))?;
         }
-        Terminal::Char { c, marks: "" } if c.is_ascii_alphanumeric() => {
+        Terminal::Char { c, marks: "" } if expr::is_style_char(c) => {
             advance(tx, call, Carried::default());
         }
         _ => return Err(ErrorKind::NotAllowedAsArgument),

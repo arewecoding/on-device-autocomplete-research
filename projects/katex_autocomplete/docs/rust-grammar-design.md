@@ -605,14 +605,36 @@ Over-strict refusals of closers and recovery work (wave 4):
     parameter follows: `\def\a#1#2{#1#2}\a\sqrt 2`, and `\a\hat x`,
     `\a^2`, `\a{\sqrt}2` with the same `\a`.
 
-**Open questions for the owner**
+**Questions for the owner, answered**
 
-1. Which KaTeX `strict` setting does Lattice render with? Under a lenient one, `é` in math, a trailing `%` and `mu` mismatches would be wrongly flagged. A policy option is cheap if decided now.
-2. Will Lattice expose user macros? The design supports either choice. T7 is still needed for `\def` in the corpus.
-3. Should `\href`, `\url` and `\includegraphics` count as valid? The design says yes, and never offers them.
-4. The target "`\al` no longer ranks `\begin{aligned}` above `\alpha`" is a ranking behaviour. M2 tests only that `\al` resolves to a command; the ranking test belongs to M4.
+1. Which KaTeX `strict` setting does Lattice render with? `strict: "ignore"`,
+   which accepts what `"warn"` accepts ([M5 design](rust-tauri-design.md), F1
+   and F3). `Strictness::Default` models it and is the library default.
+2. Will Lattice expose user macros? Not in the planned integration: it passes
+   no host macros and refuses definitions in the formula
+   ([M5 design](rust-tauri-design.md), 7.1). The library supports both.
+3. Should `\href`, `\url` and `\includegraphics` count as valid? Yes. The
+   catalog marks them as blocked and they are never offered.
+4. `\al` ranking `\alpha` above `\begin{aligned}`: done in M4
+   ([engine design](rust-engine-design.md); rows in
+   `rust/fixtures/complete/ranking.jsonl`).
 
 ## Changes found during implementation
+
+Four over-strict cases were fixed after M9, each compared with KaTeX 0.19.1
+under both settings (rows in `rust/fixtures/grammar/arguments.jsonl`):
+
+- A character past ASCII can be given a meaning (`\newcommand{é}{x}`,
+  `\renewcommand{↤}{x}`). The catalog lists the 987 such characters that KaTeX
+  already has a meaning for, so `\newcommand` and `\renewcommand` tell them
+  apart. As for ASCII, KaTeX's own macros are refused afterwards.
+- `\@char{65}` is accepted and never offered. Only decimal digits in braces
+  are read; KaTeX also renders `\@char{65.}` and, under `"warn"`, `\@char65`.
+- A `\genfrac` style may hold `' . ? "` besides letters and digits. Other
+  punctuation, such as `;`, is still refused although KaTeX renders it.
+- `\relax`, `\nonumber`, `\notag`, `\DOTSB`, `\DOTSI` and `\DOTSX` are
+  accepted inside the braces of an environment name. Definitions, `\message`
+  and user macros with an empty body there are still refused.
 
 Wave 1 (T1, T2, T4) measured these against KaTeX and they override the
 sections above:

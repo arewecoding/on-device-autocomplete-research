@@ -737,7 +737,7 @@ fn is_plain(grammar: &Grammar, definition: &Definition) -> bool {
 }
 
 /// The characters that `check` compares with.
-const BY_CHARACTER: &str = "[]$@'*|<>AV=.!?┌┐└┘";
+const BY_CHARACTER: &str = "[]$@'\"*|<>AV=.!?┌┐└┘";
 
 /// The first command or character of each kind, while a vocabulary is built.
 #[derive(Default)]

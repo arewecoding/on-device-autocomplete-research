@@ -980,7 +980,14 @@ fn a_new_name_cannot_come_from_a_vocabulary() {
     assert!(
         mask.iter()
             .filter_map(|id| vocabulary.token(id))
-            .all(|t| t.trim().is_empty() || t.starts_with('%'))
+            // One character past ASCII, such as `é`, can be a new name.
+            .all(|t| {
+                let name = t.trim();
+                let mut chars = name.chars();
+                name.is_empty()
+                    || t.starts_with('%')
+                    || chars.next().is_some_and(|c| !c.is_ascii()) && chars.next().is_none()
+            })
     );
 }
 

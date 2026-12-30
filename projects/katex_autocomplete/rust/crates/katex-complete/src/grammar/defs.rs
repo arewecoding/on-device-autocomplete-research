@@ -146,7 +146,12 @@ fn exists(tx: &Tx<'_>, terminal: Terminal<'_>) -> Option<bool> {
     match terminal {
         Terminal::Command(_) | Terminal::ControlSpace => Some(true),
         Terminal::Name(name) => (!name.contains('@')).then_some(false),
-        // The characters that are surely symbols.
+        // Past ASCII the catalog lists every character that `KaTeX` has a
+        // meaning for. A lone combining mark was not probed.
+        Terminal::Char { c, marks: "" } if !c.is_ascii() => {
+            (!('\u{300}'..='\u{36F}').contains(&c)).then(|| katex_catalog::is_defined_character(c))
+        }
+        // The ASCII characters that are surely symbols.
         Terminal::Char { c, marks: "" } => {
             (c.is_ascii_alphanumeric() || "[(+-=<>/|,;:!?*".contains(c)).then_some(true)
         }
@@ -159,7 +164,7 @@ fn exists(tx: &Tx<'_>, terminal: Terminal<'_>) -> Option<bool> {
 fn definable(tx: &Tx<'_>, terminal: Terminal<'_>) -> bool {
     match terminal {
         Terminal::Char { c, marks: "" } => {
-            c.is_ascii_graphic()
+            (c.is_ascii_graphic() || !c.is_ascii())
                 && !c.is_ascii_digit()
                 && !".]\\{}$&#^_%".contains(c)
                 // A macro whose argument this is may read the character after

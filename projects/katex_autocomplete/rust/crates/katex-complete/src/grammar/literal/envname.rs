@@ -47,6 +47,11 @@ impl EnvName {
         }
     }
 
+    /// Whether the `{` has been read and the `}` has not.
+    pub(crate) fn in_braces(self) -> bool {
+        self.phase == Phase::Name
+    }
+
     /// The index of the environment, once the `}` has been read.
     pub(crate) fn environment(self) -> Option<u16> {
         // A shorter name sorts first, so `lo` is the exact match.

@@ -602,6 +602,13 @@ pub fn is_delimiter(token: &str) -> bool {
     contains(generated::DELIMITERS, token)
 }
 
+/// Whether `KaTeX` has a meaning for the character `c`, which is past ASCII, so
+/// that `\newcommand` refuses it and `\renewcommand` takes it.
+#[must_use]
+pub fn is_defined_character(c: char) -> bool {
+    in_ranges(generated::DEFINED_CHARACTERS, c)
+}
+
 /// Whether `s` is a literal (non-command) symbol in math mode.
 #[must_use]
 pub fn is_math_character(s: &str) -> bool {

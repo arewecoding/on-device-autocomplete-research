@@ -212,11 +212,14 @@ const categoryFor = (kind, name) =>
 // Build the command table
 // ---------------------------------------------------------------------------
 
-// `\@...` names are internal: KaTeX does not lex `@` as a letter in user input,
-// so no formula can reach them. Nor can names like `\\cdleft`, which lex as
-// `\\` followed by letters.
+// `\@...` names are internal and left out, except `\@char`, which `\char`
+// expands to and which KaTeX renders when a formula names it (it is never
+// completed). Names like `\\cdleft` lex as `\\` followed by letters, so no
+// formula can reach them.
 const isReachable = (name) =>
-  name.startsWith("\\") && !name.includes("@") && !/^\\\\./.test(name);
+  name.startsWith("\\") &&
+  (!name.includes("@") || name === "\\@char") &&
+  !/^\\\\./.test(name);
 
 // KaTeX's parser resolves a missing argument type to "primitive" for TeX
 // primitives and to the surrounding mode ("original") otherwise.
@@ -473,6 +476,7 @@ const CALLS = new Map(
     "\\endgroup": ["\\begingroup x\\endgroup"],
     "\\bgroup": ["\\bgroup x\\egroup"],
     "\\egroup": ["{x\\egroup", "\\bgroup x\\egroup"],
+    "\\@char": ["\\@char{65}"],
     "\\char": ['\\char"41'],
     "\\cr": ["\\begin{matrix}a\\cr b\\end{matrix}"],
     "\\def": ["\\def\\foo{x}"],
@@ -1717,6 +1721,17 @@ const defaultStrictness = {
   codePoints: defaultCodePoints,
 };
 
+// The characters past ASCII that KaTeX has a meaning for, so that \newcommand
+// refuses them and \renewcommand takes them (`MacroExpander.isDefined`).
+const definedCharacters = [
+  ...new Set(
+    [macros, functions, symbols.math, symbols.text]
+      .flatMap((table) => Object.keys(table))
+      .filter((name) => [...name].length === 1 && name.codePointAt(0) > 0x7f)
+      .map((name) => name.codePointAt(0)),
+  ),
+].sort((a, b) => a - b);
+
 const grammar = {
   katexVersion,
   generatedBy: "scripts/extract-katex-grammar.mjs",
@@ -1736,6 +1751,7 @@ const grammar = {
   environments: environmentTable.sort((a, b) => byCodePoint(a.name, b.name)),
   characterMacros,
   delimiters: [...delimiters].sort(byCodePoint),
+  definedCharacters: ranges(definedCharacters),
   characters: {
     math: characterNames("math"),
     text: characterNames("text"),

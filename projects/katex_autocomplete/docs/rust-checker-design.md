@@ -540,7 +540,8 @@ arguments; they are printed and not gated.
 Exceptions, of 7,618 / 7,651 positioned rows: E1 29 rows (0.38%), E3 12
 (0.16%), under each setting; the cap is 1%.
 
-`allow.jsonl` has 77 entries (153 disagreements counted per setting). It had 88
+On 2026-12-28 `allow.jsonl` had 77 entries (153 disagreements counted per
+setting). It had 88
 (177) until the 11 `text-or-math` entries left with a183f86.
 
 | Reason                | Entries |
@@ -558,7 +559,9 @@ Exceptions, of 7,618 / 7,651 positioned rows: E1 29 rows (0.38%), E3 12
 | `other`, `bug:`       | 7       |
 
 The `bug:` entries are over-strict refusals that section 13 of the grammar
-design does not list (the last three rows of 6.4). They are not fixed.
+design does not list (the `bug:` rows of 6.4). After M9, four `bug:` rows
+(three kinds) left the file with the fixes of 6.5, which leaves 72 entries, 5 of
+them `bug:`.
 
 Notes run (4.5), repeated after the review fixes of 6.5 with the same counts:
 68,982 formulas (32,629 unique), 100% validity agreement under both settings, no
@@ -597,21 +600,23 @@ A script operator is also the anchor before `&` (`x^&`, position of `^`) and a
 second operator (`x^^`). Before `\right` or `\\`, KaTeX points at that token
 ("Got function … with no arguments"), so it stays.
 
-### 6.3 Validity (recommended, not needed for the gate)
+### 6.3 Validity (done)
 
-| Fix                     | KaTeX renders                                                  | Rust today             |
-| ----------------------- | -------------------------------------------------------------- | ---------------------- |
-| Some macros as a script | `x_\pmod{x}`, `x^\colon`, `x_\pod{x}`, `a_\mod{x}`, `x^\dotsx` | `NotAllowedAsArgument` |
-| `_` inside `\pmod`      | `\pmod{_}`                                                     | `NotAllowedAsArgument` |
+The gate did not need these. Both are fixed: the commands below are accepted,
+by a fact per command in the catalog ("its expansion starts with one atom"),
+taken by probing.
 
-`x^\bmod` and `x_\sin` are correctly refused; keep them so. This is a fact per
-command ("its expansion starts with one atom"), taken by probing, in the
-catalog.
+| Case                    | KaTeX renders, and so does the grammar                         |
+| ----------------------- | -------------------------------------------------------------- |
+| Some macros as a script | `x_\pmod{x}`, `x^\colon`, `x_\pod{x}`, `a_\mod{x}`, `x^\dotsx` |
+| `_` inside `\pmod`      | `\pmod{_}`                                                     |
 
-Two misleading kinds, not validity bugs: `$x` gives `UnmatchedCloser` (KaTeX:
-"Can't use function '$' in math mode"), and `\def x{y} \grayH{x}` gives
-`BlockedByStrict` although strictness is not the cause. Use `WrongMode` and
-`NotAllowedAsArgument`, or add one variant for the second.
+`x^\bmod` and `x_\sin` are correctly refused; keep them so.
+
+`$x` is refused as `WrongMode`, in line with KaTeX's "Can't use function '$'
+in math mode". `\def x{y} \grayH{x}` is different: KaTeX renders it, so
+refusing it (`NotAllowedAsArgument`) is one of the over-strict refusals of 6.4,
+"A KaTeX macro after a character is redefined".
 
 ### 6.4 Not fixed: allow-listed
 
@@ -636,12 +641,8 @@ Two misleading kinds, not validity bugs: `$x` gives `UnmatchedCloser` (KaTeX:
 | `\hline` or `&` in `\substack`                                                                  | `\sum_{\substack{0 \\ \hline 1}} x`                                           |
 | A macro parameter as an unbraced argument                                                       | `\def\d#1{\operatorname#1} \d{x}`                                             |
 | `bug:` `\let`, `\futurelet` or `\show` takes the closing brace of a scanned argument as a token | `\mathrm{\show}`, `\mathbf{x \let y}`                                         |
-| `bug:` a command that leaves nothing in an environment name                                     | `\begin{matrix\relax}a\end{matrix}`                                           |
-| `bug:` a `\genfrac` style with a character that is no digit or letter (`'`, `.`, `?`, `"`)      | `\genfrac{}{}{1em}{'1}{a}{b}`                                                 |
 | Redefining a name that KaTeX's own macros use                                                   | `\renewcommand\mapsfrom{x}\mapsfrom`, `\renewcommand{\mathreflectbox}[1]{#1}` |
 | A macro that reads arguments as an unbraced argument                                            | `\set\set{x}`                                                                 |
-| `bug:` `\@char`, which `\char` expands to, is not in the catalog                                | `\@char{65}`                                                                  |
-| `bug:` only an ASCII character or a command can be given a meaning                              | `\renewcommand{↤}{x}↤`, `\newcommand{é}{x}`                                   |
 | `bug:` a definition inside a braced `\big` delimiter                                            | `\big{\def x{y} (}`                                                           |
 | `bug:` `\show` takes the closing brace of a scanned argument (see the `\let` row)               | `\frac{x}{\show}`                                                             |
 
@@ -652,7 +653,7 @@ disagreement.
 
 The `\rule` case is the `parseStringGroup` path (`Parser.ts` line 639): the
 cached `}` joins the size string, whose regex is unanchored. The research flagged
-the `BlockedByStrict` group as a possible bug. It is the documented rule: the
+this refusal of `\grayH` as a possible bug. It is the documented rule: the
 same `\grayH{x}` is accepted alone and refused after `\def x{y}`.
 
 Two refusals are also kept although KaTeX renders:
@@ -667,6 +668,12 @@ Two refusals are also kept although KaTeX renders:
 ### 6.5 Fixed after the review
 
 Each has a row in `rust/fixtures/grammar/arguments.jsonl`, or a test.
+
+- After M9: characters past ASCII can be given a meaning, `\@char{65}` is
+  accepted and never completed, a `\genfrac` style may hold `' . ? "`, and
+  `\relax`, `\nonumber`, `\notag` and `\DOTSB/I/X` are accepted in an
+  environment name. What is still refused is listed in the grammar design,
+  "Changes found during implementation".
 
 - `\includegraphics`: a marked `,` or `=` separates, as in KaTeX, which splits
   the raw string; a mark after a unit, and a second `=` after `alt`, are
@@ -757,15 +764,15 @@ revisit)
 3. All notes folders count. The pass criterion is over unique formulas, and the
    report can be split by folder.
 
-**Unverified**
+**Checked since this was written**
 
-- The KaTeX position-class table and the 8,160-mutant survey come from research
-  and were only spot-checked (section 3.2 marks).
-- The notes baseline was not rerun. The other validity baselines were; the
-  "error" setting of the composed and mutant strata only by review.
-- The pooled figure with refilled, deduplicated strata, and whether the span
-  targets are reachable. The end-class figures are proxies under "warn".
+The oracle, the differential test and the span fixtures exist and run in CI
+(T2, T3, T4). Validity under both settings and the span targets are measured by
+them (5.3), and the notes run was made (5.3).
+
+**Not verified**
+
+- The KaTeX position-class table and the 8,160-mutant survey (section 3.2)
+  come from research on 0.17.0 and were only spot-checked.
 - The `scan` probe was run on the mutant samples (1,076 rows with a brace), not
   on the notes.
-- Frame transitions for opener offsets.
-- That the size of the committed files stays near 3 MB.

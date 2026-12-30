@@ -1,5 +1,7 @@
 //! The number of `\char`: decimal, `'` octal, `"` hex, or a backtick and one
-//! token. It has no braced form.
+//! token. It has no braced form. `\@char`, which `\char` expands to, takes
+//! decimal digits in braces instead; `KaTeX` also renders other forms of it,
+//! such as `{65.}`, which are refused.
 
 use katex_catalog::{FontContext, first_char_code_glyph, lacks_char_code_glyph};
 
@@ -33,8 +35,12 @@ enum Stage {
         /// Not above [`LIMIT`].
         value: u32,
     },
-    /// The token after a backtick has been read.
+    /// The token after a backtick, or the `}` of `\@char`, has been read.
     Done,
+    /// Before the `{` of `\@char`.
+    Open,
+    /// Inside the braces of `\@char`, with the value of the digits so far.
+    Braced(Option<u32>),
 }
 
 /// Where a `\char` stands, as far as it decides which code points can be drawn:
@@ -74,11 +80,19 @@ impl CharNumber {
         }
     }
 
+    /// Before the braced number of a `\@char` read there.
+    pub(crate) fn braced(font: CharFont) -> Self {
+        Self {
+            stage: Stage::Open,
+            font,
+        }
+    }
+
     /// The base of the digits.
     pub(crate) fn base(self) -> u32 {
         match self.stage {
             Stage::Prefix(base) | Stage::Digits { base, .. } => u32::from(base),
-            Stage::Start | Stage::Backtick | Stage::Done => 10,
+            Stage::Start | Stage::Backtick | Stage::Done | Stage::Open | Stage::Braced(_) => 10,
         }
     }
 
@@ -193,7 +207,10 @@ impl CharNumber {
             Stage::Start => (10, 0),
             Stage::Prefix(base) => (base, 0),
             Stage::Digits { base, value } => (base, value),
-            Stage::Backtick | Stage::Done => return Some(String::new()),
+            // No delimiter of a macro is looked for inside braces.
+            Stage::Backtick | Stage::Done | Stage::Open | Stage::Braced(_) => {
+                return Some(String::new());
+            }
         };
         let search = Search {
             number: self,
@@ -344,6 +361,25 @@ impl Automaton for CharNumber {
                 None if self.accepting() => return Ok(Step::Release),
                 None => None,
             },
+            Stage::Open => (terminal == Terminal::BeginGroup).then_some(Stage::Braced(None)),
+            Stage::Braced(value) => {
+                // Math ignores spaces; in text they are no part of a number.
+                if terminal == Terminal::Space && !self.font.text {
+                    return Ok(Step::Taken);
+                }
+                if terminal == Terminal::EndGroup {
+                    if value.is_some_and(|v| self.draws(self.font.strictness, v)) {
+                        self.stage = Stage::Done;
+                        return Ok(Step::Done);
+                    }
+                    None
+                } else {
+                    match c.and_then(|c| self.digit(10, value.unwrap_or(0), c)) {
+                        Some(Stage::Digits { value, .. }) => Some(Stage::Braced(Some(value))),
+                        _ => None,
+                    }
+                }
+            }
             Stage::Done => None,
         };
         self.stage = next.ok_or(ErrorKind::InvalidNumber)?;
@@ -354,7 +390,9 @@ impl Automaton for CharNumber {
         match self.stage {
             Stage::Digits { value, .. } => self.draws(self.font.strictness, value),
             Stage::Done => true,
-            Stage::Start | Stage::Prefix(_) | Stage::Backtick => false,
+            Stage::Start | Stage::Prefix(_) | Stage::Backtick | Stage::Open | Stage::Braced(_) => {
+                false
+            }
         }
     }
 
@@ -365,6 +403,17 @@ impl Automaton for CharNumber {
             Stage::Backtick => out.push('a'),
             Stage::Digits { base, value } if !self.accepting() => {
                 self.rest_of_digits(base, value, out);
+            }
+            Stage::Open => out.push_str("{65}"),
+            Stage::Braced(value) => {
+                match value {
+                    None => out.push_str("65"),
+                    Some(v) if !self.draws(self.font.strictness, v) => {
+                        self.rest_of_digits(10, v, out);
+                    }
+                    Some(_) => {}
+                }
+                out.push('}');
             }
             Stage::Digits { .. } | Stage::Done => {}
         }
@@ -460,6 +509,25 @@ mod tests {
             let found = number.completion(&[banned], tail, open);
             assert_eq!(found.as_deref(), digits, "{source} {banned} {tail:?}");
         }
+    }
+
+    #[test]
+    fn braced() {
+        let math = CharNumber::braced(CharFont::default());
+        for source in ["{65}", "{065}", "{6 5}", "{1114111}"] {
+            assert!(complete(math, source), "{source}");
+        }
+        for source in ["65", "{}", "{x}", "{65.}", "{-1}", "{1114112}", "{{"] {
+            assert!(rejects(math, source), "{source}");
+        }
+        for (source, suffix) in [("", "{65}"), ("{", "65}"), ("{9", "}")] {
+            assert_eq!(closing(math, source), suffix, "{source}");
+        }
+        let text = CharNumber::braced(CharFont {
+            text: true,
+            ..CharFont::default()
+        });
+        assert!(rejects(text, "{ 65}"));
     }
 
     #[test]
