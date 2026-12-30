@@ -1,17 +1,19 @@
 # Integrating KaTeX completion into Lattice
 
-Status: written 2026-12-28; section 7 (formula memory) added 2026-12-30. Nothing
-in Lattice has been changed by this work.
+Status: written 2026-12-28; section 7 (formula memory) added 2026-12-30; the
+editor-facing parts rewritten for CodeMirror 6 the same day. Nothing in Lattice
+has been changed by this work.
 
 This guide is for the session that wires the `katex-complete` library into
 Lattice. It is meant to be enough together with Lattice's own documents. Follow
 Lattice's process (Linear issue, plan, checks); this is a starting shape, not an
 approved plan.
 
-`L:` means `C:\Users\ADMIN\Development\Lattice`. Claims about Lattice refer to
-commit `a90766c` (branch `feat/LAT-010-notes-markdown`). Lattice is under active
-work: `TextBlock.svelte` already had uncommitted changes, so check line numbers
-and behaviour again before you start.
+`L:` means `C:\Users\ADMIN\Development\Lattice`. Claims about Lattice, and its
+line numbers, refer to commit `4e2b169` (branch `feat/LAT-010-notes-editing`),
+which is not merged into `main`. The working tree then held only uncommitted
+check scripts and a `design/` folder. Lattice is under active work, so check
+again before you start.
 
 "Verified" below means it was run. "**Assumed**" means it was not.
 
@@ -72,7 +74,10 @@ completion is needed now; `check` can wait until Lattice shows diagnostics.
 Do not use the `tauri-plugin-katex-complete` crate from this repository. It would name
 commands outside Lattice's generated bindings, which Lattice's rules forbid
 (`L:agent_docs/frontend-rules.md` line 41, `L:agent_docs/ipc-contract.md`
-section 2).
+section 2). The plugin's commands are `plugin:katex-complete|complete`,
+`analyze` and `check`, allowed by the permission set `katex-complete:default`;
+Lattice needs neither. Call the `katex-complete` crate from Lattice's own
+backend.
 
 ### 2.1 Backend
 
@@ -358,50 +363,67 @@ Also:
   `complete_math` cannot fail, so it returns the value, as `app_info` and
   `get_settings` do (`L:app/src-tauri/src/commands/app.rs` and `settings.rs`).
   Record this too.
-- The command count and table: `L:app/README.md`, "Commands" (now 14), and the
-  count in `L:AGENTS.md` line 36, with whatever policy-log entry that needs.
+- The command count and table: `L:app/README.md`, "Commands", and the
+  count in `L:AGENTS.md` line 36 (now 16 in both), with whatever policy-log entry that needs.
 
 ### 2.3 Frontend
 
-> Out of date in part: Lattice is moving the focused text block from a textarea
-> to a CodeMirror 6 editor (section 7). This section was not rewritten.
+The focused text block is a CodeMirror 6 editor (ADR-0026, Proposed), so the
+list is an editor extension, not a Svelte component. `TextBlock.svelte` does not
+change. Paths are under `L:app/src/lib/features/notes/`.
 
-A `MathCompletion.svelte` with its state in a `.svelte.ts` module, next to
-`MathPreview` in `app/src/lib/features/notes/blocks/text/`, mounted from
-`TextBlock.svelte` inside the same `{#if block.editing}` (lines 56-58). It calls
-`commands.completeMath(request)` from the generated bindings.
+| File                                                                             | Change                                                                      |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `editor/math-accept.ts` (new)                                                    | inserting, snippet slots and undo (section 5.3)                             |
+| `editor/math-completion.ts` (new)                                                | asking, the list and its keys (section 5.1)                                 |
+| `blocks/text/text-editor.ts`                                                     | add the extension to the array `extensions(doc)` returns (lines 182-214)    |
+| `blocks/text/math-preview-state.svelte.ts` and `MathPreview.svelte` (same place) | keep the preview clear of the list (section 5.2)                            |
+| tests that mock `$lib/ipc/bindings`                                              | give the mock `completeMath` (`L:agent_docs/testing-validation.md` line 42) |
 
-`TextBlock.svelte` is 243 lines at this commit and the limit for a Svelte
-component is a hard 250 (`L:agent_docs/code-quality.md` line 26), so add only
-the import and the tag there.
+In `text-editor.ts`, with `commands` imported from `$lib/ipc/bindings` (not
+compiled, **Assumed**):
 
-Component tests mock `$lib/ipc/bindings`
-(`L:agent_docs/testing-validation.md` line 42).
+```ts
+mathCompletion({
+  complete: (request) => commands.completeMath(request),
+  report: (error) => this.report(error),
+}),
+```
+
+`this.report` already drops the message, which could quote the text.
+
+**A view plugin of Lattice's own, not `@codemirror/autocomplete`.** The package
+is not a direct dependency of Lattice (6.20.4 is in its lockfile, under
+`@codemirror/lang-markdown`), and ADR-0026 pins one set of packages, so taking
+it needs the record of section 6.1. It also fits less well: `selectOnOpen` is
+one setting for all results, while `preselect` changes per response; and its
+`snippet()` takes a template string in which `${...}` marks a field, while the
+library returns text and offsets. It would give a finished popup, so decide
+again if the list grows.
 
 ## 3. Positions
 
-Everything is in UTF-16 code units, the same units as `textarea.value`,
-`selectionStart` and `setSelectionRange`. The service asks for
-`PositionEncoding::Utf16`; the library's default is UTF-8 bytes, which would be
-wrong here.
+Everything is in UTF-16 code units, the same units as CodeMirror's positions
+and JavaScript strings. The service asks for `PositionEncoding::Utf16`; the
+library's default is UTF-8 bytes, which would be wrong here.
 
-`mathAtCaret(value, caret)`
-(`L:app/src/lib/features/notes/markdown/math-at-caret.ts`) gives
-`{ from, to, tex }` or `null`. `from` is the index of the opening `$`.
+`mathAtCaret(state)` (`L:app/src/lib/features/notes/editor/caret-math.ts`) reads
+the editor's syntax tree and gives `{ from, to, tex }` or `null`. `from` is the
+position of the opening `$`.
 
 | Value                                       | Formula                              |
 | ------------------------------------------- | ------------------------------------ |
 | `source`                                    | `tex`                                |
-| `cursor`                                    | `caret - from - 1`                   |
+| `cursor`                                    | `head - from - 1`                    |
 | a returned `replace` or `range` in the text | add `from + 1` to both ends          |
 | a tab stop in the text                      | add the start of the shifted `range` |
 
 Tab stop ranges are relative to `newText`, not to the formula.
 
 Verified example, with non-ASCII text before and inside. In the block
-`é𝑥 $\al$ z` with the caret after `l` (index 8), `mathAtCaret` gives
+`é𝑥 $\al$ z` with the caret after `l` (position 8), `mathAtCaret` gives
 `{ from: 4, to: 9, tex: "\al" }`, so the cursor is 3. A returned range 0..3 is
-5..8 in the textarea. For the formula `\text{é𝑥} \fra` the CLI returns
+5..8 in the document. For the formula `\text{é𝑥} \fra` the CLI returns
 `replace` 11..15 with `--encoding utf16` and 14..18 with the default UTF-8.
 
 A real response of the service for `\fra`, cursor 4 (first candidate only):
@@ -430,11 +452,11 @@ A real response of the service for `\fra`, cursor 4 (first candidate only):
 A tab stop can cover a filler to type over: `\hspace{1em}` has the stop 8..11.
 Stops come in visiting order.
 
-Anchor the list with `rangeRect(textarea, start, end)`
-(`L:app/src/lib/features/notes/blocks/text/caret-rect.ts` lines 44-66), using
-the shifted `replace`. Hold the mirror with `holdMirror()` and release it on
-unmount (lines 23-31). When `replace` is empty the range has no width;
-**Assumed** that `rangeRect` still gives the caret's place.
+Anchor the list with a CodeMirror tooltip (`showTooltip`) whose `pos` is the
+shifted start of `replace`. CodeMirror finds the screen place with
+`coordsAtPos`, which also works when `replace` is empty, follows the text, and
+puts the list above when there is no room below. Do not use
+`features/notes/caret-rect.ts`: it measures a textarea and now serves the title.
 
 ## 4. Latency and the dev profile
 
@@ -462,8 +484,8 @@ opt-level = 3
 
 The existing `[profile.dev.package."*"] debug = false` (lines 48-49) stays.
 
-Calls are asynchronous, so drop a response when the textarea's value or caret
-is no longer what was asked about.
+Calls are asynchronous, so drop a response when the editor's document or
+selection is no longer what was asked about.
 
 Release builds use `panic = "abort"` (`L:app/Cargo.toml` line 55): a panic in
 the library ends the app. The library forbids `unsafe` and has fuzz tests
@@ -472,84 +494,362 @@ do not remove it.
 
 ## 5. Editor rules
 
-> Out of date in part: this section assumes a textarea. See the CodeMirror note
-> at the start of section 7.
+The modules in sections 5.1, 5.3 and 7.4 were type-checked in strict mode and
+run in jsdom, outside Lattice's tree, with Lattice's installed packages
+(`@codemirror/view` 6.44.3, `state` 6.7.6, `commands` 6.11.2), its parser,
+`mathAtCaret`, `noteKeymap` and `madeStep`, and a fake `complete`. They were not
+run in the app: layout, the tooltip's place, focus on a real click, input
+methods, screen readers and WebView2 are **Assumed**.
 
-### 5.1 Keys and focus
+### 5.1 The list, keys and focus
 
-- The preview already listens for `keydown` on the textarea and dismisses
-  itself on Escape (`math-preview-state.svelte.ts` lines 71 and 118-123). Escape
-  must close the list first. The preview's listener is added first, so add the
-  list's with `{ capture: true }` and call `stopImmediatePropagation()` and
-  `preventDefault()` when the list handles the key. That order was checked in
-  jsdom (**Assumed** the same in WebView2).
-- Take Tab, Enter and the arrows only while the list is open. Take Enter only
-  when `preselect` is true. Closed, Tab moves the focus as today.
-- A click in the list must not blur the textarea, or the block swaps to its
-  rendered view (`TextBlock.svelte` line 52). Call `preventDefault()` on the
-  list's `pointerdown`.
-- Do nothing while an input method is composing, as the preview does (`math-preview-state.svelte.ts`
-  lines 92 and 120).
-- Ask again on `input` and `selectionchange`, only while the textarea is the
-  active element and the selection is empty. Hide on blur, and place the list
-  again on scroll and resize (lines 56-81 of the same file show the preview doing
-  this).
-- A completion key such as Ctrl+Space can send `trigger: "invoked"`. It does
-  not list all commands where no word is typed.
-- Make the list accessible (`L:agent_docs/frontend-rules.md` line 22): a
-  `role="listbox"` with `role="option"` items and `aria-selected` on the active
-  one, not `aria-hidden` as the preview is. While it is open, the textarea, which
-  keeps the focus, gets `aria-controls` and `aria-activedescendant`
-  (`L:build_docs/sessions/2026-12-28-notes-markdown/research/caret-preview.md`
-  line 115 plans the same for slice 6c's popups). Do not put `aria-expanded` on
-  the textarea: Svelte's compiler warns that a textbox does not support it.
-
-### 5.2 The list and the preview
-
-The preview is drawn **below** the formula, and goes above only when there is no
-room below (`MathPreview.svelte` lines 20-24). A list under the caret would
-overlap it. Either make the preview prefer above while the list is open, or
-stack the list under the preview. This needs a change to the preview or a shared
-piece of state.
-
-The preview caches its `mathAtCaret` answer, but in private members
-(`math-preview-state.svelte.ts` lines 37-38 and 101-108). Calling `mathAtCaret`
-again costs another parse (`math-at-caret.ts` line 48), and that file's comment
-(lines 9-10) says two already have to fit in a frame. Prefer sharing the
-preview's answer.
-
-### 5.3 Inserting with undo
-
-The textarea is "never written by code, so that native undo survives"
-(`TextBlock.svelte` lines 42-43). Accepting a completion is the first write.
-The likely way:
+`app/src/lib/features/notes/editor/math-completion.ts`:
 
 ```ts
-const shift = math.from + 1;
-field.setSelectionRange(shift + c.range.start, shift + c.range.end);
-document.execCommand("insertText", false, c.newText);
-const stop = c.tabStops[0];
-if (stop) {
-  const at = shift + c.range.start;
-  field.setSelectionRange(at + stop.range.start, at + stop.range.end);
+// The completion list at the caret of a formula: asking, showing and the keys.
+import { Prec, StateEffect, StateField, type Extension } from "@codemirror/state";
+import { EditorView, keymap, showTooltip, tooltips, type Command } from "@codemirror/view";
+
+import type {
+  CompleteMathRequest,
+  MathCandidate,
+  MathCompletions,
+  MathTrigger,
+} from "$lib/ipc/bindings";
+
+import { mathAtCaret } from "./caret-math";
+import { acceptSpec, nextSlot, slots } from "./math-accept";
+
+export type CompletionHost = {
+  complete(request: CompleteMathRequest): Promise<MathCompletions>;
+  /** A failure of `complete`. Log it without the formula. */
+  report(error: unknown): void;
+  /** True when the response is shown another way, so that no list opens. */
+  takeOver?(
+    view: EditorView,
+    response: MathCompletions,
+    shift: number,
+    trigger: MathTrigger,
+  ): boolean;
+  /** The user took a candidate from the list. */
+  accepted?(candidate: MathCandidate): void;
+};
+
+type Open = {
+  /** Where the formula's text starts in the document. */
+  shift: number;
+  rows: readonly MathCandidate[];
+  replace: number;
+  preselect: boolean;
+  selected: number;
+};
+
+const setOpen = StateEffect.define<Open | null>();
+const LIST_ID = "math-completions";
+
+/** The candidates, and `close` unless a candidate already makes the same edit. */
+function rowsOf({ candidates, close }: MathCompletions): MathCandidate[] {
+  const twice = candidates.some(
+    (c) =>
+      c.newText === close?.newText &&
+      c.range.start === close.range.start &&
+      c.range.end === close.range.end,
+  );
+  return close && !twice ? [...candidates, close] : candidates;
+}
+
+/** Built with `textContent` only: a label must never be read as HTML. */
+function list(view: EditorView, open: Open, host: CompletionHost): HTMLElement {
+  const box = document.createElement("ul");
+  box.id = LIST_ID;
+  box.className = "cm-math-completions";
+  box.setAttribute("role", "listbox");
+  box.setAttribute("aria-label", "Math completions");
+  // A press in the list must not take the focus from the editor.
+  box.addEventListener("mousedown", (event) => event.preventDefault());
+  open.rows.forEach((row, index) => {
+    const item = box.appendChild(document.createElement("li"));
+    item.id = `${LIST_ID}-${index}`;
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", String(index === open.selected));
+    item.textContent = `${row.label}  ${row.detail}`;
+    item.addEventListener("click", () => take(view, open, host, index));
+  });
+  return box;
+}
+
+function take(view: EditorView, open: Open, host: CompletionHost, index = open.selected): boolean {
+  const row = open.rows[index]!;
+  view.dispatch(acceptSpec(open.shift, row, view.state.field(slots)));
+  host.accepted?.(row);
+  return true;
+}
+
+/** The open list. Any change of the text or the selection closes it: its ranges are stale. */
+const listField = (host: CompletionHost) =>
+  StateField.define<Open | null>({
+    create: () => null,
+    update(value, tr) {
+      for (const effect of tr.effects) if (effect.is(setOpen)) return effect.value;
+      return tr.docChanged || tr.selection ? null : value;
+    },
+    provide: (field) => [
+      showTooltip.from(field, (open) =>
+        open
+          ? { pos: open.shift + open.replace, create: (view) => ({ dom: list(view, open, host) }) }
+          : null,
+      ),
+      EditorView.contentAttributes.from(field, (open): Record<string, string> =>
+        open
+          ? { "aria-controls": LIST_ID, "aria-activedescendant": `${LIST_ID}-${open.selected}` }
+          : {},
+      ),
+    ],
+  });
+
+export function mathCompletion(host: CompletionHost): Extension {
+  const completionList = listField(host);
+
+  /** A command that only acts while the list is open. */
+  const whenOpen =
+    (run: (view: EditorView, open: Open) => boolean): Command =>
+    (view) => {
+      const open = view.state.field(completionList);
+      return !!open && !view.compositionStarted && run(view, open);
+    };
+
+  const move = (by: number): Command =>
+    whenOpen((view, open) => {
+      const selected = (open.selected + by + open.rows.length) % open.rows.length;
+      view.dispatch({ effects: setOpen.of({ ...open, selected }) });
+      return true;
+    });
+
+  const ask = (view: EditorView, trigger: MathTrigger): boolean => {
+    const math = mathAtCaret(view.state);
+    if (!math || view.compositionStarted) return false;
+    const asked = view.state;
+    const shift = math.from + 1;
+    const request = { source: math.tex, cursor: asked.selection.main.head - shift, trigger };
+    host.complete(request).then(
+      (response) => {
+        // Drop the answer if the view is gone or the text or caret has moved on.
+        const { state } = view;
+        if (!view.dom.isConnected || state.doc !== asked.doc) return;
+        if (!state.selection.eq(asked.selection) || view.compositionStarted) return;
+        if (host.takeOver?.(view, response, shift, trigger)) return;
+        const rows = rowsOf(response);
+        const open = {
+          shift,
+          rows,
+          replace: response.replace.start,
+          preselect: response.preselect,
+          selected: 0,
+        };
+        view.dispatch({ effects: setOpen.of(rows.length > 0 ? open : null) });
+      },
+      (error: unknown) => host.report(error),
+    );
+    return true;
+  };
+
+  return [
+    slots,
+    completionList,
+    // Above the editor's own keys. Each returns false when it has nothing to do.
+    Prec.highest(
+      keymap.of([
+        { key: "ArrowDown", run: move(1) },
+        { key: "ArrowUp", run: move(-1) },
+        { key: "Enter", run: whenOpen((view, open) => open.preselect && take(view, open, host)) },
+        { key: "Tab", run: whenOpen((view, open) => take(view, open, host)) },
+        { key: "Tab", run: nextSlot },
+        {
+          key: "Escape",
+          run: whenOpen((view) => (view.dispatch({ effects: setOpen.of(null) }), true)),
+        },
+        { key: "Ctrl-Space", run: (view) => ask(view, "invoked") },
+      ]),
+    ),
+    EditorView.updateListener.of((update) => {
+      const quiet = ["undo", "redo", "input.complete"];
+      if (update.transactions.some((tr) => quiet.some((event) => tr.isUserEvent(event)))) return;
+      if (update.docChanged || update.selectionSet) ask(update.view, "automatic");
+    }),
+    EditorView.domEventHandlers({
+      // Later, not now: a block moved in the page is blurred inside Svelte's update.
+      blur: (_event, view) =>
+        void setTimeout(() => {
+          if (view.dom.isConnected) view.dispatch({ effects: setOpen.of(null) });
+        }),
+    }),
+    // Outside the editor, whose `contain: paint` would clip the list.
+    tooltips({ parent: document.body }),
+    EditorView.theme({
+      ".cm-tooltip.cm-math-completions": {
+        listStyle: "none",
+        margin: "0",
+        padding: "0",
+        border: "1px solid var(--lattice-dialog-border)",
+        background: "var(--lattice-dialog-bg)",
+        color: "var(--lattice-text)",
+      },
+      ".cm-math-completions li[aria-selected=true]": {
+        background: "var(--lattice-surface-strong)",
+      },
+    }),
+  ];
 }
 ```
 
-**Assumed**: `execCommand("insertText")` keeps native undo and fires `input` in
-WebView2. It is deprecated, and `setRangeText` probably does not join the undo
-stack
-(`L:build_docs/sessions/2026-12-28-notes-markdown/research/caret-preview.md`
-line 116). Probe it in the running app first; jsdom cannot test it. Slice 6c
-needs the same mechanism for Tab and lists.
+- **Key order.** `noteKeymap` (`editor/keymap.ts` lines 38-62) binds Mod+Z and
+  the format keys at `Prec.highest`, and Enter, Backspace, Tab, Mod+Enter,
+  Escape and the up and down arrows at `Prec.high`, over `standardKeymap`. The
+  list's keys are at `Prec.highest`, so they come first, and each returns
+  `false` when there is nothing to do: closed, Tab indents and Escape reaches
+  the preview and then leaves the block (`text-editor.ts` lines 191-194). No DOM
+  listener is needed. The block frame ignores keys whose target is not the
+  frame itself (`block-keys.ts` line 135).
+- Enter accepts only when `preselect` is true. Tab accepts whenever the list is
+  open.
+- While an input method composes, nothing is asked and no key acts.
+- The list is in `document.body`, because the editor's theme has
+  `contain: paint` (`editor/live-preview-theme.ts` line 14), which would clip
+  it. So a press in it must be prevented, or the editor blurs and the block
+  swaps to its rendered view.
+- Ctrl+Space sends `trigger: "invoked"`. It does not list all commands where no
+  word is typed. An input method may take that key on Windows (**Assumed**).
+- Accessibility (`L:agent_docs/frontend-rules.md` line 22): a `listbox` with
+  `option` items, and `aria-controls` and `aria-activedescendant` on the
+  editor's content, which keeps the focus. Do not add `aria-expanded`: a textbox
+  does not support it.
+- The list closes at every change and opens again with the answer, so it may
+  flicker, and Tab pressed in between indents (**Assumed** not noticeable at the
+  latency of section 4).
 
-In v1 place the caret on the first tab stop only. After an insert, check that
-`mathAtCaret` still finds the formula.
+### 5.2 The list and the preview
+
+The preview is a `position: fixed` box drawn **below** the formula, above only
+when there is no room below (`MathPreview.svelte` lines 19-21). A CodeMirror
+tooltip has a higher `z-index` and would cover it. Make the preview prefer
+above while the list is open. One way, not compiled (**Assumed**):
+
+```ts
+// math-preview-state.svelte.ts: add `above: boolean` to `Preview`, and in `preview()`
+const above = view.contentDOM.hasAttribute("aria-controls");
+return { html: this.last.html, anchor, above };
+
+// MathPreview.svelte
+const { anchor, above: preferAbove } = preview.shown;
+let top = anchor.bottom + GAP;
+const above = anchor.top - GAP - height;
+if ((preferAbove || top + height > innerHeight) && above >= 0) top = above;
+```
+
+Where neither has room on its side, the two can still overlap.
+
+### 5.3 Inserting, snippet slots and undo
+
+`app/src/lib/features/notes/editor/math-accept.ts`:
+
+```ts
+// Inserting a completion, and the places left to fill in.
+import { isolateHistory } from "@codemirror/commands";
+import { MapMode, StateEffect, StateField, type TransactionSpec } from "@codemirror/state";
+import type { Command } from "@codemirror/view";
+
+import type { MathCandidate } from "$lib/ipc/bindings";
+
+type Slot = { from: number; to: number };
+
+const setSlots = StateEffect.define<readonly Slot[]>();
+
+/** The places still to visit, in order. Positions follow the document's changes. */
+export const slots = StateField.define<readonly Slot[]>({
+  create: () => [],
+  update(value, tr) {
+    if (tr.isUserEvent("undo") || tr.isUserEvent("redo") || tr.isUserEvent("select.pointer")) {
+      return [];
+    }
+    if (tr.docChanged) {
+      // A place whose text was deleted is dropped.
+      value = value.flatMap((slot) => {
+        const from = tr.changes.mapPos(slot.from, -1, MapMode.TrackDel);
+        const to = tr.changes.mapPos(slot.to, 1, MapMode.TrackDel);
+        return from === null || to === null ? [] : [{ from, to }];
+      });
+    }
+    for (const effect of tr.effects) if (effect.is(setSlots)) value = effect.value;
+    // Leaving the line leaves the formula: inline math has no line break.
+    const next = value[0];
+    const { doc, selection } = tr.state;
+    return next && doc.lineAt(selection.main.head).number !== doc.lineAt(next.from).number
+      ? []
+      : value;
+  },
+});
+
+/** One transaction, so one undo step. `shift` is where the formula's text starts. */
+export function acceptSpec(
+  shift: number,
+  candidate: MathCandidate,
+  outer: readonly Slot[],
+): TransactionSpec {
+  const from = shift + candidate.range.start;
+  const to = shift + candidate.range.end;
+  const end = from + candidate.newText.length;
+  const own = candidate.tabStops.map((stop) => ({
+    from: from + stop.range.start,
+    to: from + stop.range.end,
+  }));
+  // After the last place, Tab goes to the end of the inserted text.
+  if (own.length > 0) own.push({ from: end, to: end });
+  // The places of an enclosing completion stay, moved by what this edit adds.
+  const added = end - to;
+  const kept = outer
+    .filter((slot) => slot.from >= to)
+    .map((slot) => ({ from: slot.from + added, to: slot.to + added }));
+  const first = own[0];
+  return {
+    changes: { from, to, insert: candidate.newText },
+    selection: first ? { anchor: first.from, head: first.to } : { anchor: end },
+    effects: setSlots.of([...own.slice(1), ...kept]),
+    annotations: isolateHistory.of("full"),
+    userEvent: "input.complete",
+    scrollIntoView: true,
+  };
+}
+
+/** Tab: select the next place. False when there is none, so that Tab indents. */
+export const nextSlot: Command = (view) => {
+  const [next, ...rest] = view.state.field(slots);
+  if (!next || view.compositionStarted) return false;
+  view.dispatch({
+    selection: { anchor: next.from, head: next.to },
+    effects: setSlots.of(rest),
+    scrollIntoView: true,
+  });
+  return true;
+};
+```
+
+- **One undo step.** The text, the selection and the slots go in one
+  transaction. `isolateHistory.of("full")` keeps typing that follows from
+  joining it. The history is already in the editor's state
+  (`editor/lifecycle.ts` line 85), `madeStep` (lines 41-46) then tells the note,
+  and Mod+Z goes through the note as for any edit (`editor/keymap.ts` line 39).
+  Nothing more is needed, and `document.execCommand` is not used.
+- **Slots.** Tab goes forward through them and ends after the inserted text.
+  There is no Shift+Tab. A completion accepted inside a slot puts its own slots
+  first and keeps the outer ones. Undo, redo, a click and leaving the line drop
+  them all.
 
 ### 5.4 Where there is no formula
 
-Lattice's `$` rule (`L:app/src/lib/features/notes/markdown/rules.ts` lines
-13-34) decides, so the list cannot open in these cases. All were verified
-against the committed `mathAtCaret`, with `‸` as the caret:
+Lattice's `$` rule decides (`editor/language.ts` lines 29-56 for the editor,
+`markdown/rules.ts` lines 13-34 for the rendered view), so the list cannot open
+in these cases. All were run against the committed `mathAtCaret`, with `‸` as
+the caret:
 
 | Typed                                      | Why                                          |
 | ------------------------------------------ | -------------------------------------------- |
@@ -560,6 +860,7 @@ against the committed `mathAtCaret`, with `‸` as the caret:
 | `$x‸$5`                                    | a closing `$` may not be followed by a digit |
 | a line break or a backtick inside          | not allowed in inline math                   |
 | `$$x‸$$`                                   | display math is slice 6f                     |
+| `![$x‸$](a.png)`                           | an image's alt text is shown as written      |
 
 So when the `\` is right before the closing `$`, the list appears at the first
 letter after it, not at the `\` itself. With text after it, as in `$x \‸ y$`,
@@ -568,7 +869,7 @@ most: someone who types `$x + $` first and then fills it in
 gets nothing until a non-space character is before the closing `$`.
 
 `mathAtCaret` also returns `null` for a block over 2,500 UTF-16 units, a formula
-over 2,000, deeply nested Markdown or a text holding U+E000 (lines 36-39, 56).
+over 2,000, or a selection that is not empty.
 
 ## 6. What Lattice must decide
 
@@ -588,22 +889,30 @@ recorded as an ADR (`L:AGENTS.md` line 45).
 
 ### 6.2 Timing
 
-Slice 6b is not merged into `main` at this commit. Slice 6c brings key handling
-and has to settle undo-safe edits, so completion is easier after it. Display
-math completion goes with 6f; the service would then need the request's mode.
+Slice 6b is merged into `main`. Slice 6c (the CodeMirror editor, its keys and
+undo) is on `feat/LAT-010-notes-editing` and not yet merged; this guide builds on
+it, so start after the merge or on that branch. Display math completion goes
+with 6f; the service would then need the request's mode.
 
 ### 6.3 How Lattice gets the crate
 
 The session picks the source and records it in that ADR; a new dependency is not
-a reason to stop (`L:agent_docs/workflow.md` section 6). Only the Git option
-needs the owner, because `rust-engine` must be pushed first.
+a reason to stop (`L:agent_docs/workflow.md` section 6). A Git dependency is
+possible now: `origin/rust-engine` is at `7eef469`. That commit is not yet merged
+into `main`, which holds an older copy without the memory crate.
 
-| Option                            | State today                                                                           | Cost                                                                                                                            |
-| --------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Path dependency (below)           | works; an edition 2021 crate built it                                                 | breaks a fresh clone; follows whatever branch is checked out there; `Cargo.lock` pins no revision                               |
-| Git dependency with `rev = "..."` | not possible yet: `rust-engine` is not pushed, and `origin/main` has no `rust/` files | the owner must push; network on first fetch; fetches the whole research repository; pinned                                      |
-| Vendored copy in Lattice          | possible                                                                              | about 25,000 lines; a new top-level component with its own ADR (`L:agent_docs/architecture-rules.md` section 1); manual updates |
-| crates.io                         | not possible: `publish = false`, nothing is released                                  | the cleanest, later                                                                                                             |
+| Option                            | State today                                                     | Cost                                                                                                                            |
+| --------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Path dependency (below)           | works; an edition 2021 crate built it                           | breaks a fresh clone; follows whatever branch is checked out there; `Cargo.lock` pins no revision                               |
+| Git dependency with `rev = "..."` | possible; Cargo fetching it was not tried (**Assumed** to work) | network and read access on first fetch; fetches the whole research repository; pinned                                           |
+| Vendored copy in Lattice          | possible                                                        | about 25,000 lines; a new top-level component with its own ADR (`L:agent_docs/architecture-rules.md` section 1); manual updates |
+| crates.io                         | not possible: `publish = false`, nothing is released            | the cleanest, later                                                                                                             |
+
+The Git dependency, in `L:app/Cargo.toml`:
+
+```toml
+katex-complete = { git = "https://github.com/arewecoding/on-device-autocomplete-research.git", rev = "7eef469a80911931c1859315515ec742ceddcf74" }
+```
 
 The path, from `L:app/Cargo.toml`:
 
@@ -620,8 +929,8 @@ The library needs Rust 1.85; Lattice requires 1.95.
 
 ### 6.4 Editing
 
-How to insert text with undo (section 5.3), whether to auto-pair `$`, and where
-the list goes relative to the preview (section 5.2).
+Whether to auto-pair `$` (section 5.4), where the list goes relative to the
+preview (section 5.2), and whether to keep the own view plugin (section 2.3).
 
 ### 6.5 Diagnostics, if they are wanted
 
@@ -680,7 +989,7 @@ How refusals look:
 
 ### 6.6 Licence
 
-The library is Apache-2.0; Lattice bans only AGPL and GPL dependencies
+The library is `Apache-2.0 AND MIT`; Lattice bans only AGPL and GPL dependencies
 (`L:agent_docs/rust-rules.md` line 63). A distributed binary must carry the
 Apache licence text, this project's `NOTICE`, and the KaTeX MIT notice from
 `THIRD_PARTY_NOTICES.md` (the tables are generated from KaTeX). The three files
@@ -694,12 +1003,6 @@ of the notes and offers the rest of one while it is typed again. The library's
 side is in [the M8 design](rust-memory-design.md); its
 [README](../rust/crates/katex-complete-memory/README.md) has the API. Lattice
 decides under its own process whether to take it.
-
-Claims about Lattice in this section were read at commit `3cfb280` (branch
-`feat/LAT-010-notes-editing`) with uncommitted work in the tree. In that tree the
-focused text block is a CodeMirror 6 editor (ADR-0026, Proposed); the committed
-`TextBlock.svelte` still holds a textarea. Sections 2.3 and 5 assume the
-textarea. Check again before you start.
 
 ### 7.1 Prerequisites
 
@@ -1079,17 +1382,22 @@ The shell and frontend parts were not compiled or run (**Assumed**).
    time: when a block loses focus (not on each keystroke, so half-typed formulas
    are not learned), for all text blocks when a note is opened, in idle time,
    and with an empty list when a deferred block delete becomes final. Only live
-   blocks: never history or comments. An unfocused block has no editor view;
-   **Assumed** that the parser runs on its text without one:
+   blocks: never history or comments. An unfocused block has no editor view; the
+   parser runs on its text without one (run on a string). An image's alt text
+   is skipped, as the editor skips it (section 5.4).
+
+   `app/src/lib/features/notes/editor/math-formulas.ts`:
 
    ```ts
-   import { noteLanguage } from "../../editor/language";
+   import { noteLanguage } from "./language";
 
    export function formulas(content: string): string[] {
      const found: string[] = [];
      noteLanguage.parser.parse(content).iterate({
        enter: ({ name, from, to }) => {
+         if (name === "Image") return false;
          if (name === "InlineMath") found.push(content.slice(from + 1, to - 1));
+         return true;
        },
      });
      return found;
@@ -1124,15 +1432,128 @@ The shell and frontend parts were not compiled or run (**Assumed**).
    panic message can quote a formula: check that nothing logs panic payloads
    (**Assumed** that nothing does today).
 8. **Editor** (recommendation, Q3). Show an `automatic` candidate with source
-   `memory` as ghost text at the caret, not as a list row: a CodeMirror
-   decoration, with keys at `Prec.highest` that are active only while it shows.
-   Tab accepts (with no ghost, Tab indents as today), Escape dismisses the ghost
-   before it leaves the block, Enter never accepts it (`preselect` is false). On
-   `invoked` (Ctrl+Space), memory rows come below the built-ins with their
-   detail. No ghost during IME composition; stale responses are dropped; an
-   accept is one undo step. A candidate's range can end after the caret, to
-   replace closers such as the `}{}` of an accepted `\frac`, so accepting one
-   ends any active snippet fields.
+   `memory` as ghost text at the caret, not as a list row. CodeMirror has no
+   ghost text of its own; it is a widget decoration with `side: 1`. In the
+   module below, a ghost replaces the automatic list; Ctrl+Space opens the list,
+   where memory rows come below the built-ins. Tab accepts (with no ghost, Tab
+   works as in section 5.1), Escape dismisses the ghost before it leaves the
+   block, and Enter never accepts it. No ghost appears during composition, stale
+   answers are dropped before it, and an accept is one undo step. A candidate's
+   range can end after the caret, to replace closers such as the `}{}` of an
+   accepted `\frac`, so accepting a ghost ends any open slots.
+
+`app/src/lib/features/notes/editor/math-ghost.ts`:
+
+```ts
+// A remembered formula as grey text after the caret.
+import { Prec, StateEffect, StateField, type Extension } from "@codemirror/state";
+import { Decoration, EditorView, keymap, WidgetType, type Command } from "@codemirror/view";
+
+import type { MathCandidate, MathCompletions, MathTrigger } from "$lib/ipc/bindings";
+
+import { acceptSpec } from "./math-accept";
+
+type Ghost = { shift: number; candidate: MathCandidate; at: number; rest: string };
+
+const setGhost = StateEffect.define<Ghost | null>();
+
+class GhostText extends WidgetType {
+  readonly text: string;
+  constructor(text: string) {
+    super();
+    this.text = text;
+  }
+  override eq(other: GhostText): boolean {
+    return other.text === this.text;
+  }
+  toDOM(): HTMLElement {
+    const span = document.createElement("span");
+    span.className = "cm-math-ghost";
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = this.text;
+    return span;
+  }
+}
+
+const ghost = StateField.define<Ghost | null>({
+  create: () => null,
+  update(value, tr) {
+    for (const effect of tr.effects) if (effect.is(setGhost)) return effect.value;
+    return tr.docChanged || tr.selection ? null : value;
+  },
+  provide: (field) =>
+    EditorView.decorations.from(field, (value) =>
+      value
+        ? Decoration.set(
+            Decoration.widget({ widget: new GhostText(value.rest), side: 1 }).range(value.at),
+          )
+        : Decoration.none,
+    ),
+});
+
+/** True when the ghost was shown, so that no list is opened. */
+export function showGhost(
+  view: EditorView,
+  response: MathCompletions,
+  shift: number,
+  trigger: MathTrigger,
+): boolean {
+  const candidate = response.candidates.find((c) => c.source === "memory");
+  if (trigger !== "automatic" || !candidate) return false;
+  const at = view.state.selection.main.head;
+  const typed = view.state.sliceDoc(shift + candidate.range.start, at);
+  // Only text that continues what is typed can be drawn after the caret.
+  if (!candidate.newText.startsWith(typed)) return false;
+  const rest = candidate.newText.slice(typed.length);
+  if (!rest) return false;
+  view.dispatch({ effects: setGhost.of({ shift, candidate, at, rest }) });
+  return true;
+}
+
+export function mathGhost(accepted: (candidate: MathCandidate) => void): Extension {
+  const take: Command = (view) => {
+    const value = view.state.field(ghost);
+    if (!value || view.compositionStarted) return false;
+    view.dispatch(acceptSpec(value.shift, value.candidate, []));
+    accepted(value.candidate);
+    return true;
+  };
+  const dismiss: Command = (view) => {
+    if (!view.state.field(ghost) || view.compositionStarted) return false;
+    view.dispatch({ effects: setGhost.of(null) });
+    return true;
+  };
+  return [
+    ghost,
+    Prec.highest(
+      keymap.of([
+        { key: "Tab", run: take },
+        { key: "Escape", run: dismiss },
+      ]),
+    ),
+    EditorView.theme({ ".cm-math-ghost": { opacity: "0.5" } }),
+  ];
+}
+```
+
+In `text-editor.ts`, `mathGhost` goes **before** `mathCompletion`, so that its
+Tab comes before the slots' (not compiled, **Assumed**):
+
+```ts
+const report = (error: unknown) => this.report(error);
+const accepted = ({ data }: MathCandidate) => {
+  if (data) commands.mathAccepted(data).catch(report);
+};
+// in the array that `extensions(doc)` returns
+mathGhost(accepted),
+mathCompletion({
+  complete: (request) => commands.completeMath(request),
+  report,
+  accepted,
+  takeOver: showGhost,
+}),
+```
+
 9. **Limits.** Lattice has no display math yet, so memory's display-only offers
    do not arise. Without a vault scan memory grows as notes are opened.
    Completion time with memory was not measured in Lattice; on synthetic data it
