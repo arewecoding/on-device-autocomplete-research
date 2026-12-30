@@ -421,8 +421,10 @@ that the text after the cursor already has.
   the grammar computes can be one KaTeX rejects. "May take input" means
   unsupported commands (`\[` included), commands with arguments, computed and
   definition commands, host, user and KaTeX-reserved names (`@` names
-  included), and anything refused inside a macro call or definition. `\right`,
-  `\middle`, `\end`, `\egroup` and `\)` are excluded. The guard lifts only when
+  included), unknown names, anything refused inside the arguments of
+  `\tmspace`, and anything refused inside a macro call or definition.
+  `\right`, `\middle`, `\end`, `\egroup`, `\endgroup` and `\)` are
+  excluded. The guard lifts only when
   a `}` closes the braces around the refusal. It never lifts at top level,
   after a lost `{`, after a refusal inside a macro call or definition, or after
   a refused name that stands for a token (a `\let` or `\futurelet` alias, an
@@ -435,6 +437,12 @@ that the text after the cursor already has.
   `\def\a#1{#1} \sqrt\a x + {y`, `\def\a#1{#1}\a{\tag{1}} \frac{a` (display
   mode) and a refused alias inside braces. Section 8 still holds, because the
   grammar reads none of these. Ranking recall did not change.
+- Unknown names were added on 2026-12-30. KaTeX itself refuses such a name,
+  but it may be a macro of the host that the library was not told of, and that
+  macro may take input. The price is that a misspelt command takes away the
+  closers until it is fixed, or until the braces around it close:
+  `\left(\foo\ ` no longer gives `\right)`. The guard is that of the engine's
+  close slot: the `closers` of `analyze` do not apply it.
 
 ## 7. Snippets and tab stops
 
@@ -774,17 +782,24 @@ its `mode` is `math` or `text`, the grammar mode at the cursor. `check` prints
 Budget per keystroke (one `complete` call), from the plan: under 1 ms at 200
 characters, under 5 ms at 4,000.
 
-Measured on the release build at design time (2026-12-24, not measured again),
-on repeated `\frac{a+b}{\sqrt{x_1}} + ` text:
+Measured on the release build on 2026-12-30 (b58e6d7 plus the grammar changes
+of that day, not yet committed then), with a temporary probe on the public API
+that was not kept: the best of 200 timings, on an AMD Ryzen 7 7730U laptop that
+was not idle. The laptop runs at two speeds about a factor of 2 apart (below),
+and which one the probe ran at was not recorded, so these values are good to a
+factor of 2 and cannot be compared closely with other measurements.
+`analyze` reads repeated `\frac{a+b}{\sqrt{x_1}} + ` text, `permits` and
+`allowed_next` are asked at the start of a formula, and the last two after
+`\left( \begin{matrix} {`:
 
 | Operation                         | Time    |
 | --------------------------------- | ------- |
-| `analyze`, 200 characters         | 87 µs   |
-| `analyze`, 4,000 characters       | 1.9 ms  |
-| `permits` over all 1,031 commands | 0.81 ms |
-| `allowed_next`, one state         | 76 µs   |
-| `closers`, three open constructs  | 16 µs   |
-| state clone                       | 0.44 µs |
+| `analyze`, 200 characters         | 45 µs   |
+| `analyze`, 4,000 characters       | 0.89 ms |
+| `permits` over all 1,035 commands | 0.19 ms |
+| `allowed_next`, one state         | 57 µs   |
+| `closers`, three open constructs  | 6.1 µs  |
+| state clone                       | 0.08 µs |
 
 So one call makes one pass over the prefix, never calls `check` or
 `allowed_next` per candidate, and runs `permits` only on names that match the
@@ -792,9 +807,9 @@ prefix. Two measures check the budget.
 
 **Chosen inputs.** `benches/complete.rs` has every input this section named in
 the design, at about 200 and 4,000 characters, mostly on the text above. Run
-on 2026-12-28 on the final tree (2d07dc1 plus the MSRV fixes of section 14),
-release build, default limit 5 unless said, on a laptop (AMD Ryzen 7 7730U)
-with other programs running:
+on 2026-12-30 on b58e6d7 plus the grammar changes of that day (not yet committed
+then), release build, default limit 5 unless said, on the same laptop with
+other programs running:
 
 - "best" is the median of three runs with `KATEX_BEST_OF=100`, each the best
   of 100 calls;
@@ -810,51 +825,91 @@ Times in ms:
 
 | Case                                                              | 200 chars, best / mean | 4,000 chars, best / mean |
 | ----------------------------------------------------------------- | ---------------------- | ------------------------ |
-| `lone_end`: lone `\` at the end                                   | 0.40 / 0.47            | 1.17 / 2.77              |
-| `lone_middle`: lone `\` in the middle                             | 0.45 / 0.49            | 1.33 / 2.40              |
-| `lone_start`: lone `\` at cursor 0                                | 0.45 / 0.47            | 1.41 / 2.15              |
-| `al_end`: `\al` at the end                                        | 0.12 / 0.20            | 0.95 / 1.44              |
-| `al_start`: `\al` at cursor 0                                     | 0.23 / 0.26            | 0.30 / 0.41              |
-| `begin_end`: `\begin{` at the end                                 | 0.13 / 0.23            | 1.81 / 2.75              |
-| `begin_start`: `\begin{` at cursor 0                              | 0.05 / 0.09            | 0.19 / 0.28              |
-| `text_s_end`: `\s` in text, at the end                            | 0.11 / 0.19            | 1.17 / 1.63              |
-| `text_s_start`: `\s` in text, at cursor 0                         | 0.13 / 0.22            | 0.26 / 0.38              |
-| `beg_start`: `\beg` at cursor 0                                   | 0.08 / 0.16            | 0.22 / 0.36              |
-| `beg_middle`: `\beg` in the middle                                | 0.09 / 0.15            | 0.58 / 0.95              |
-| `left_start`: `\left ` at cursor 0                                | 0.11 / 0.19            | 1.08 / 1.66              |
-| `left_middle`: `\left ` in the middle                             | 0.10 / 0.20            | 1.06 / 1.74              |
-| `left_pair`: `\left( \left‸ … \right) \right)`                    | 0.23 / 0.44            | 2.86 / 4.67              |
-| `left_pair_comment`: the same with a `% c` line                   | 0.23 / 0.43            | 2.92 / 4.67              |
-| `pma_amp`: `\pma‸ … &`                                            | 0.16 / 0.29            | 1.92 / 3.16              |
-| `beg_stray_brace`: `\beg‸ … }`                                    | 0.08 / 0.15            | 0.22 / 0.83              |
-| `beg_real_end`: `\begin{aligned} \beg‸ … \end{aligned}`           | 0.10 / 0.18            | 0.42 / 0.63              |
-| `beg_stray_amp`: `\beg‸ … &`                                      | 0.19 / 0.31            | 1.92 / 3.28              |
-| `al_mid_word`: `\al‸pha + …`, a formula that reads                | 0.14 / 0.23            | 1.12 / 1.75              |
-| `fr_rows`: `\fr‸ac{a}{b}` then `x \\` rows                        | 0.11 / 0.18            | 1.24 / 1.89              |
-| `cd_begin_over`: `\begin{CD}\begin{‸ … \over y \end{CD}`, display | 0.79 / 1.92            | 3.81 / 5.97              |
-| `left_begin`: `\left(\begin{‸ … & y\right)`                       | 0.48 / 1.24            | 2.37 / 3.01              |
-| `left_left_d`: `\left( \left\d‸ … \right) \right)`                | 0.25 / 0.62            | 3.50 / 5.02              |
-| `nested_matrices`: 8 / 154 nested `matrix` around `\left ‸`       | 0.11 / 0.24            | 1.10 / 1.72              |
-| `begin_over_50`: `\begin{‸ … \over y`, limit 50                   | 0.46 / 1.11            | 2.46 / 3.95              |
-| `text_limits`: `\text{… \‸ \limits}`                              | 0.77 / 1.58            | 1.85 / 2.37              |
-| `matrix_row_50`: `\begin{matrix}\m‸ {x} & …`, limit 50            | 0.67 / 1.25            | 0.97 / 1.36              |
-| `providers_end`: 20 provider proposals, `\al‸` at the end         | 0.16 / 0.38            | 1.01 / 1.51              |
-| `providers_start`: the same at cursor 0                           | 0.19 / 0.58            | 0.40 / 0.87              |
-| `selection_closed`: 1,024 bytes selected in 2,000 closed braces   | –                      | 4.95 / 7.68              |
-| `selection_open`: the same, braces left open                      | –                      | 4.80 / 7.48              |
+| `lone_end`: lone `\` at the end                                   | 0.38 / 0.32            | 1.17 / 1.20              |
+| `lone_middle`: lone `\` in the middle                             | 0.41 / 0.34            | 1.26 / 1.30              |
+| `lone_start`: lone `\` at cursor 0                                | 0.36 / 0.36            | 1.31 / 1.36              |
+| `al_end`: `\al` at the end                                        | 0.12 / 0.12            | 0.99 / 1.05              |
+| `al_start`: `\al` at cursor 0                                     | 0.13 / 0.15            | 0.28 / 0.29              |
+| `begin_end`: `\begin{` at the end                                 | 0.14 / 0.14            | 1.88 / 1.97              |
+| `begin_start`: `\begin{` at cursor 0                              | 0.05 / 0.05            | 0.19 / 0.19              |
+| `text_s_end`: `\s` in text, at the end                            | 0.11 / 0.12            | 1.25 / 1.35              |
+| `text_s_start`: `\s` in text, at cursor 0                         | 0.12 / 0.13            | 0.24 / 0.26              |
+| `beg_start`: `\beg` at cursor 0                                   | 0.08 / 0.09            | 0.21 / 0.22              |
+| `beg_middle`: `\beg` in the middle                                | 0.09 / 0.09            | 0.59 / 0.61              |
+| `left_start`: `\left ` at cursor 0                                | 0.10 / 0.11            | 1.06 / 1.10              |
+| `left_middle`: `\left ` in the middle                             | 0.10 / 0.11            | 1.05 / 1.11              |
+| `left_pair`: `\left( \left‸ … \right) \right)`                    | 0.23 / 0.24            | 2.82 / 2.89              |
+| `left_pair_comment`: the same with a `% c` line                   | 0.23 / 0.25            | 2.87 / 2.98              |
+| `pma_amp`: `\pma‸ … &`                                            | 0.16 / 0.17            | 1.89 / 1.96              |
+| `beg_stray_brace`: `\beg‸ … }`                                    | 0.08 / 0.09            | 0.21 / 0.22              |
+| `beg_real_end`: `\begin{aligned} \beg‸ … \end{aligned}`           | 0.10 / 0.11            | 0.38 / 0.41              |
+| `beg_stray_amp`: `\beg‸ … &`                                      | 0.18 / 0.19            | 1.89 / 1.94              |
+| `al_mid_word`: `\al‸pha + …`, a formula that reads                | 0.13 / 0.14            | 1.09 / 1.12              |
+| `fr_rows`: `\fr‸ac{a}{b}` then `x \\` rows                        | 0.10 / 0.11            | 1.22 / 1.25              |
+| `cd_begin_over`: `\begin{CD}\begin{‸ … \over y \end{CD}`, display | 0.77 / 0.81            | 3.62 / 3.68              |
+| `left_begin`: `\left(\begin{‸ … & y\right)`                       | 0.47 / 0.52            | 2.32 / 2.37              |
+| `left_left_d`: `\left( \left\d‸ … \right) \right)`                | 0.25 / 0.26            | 3.43 / 3.49              |
+| `nested_matrices`: 8 / 154 nested `matrix` around `\left ‸`       | 0.10 / 0.11            | 1.07 / 1.11              |
+| `begin_over_50`: `\begin{‸ … \over y`, limit 50                   | 0.44 / 0.47            | 2.40 / 2.48              |
+| `text_limits`: `\text{… \‸ \limits}`                              | 0.74 / 0.80            | 1.89 / 2.03              |
+| `matrix_row_50`: `\begin{matrix}\m‸ {x} & …`, limit 50            | 0.69 / 0.68            | 0.86 / 0.91              |
+| `providers_end`: 20 provider proposals, `\al‸` at the end         | 0.16 / 0.17            | 1.03 / 1.08              |
+| `providers_start`: the same at cursor 0                           | 0.18 / 0.19            | 0.38 / 0.40              |
+| `selection_closed`: 1,024 bytes selected in 2,000 closed braces   | –                      | 5.23 / 5.49              |
+| `selection_open`: the same, braces left open                      | –                      | 5.08 / 5.32              |
 
-By best time, every case but the selection cases is under budget in every run;
-between runs they varied by about 10%. The selection cases (sources of 5,024
-and 3,024 bytes; only the second is within the 4,000-character budget) took
-either 2.0 to 2.3 ms (6 of 13 best-of-100 runs that day) or 4.5 to 5.3 ms (the
-other 7, including the three above), with no change of code between the runs.
-`selection_open` passed 5 ms in one run (5.30). Section 15 lists this.
+The laptop runs at two speeds. In one, every case takes about half as long as
+in the other, and it can switch between two cases of one bench process: in one
+best-of-100 run of 2026-12-30 the selection cases took 2.7 and 2.5 ms while the
+cases before them took the usual time, and in the next run the reverse (for
+example `left_left_d/4000` 1.69 ms, `selection_closed` 5.22 ms). Best-of
+timing does not remove this. The cause is Assumed to be a power or clock state
+(the laptop was on mains power with the Balanced plan); the clock speed was
+not measured.
 
-Criterion's means are 1.0 to 3.7 times the best, half of them 1.5 to 1.8
-times. In the run above they are over budget for eight cases: `cd_begin_over`, `left_begin`, `begin_over_50`,
-`text_limits` and `matrix_row_50` at 200 characters, and `cd_begin_over`,
-`left_left_d` and `selection_open` at 4,000. Two earlier criterion runs the
-same day put five and six cases over, not always the same ones.
+The "best" values in the table are from the slower speed. There, every case but
+the selection cases is under budget, by best time and by mean; at the faster
+speed the selection cases are under it too (about 2.5 ms). "best" is not a
+lower limit: the criterion run was partly faster than the best-of runs, so some
+means are below it. The means are 0.84 to 1.13 times the best (half of them
+within 1.05). An earlier criterion run the same day had means of up to 4.7
+times the best (half of them 2.3 times or more) and put eleven cases over
+budget, with other programs running, so one mean run does not show the code's
+cost.
+
+The selection cases select 1,024 bytes inside 2,000 braces; their sources are
+5,024 bytes (`selection_closed`, over the budget length) and 3,024 bytes
+(`selection_open`, within it). At the slower speed both are over 5 ms, by best
+and by mean; at the faster one both take about 2.5 ms. The grammar's nesting
+limit refuses 1,745 of the 2,000 braces (255 stay open). The probe timed the
+parts, at the slower speed:
+
+| Part                                             | Best time    |
+| ------------------------------------------------ | ------------ |
+| `context` of either request (locating the range) | 4.0 ms       |
+| `analyze` of the 2,000 braces                    | 2.0 ms       |
+| `analyze` of the braces and the 1,024 bytes      | 2.3 ms       |
+| `analyze` of 1,000 and of 255 braces             | 0.9, 0.11 ms |
+| `complete`, `selection_open`                     | 5.1 ms       |
+| `complete`, `selection_closed`                   | 5.4 ms       |
+
+So most of the time is locating the range, which reads the prefix twice for a
+selection (to the cursor, for the comment and `\verb` check, and to the start
+of the selection; `engine/context.rs`, `locate`). Reading is slow past the
+nesting limit. Assumed, from the code and not profiled: each refused `{`
+counts the open groups twice (`Recovery::feed` in `grammar/recover.rs`). The
+other 1.1 to 1.4 ms is the wrap candidate and its checks.
+
+On 2026-12-28 (2d07dc1 plus the MSRV fixes of section 14) these cases took
+either 2.0 to 2.3 ms or 4.5 to 5.3 ms from one run to the next. Both timings
+appear again on 2026-12-30, so the split is the two speeds above and not
+something in the selection code: these two cases run last in the bench, so a
+change of speed during a run often falls on them. The code changed between the
+two dates (among others, how a braced `\big{(}` delimiter is read), so the
+times of the two days do not compare exactly. Page faults are too few to matter
+(about 6,000 in a process of 100 calls of `selection_closed`, 1,700 of
+`selection_open`), and pinning the process to any one of the 16 logical
+processors did not change the time.
 
 The remaining cost is one read of the rest per class of environment rules or
 per refused candidate. The speed passes a5d1e28 and 712d369 compared full
@@ -868,23 +923,22 @@ the never-break rule needs to know whether the source reads.
 types every corpus formula one character at a time (2,431 rows), and 24 long
 sources of about 1,000, 2,000 and 4,000 characters, four per length and mode,
 made of corpus formulas and timed at every 41st character. Each keystroke is
-the best of three calls. Gate: p99 under the budget. Six runs on 2026-12-28,
-three for T15 and three when its review was checked
+the best of three calls. Gate: p99 under the budget. Five runs on 2026-12-30
+(b58e6d7 plus the grammar changes of that day), without
+`KATEX_LATENCY_REPORT_ONLY`
 (`cargo test --release -p katex-complete --test engine_latency -- --ignored
---nocapture`), the range over the runs:
+--nocapture`), all passed; the range over the runs:
 
 | Source length      | Keystrokes | p50          | p99          | Maximum      | Budget |
 | ------------------ | ---------- | ------------ | ------------ | ------------ | ------ |
-| up to 200 chars    | 39,771     | 25–38 µs     | 0.39–0.52 ms | 0.66–0.97 ms | 1 ms   |
-| 201 to 4,000 chars | 1,358      | 0.21–0.29 ms | 0.85–1.39 ms | 1.28–2.45 ms | 5 ms   |
+| up to 200 chars    | 39,816     | 24–25 µs     | 0.32–0.34 ms | 0.49–0.71 ms | 1 ms   |
+| 201 to 4,000 chars | 1,365      | 0.19–0.20 ms | 1.03–1.10 ms | 1.53–2.30 ms | 5 ms   |
 
-The figures depend on machine load. Three more runs by the reviewer that day
-gave p50 up to 39 µs and 0.32 ms, p99 up to 0.53 ms and 1.50 ms, and one
-maximum of 1.08 ms at 200 characters (byte 1 of `\bcancel{x}`), over the
-1 ms budget; the gate is on p99. Runs during wave 6 saw p99 of 0.32–0.54 ms
-and 0.75–1.37 ms. Against the worst p99 seen, the gate holds with a margin of
-about 1.9 at 200 characters and 3.3 at 4,000. The slowest keystrokes at 4,000
-characters fall in the same long source, at byte 3,136, 3,382 or 3,751.
+The figures depend on machine load. Runs on 2026-12-28 saw p99 of 0.32–0.54 ms
+and 0.75–1.50 ms, p50 up to 39 µs and 0.32 ms, and one maximum of 1.08 ms at
+200 characters, over the 1 ms budget; the gate is on p99. Against the worst
+p99 of 2026-12-30, the gate holds with a margin of about 3 at 200 characters
+and 4.5 at 4,000.
 
 ## 13. Test plan
 
@@ -982,6 +1036,12 @@ A default run samples the rows. Two ignored tests take more, in release: on
 `every_byte_cursor_of_every_row` in about 8 minutes. CI runs the first
 (section 14).
 
+`every_byte_cursor_of_every_row` passed again on 2026-12-30 on b58e6d7 plus the
+working-tree grammar changes, with the default seed, in 367 s: 21,580 rows
+(the corpus and the check fixtures), 901,690 byte cursors and one random
+selection per row (rows and cursors counted from the fixtures; the test prints
+no count).
+
 ## 14. Tasks
 
 Cargo runs from PowerShell, `--offline`, in the shared `rust/target`, one build
@@ -1044,9 +1104,9 @@ and its tests), rustdoc, the bench build, the release differential, the release
 mask test and `many_mutated_rows`, `profile:check` and every oracle gate,
 including the full completion oracle. It also runs the latency gate and prints
 its figures, but a miss does not fail the job: a shared runner's timing is
-noisy and its speed unknown. Its other failures (an engine error, a corpus
-that does not load) do not fail the job either; `engine_fuzz` runs the corpus
-rows strictly.
+noisy and its speed unknown. The step sets `KATEX_LATENCY_REPORT_ONLY=1`, so
+a p99 budget miss is a warning on the run and does not fail the job; an engine
+error or a corpus that does not load fails it.
 
 ## 15. Not verified, risks and open questions
 
@@ -1059,28 +1119,23 @@ Not verified:
 
 - How Lattice's editor handles snippets, auto-pairs and preselection. M5 left
   this to Lattice's own process ([the guide](lattice-integration.md), section 5).
-- CI has never run: nothing is pushed. The MSRV job's commands pass
-  locally with Rust 1.85.1, but not on a CI runner.
+- CI has run and passed, last at 50322e8. The commits after it have not run
+  there.
 - The latency gate on a CI runner. CI runs it without failing the job
   (section 14).
-- Mean times: on the measuring laptop, with other programs running, criterion
-  means of the slowest chosen inputs are over budget, at 200 and at 4,000
-  characters, while the best times are under it but for the selection cases
-  (section 12). Means on a quiet machine were not measured.
-- Why the selection cases of section 12 take either about 2 ms or about 5 ms
-  from run to run, with the same code. The other cases varied by about 10%.
+- Mean times on a quiet machine. On the measuring laptop, with other programs
+  running, one criterion run of 2026-12-30 had every mean under budget but the
+  selection cases', and another run that day had eleven over (section 12).
+- The selection cases of section 12 take over 5 ms at the slower of the
+  laptop's two speeds, `selection_open` within the 4,000-character budget length
+  too (5.1 ms best), and about 2.5 ms at the faster one. What switches the speed
+  is Assumed to be a power or clock state; it was not measured.
 
 Still open:
 
-- `\tmspace` is not read by the grammar (M2 section 13), so its sources get
-  the relative rule of section 8, and closers may be withheld after it (6.5).
-- A `\left(\par\ ` O1 case that one reviewer saw, probed again in T15: KaTeX
-  0.17 has no `\par` (nor does 0.19.1), so nothing after it renders, and
-  the grammar refuses it as an unknown command. The engine still offers
-  `\right)` in `close`, and also
-  lists it when completion is invoked, because the closer guard of 6.5 does
-  not count unknown names. `\left(\foo\ ` behaves the same. The O1 skip rule
-  of 13.3 covers such a source, so the oracle cannot see it.
+- None of the earlier items. `\tmspace` is read since 2026-12-30 (M2 section
+  13 lists what is still refused), and the closer guard of 6.5 now counts
+  unknown names, so `\left(\par\ ` and `\left(\foo\ ` get no `\right)`.
 
 Risks:
 
