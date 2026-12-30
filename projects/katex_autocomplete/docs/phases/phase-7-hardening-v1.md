@@ -1,5 +1,8 @@
 # Phase 7: hardening, final docs, and non-neural v1 decision
 
+> Describes the TypeScript prototype; the current design is the
+> [Rust plan](../rust-engine-plan.md).
+
 Status: completed locally on `standalone-katex-completion-engine`
 
 ## Goal

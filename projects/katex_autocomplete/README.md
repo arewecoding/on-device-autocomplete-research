@@ -1,195 +1,292 @@
 # KaTeX Autocomplete
 
 A Rust library that completes KaTeX math while you type. It also tells you what
-is open at the cursor and what is wrong in a formula. It runs locally and uses
-no neural model.
+is open at the cursor and what is wrong in a formula. It knows the grammar, so
+it offers only what may stand at the cursor. It runs locally and uses no neural
+model. It is not affiliated with the KaTeX project.
 
-Nothing is published to crates.io or npm yet. Package names are not final.
+Here `katex-complete complete --max 1 'f(x) = \fr'` asks for one suggestion, with
+the cursor at the end. The answer is to replace bytes 7 to 10, `\fr`, with
+`\frac{}{}` and to offer two tab stops:
 
-## What is here
-
-| Part | Where |
-| ---- | ----- |
-| Core library (lexer, grammar, checker, engine) | [rust/crates/katex-complete](rust/crates/katex-complete) |
-| Command-line tool | [rust/crates/katex-complete-cli](rust/crates/katex-complete-cli) |
-| Tauri v2 plugin | [rust/crates/tauri-plugin-katex](rust/crates/tauri-plugin-katex/README.md) |
-| WASM npm package with TypeScript types | [packages/katex-complete-wasm](packages/katex-complete-wasm/README.md) |
-| Browser playground (Svelte) | [apps/katex-playground](apps/katex-playground) |
-
-The library follows KaTeX 0.19.1. Its command tables are generated from KaTeX,
-and the real KaTeX is used in tests to check its answers.
-
-The other folders in `packages/` are the earlier TypeScript prototype. They are
-kept for reference. `katex-language-profile` also holds the data extracted from
-KaTeX that the Rust tables are generated from.
-
-## Try it
-
-You need:
-
-- Node 22.12 or later;
-- Rust stable, from rustup (tested with 1.101; on Windows, with the MSVC build
-  tools);
-- the WASM target: `rustup target add wasm32-unknown-unknown`;
-- wasm-pack 0.14.0: `cargo install wasm-pack --version 0.14.0 --locked`.
-
-On Windows, use PowerShell. In Git Bash, its own `link.exe` hides the MSVC
-linker.
-
-### Playground
-
-From this folder:
-
-```powershell
-npm ci
-npm run playground
+```json
+{
+  "schemaVersion": 1,
+  "candidates": [
+    {
+      "label": "\\frac",
+      "filterText": "\\frac",
+      "kind": "snippet",
+      "source": "catalog",
+      "edit": {
+        "range": { "start": 7, "end": 10 },
+        "newText": "\\frac{}{}"
+      },
+      "tabStops": [
+        { "index": 1, "range": { "start": 6, "end": 6 } },
+        { "index": 2, "range": { "start": 8, "end": 8 } }
+      ],
+      "score": 0.84800005,
+      "detail": "fractions",
+      "data": null
+    }
+  ],
+  "close": null,
+  "replace": { "start": 7, "end": 10 },
+  "preselect": true,
+  "isIncomplete": true
+}
 ```
 
-This builds the engine to WASM, builds the package, starts Vite and opens the
-page. Vite prints the address, normally <http://localhost:5173/>. The engine
-runs in the page; there is no server API. The first build compiles Rust and
-takes about a minute. wasm-pack also downloads a tool on its first run.
+## Status
 
-These warnings are expected and can be ignored:
+- **Nothing is published** to crates.io or npm. Install from a clone.
+- **Package names are placeholders** and may change before the first release.
+- The version is 0.1.0, before 1.0: a minor version may break the API.
+- It follows **KaTeX 0.19.1**. The command tables are generated from KaTeX, and
+  the real KaTeX is used in tests to check the library's answers.
 
-- wasm-pack: the `target_features` custom section is missing. The build strips
-  that section on purpose.
-- Vite, on a fresh clone: cannot find `./.svelte-kit/tsconfig.json`.
-- npm 11.19, during `npm ci`: install scripts not yet covered by
-  `allowScripts`.
+## Use it from
 
-In the editor, Tab accepts a suggestion and then moves through its tab stops.
-Enter accepts only a preselected row, or one you moved to with the arrows.
-Ctrl+Space asks for suggestions. Ctrl+Enter closes what is open. Escape
-dismisses the list.
+| Host             | What to use                        | Where                                                                                  |
+| ---------------- | ---------------------------------- | -------------------------------------------------------------------------------------- |
+| Rust             | `katex-complete` library           | [rust/crates/katex-complete](rust/crates/katex-complete/README.md)                     |
+| Command line     | `katex-complete` command           | [rust/crates/katex-complete-cli](rust/crates/katex-complete-cli/README.md)             |
+| JavaScript (npm) | WASM package with TypeScript types | [packages/katex-complete-wasm](packages/katex-complete-wasm/README.md)                 |
+| Editors (LSP)    | `katex-lsp` server                 | [rust/crates/katex-lsp](rust/crates/katex-lsp/README.md), [editors](editors/README.md) |
+| Tauri v2 app     | `tauri-plugin-katex`               | [rust/crates/tauri-plugin-katex](rust/crates/tauri-plugin-katex/README.md)             |
+
+## Quick starts
+
+Each starts from a clone. Until the `rust-engine` branch is merged into `main`,
+add `-b rust-engine` to the `git clone` command: `main` lacks some of the crates.
+
+```sh
+git clone https://github.com/arewecoding/on-device-autocomplete-research
+cd on-device-autocomplete-research/projects/katex_autocomplete
+```
+
+You need Rust 1.85 or later from rustup (tested with 1.101), and for the npm
+package and the playground Node 22.12 or later. On Windows use the MSVC
+toolchain from PowerShell: in Git Bash, its own `link.exe` hides the MSVC
+linker.
+
+### Rust
+
+From the folder that holds your projects, next to the clone:
+
+```sh
+cargo new katex-demo
+cd katex-demo
+cargo add katex-complete --path ../on-device-autocomplete-research/projects/katex_autocomplete/rust/crates/katex-complete
+```
+
+Put this in `src/main.rs`:
+
+```rust
+use katex_complete::{CompletionRequest, Engine, EngineConfig};
+
+fn main() -> Result<(), katex_complete::MacroError> {
+    let engine = Engine::new(EngineConfig::default())?;
+
+    // The caret is at the end, 10 bytes in.
+    let source = r"f(x) = \fr";
+    let response = engine.complete(&CompletionRequest::new(source, 10))?;
+
+    // Apply the first candidate. Positions are UTF-8 bytes.
+    let edit = &response.candidates[0].edit;
+    let mut text = source.to_owned();
+    let range = edit.range.start as usize..edit.range.end as usize;
+    text.replace_range(range, &edit.new_text);
+    println!("{text}");
+    Ok(())
+}
+```
+
+`cargo run` prints `f(x) = \frac{}{}`. Checking, host macros, strictness, your
+own suggestion providers and the grammar and token mask are in
+[the library's README](rust/crates/katex-complete/README.md).
 
 ### Command line
 
-From the `rust/` folder:
+From `rust/`:
 
-```powershell
-cargo run -q -p katex-complete-cli -- complete '\frac{\al'
+```sh
+cargo run -q -p katex-complete-cli -- complete 'f(x) = \fr'
 cargo run -q -p katex-complete-cli -- analyze '\left( x'
 cargo run -q -p katex-complete-cli -- check --display '\begin{aligned} a &= b'
-cargo run -q -p katex-complete-cli -- --help
 ```
 
-Each command prints JSON. `check` exits with code 1 when it finds errors, as the
-third line does. The CLI counts positions in UTF-8 bytes unless you pass
-`--encoding utf16`.
+Each prints JSON. `check` exits with code 1 when it finds errors, as the third
+line does. Positions are UTF-8 bytes unless you pass `--encoding utf16`.
+`cargo install --path crates/katex-complete-cli --locked` installs the command.
 
-## Develop
+### JavaScript
+
+This also needs `rustup target add wasm32-unknown-unknown` and
+`cargo install wasm-pack --version 0.14.0 --locked`. From
+`projects/katex_autocomplete`:
+
+```sh
+npm ci
+npm run wasm:build
+npx tsc -b --force packages/katex-complete-wasm
+```
+
+Save this as `demo.mjs` in the same folder and run `node demo.mjs`. It prints
+`\alpha`:
+
+```js
+import { createEngine } from "@arewecoding/katex-complete-wasm";
+import { initNode } from "@arewecoding/katex-complete-wasm/node";
+
+await initNode(); // in a browser: await init()
+const engine = createEngine();
+const source = "\\frac{\\al";
+const { candidates } = engine.complete({
+  source,
+  selection: { start: source.length, end: source.length },
+});
+console.log(candidates[0].edit.newText);
+engine.dispose();
+```
+
+Positions are UTF-16 code units, as in JavaScript strings. To try it in a page,
+run `npm run playground`, which builds the engine, starts Vite and opens the
+browser (normally <http://localhost:5173/>). There is no server API. In the
+editor, Tab accepts a suggestion and moves through its tab stops, Enter accepts
+only a preselected row or one you moved to with the arrows, Ctrl+Space asks for
+suggestions, Ctrl+Enter closes what is open and Escape dismisses the list.
+
+Some build warnings are expected: wasm-pack says the `target_features` section
+is missing (the build strips it), Vite cannot find
+`./.svelte-kit/tsconfig.json` on a fresh clone, and npm 11.19 lists install
+scripts not covered by `allowScripts`.
+
+### Language server
+
+From `rust/`:
+
+```sh
+cargo install --path crates/katex-lsp --locked
+katex-lsp --version
+```
+
+It speaks LSP over stdio and completes and checks math in Markdown and LaTeX.
+[editors/README.md](editors/README.md) has the setup for VS Code (a development
+extension), Neovim and Helix (untested).
+
+### Tauri
+
+In the app's `src-tauri/Cargo.toml`, with the path to your clone:
+
+```toml
+tauri-plugin-katex = { path = "../../on-device-autocomplete-research/projects/katex_autocomplete/rust/crates/tauri-plugin-katex" }
+```
+
+Register the plugin:
+
+```rust
+tauri::Builder::default().plugin(tauri_plugin_katex::init());
+```
+
+and grant its commands in a capability: `{ "permissions": ["katex:default"] }`.
+It needs Rust 1.92 and tauri 2.13 or later. The JavaScript bindings and the
+settings are in
+[the plugin's README](rust/crates/tauri-plugin-katex/README.md).
+
+## What it does not do
+
+- It does not render math.
+- It does not predict ordinary letters or what a formula is about: after
+  `f(x) = ` it offers nothing. That is the room for a later model, which can
+  plug in as a candidate provider.
+- It is not KaTeX: where the two are known to disagree, the cases are listed in
+  [the checker design](docs/rust-checker-design.md).
+- The CLI is a debugging tool and is not meant to be published.
+- The plugin has not been built for mobile.
+
+## How well it works
+
+<!-- eval:begin -->
+
+Not measured yet. The benchmark is in place: prefix cases cut from formulas, a
+typing simulation and a KaTeX validity check
+([how to run it](rust/fixtures/eval/README.md)). Its frozen set of real
+formulas (v1) has not been fetched yet. The committed seed set is made of
+formulas written here, many of them used to build the engine, so its numbers are
+in-sample and are not quoted.
+
+<!-- eval:end -->
+
+## Crates
+
+| Crate                                                                  | What it holds                     | Rust | Features        | To be published   |
+| ---------------------------------------------------------------------- | --------------------------------- | ---- | --------------- | ----------------- |
+| [`katex-catalog`](rust/crates/katex-catalog/README.md)                 | Tables generated from KaTeX       | 1.85 | `serde`         | yes               |
+| [`katex-complete`](rust/crates/katex-complete/README.md)               | Lexer, grammar, checker, engine   | 1.85 | `serde`, `host` | yes               |
+| [`katex-complete-memory`](rust/crates/katex-complete-memory/README.md) | Remembered formulas as candidates | 1.85 | `serde`         | yes               |
+| [`katex-complete-cli`](rust/crates/katex-complete-cli/README.md)       | The command                       | 1.85 | none            | no                |
+| `katex-complete-wasm`                                                  | WebAssembly bindings              | 1.85 | none            | as an npm package |
+| [`katex-lsp`](rust/crates/katex-lsp/README.md)                         | Language server                   | 1.85 | none            | yes               |
+| [`tauri-plugin-katex`](rust/crates/tauri-plugin-katex/README.md)       | Tauri v2 plugin                   | 1.92 | none            | yes               |
+
+`katex-complete-eval`, the benchmark harness, is never published. The other
+folders in `packages/` are the earlier TypeScript prototype, kept for reference;
+`katex-language-profile` also holds the data extracted from KaTeX that the Rust
+tables are generated from.
+
+## Developing
 
 From this folder:
 
-```powershell
+```sh
 npm test
 npm run typecheck
 npm run wasm:parity
 npm run lint
 npm run format:check
+npm run evalset:check
 ```
 
 `npm test`, `npm run typecheck`, `npm run build`, `npm run wasm:parity` and the
 `playground:*` scripts build the WASM first, so they need Rust and wasm-pack.
-`lint`, `format:check`, `eval:check` and `profile:check` do not.
 `wasm:parity` checks that the native library and the WASM build give the same
-answers. Rust commands are in [rust/README.md](rust/README.md).
+answers. Rust commands are in [rust/README.md](rust/README.md), the comparisons
+with KaTeX in [rust/oracle/README.md](rust/oracle/README.md).
 
 ## Continuous integration
 
-Three GitHub workflows, in `.github/workflows/` at the repository root:
+The workflows are in `.github/workflows/` at the repository root:
 
 - `katex-engine-phase0.yml`, on Node 22 and 24: format, lint, evaluation,
-  profile and oracle checks, the WASM build, type checks (also against the
-  golden files), tests, build, native and WASM parity, and the playground check
-  and build.
-- `katex-rust.yml`: format, clippy, tests, docs and the comparisons with KaTeX,
-  plus a build and test run on Rust 1.85.
-- `katex-tauri-plugin.yml`: the Tauri plugin, which has its own Cargo workspace.
+  profile and oracle checks, the WASM build, type checks, tests, build, native
+  and WASM parity, and the playground.
+- `katex-rust.yml`: format, clippy, tests, docs, the comparisons with KaTeX and
+  the evaluation set, plus a build and test run on Rust 1.85.
+- `katex-tauri-plugin.yml`: the plugin, which has its own Cargo workspace.
+- `katex-release-check.yml`: checks that the packages are ready to publish.
+- `katex-release.yml`: publishes, only for a pushed `katex-v*` tag that the
+  owner approves ([how to release](docs/releasing.md)).
 
 ## Read more
 
-- [Docs index](docs/README.md)
-- [Plan and progress](docs/rust-engine-plan.md)
+- [Changelog](CHANGELOG.md)
+- [Docs index](docs/README.md) and [plan and progress](docs/rust-engine-plan.md)
 - Designs: [grammar](docs/rust-grammar-design.md),
   [checker](docs/rust-checker-design.md), [engine](docs/rust-engine-design.md),
   [Tauri plugin](docs/rust-tauri-design.md),
-  [WASM and playground](docs/rust-wasm-design.md)
+  [WASM and playground](docs/rust-wasm-design.md),
+  [evaluation and release](docs/rust-release-design.md)
 - [Using the library in Lattice](docs/lattice-integration.md)
 - [ADR 0009: Rust library](docs/adr/0009-rust-library.md)
-
-## The TypeScript prototype
-
-The project began as a TypeScript workspace with a CLI, an LSP package and a
-memory store. Its documents describe that version:
-
-- [Phase plan](docs/implementation-plan.md) and
-  [playground plan](docs/phase-1-implementation-plan.md)
-- [Phase 7 note](docs/phases/phase-7-hardening-v1.md)
-- [Playground handoff contract](docs/standalone-playground-handoff.md)
-- ADRs [0001](docs/adr/0001-standalone-engine.md),
-  [0002](docs/adr/0002-versioned-katex-profile.md),
-  [0003](docs/adr/0003-bounded-structural-analyzer.md),
-  [0004](docs/adr/0004-strict-hypothetical-validation.md),
-  [0005](docs/adr/0005-authoritative-records-derived-indexes.md),
-  [0006](docs/adr/0006-frozen-evaluation-fixtures.md),
-  [0007](docs/adr/0007-thin-adapter-boundaries.md) and
-  [0008](docs/adr/0008-non-neural-v1.md)
-
-## Data planning track
-
-This track feeds the later transformer work. It is TypeScript and Node.
-
-Execution policy: [Cloud execution plan](docs/data/cloud-execution-plan.md).
-Develop code and small tests locally; run corpus collection, processing, and
-transformer training in Google Colab with durable cloud storage. This is the
-default for future data and training work.
-
-The data track starts with Phase 2A, which defines the formula taxonomy and
-coverage matrix before any large corpus is collected or generated. Personal
-notes remain out of scope for this stage. The checked-in artifacts are:
-
-- [docs/data/phase-2a-taxonomy.md](docs/data/phase-2a-taxonomy.md)
-- [data/phase-2a/coverage-matrix.json](data/phase-2a/coverage-matrix.json)
-- [data/phase-2a/seed-fixtures.json](data/phase-2a/seed-fixtures.json)
-
-Phase 2B defines the dataset contracts that future ingestion, synthetic
-generation, validation, splitting, and replay tooling must follow:
-
-- [docs/data/phase-2b-dataset-contracts.md](docs/data/phase-2b-dataset-contracts.md)
-- [data/phase-2b/dataset-contracts.json](data/phase-2b/dataset-contracts.json)
-- [data/phase-2b/contract-fixtures.json](data/phase-2b/contract-fixtures.json)
-- [data/phase-2b/schemas](data/phase-2b/schemas)
-
-## Research trail
-
-This project was informed by:
-
-- KaTeX docs and source for the supported syntax boundary:
-  <https://katex.org/docs/api> and <https://github.com/KaTeX/KaTeX>
-- Language Server Protocol design references:
-  <https://microsoft.github.io/language-server-protocol/> and
-  <https://github.com/microsoft/vscode-languageserver-node>
-- SQLite FTS5 for a future local retrieval layer:
-  <https://sqlite.org/fts5.html>
-- JetBrains work on local completion systems:
-  <https://arxiv.org/abs/2405.08704> and <https://arxiv.org/abs/2402.09230>
-- math-language-model and constrained-decoding references considered during the
-  research phase:
-  <https://arxiv.org/abs/2108.05002>,
-  <https://arxiv.org/abs/2403.01632>,
-  <https://github.com/ServiceNow/picard>
-
-## Relationship to the earlier projects
-
-The RNN, LSTM, and hybrid prose-autocomplete projects in this repository are not
-dead ends. They are the reason this project is scoped the way it is. They showed
-where a small local model helps, where it does not, and why retrieval,
-validation, and narrow product boundaries matter.
+- [Research background](docs/research-background.md): the TypeScript prototype,
+  the data track and the earlier projects
 
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE)
 and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution, including
-KaTeX (MIT).
+KaTeX (MIT). `katex-catalog`, `katex-complete` and the WASM package are
+`Apache-2.0 AND MIT`. The evaluation set v1, once fetched, will hold formulas
+from other projects, with their license texts in its `NOTICE.md`.

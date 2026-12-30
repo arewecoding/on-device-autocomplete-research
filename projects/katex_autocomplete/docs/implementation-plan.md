@@ -1,5 +1,8 @@
 # Standalone KaTeX Completion Engine
 
+> Describes the TypeScript prototype; the current design is the
+> [Rust plan](rust-engine-plan.md).
+
 Status: active implementation plan
 
 This plan describes the engine foundation. Subsequent data collection and

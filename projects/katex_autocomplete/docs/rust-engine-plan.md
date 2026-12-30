@@ -46,7 +46,7 @@ rust/
     katex-complete-memory/  optional: remembered formulas (in memory; the host saves them)
     katex-lsp/            language server binary (lsp-server)
     katex-complete-cli/   debugging CLI (analyze / check / complete, JSON out)
-    katex-complete-wasm/  wasm-bindgen bindings (npm release at M9)
+    katex-complete-wasm/  wasm-bindgen bindings (npm release prepared at M9)
     tauri-plugin-katex/   Tauri v2 plugin with JS guest bindings
   oracle/                 Node scripts that run real KaTeX to produce test expectations
   fixtures/               shared golden cases (ported from the TypeScript tests)
@@ -210,7 +210,11 @@ browser. Results and what is still open are in
 (2026-12-30): CI passed and the owner tried the server in VS Code; results and
 what is open are in [the M7 design](rust-lsp-design.md), section 21. M8 is done
 (2026-12-30): CI passed; results and what is open are in
-[the M8 design](rust-memory-design.md), section 18.
+[the M8 design](rust-memory-design.md), section 18. M9 is not done: the
+evaluation harness with its seed set, the docs and the release checks are built
+(2026-12-30), and the evaluation set v1 of real formulas waits for the
+owner-approved fetch; results are in
+[the M9 design](rust-release-design.md), section 14.
 
 |     | Milestone                  | Days  | Done when                                                                                                                                                |
 | --- | -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -223,12 +227,12 @@ what is open are in [the M7 design](rust-lsp-design.md), section 21. M8 is done
 
 ### After that (about 7–12 days)
 
-|     | Milestone                 | Days | Done when                                                                                                                                                                                           |
-| --- | ------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI passed; hand test of undo and IME pending. `wasm-pack` build, private npm package, playground on it.                                                                      |
-| M7  | Language server           | 2–3  | **Done** (2026-12-30); CI passed, VS Code tried by hand, Neovim by a headless smoke test. `katex-lsp`: completion and diagnostics in `.tex` and Markdown math.                                      |
-| M8  | Memory                    | 1–2  | **Done** (2026-12-30); CI passed. Optional `katex-complete-memory` provider, its tests, an owner-only counts evaluation and a Lattice guide section. Showing candidates in Lattice is its own work. |
-| M9  | Evaluation, docs, release | 3–5  | Evaluation set of several hundred prefix cases cut from real formulas; README and API docs; crates.io and npm releases.                                                                             |
+|     | Milestone                 | Days | Done when                                                                                                                                                                                                                                                                    |
+| --- | ------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI passed; hand test of undo and IME pending. `wasm-pack` build, private npm package, playground on it.                                                                                                                                               |
+| M7  | Language server           | 2–3  | **Done** (2026-12-30); CI passed, VS Code tried by hand, Neovim by a headless smoke test. `katex-lsp`: completion and diagnostics in `.tex` and Markdown math.                                                                                                               |
+| M8  | Memory                    | 1–2  | **Done** (2026-12-30); CI passed. Optional `katex-complete-memory` provider, its tests, an owner-only counts evaluation and a Lattice guide section. Showing candidates in Lattice is its own work.                                                                          |
+| M9  | Evaluation, docs, release | 3–5  | Release-ready, nothing published: README and API docs, changelog, release checks and workflow. The evaluation set of several hundred prefix cases cut from real formulas (v1) waits for the owner-approved fetch; so far a seed set of 549 cases from formulas written here. |
 
 ## Lattice integration
 

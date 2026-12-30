@@ -403,3 +403,41 @@ anchor is the token at KaTeX's position (the last token at the end). The checker
 prints no span, so for an over-strict row the script gives it every prefix of the
 formula: the anchor is the token from which all longer prefixes get the same
 `ErrorKind`.
+
+## The evaluation set
+
+```sh
+npm run evalset:check                 # eval/check.mjs on the seed set
+npm run evalset:report                # the same, writing the report files
+node rust/oracle/eval/testdata/selftest.mjs   # harvest and filter, on invented files
+npm run eval:notes:selftest
+```
+
+`eval/check.mjs` runs `katex-eval` (cut, run, simulate, score), renders the
+edits with KaTeX (`eval/validity.mjs`) and compares the report with the
+committed one. How to use it and how to submit a producer is in
+[the evaluation set's README](../fixtures/eval/README.md).
+
+The frozen set v1 is built from downloaded sources, once, with the owner's
+approval (not done yet): `eval/sources.json` pins the files by commit,
+`eval/fetch.mjs` downloads them into a new empty folder outside the repository,
+`eval/harvest.py` (run with `python -I`) takes the math out of them without
+running any of it, and `eval/filter.mjs` keeps what KaTeX renders. Each script's
+header gives its usage. CI runs none of them.
+
+`eval-notes.mjs` cuts the same cases from the owner's notes and prints counts
+only; only the owner runs it
+([command](../fixtures/eval/README.md#your-own-notes-owner-only)).
+`eval-notes-selftest.mjs` runs it on made-up notes.
+
+## Release scripts
+
+In `scripts/`, not here:
+
+| Script                | What it does                                                 |
+| --------------------- | ------------------------------------------------------------ |
+| `release-check.mjs`   | `npm run release:check`: everything to be published is ready |
+| `release-publish.mjs` | Prints the publish plan; publishes only in the workflow      |
+| `sync-licenses.mjs`   | Keeps the license copies equal to the root's (`--check`)     |
+
+See [docs/releasing.md](../../docs/releasing.md).

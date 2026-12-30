@@ -1,5 +1,8 @@
 # Standalone Svelte playground handoff contract
 
+> Describes the TypeScript prototype; the current design is the
+> [Rust plan](rust-engine-plan.md).
+
 Status: current host-integration contract for future Sushi wiring
 
 ## Purpose

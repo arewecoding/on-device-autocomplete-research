@@ -1,5 +1,8 @@
 # Phase 3 Deterministic Engine
 
+> Describes the TypeScript prototype; the current design is the
+> [Rust plan](../rust-engine-plan.md).
+
 Status: completed locally on the `standalone-katex-completion-engine` branch
 
 ## Goal

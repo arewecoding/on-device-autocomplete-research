@@ -833,7 +833,56 @@ section 11.
 
 ## 14. Results
 
-Not started.
+2026-12-30. T1-T9 and T10a are built. **M9 is not done**: v1 (T10b) waits for
+the owner-approved fetch (Q3); T11 (names) and T12 (release) are the owner's.
+Nothing was published, nothing was fetched and no note was read by an agent. CI
+on GitHub has not run on this work, and Linux output is **Assumed** identical.
+
+**Seed set** (in-sample, so not quoted as quality): 225 formulas, each its own
+split unit, 549 cases, 7,924 simulation prefixes, 1,324 candidates validated, 0
+invalid, 0 unclosable, `ksr` 0.2655 on `test`.
+
+**Sizes.** The four workspace crates package to 54, 229, 34 and 78 KB; the
+`.wasm` is 774,906 bytes (261,742 gzip).
+
+**Quick starts** were run on 2026-12-30 in a copy of the working tree without
+ignored files (not a clone from GitHub), with the shared `rust/target` and
+offline caches: Rust, command line, JavaScript, playground and language server
+(installed into a temporary `--root`) ran; the Tauri registration compiled in a
+scratch crate, not in an app. The toy producer of the eval README scored on
+both tracks, `ksr` included.
+
+**Amendments to the sections above**, found in review; where they differ, this
+list holds:
+
+- 4.2: near-duplicates join whole units, not single formulas. A chain of them
+  can therefore make one large unit; `cut` prints the unit sizes, and T10b
+  reports them.
+- 4.3: a cursor with a blank prefix is not cut.
+- 4.4: a structure hit is also a token hit.
+- 4.5: `savedChars` counts no space and no comment; an offer is accepted only
+  if it adds literal text. `closerRecall@close` is 0.84 on the seed set, not
+  near 1. Open: the simulated user accepts when `savedChars > 0`, which leaves
+  out the cost of the later Tabs.
+- 4.6 and R10: `run` stamps each prediction with `producer`, and `compare`
+  decides "beats" only between `engine` and `engine` or `engine+extra`.
+- 4.7: `check.mjs` also reads `rust/oracle/eval/sources.json`; `report.json`
+  also holds `validated`, `simulation.missing` and `simulation.extraUnfit`.
+- F10 and 7.2 item 2: the `.wasm` also links the standard library, `dlmalloc`
+  and `hashbrown`, noted in `THIRD_PARTY_WASM.md`; lint checks the registry
+  crates named in the built module. `cargo tree` needs
+  `-e normal,no-proc-macro`.
+- 7.5, R18 and 11: the release workflow has three jobs on separate machines
+  (`publish-core`, `package-plugin` without environment or secrets,
+  `publish-rest`), so the owner approves twice. A version on a registry is
+  skipped only if its checksum matches. The check workflow's filter also has
+  `tsconfig.base.json`.
+- 7.5: after Trusted Publishing the workflow needs a step that gets a crates.io
+  token from OIDC; it has none yet ([releasing.md](releasing.md)).
+- `filter.mjs` has one more rejection reason, `escape-swallowed`.
+
+**Open for the owner**: Q1-Q5; whether the npm WASM license should also name
+`Unicode-3.0`. `rust/oracle/eval/testdata/selftest.mjs` runs in no CI job.
 
 ## 15. Judge's checks
 

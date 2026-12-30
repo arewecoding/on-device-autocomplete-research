@@ -1,5 +1,8 @@
 # Phase 6: CLI and standalone LSP adapter
 
+> Describes the TypeScript prototype; the current design is the
+> [Rust plan](../rust-engine-plan.md).
+
 Status: completed locally on `standalone-katex-completion-engine`
 
 ## Goal

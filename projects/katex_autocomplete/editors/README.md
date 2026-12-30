@@ -79,4 +79,4 @@ time of writing) are dropped: add them back to the list if you use them.
 ## Zed
 
 Not supported yet: Zed registers a new language server only through an
-extension, which is left to a later milestone (M9).
+extension, which has not been written.

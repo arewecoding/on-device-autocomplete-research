@@ -1,5 +1,8 @@
 # Phase 4 Memory And Retrieval
 
+> Describes the TypeScript prototype; the current design is the
+> [Rust plan](../rust-engine-plan.md).
+
 Status: completed locally on the `standalone-katex-completion-engine` branch
 
 ## Goal

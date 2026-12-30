@@ -1,5 +1,8 @@
 # Standalone KaTeX Playground in Svelte — phase-wise implementation plan
 
+> Describes the TypeScript prototype; the current design is the
+> [Rust plan](rust-engine-plan.md).
+
 ## Summary
 
 We will treat the current engine work as the completed backend foundation and make the standalone Svelte playground the new proving surface for the “fast, valid, non-neural quality floor.” We will not build against Sushi directly in this phase set. Instead, we will build a Svelte-first standalone app inside the current KaTeX workspace, keep the engine packages host-neutral, and make later Sushi integration a thin adapter step.
