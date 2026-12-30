@@ -290,3 +290,46 @@ fn an_external_producer_is_simulated_and_compared_from_files() {
         "{report}"
     );
 }
+
+#[test]
+fn command_only_is_added_on_request_and_leaves_the_rest_as_it_was() {
+    let folder = Folder::new("command-only");
+    let formulas = formulas(20);
+    let simulate =
+        |args: &[&str]| -> Value { serde_json::from_str(&ok(&folder.0, args, &formulas)).unwrap() };
+    let plain = simulate(&["simulate", "--stdin"]);
+    let mut asked = simulate(&["simulate", "--command-only", "--stdin"]);
+    let only = asked
+        .as_object_mut()
+        .unwrap()
+        .remove("commandOnly")
+        .unwrap();
+    assert_eq!(asked, plain);
+    assert_eq!(only["chars"], plain["chars"]);
+    assert!(only["keys"].as_u64() < only["chars"].as_u64(), "{only}");
+    // The seed formulas are of no headline stratum.
+    assert_eq!(only["headline"], Value::Null);
+}
+
+#[test]
+fn command_only_sums_the_headline_strata_apart() {
+    let folder = Folder::new("command-only-headline");
+    let only = |formulas: &[Value]| -> Value {
+        let args = ["simulate", "--command-only", "--stdin"];
+        let output = ok(&folder.0, &args, &jsonl(formulas));
+        serde_json::from_str::<Value>(&output).unwrap()["commandOnly"].take()
+    };
+    let mut mixed = rows(&formulas(40));
+    for (index, formula) in mixed.iter_mut().enumerate() {
+        if index % 2 == 0 {
+            formula["origin"] = ["scipy", "sklearn"][index / 2 % 2].into();
+        }
+    }
+    let headline: Vec<Value> = mixed.iter().step_by(2).cloned().collect();
+    let (all, apart) = (only(&mixed), only(&headline));
+    for key in ["chars", "keys", "ksr"] {
+        assert_eq!(all["headline"][key], apart[key], "{key}");
+    }
+    assert!(apart["chars"].as_u64() > Some(0), "{apart}");
+    assert!(apart["chars"].as_u64() < all["chars"].as_u64(), "{all}");
+}

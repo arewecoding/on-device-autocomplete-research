@@ -7,6 +7,10 @@
 //! `savedChars > 0`, at one key plus one per row down; its literal text is
 //! then free. Each of its slots is typed as gold and left with one key (Tab)
 //! where literal text follows.
+//!
+//! `--command-only` types the formulas a second time for `ksr.commandOnly`
+//! (`rust/fixtures/eval/README.md`), where an accept gives a command name and
+//! nothing else.
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -21,7 +25,7 @@ use crate::case::{Formula, assign_units, hex, read_formulas, sha256, tokens};
 use crate::cut::sim_points;
 use crate::run::{Producer, engine, guard, latency, read_predictions, unused};
 use crate::score::{
-    Prediction, check_manifest, rate, read_checked, saved_chars, scored, structure_hit,
+    HEADLINE, Prediction, check_manifest, rate, read_checked, saved_chars, scored, structure_hit,
 };
 
 /// What typing one formula cost.
@@ -118,6 +122,104 @@ pub fn type_formula(source: &str, mut ask: impl FnMut(usize) -> Prediction) -> T
     typed
 }
 
+/// The command name that accepting a row at `at` completes: where it ends and
+/// the rank of the first candidate, or `close` at rank 1, that gives it.
+fn accept_command(source: &str, at: usize, row: &Prediction) -> Result<Option<(usize, usize)>, ()> {
+    let prefix = &source[..at];
+    let (list, close) = scored(prefix, row).ok_or(())?;
+    let gold = tokens(source);
+    // The command that the cursor is before or inside of.
+    let Some(end) = gold
+        .iter()
+        .find(|t| t.span.start as usize <= at && at < t.span.end as usize)
+        .filter(|t| t.text.starts_with('\\'))
+        .map(|t| t.span.end as usize)
+    else {
+        return Ok(None);
+    };
+    // Whitespace costs no key to type, so completing it saves none.
+    let gain = source[at..end]
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .count();
+    let ranked = list.into_iter().enumerate().map(|(i, c)| (i + 1, c));
+    Ok(close
+        .map(|c| (1, c))
+        .into_iter()
+        .chain(ranked)
+        .filter(|&(rank, _)| rank < gain)
+        .find(|&(_, candidate)| {
+            structure_hit(&gold, prefix, candidate, 0)
+                .and_then(|matched| matched.first().copied().flatten())
+                .is_some_and(|(_, reached)| reached >= end)
+        })
+        .map(|(rank, _)| (end, rank)))
+}
+
+/// Types a formula for `ksr.commandOnly`: an accept costs its rank and gives
+/// the rest of one command name; every other visible character is typed.
+pub fn type_commands(source: &str, mut ask: impl FnMut(usize) -> Prediction) -> Typed {
+    let mut typed = Typed {
+        chars: source.chars().filter(|c| !c.is_whitespace()).count(),
+        ..Typed::default()
+    };
+    let mut at = 0;
+    while let Some(next) = source[at..].chars().next() {
+        let accepted = accept_command(source, at, &ask(at)).unwrap_or_else(|()| {
+            typed.malformed += 1;
+            None
+        });
+        if let Some((end, rank)) = accepted {
+            typed.keys += rank;
+            at = end;
+        } else {
+            typed.keys += usize::from(!next.is_whitespace());
+            at += next.len_utf8();
+        }
+    }
+    typed
+}
+
+/// `ksr.commandOnly` over the `test` formulas, all of them and the headline
+/// strata (`null` where there are none).
+fn command_only(formulas: &mut [Formula], producer: Producer<'_>) -> Result<Value, String> {
+    assign_units(formulas);
+    let points = sim_points(formulas);
+    let places: HashMap<(usize, usize), usize> = points
+        .iter()
+        .enumerate()
+        .map(|(index, point)| ((point.formula, point.cursor), index))
+        .collect();
+    // Characters and keys: all, then the headline.
+    let mut sums = [(0, 0); 2];
+    let mut malformed = 0;
+    for (index, formula) in formulas.iter().enumerate() {
+        if formula.split != "test" {
+            continue;
+        }
+        let typed = guard(index + 1, || {
+            type_commands(&formula.source, |at| {
+                producer.predict(&points[places[&(index, at)]].input)
+            })
+        })?;
+        malformed += typed.malformed;
+        let headline = HEADLINE.contains(&formula.origin.as_str());
+        for sum in sums.iter_mut().take(1 + usize::from(headline)) {
+            sum.0 += typed.chars;
+            sum.1 += typed.keys;
+        }
+    }
+    let [all, headline] = sums.map(|(chars, keys): (usize, usize)| {
+        #[allow(clippy::cast_precision_loss)] // Counts of a test set.
+        let saved = chars as f64 - keys as f64;
+        (chars > 0).then(|| json!({"chars": chars, "keys": keys, "ksr": rate(saved, chars)}))
+    });
+    let mut result = all.unwrap_or_else(|| json!({"chars": 0, "keys": 0, "ksr": null}));
+    result["malformed"] = malformed.into();
+    result["headline"] = headline.into();
+    Ok(result)
+}
+
 /// Types every `test` formula. An unreadable or missing row predicts nothing.
 pub fn simulate(
     formulas: &mut [Formula],
@@ -173,9 +275,10 @@ pub fn simulate(
     }))
 }
 
-const USAGE: &str = "usage: katex-eval simulate [--extra FILE | --predictions FILE] \
-                     --formulas FILE --out FILE\n       \
-                     katex-eval simulate [--extra FILE | --predictions FILE] --stdin";
+const USAGE: &str = "usage: katex-eval simulate [--command-only] \
+                     [--extra FILE | --predictions FILE] --formulas FILE --out FILE\n       \
+                     katex-eval simulate [--command-only] [--extra FILE | --predictions FILE] \
+                     --stdin";
 
 /// `katex-eval simulate`.
 pub fn command(
@@ -186,9 +289,11 @@ pub fn command(
 ) -> Result<(), String> {
     let (mut stdin, mut extra, mut file, mut path, mut out) = (false, None, None, None, None);
     let mut args = args.iter().map(String::as_str);
+    let mut commands = false;
     while let Some(argument) = args.next() {
         match argument {
             "--stdin" => stdin = true,
+            "--command-only" => commands = true,
             "--extra" => extra = args.next(),
             "--predictions" => file = args.next(),
             "--formulas" => path = args.next(),
@@ -231,6 +336,9 @@ pub fn command(
     };
     let mut times = Vec::new();
     let mut result = simulate(&mut formulas, producer, &mut times)?;
+    if commands {
+        result["commandOnly"] = command_only(&mut formulas, producer)?;
+    }
     let written = |_: io::Error| "cannot write".to_owned();
     let mut summary = format!(
         "chars {}\nkeys {}\nksr {}\nmalformed {}\n{}",
@@ -240,6 +348,22 @@ pub fn command(
         result["malformed"],
         latency(times)
     );
+    if commands {
+        let only = &result["commandOnly"];
+        let _ = writeln!(
+            summary,
+            "commandOnly keys {}\ncommandOnly ksr {}",
+            only["keys"], only["ksr"]
+        );
+        let head = &only["headline"];
+        if !head.is_null() {
+            let _ = writeln!(
+                summary,
+                "commandOnly headline chars {} keys {} ksr {}",
+                head["chars"], head["keys"], head["ksr"]
+            );
+        }
+    }
     if let Some(extra) = &extra {
         let _ = writeln!(summary, "extra rows malformed {}", unused(extra));
         let _ = writeln!(
@@ -259,7 +383,7 @@ pub fn command(
 
 #[cfg(test)]
 mod tests {
-    use super::{Typed, type_formula};
+    use super::{Typed, type_commands, type_formula};
     use crate::case::Input;
     use crate::run::{Producer, engine};
     use crate::score::{Candidate, Prediction, Predictions};
@@ -352,6 +476,82 @@ mod tests {
         });
         // `{`, one accept, `a`, `b`, `c`, Tab.
         assert_eq!(got, typed(8, 6));
+    }
+
+    #[test]
+    fn command_only_gives_the_name_and_no_brace_or_slot() {
+        let source = "\\frac{1}{x}";
+        // Offered at `\fr`, where `ksr` would also get both braces pairs.
+        let got = type_commands(source, |at| {
+            if at == 3 {
+                offer(0, 3, "\\frac{}{}", &[[6, 6], [8, 8]])
+            } else {
+                Prediction::default()
+            }
+        });
+        // `\fr`, accept, then `{1}{x}`.
+        assert_eq!(got, typed(11, 3 + 1 + 6));
+    }
+
+    #[test]
+    fn command_only_pays_the_rank_and_takes_nothing_without_a_gain() {
+        let row = |at: usize| {
+            let mut row = offer(0, at, "\\aleph", &[]);
+            row.candidates
+                .extend(offer(0, at, "\\alpha", &[]).candidates);
+            row
+        };
+        let at_two = |at| {
+            if at == 2 {
+                row(at)
+            } else {
+                Prediction::default()
+            }
+        };
+        assert_eq!(type_commands("\\alpha", at_two), typed(6, 2 + 2));
+        // Two characters left at rank 2 save nothing.
+        let at_four = |at| {
+            if at == 4 {
+                row(at)
+            } else {
+                Prediction::default()
+            }
+        };
+        assert_eq!(type_commands("\\alpha", at_four), typed(6, 6));
+        // Text that is no command is not taken, however long.
+        let got = type_commands("abcd", |at| offer(at, at, &"abcd"[at..], &[]));
+        assert_eq!(got, typed(4, 4));
+    }
+
+    #[test]
+    fn command_only_counts_no_whitespace_after_a_name_as_saved() {
+        // Two visible characters are left at `\alp`, none after the name.
+        let got = type_commands("\\alpha   x", |at| {
+            if at == 4 {
+                let mut row = offer(0, at, "\\aleph", &[]);
+                row.candidates
+                    .extend(offer(0, at, "\\alpha", &[]).candidates);
+                row
+            } else if at == 6 {
+                offer(0, at, "\\alpha", &[])
+            } else {
+                Prediction::default()
+            }
+        });
+        assert_eq!(got, typed(7, 7));
+    }
+
+    #[test]
+    fn command_only_takes_close_at_rank_one() {
+        let got = type_commands("\\alpha", |at| {
+            if at != 2 {
+                return Prediction::default();
+            }
+            let mut row = offer(0, 2, "\\aleph", &[]);
+            row.close = offer(0, 2, "\\alpha", &[]).candidates.pop();
+            row
+        });
+        assert_eq!(got, typed(6, 2 + 1));
     }
 
     #[test]

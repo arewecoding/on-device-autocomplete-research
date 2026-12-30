@@ -490,7 +490,7 @@ pub fn metrics(cases: &[&CaseResult]) -> Value {
 }
 
 /// The strata of the headline (section 4.1): the others are reported apart.
-const HEADLINE: [&str; 2] = ["scipy", "sklearn"];
+pub const HEADLINE: [&str; 2] = ["scipy", "sklearn"];
 
 /// The metrics of the cases under each value of `key`.
 fn by(cases: &[&CaseResult], key: fn(&CaseResult) -> String) -> Value {

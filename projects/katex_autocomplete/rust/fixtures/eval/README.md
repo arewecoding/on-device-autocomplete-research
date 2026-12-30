@@ -191,6 +191,44 @@ For model builders, the library also gives the `Vocabulary` token mask
 
 Gold is one spelling: `\dfrac` for `\frac` is a miss for every producer.
 
+## `ksr.commandOnly`
+
+For a host that pairs braces itself: how many keys completion saves on command
+names alone. It is not frozen, not gated and in no committed report, and it
+changes none of the figures above. Ask for it with `--command-only`:
+
+```sh
+cargo run --release -q --locked --manifest-path rust/Cargo.toml -p katex-complete-eval -- simulate --command-only --formulas rust/fixtures/eval/v1/formulas.jsonl --out ../../../eval-out/sim.json
+```
+
+It types the `test` formulas as `ksr` does, left to right with the gold prefix,
+with one difference in what an accept gives:
+
+- A command is a gold token that starts with `\`. A candidate, or `close` (rank
+  1), can be accepted when the cursor is before or inside a command, the
+  candidate is the structure hit that `ksr` asks for, and its text before the
+  first tab stop reaches the end of that command.
+- The accept costs the candidate's rank in keys (Tab or Enter, plus one per row
+  down) and gives the rest of **that one command name**. It is taken only if the
+  rest has more visible characters than the rank; whitespace after a name costs
+  no key, so it does not count. The first candidate that can be accepted is
+  taken.
+- Everything else is typed, one key per visible character: braces, brackets,
+  slot contents, environment names, and a second command of the same candidate
+  (such as the `\right` of `\left( \right)`) until the cursor gets to it. There
+  are no tab stops, so no Tab to leave a slot.
+
+`ksr.commandOnly` is `1 - keys / characters`, over the same characters as
+`ksr`: those of the formula without whitespace. A closer that the host inserts
+still counts as a typed character, so the figure is the share of the formula
+that completion saved, not the share of what such a user presses.
+
+The result holds it as `commandOnly`, with `chars`, `keys`, `ksr`, `malformed`
+and the `headline` strata. The printed summary gives `keys`, `ksr` and the
+headline's `chars`, `keys` and `ksr`. With `--stdin` the result goes to stdout
+and the summary to stderr. The flag also works with `--extra` and
+`--predictions`.
+
 ## Your own notes (owner only)
 
 The same cases cut from a folder of private Markdown notes. It prints counts
