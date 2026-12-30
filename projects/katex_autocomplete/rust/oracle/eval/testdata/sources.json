@@ -1,0 +1,6 @@
+[
+  { "origin": "scipy", "path": "pkg/dists.py" },
+  { "origin": "sklearn", "path": "doc/models.rst" },
+  { "origin": "katex", "path": "shots.yaml" },
+  { "origin": "katex", "path": "LICENSE" }
+]

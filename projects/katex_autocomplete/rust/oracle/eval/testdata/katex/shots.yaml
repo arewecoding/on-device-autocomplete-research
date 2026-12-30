@@ -1,0 +1,26 @@
+# Invented, in the forms of KaTeX's screenshot data.
+Plain: \frac{a}{b} + c # a comment
+Quoted: '\text{it''s} + \alpha'
+Double: "\\beta + \\gamma"
+Block: |
+  \begin{matrix}
+  a & b
+  \end{matrix}
+Folded: >
+  \delta +
+  \epsilon
+Continued: \zeta +
+  \eta
+Mapping:
+  tex: \sum_i x_i
+  display: 1
+  nolatex: a key that is ignored
+MappingBlock:
+  tex: |
+    \prod_i y_i
+NoTex:
+  macros:
+    \foo: bar
+Sequence:
+  - \zeta_1
+Quoted key "x": \eta_x

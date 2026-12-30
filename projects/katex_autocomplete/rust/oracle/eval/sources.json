@@ -1,0 +1,178 @@
+[
+  {
+    "origin": "scipy",
+    "repo": "scipy/scipy",
+    "tag": "v1.16.0",
+    "commit": "4d3dcc103612a2edaec7069638b7f8d0d75cab8b",
+    "path": "scipy/stats/_continuous_distns.py",
+    "url": "https://raw.githubusercontent.com/scipy/scipy/4d3dcc103612a2edaec7069638b7f8d0d75cab8b/scipy/stats/_continuous_distns.py",
+    "bytes": 406271,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "scipy",
+    "repo": "scipy/scipy",
+    "tag": "v1.16.0",
+    "commit": "4d3dcc103612a2edaec7069638b7f8d0d75cab8b",
+    "path": "scipy/stats/_discrete_distns.py",
+    "url": "https://raw.githubusercontent.com/scipy/scipy/4d3dcc103612a2edaec7069638b7f8d0d75cab8b/scipy/stats/_discrete_distns.py",
+    "bytes": 65473,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "scipy",
+    "repo": "scipy/scipy",
+    "tag": "v1.16.0",
+    "commit": "4d3dcc103612a2edaec7069638b7f8d0d75cab8b",
+    "path": "scipy/stats/_multivariate.py",
+    "url": "https://raw.githubusercontent.com/scipy/scipy/4d3dcc103612a2edaec7069638b7f8d0d75cab8b/scipy/stats/_multivariate.py",
+    "bytes": 248624,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "scipy",
+    "repo": "scipy/scipy",
+    "tag": "v1.16.0",
+    "commit": "4d3dcc103612a2edaec7069638b7f8d0d75cab8b",
+    "path": "scipy/special/_add_newdocs.py",
+    "url": "https://raw.githubusercontent.com/scipy/scipy/4d3dcc103612a2edaec7069638b7f8d0d75cab8b/scipy/special/_add_newdocs.py",
+    "bytes": 272716,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "scipy",
+    "repo": "scipy/scipy",
+    "tag": "v1.16.0",
+    "commit": "4d3dcc103612a2edaec7069638b7f8d0d75cab8b",
+    "path": "LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/scipy/scipy/4d3dcc103612a2edaec7069638b7f8d0d75cab8b/LICENSE.txt",
+    "bytes": null,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "sklearn",
+    "repo": "scikit-learn/scikit-learn",
+    "tag": "1.7.0",
+    "commit": "5194440b5d41e73ff436c45e35aa1476223f753c",
+    "path": "doc/modules/linear_model.rst",
+    "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/linear_model.rst",
+    "bytes": 80737,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "sklearn",
+    "repo": "scikit-learn/scikit-learn",
+    "tag": "1.7.0",
+    "commit": "5194440b5d41e73ff436c45e35aa1476223f753c",
+    "path": "doc/modules/svm.rst",
+    "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/svm.rst",
+    "bytes": 34842,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "sklearn",
+    "repo": "scikit-learn/scikit-learn",
+    "tag": "1.7.0",
+    "commit": "5194440b5d41e73ff436c45e35aa1476223f753c",
+    "path": "doc/modules/model_evaluation.rst",
+    "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/model_evaluation.rst",
+    "bytes": 135382,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "sklearn",
+    "repo": "scikit-learn/scikit-learn",
+    "tag": "1.7.0",
+    "commit": "5194440b5d41e73ff436c45e35aa1476223f753c",
+    "path": "doc/modules/decomposition.rst",
+    "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/decomposition.rst",
+    "bytes": 46912,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "sklearn",
+    "repo": "scikit-learn/scikit-learn",
+    "tag": "1.7.0",
+    "commit": "5194440b5d41e73ff436c45e35aa1476223f753c",
+    "path": "doc/modules/mixture.rst",
+    "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/mixture.rst",
+    "bytes": 16214,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "sklearn",
+    "repo": "scikit-learn/scikit-learn",
+    "tag": "1.7.0",
+    "commit": "5194440b5d41e73ff436c45e35aa1476223f753c",
+    "path": "doc/modules/neural_networks_supervised.rst",
+    "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/neural_networks_supervised.rst",
+    "bytes": 15447,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "sklearn",
+    "repo": "scikit-learn/scikit-learn",
+    "tag": "1.7.0",
+    "commit": "5194440b5d41e73ff436c45e35aa1476223f753c",
+    "path": "doc/modules/sgd.rst",
+    "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/sgd.rst",
+    "bytes": 25346,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "sklearn",
+    "repo": "scikit-learn/scikit-learn",
+    "tag": "1.7.0",
+    "commit": "5194440b5d41e73ff436c45e35aa1476223f753c",
+    "path": "doc/modules/kernel_approximation.rst",
+    "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/kernel_approximation.rst",
+    "bytes": 13868,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "sklearn",
+    "repo": "scikit-learn/scikit-learn",
+    "tag": "1.7.0",
+    "commit": "5194440b5d41e73ff436c45e35aa1476223f753c",
+    "path": "COPYING",
+    "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/COPYING",
+    "bytes": null,
+    "sha256": null,
+    "license": "BSD-3-Clause"
+  },
+  {
+    "origin": "katex",
+    "repo": "KaTeX/KaTeX",
+    "tag": "v0.19.1",
+    "commit": "8000fbd4e29cca2c0cb1e88b745af3ed2f436b66",
+    "path": "test/screenshotter/ss_data.yaml",
+    "url": "https://raw.githubusercontent.com/KaTeX/KaTeX/8000fbd4e29cca2c0cb1e88b745af3ed2f436b66/test/screenshotter/ss_data.yaml",
+    "bytes": 22385,
+    "sha256": null,
+    "license": "MIT"
+  },
+  {
+    "origin": "katex",
+    "repo": "KaTeX/KaTeX",
+    "tag": "v0.19.1",
+    "commit": "8000fbd4e29cca2c0cb1e88b745af3ed2f436b66",
+    "path": "LICENSE",
+    "url": "https://raw.githubusercontent.com/KaTeX/KaTeX/8000fbd4e29cca2c0cb1e88b745af3ed2f436b66/LICENSE",
+    "bytes": null,
+    "sha256": null,
+    "license": "MIT"
+  }
+]
