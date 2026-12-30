@@ -15,7 +15,7 @@ import {
   type KatexEngine,
   type MathMode,
   type TriggerKind
-} from "@arewecoding/katex-complete-wasm";
+} from "katex-complete";
 
 export type LoadEngine = (options: EngineOptions) => Promise<KatexEngine>;
 

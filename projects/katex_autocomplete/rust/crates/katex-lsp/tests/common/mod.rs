@@ -1,4 +1,4 @@
-//! An in-memory client of `katex_lsp::run`, shared by the session tests.
+//! An in-memory client of `katex_complete_lsp::run`, shared by the session tests.
 //!
 //! Every wait has a time limit, so a server that does not answer fails the
 //! test. Notifications that arrive while waiting for something else are kept
@@ -11,7 +11,7 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use crossbeam_channel::{Receiver, Sender};
-use katex_lsp::Exit;
+use katex_complete_lsp::Exit;
 use lsp_server::{Connection, Message, Notification, Request, RequestId, Response, ResponseError};
 use serde_json::{Value, json};
 
@@ -77,7 +77,7 @@ impl Client {
         Self {
             sender: Some(client.sender),
             receiver: client.receiver,
-            server: Some(thread::spawn(move || katex_lsp::run(server))),
+            server: Some(thread::spawn(move || katex_complete_lsp::run(server))),
             next_id: 0,
             notifications: VecDeque::new(),
         }

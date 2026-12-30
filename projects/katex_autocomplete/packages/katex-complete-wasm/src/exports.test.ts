@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { createEngine } from "@arewecoding/katex-complete-wasm";
-import { initNode } from "@arewecoding/katex-complete-wasm/node";
+import { createEngine } from "katex-complete";
+import { initNode } from "katex-complete/node";
 
 describe("the package names", () => {
   it("resolve to one loaded module", async () => {

@@ -14,19 +14,19 @@ use tauri::test::{INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder, noop_
 use tauri::utils::acl::ExecutionContext;
 use tauri::webview::InvokeRequest;
 use tauri::{App, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
-use tauri_plugin_katex::katex_complete::Macro;
+use tauri_plugin_katex_complete::katex_complete::Macro;
 
 const COMMANDS: [&str; 3] = ["complete", "analyze", "check"];
 
 /// An app with the plugin whose window may call `commands`.
 ///
 /// `__allow_command` is hidden in Tauri: the mock runtime has no capability
-/// files. Whether `katex:default` grants the commands is checked by hand.
+/// files. Whether `katex-complete:default` grants the commands is checked by hand.
 fn app(plugin: tauri::plugin::TauriPlugin<MockRuntime>, commands: &[&str]) -> App<MockRuntime> {
     let mut context = tauri::test::mock_context(noop_assets());
     for command in commands {
         context.runtime_authority_mut().__allow_command(
-            format!("plugin:katex|{command}"),
+            format!("plugin:katex-complete|{command}"),
             ExecutionContext::default(),
         );
     }
@@ -49,7 +49,7 @@ fn invoke(window: &WebviewWindow<MockRuntime>, command: &str, body: Value) -> Re
         "tauri://localhost"
     };
     let request = InvokeRequest {
-        cmd: format!("plugin:katex|{command}"),
+        cmd: format!("plugin:katex-complete|{command}"),
         callback: CallbackFn(0),
         error: CallbackFn(1),
         url: url.parse().unwrap_or_else(|e| panic!("{e}")),
@@ -63,7 +63,7 @@ fn invoke(window: &WebviewWindow<MockRuntime>, command: &str, body: Value) -> Re
 
 /// The response of a request to an app with every command allowed.
 fn answer(command: &str, request: &Value) -> Result<Value, Value> {
-    let app = app(tauri_plugin_katex::init(), &COMMANDS);
+    let app = app(tauri_plugin_katex_complete::init(), &COMMANDS);
     invoke(&window(&app), command, json!({ "request": request }))
 }
 
@@ -201,7 +201,7 @@ fn an_unknown_field_is_refused() {
 
 #[test]
 fn a_command_without_a_grant_is_refused() {
-    let app = app(tauri_plugin_katex::init(), &["complete"]);
+    let app = app(tauri_plugin_katex_complete::init(), &["complete"]);
     let window = window(&app);
     let call = |command, request| invoke(&window, command, json!({ "request": request }));
     assert!(call("complete", complete_request()).is_ok());
@@ -225,9 +225,9 @@ fn a_bad_macro_has_a_code_and_a_message() {
 
 #[test]
 fn the_builder_settings_reach_the_engine() {
-    use tauri_plugin_katex::katex_complete::{Definitions, Strictness};
+    use tauri_plugin_katex_complete::katex_complete::{Definitions, Strictness};
 
-    let plugin = tauri_plugin_katex::Builder::new()
+    let plugin = tauri_plugin_katex_complete::Builder::new()
         .definitions(Definitions::Refuse)
         .strictness(Strictness::Error)
         .macros(vec![Macro::new("\\RR", "\\mathbb{R}")])
@@ -249,7 +249,7 @@ fn the_builder_settings_reach_the_engine() {
 
 #[test]
 fn a_provider_of_the_builder_is_asked() {
-    use tauri_plugin_katex::katex_complete::{
+    use tauri_plugin_katex_complete::katex_complete::{
         CandidateProvider, CandidateSource, CompletionContext, Proposal,
     };
 
@@ -261,7 +261,7 @@ fn a_provider_of_the_builder_is_asked() {
         }
     }
 
-    let plugin = tauri_plugin_katex::Builder::new()
+    let plugin = tauri_plugin_katex_complete::Builder::new()
         .provider(Box::new(Fixed))
         .build();
     let app = app(plugin, &COMMANDS);
@@ -281,7 +281,7 @@ fn a_provider_of_the_builder_is_asked() {
 
 #[test]
 fn a_bad_host_macro_fails_startup() {
-    let plugin = tauri_plugin_katex::Builder::new()
+    let plugin = tauri_plugin_katex_complete::Builder::new()
         .macros(vec![Macro::new("RR", "x")])
         .build::<MockRuntime>();
     let failed = mock_builder()
@@ -294,9 +294,9 @@ fn a_bad_host_macro_fails_startup() {
 #[test]
 fn an_app_can_manage_an_engine_of_its_own() {
     use tauri::Manager as _;
-    use tauri_plugin_katex::katex_complete::{Engine, EngineConfig};
+    use tauri_plugin_katex_complete::katex_complete::{Engine, EngineConfig};
 
-    let app = app(tauri_plugin_katex::init(), &COMMANDS);
+    let app = app(tauri_plugin_katex_complete::init(), &COMMANDS);
     let engine = Engine::new(EngineConfig::default()).unwrap_or_else(|e| panic!("{e}"));
     assert!(app.manage(engine), "the plugin took the type");
 }

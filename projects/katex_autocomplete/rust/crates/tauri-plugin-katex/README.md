@@ -1,4 +1,4 @@
-# tauri-plugin-katex
+# tauri-plugin-katex-complete
 
 A Tauri v2 plugin for grammar-aware KaTeX completion, analysis and checking. It
 wraps `katex-complete`; the commands do no I/O. It needs Rust 1.92 and tauri
@@ -13,30 +13,30 @@ The crate is a Cargo workspace of its own, so run `cargo` in this folder, not in
 In the app's `Cargo.toml`, with a path to this folder:
 
 ```toml
-tauri-plugin-katex = { path = ".../rust/crates/tauri-plugin-katex" }
+tauri-plugin-katex-complete = { path = ".../rust/crates/tauri-plugin-katex" }
 ```
 
 After the first release on crates.io, the registry form will take its place. It
-does not work yet, and the name may change:
+does not work yet:
 
 ```toml
-tauri-plugin-katex = "0.1"
+tauri-plugin-katex-complete = "0.1"
 ```
 
 Register it, with the settings the app needs:
 
 ```rust
-use tauri_plugin_katex::katex_complete::{Definitions, Macro};
+use tauri_plugin_katex_complete::katex_complete::{Definitions, Macro};
 
 tauri::Builder::default().plugin(
-    tauri_plugin_katex::Builder::new()
+    tauri_plugin_katex_complete::Builder::new()
         .definitions(Definitions::Refuse)
         .macros(vec![Macro::new(r"\RR", r"\mathbb{R}")])
         .build(),
 );
 ```
 
-`tauri_plugin_katex::init()` is the same with KaTeX's own settings. `Builder`
+`tauri_plugin_katex_complete::init()` is the same with KaTeX's own settings. `Builder`
 also has `strictness` and `provider`. A macro that cannot be compiled fails the
 app's startup.
 
@@ -69,7 +69,7 @@ fn math_accepted(memory: tauri::State<'_, SharedMemory>, data: String) {
 
 pub fn with_math<R: tauri::Runtime>(app: tauri::Builder<R>) -> tauri::Builder<R> {
     let memory = SharedMemory::new(Memory::new(MemoryConfig::default()));
-    let katex = tauri_plugin_katex::Builder::new()
+    let katex = tauri_plugin_katex_complete::Builder::new()
         .provider(Box::new(memory.provider()))
         .build();
     app.plugin(katex)
@@ -85,17 +85,16 @@ commands in the app's own. Never log responses: they hold the formulas.
 Grant the commands in a capability:
 
 ```json
-{ "permissions": ["katex:default"] }
+{ "permissions": ["katex-complete:default"] }
 ```
 
 ## JavaScript
 
 Build the package with `npm ci && npm run build`, and add this folder to the
-app as a dependency. Its name is `tauri-plugin-katex-api` until the public
-names are chosen.
+app as a dependency. Its name is `tauri-plugin-katex-complete-api`.
 
 ```ts
-import { complete } from "tauri-plugin-katex-api";
+import { complete } from "tauri-plugin-katex-complete-api";
 
 const source = String.raw`\al`;
 const response = await complete({
@@ -135,11 +134,13 @@ committed ones. Commit them as written; do not run prettier on them.
 
 ### Check in a real app
 
-The mock tests cannot show that `katex:default` grants access, so it is checked
-by hand, in a throwaway app outside the repository that calls the commands.
+The mock tests cannot show that `katex-complete:default` grants access, so it
+is checked by hand, in a throwaway app outside the repository that calls the
+commands.
 
-- 2026-12-28, Windows 11, tauri 2.13.1, WebView2: passed. With a capability
-  that held only `katex:default`, a page called `complete`, `analyze` and
-  `check` through the built `guest-js` and got their responses, with UTF-16
-  positions. An unknown field was refused with Tauri's string, and a bad macro
-  with `{ code, message }`.
+- 2026-12-28, Windows 11, tauri 2.13.1, WebView2: passed. This was under the
+  plugin's old name, and has not been repeated since the rename: with a
+  capability that held only `katex:default`, a page called `complete`,
+  `analyze` and `check` through the built `guest-js` and got their responses,
+  with UTF-16 positions. An unknown field was refused with Tauri's string, and a
+  bad macro with `{ code, message }`.

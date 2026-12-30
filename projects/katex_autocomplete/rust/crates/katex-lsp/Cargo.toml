@@ -1,5 +1,5 @@
 [package]
-name = "katex-lsp"
+name = "katex-complete-lsp"
 description = "Language server for KaTeX math in Markdown and LaTeX documents."
 version.workspace = true
 edition.workspace = true

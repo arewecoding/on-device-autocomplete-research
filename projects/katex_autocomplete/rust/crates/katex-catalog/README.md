@@ -1,14 +1,14 @@
-# katex-catalog
+# katex-complete-catalog
 
 Tables of the commands, symbols, macros and environments that KaTeX 0.19.1
 accepts, as static Rust data with no dependencies. It is the data behind
 [`katex-complete`](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/rust/crates/katex-complete/README.md); use that crate to
 complete or check a formula. It is not affiliated with the KaTeX project.
 
-It is not on crates.io yet and the name is a placeholder.
+It is not on crates.io yet, and the name is not reserved.
 
 ```rust
-use katex_catalog::{command, commands_with_prefix, environment};
+use katex_complete_catalog::{command, commands_with_prefix, environment};
 
 let frac = command(r"\frac").expect("KaTeX has \\frac");
 assert_eq!(frac.required_args().len(), 2);

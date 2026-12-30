@@ -85,13 +85,13 @@ fn report(message: &str) {
 }
 
 fn serve() -> ExitCode {
-    katex_lsp::install_panic_hook();
+    katex_complete_lsp::install_panic_hook();
     let (connection, io_threads) = Connection::stdio();
     // `run` owns the connection and drops it, which ends the writer thread.
     let server = thread::Builder::new()
         .name("katex-lsp".into())
         .stack_size(STACK_BYTES)
-        .spawn(move || katex_lsp::run(connection));
+        .spawn(move || katex_complete_lsp::run(connection));
     let Ok(Ok(exit)) = server.map(thread::JoinHandle::join) else {
         // Not joining the IO threads: the reader may block on stdin.
         report("the server thread failed");

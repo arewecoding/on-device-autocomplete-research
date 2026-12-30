@@ -1,6 +1,6 @@
 /**
- * Guest bindings of tauri-plugin-katex. The app needs the permission
- * "katex:default" in a capability.
+ * Guest bindings of tauri-plugin-katex-complete. The app needs the permission
+ * "katex-complete:default" in a capability.
  *
  * The types mirror the Rust ones by hand; tests/golden/golden.ts checks them
  * against real responses.
@@ -240,15 +240,15 @@ export interface KatexError {
 export function complete(
   request: CompleteRequest,
 ): Promise<CompletionResponse> {
-  return invoke<CompletionResponse>("plugin:katex|complete", { request });
+  return invoke<CompletionResponse>("plugin:katex-complete|complete", { request });
 }
 
 /** What is open and wrong at the cursor, and how to close it. */
 export function analyze(request: AnalyzeRequest): Promise<AnalysisReport> {
-  return invoke<AnalysisReport>("plugin:katex|analyze", { request });
+  return invoke<AnalysisReport>("plugin:katex-complete|analyze", { request });
 }
 
 /** Everything that is wrong with a whole formula. */
 export function check(request: CheckRequest): Promise<CheckResult> {
-  return invoke<CheckResult>("plugin:katex|check", { request });
+  return invoke<CheckResult>("plugin:katex-complete|check", { request });
 }

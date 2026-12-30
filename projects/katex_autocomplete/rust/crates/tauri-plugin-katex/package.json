@@ -1,8 +1,8 @@
 {
-  "name": "tauri-plugin-katex-api",
+  "name": "tauri-plugin-katex-complete-api",
   "version": "0.1.0",
   "private": true,
-  "description": "Guest bindings of tauri-plugin-katex.",
+  "description": "Guest bindings of tauri-plugin-katex-complete.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

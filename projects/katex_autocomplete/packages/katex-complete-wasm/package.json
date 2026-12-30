@@ -1,5 +1,5 @@
 {
-  "name": "@arewecoding/katex-complete-wasm",
+  "name": "katex-complete",
   "version": "0.1.0",
   "private": true,
   "description": "The katex-complete engine compiled to WebAssembly, with TypeScript types.",

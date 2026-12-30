@@ -33,11 +33,11 @@ export default defineConfig({
       },
       // Anchored at both ends, so that neither rewrites the other or "/wasm".
       {
-        find: /^@arewecoding\/katex-complete-wasm\/node$/,
+        find: /^katex-complete\/node$/,
         replacement: fromRoot("./packages/katex-complete-wasm/src/node.ts")
       },
       {
-        find: /^@arewecoding\/katex-complete-wasm$/,
+        find: /^katex-complete$/,
         replacement: fromRoot("./packages/katex-complete-wasm/src/index.ts")
       }
     ]

@@ -9,7 +9,7 @@ It does not render math, and it does not predict ordinary letters: after
 `f(x) = ` it offers nothing. A host can add such guesses of its own as a
 [provider](#providers).
 
-It is not on crates.io yet and the name is a placeholder. Until then:
+It is not on crates.io yet, and the name is not reserved. Until then:
 
 ```toml
 [dependencies]

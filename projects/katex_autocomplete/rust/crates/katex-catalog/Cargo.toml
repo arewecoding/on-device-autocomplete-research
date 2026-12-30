@@ -1,5 +1,5 @@
 [package]
-name = "katex-catalog"
+name = "katex-complete-catalog"
 description = "Tables of the commands, symbols, macros and environments a pinned KaTeX version accepts."
 version.workspace = true
 edition.workspace = true

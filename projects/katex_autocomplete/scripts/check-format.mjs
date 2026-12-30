@@ -121,13 +121,13 @@ const filesToCheck = [
   "rust/oracle/eval/harvest.py",
   "rust/oracle/eval/sources.json",
   "rust/oracle/eval/testdata/selftest.mjs",
-  "rust/release/files/katex-catalog.txt",
+  "rust/release/files/katex-complete-catalog.txt",
   "rust/release/files/katex-complete.txt",
   "rust/release/files/katex-complete-memory.txt",
-  "rust/release/files/katex-lsp.txt",
-  "rust/release/files/tauri-plugin-katex.txt",
-  "rust/release/files/npm-katex-complete-wasm.txt",
-  "rust/release/files/npm-tauri-plugin-katex-api.txt",
+  "rust/release/files/katex-complete-lsp.txt",
+  "rust/release/files/tauri-plugin-katex-complete.txt",
+  "rust/release/files/npm-katex-complete.txt",
+  "rust/release/files/npm-tauri-plugin-katex-complete-api.txt",
   "scripts/release-check.mjs",
   "scripts/release-publish.mjs",
   "scripts/sync-licenses.mjs",
@@ -138,7 +138,8 @@ const filesToCheck = [
   "docs/standalone-playground-handoff.md",
   "rust/README.md",
   "rust/oracle/README.md",
-  "rust/fixtures/eval/README.md"
+  "rust/fixtures/eval/README.md",
+  "rust/fixtures/eval/v1/NOTICE.md"
 ];
 
 const failures = [];
@@ -159,6 +160,29 @@ for (const relativePath of filesToCheck) {
       failures.push(`${relativePath}:${index + 1}: trailing whitespace`);
     }
   }
+
+  if (relativePath.endsWith(".md")) checkTables(relativePath, lines);
+}
+
+// An unescaped `|`, even inside backticks, adds a cell to a GFM table row, and
+// the cells past the header are dropped from the page.
+function checkTables(relativePath, lines) {
+  let fenced = false;
+  let columns = 0;
+  lines.forEach((line, index) => {
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    if (fenced || !/^\s*\|/.test(line)) {
+      columns = 0;
+      return;
+    }
+    const cells = line.trim().replace(/\\\|/g, "").split("|").length - 2;
+    columns ||= cells;
+    if (cells > columns) {
+      failures.push(
+        `${relativePath}:${index + 1}: ${cells} table cells, the header has ${columns}`,
+      );
+    }
+  });
 }
 
 if (failures.length > 0) {

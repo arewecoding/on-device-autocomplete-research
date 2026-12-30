@@ -40,12 +40,19 @@ const wasmPackageDir = join(root, "packages", "katex-complete-wasm");
 const MAX_CRATE_BYTES = 1_000_000;
 // The publish set (R14). The plugin is a workspace of its own.
 const WORKSPACE_CRATES = [
-  "katex-catalog",
+  "katex-complete-catalog",
   "katex-complete",
   "katex-complete-memory",
-  "katex-lsp",
+  "katex-complete-lsp",
 ];
-const PLUGIN = "tauri-plugin-katex";
+const PLUGIN = "tauri-plugin-katex-complete";
+// The folders that do not have their crate's name.
+const CRATE_FOLDERS = {
+  "katex-complete-catalog": "katex-catalog",
+  "katex-complete-lsp": "katex-lsp",
+  [PLUGIN]: basename(pluginDir),
+};
+const folderOf = (name) => CRATE_FOLDERS[name] ?? name;
 const NEVER_PUBLISHED = [
   "katex-complete-cli",
   "katex-complete-wasm",
@@ -53,8 +60,9 @@ const NEVER_PUBLISHED = [
 ];
 const NPM_DIRS = [wasmPackageDir, pluginDir];
 const READMES = [
-  ...WORKSPACE_CRATES.map((name) => `rust/crates/${name}/README.md`),
-  `rust/crates/${PLUGIN}/README.md`,
+  ...[...WORKSPACE_CRATES, PLUGIN].map(
+    (name) => `rust/crates/${folderOf(name)}/README.md`,
+  ),
   "packages/katex-complete-wasm/README.md",
 ];
 const DENIED_DIRS = new Set([
@@ -137,7 +145,9 @@ const published = [
   ...workspace.filter((p) => WORKSPACE_CRATES.includes(p.name)),
   ...plugin,
 ];
-const version = published.find((p) => p.name === "katex-catalog")?.version;
+const version = published.find(
+  (p) => p.name === "katex-complete-catalog",
+)?.version;
 
 // Set when the crates disagree among themselves: every `cargo --locked` call
 // would then fail too and bury the cause.
@@ -301,13 +311,13 @@ function packageCrates() {
     for (const file of ["Cargo.toml", "Cargo.lock"]) {
       cpSync(join(rust, file), join(copy, file));
     }
-    const skipped = new Set([PLUGIN, "target", "node_modules"]);
+    const skipped = new Set([folderOf(PLUGIN), "target", "node_modules"]);
     cpSync(join(rust, "crates"), join(copy, "crates"), {
       recursive: true,
       filter: (source) => !skipped.has(basename(source)),
     });
     for (const name of WORKSPACE_CRATES) {
-      const manifest = join(copy, "crates", name, "Cargo.toml");
+      const manifest = join(copy, "crates", folderOf(name), "Cargo.toml");
       const text = readFileSync(manifest, "utf8");
       const flipped = text.replace(
         /^publish(\.workspace)?\s*=\s*(true|false)/m,
@@ -424,6 +434,9 @@ function checkReadmes() {
     }
     if (!/not\s+affiliated/i.test(text)) {
       fail(`${readme}: does not say "not affiliated"`);
+    }
+    if (/name\s+is\s+a\s+placeholder/i.test(text)) {
+      fail(`${readme}: calls the chosen name a placeholder`);
     }
   }
 }

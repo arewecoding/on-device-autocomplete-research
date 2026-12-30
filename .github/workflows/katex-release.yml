@@ -53,8 +53,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
-      - name: publish katex-catalog
-        run: node scripts/release-publish.mjs --execute --only katex-catalog
+      - name: publish katex-complete-catalog
+        run: node scripts/release-publish.mjs --execute --only katex-complete-catalog
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
       - name: publish katex-complete
@@ -65,8 +65,8 @@ jobs:
         run: node scripts/release-publish.mjs --execute --only katex-complete-memory
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-      - name: publish katex-lsp
-        run: node scripts/release-publish.mjs --execute --only katex-lsp
+      - name: publish katex-complete-lsp
+        run: node scripts/release-publish.mjs --execute --only katex-complete-lsp
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
 
@@ -96,7 +96,7 @@ jobs:
         with:
           node-version: 24
       - name: compile the plugin's package (no token)
-        run: node scripts/release-publish.mjs --execute --only tauri-plugin-katex --prepare
+        run: node scripts/release-publish.mjs --execute --only tauri-plugin-katex-complete --prepare
 
   publish-rest:
     needs: package-plugin
@@ -126,15 +126,15 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - name: publish tauri-plugin-katex
-        run: node scripts/release-publish.mjs --execute --only tauri-plugin-katex
+      - name: publish tauri-plugin-katex-complete
+        run: node scripts/release-publish.mjs --execute --only tauri-plugin-katex-complete
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-      - name: publish @arewecoding/katex-complete-wasm (npm)
-        run: node scripts/release-publish.mjs --execute --only "@arewecoding/katex-complete-wasm" --artifacts "$RUNNER_TEMP/release"
+      - name: publish katex-complete (npm)
+        run: node scripts/release-publish.mjs --execute --only katex-complete --npm --artifacts "$RUNNER_TEMP/release"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: publish tauri-plugin-katex-api (npm)
-        run: node scripts/release-publish.mjs --execute --only "tauri-plugin-katex-api" --artifacts "$RUNNER_TEMP/release"
+      - name: publish tauri-plugin-katex-complete-api (npm)
+        run: node scripts/release-publish.mjs --execute --only tauri-plugin-katex-complete-api --npm --artifacts "$RUNNER_TEMP/release"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

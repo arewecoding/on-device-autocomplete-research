@@ -16,7 +16,7 @@ fn documented(readme: &str) -> Vec<&str> {
 #[test]
 fn the_readme_lists_exactly_the_known_keys() {
     let mut listed = documented(include_str!("../README.md"));
-    let mut known = katex_lsp::KNOWN_KEYS.to_vec();
+    let mut known = katex_complete_lsp::KNOWN_KEYS.to_vec();
     listed.sort_unstable();
     known.sort_unstable();
     assert_eq!(listed, known);

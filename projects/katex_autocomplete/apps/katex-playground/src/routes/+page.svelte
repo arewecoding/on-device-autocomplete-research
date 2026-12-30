@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { createEngine, init } from "@arewecoding/katex-complete-wasm";
+  import { createEngine, init } from "katex-complete";
 
   import PlaygroundShell from "$lib/components/PlaygroundShell.svelte";
   import type { LoadEngine } from "$lib/engine/session";

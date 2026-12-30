@@ -82,7 +82,7 @@ async function apply(extensionPath) {
   await stop();
   if (command === undefined) {
     void vscode.window.showErrorMessage(
-      "katex-lsp was not found. Run `cargo build --release -p katex-lsp` in the rust folder, or set katex.server.path.",
+      "katex-lsp was not found. Run `cargo build --release -p katex-complete-lsp` in the rust folder, or set katex.server.path.",
     );
     return;
   }

@@ -20,7 +20,7 @@ Allows completion, analysis and checking. None of them does I/O.
 <tr>
 <td>
 
-`katex:allow-analyze`
+`katex-complete:allow-analyze`
 
 </td>
 <td>
@@ -33,7 +33,7 @@ Enables the analyze command without any pre-configured scope.
 <tr>
 <td>
 
-`katex:deny-analyze`
+`katex-complete:deny-analyze`
 
 </td>
 <td>
@@ -46,7 +46,7 @@ Denies the analyze command without any pre-configured scope.
 <tr>
 <td>
 
-`katex:allow-check`
+`katex-complete:allow-check`
 
 </td>
 <td>
@@ -59,7 +59,7 @@ Enables the check command without any pre-configured scope.
 <tr>
 <td>
 
-`katex:deny-check`
+`katex-complete:deny-check`
 
 </td>
 <td>
@@ -72,7 +72,7 @@ Denies the check command without any pre-configured scope.
 <tr>
 <td>
 
-`katex:allow-complete`
+`katex-complete:allow-complete`
 
 </td>
 <td>
@@ -85,7 +85,7 @@ Enables the complete command without any pre-configured scope.
 <tr>
 <td>
 
-`katex:deny-complete`
+`katex-complete:deny-complete`
 
 </td>
 <td>

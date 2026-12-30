@@ -1,15 +1,15 @@
 //! Tauri v2 plugin for grammar-aware `KaTeX` completion and checking.
 //!
 //! It registers the commands `complete`, `analyze` and `check` under
-//! `plugin:katex|`. An app calls them from the guest JS package and adds
-//! `"katex:default"` to a capability.
+//! `plugin:katex-complete|`. An app calls them from the guest JS package and adds
+//! `"katex-complete:default"` to a capability.
 //!
 //! ```
-//! use tauri_plugin_katex::katex_complete::Definitions;
+//! use tauri_plugin_katex_complete::katex_complete::Definitions;
 //!
 //! fn register<R: tauri::Runtime>(app: tauri::Builder<R>) -> tauri::Builder<R> {
 //!     app.plugin(
-//!         tauri_plugin_katex::Builder::new()
+//!         tauri_plugin_katex_complete::Builder::new()
 //!             .definitions(Definitions::Refuse)
 //!             .build(),
 //!     )
@@ -81,7 +81,7 @@ impl Builder {
     #[must_use]
     pub fn build<R: Runtime>(self) -> TauriPlugin<R> {
         let Self { config, providers } = self;
-        tauri::plugin::Builder::new("katex")
+        tauri::plugin::Builder::new("katex-complete")
             .invoke_handler(tauri::generate_handler![
                 commands::complete,
                 commands::analyze,

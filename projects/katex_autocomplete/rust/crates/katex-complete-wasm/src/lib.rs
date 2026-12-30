@@ -5,7 +5,7 @@
 //! `{"code","message"}`, whose codes are `invalidRequest` and `invalidMacro`.
 //! The work is in [`api`], which native code can call and test; this module is
 //! only the `wasm-bindgen` shell. The npm package
-//! `@arewecoding/katex-complete-wasm` wraps it with types. The design is in
+//! The npm package `katex-complete` wraps it with types. The design is in
 //! `docs/rust-wasm-design.md`.
 
 pub mod api;

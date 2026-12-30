@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Span } from "@arewecoding/katex-complete-wasm";
+  import type { Span } from "katex-complete";
 
   import type { Outcome } from "$lib/engine/session";
   import type { Preview } from "$lib/preview";

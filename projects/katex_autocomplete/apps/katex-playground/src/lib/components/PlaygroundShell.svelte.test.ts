@@ -15,8 +15,8 @@ import {
   KatexError,
   type EngineOptions,
   type KatexEngine
-} from "@arewecoding/katex-complete-wasm";
-import { initNode } from "@arewecoding/katex-complete-wasm/node";
+} from "katex-complete";
+import { initNode } from "katex-complete/node";
 
 import type { LoadEngine } from "$lib/engine/session";
 

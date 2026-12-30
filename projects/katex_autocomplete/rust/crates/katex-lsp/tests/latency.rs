@@ -1,5 +1,5 @@
 //! The budgets of design section 12, printed and not gated. Run with
-//! `cargo test --release -p katex-lsp --test latency -- --ignored --nocapture`.
+//! `cargo test --release -p katex-complete-lsp --test latency -- --ignored --nocapture`.
 //!
 //! Each figure is taken twice: in process (the handling alone) and over the
 //! built binary's stdio, which adds framing, JSON and the pipes.
@@ -28,7 +28,7 @@ enum Link {
 impl Link {
     fn memory() -> Self {
         let (server, client) = Connection::memory();
-        thread::spawn(move || katex_lsp::run(server));
+        thread::spawn(move || katex_complete_lsp::run(server));
         Self::Memory(client)
     }
 

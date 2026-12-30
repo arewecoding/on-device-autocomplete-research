@@ -14,7 +14,7 @@ use std::thread;
 use std::time::Duration;
 
 use crossbeam_channel::RecvTimeoutError;
-use katex_lsp::Exit;
+use katex_complete_lsp::Exit;
 use lsp_server::{Connection, Message, Notification, Request, RequestId, Response};
 use serde_json::{Value, json};
 
@@ -570,7 +570,7 @@ fn run(seed: u64, counts: &mut Counts) {
     let (server, connection) = Connection::memory();
     let mut session = Session {
         connection,
-        server: Some(thread::spawn(move || katex_lsp::run(server))),
+        server: Some(thread::spawn(move || katex_complete_lsp::run(server))),
         encoding,
         next_id: 0,
         open: BTreeMap::new(),

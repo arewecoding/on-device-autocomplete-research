@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Candidate } from "@arewecoding/katex-complete-wasm";
+  import type { Candidate } from "katex-complete";
 
   type Props = {
     candidates: readonly Candidate[];

@@ -6,10 +6,12 @@
 //
 //   node scripts/release-publish.mjs
 //       prints the plan; touches no registry
-//   node scripts/release-publish.mjs --execute --only <package> --artifacts <dir>
-//       publishes one package (`--artifacts`: npm only). A version already on
+//   node scripts/release-publish.mjs --execute --only <crate>
+//       publishes one crate. A version already on
 //       the registry is skipped if its checksum is ours, and fails otherwise.
-//   node scripts/release-publish.mjs --execute --only tauri-plugin-katex --prepare
+//   node scripts/release-publish.mjs --execute --only <package> --npm --artifacts <dir>
+//       publishes one npm package from its tarball in <dir>
+//   node scripts/release-publish.mjs --execute --only tauri-plugin-katex-complete --prepare
 //       compiles the plugin's package (no token, no OIDC), after the core is
 //       uploaded
 //
@@ -28,7 +30,7 @@ const rust = join(root, "rust");
 const pluginDir = join(rust, "crates", "tauri-plugin-katex");
 const pluginManifest = join(pluginDir, "Cargo.toml");
 const targetDir = join(rust, "target");
-const PLUGIN = "tauri-plugin-katex";
+const PLUGIN = "tauri-plugin-katex-complete";
 const CORE = "katex-complete";
 
 const { values: options } = parseArgs({
@@ -36,6 +38,8 @@ const { values: options } = parseArgs({
     execute: { type: "boolean", default: false },
     prepare: { type: "boolean", default: false },
     only: { type: "string" },
+    // `katex-complete` is a crate and an npm package: this picks the latter.
+    npm: { type: "boolean", default: false },
     artifacts: { type: "string" },
   },
 });
@@ -81,10 +85,10 @@ function crateVersion(name, manifest) {
 
 // The publish order: a package goes after what it depends on.
 const crates = [
-  "katex-catalog",
+  "katex-complete-catalog",
   CORE,
   "katex-complete-memory",
-  "katex-lsp",
+  "katex-complete-lsp",
   PLUGIN,
 ].map((name) => ({
   kind: "crate",
@@ -105,8 +109,9 @@ const tarballs = [join(root, "packages", "katex-complete-wasm"), pluginDir].map(
 );
 let packages = [...crates, ...tarballs];
 if (options.only !== undefined) {
-  packages = packages.filter((p) => p.name === options.only);
-  if (packages.length === 0) fail(`no package ${options.only}`);
+  const kind = options.npm ? "npm" : "crate";
+  packages = packages.filter((p) => p.name === options.only && p.kind === kind);
+  if (packages.length === 0) fail(`no ${kind} ${options.only}`);
 }
 if (options.prepare && options.only !== PLUGIN) {
   fail(`--prepare is for --only ${PLUGIN}`);

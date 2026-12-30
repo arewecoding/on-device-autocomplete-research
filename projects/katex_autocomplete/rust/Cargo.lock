@@ -184,20 +184,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
-name = "katex-catalog"
-version = "0.1.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "katex-complete"
 version = "0.1.0"
 dependencies = [
  "criterion",
- "katex-catalog",
+ "katex-complete-catalog",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "katex-complete-catalog"
+version = "0.1.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]
@@ -212,8 +212,19 @@ dependencies = [
 name = "katex-complete-eval"
 version = "0.1.0"
 dependencies = [
- "katex-catalog",
  "katex-complete",
+ "katex-complete-catalog",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "katex-complete-lsp"
+version = "0.1.0"
+dependencies = [
+ "crossbeam-channel",
+ "katex-complete",
+ "lsp-server",
  "serde",
  "serde_json",
 ]
@@ -236,17 +247,6 @@ dependencies = [
  "serde",
  "serde_json",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "katex-lsp"
-version = "0.1.0"
-dependencies = [
- "crossbeam-channel",
- "katex-complete",
- "lsp-server",
- "serde",
- "serde_json",
 ]
 
 [[package]]

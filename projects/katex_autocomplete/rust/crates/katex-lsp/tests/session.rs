@@ -3,7 +3,7 @@
 
 mod common;
 
-use katex_lsp::Exit;
+use katex_complete_lsp::Exit;
 use serde_json::{Value, json};
 
 use common::{Client, LOG, PUBLISH, SHOW, snippet_client};

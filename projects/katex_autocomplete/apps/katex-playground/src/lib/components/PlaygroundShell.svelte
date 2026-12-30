@@ -10,7 +10,7 @@
     type MathMode,
     type Span,
     type Strictness
-  } from "@arewecoding/katex-complete-wasm";
+  } from "katex-complete";
 
   import CandidateList from "./CandidateList.svelte";
   import Panels from "./Panels.svelte";

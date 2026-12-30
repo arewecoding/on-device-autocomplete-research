@@ -3,7 +3,7 @@
  *
  * @module
  */
-import type { Macro, MathMode } from "@arewecoding/katex-complete-wasm";
+import type { Macro, MathMode } from "katex-complete";
 
 export interface PlaygroundPreset {
   readonly id: string;

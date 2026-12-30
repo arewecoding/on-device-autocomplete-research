@@ -1,10 +1,12 @@
-# katex-lsp
+# katex-complete-lsp
+
+The package is `katex-complete-lsp`; the program it installs is `katex-lsp`.
 
 A language server for KaTeX math in Markdown and LaTeX documents. It offers
 completion inside the math and reports the first error of each closed formula,
 over stdio, to any editor that speaks LSP. The math is checked by
 [`katex-complete`](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/rust/crates/katex-complete/README.md), not by KaTeX itself. Nothing is
-published, and the name is a placeholder. It is not affiliated with the KaTeX
+published, and the name is not reserved. It is not affiliated with the KaTeX
 project. The design and its results are in
 [the M7 design](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/docs/rust-lsp-design.md).
 
@@ -22,7 +24,7 @@ cargo install --path crates/katex-lsp --locked
 Or build it in place:
 
 ```sh
-cargo build --release -p katex-lsp
+cargo build --release -p katex-complete-lsp
 ```
 
 The binary is then `target/release/katex-lsp` (`katex-lsp.exe` on Windows).
@@ -77,8 +79,8 @@ at `info` level. Logs never hold document or formula text.
 From `projects/katex_autocomplete/rust`:
 
 ```sh
-cargo test -p katex-lsp
-cargo test --release -p katex-lsp --test latency -- --ignored --nocapture
+cargo test -p katex-complete-lsp
+cargo test --release -p katex-complete-lsp --test latency -- --ignored --nocapture
 ```
 
 The second prints latency figures against the budgets of the design; it does

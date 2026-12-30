@@ -11,7 +11,7 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@arewecoding/katex-complete-wasm": "0.1.0",
+    "katex-complete": "0.1.0",
     "katex": "0.19.1"
   }
 }

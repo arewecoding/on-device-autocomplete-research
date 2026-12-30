@@ -9,7 +9,7 @@ const expectedPackages = [
   "@arewecoding/katex-memory-sqlite",
   "@arewecoding/katex-lsp",
   "@arewecoding/katex-completion-cli",
-  "@arewecoding/katex-complete-wasm"
+  "katex-complete"
 ];
 
 const packageFiles = [
@@ -23,7 +23,7 @@ const packageFiles = [
 
 // The packages that bind the Rust engine are versioned apart from the
 // TypeScript phases.
-const versionRules = new Map([["@arewecoding/katex-complete-wasm", "0.1.0"]]);
+const versionRules = new Map([["katex-complete", "0.1.0"]]);
 
 const failures = [];
 

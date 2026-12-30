@@ -3,7 +3,7 @@
 [workspace]
 
 [package]
-name = "tauri-plugin-katex"
+name = "tauri-plugin-katex-complete"
 description = "Tauri v2 plugin for grammar-aware KaTeX completion and checking."
 version = "0.1.0"
 edition = "2024"
@@ -11,9 +11,9 @@ rust-version = "1.92"
 license = "Apache-2.0"
 repository = "https://github.com/arewecoding/on-device-autocomplete-research"
 homepage = "https://github.com/arewecoding/on-device-autocomplete-research/tree/main/projects/katex_autocomplete"
-# Public crate names are still open (ADR 0009, plan D7).
+# Public crate names are chosen (plan D7), not reserved.
 publish = false
-links = "tauri-plugin-katex"
+links = "tauri-plugin-katex-complete"
 keywords = ["tauri", "tauri-plugin", "katex", "latex", "autocomplete"]
 categories = ["gui", "text-editors"]
 readme = "README.md"
