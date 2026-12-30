@@ -30,7 +30,7 @@ pub use snapshot::{Snapshot, SnapshotHeader};
 pub use store::Memory;
 
 /// Bounds of a [`Memory`].
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct MemoryConfig {
     /// The most formulas it holds. The default is 50,000.
@@ -48,6 +48,29 @@ impl Default for MemoryConfig {
             max_formula_bytes: 2_000,
             max_origin_bytes: 256,
         }
+    }
+}
+
+impl MemoryConfig {
+    /// Sets the most formulas it holds.
+    #[must_use]
+    pub fn with_max_formulas(mut self, max_formulas: usize) -> Self {
+        self.max_formulas = max_formulas;
+        self
+    }
+
+    /// Sets the longest formula it keeps, in bytes.
+    #[must_use]
+    pub fn with_max_formula_bytes(mut self, max_formula_bytes: usize) -> Self {
+        self.max_formula_bytes = max_formula_bytes;
+        self
+    }
+
+    /// Sets the longest origin key it takes, in bytes.
+    #[must_use]
+    pub fn with_max_origin_bytes(mut self, max_origin_bytes: usize) -> Self {
+        self.max_origin_bytes = max_origin_bytes;
+        self
     }
 }
 

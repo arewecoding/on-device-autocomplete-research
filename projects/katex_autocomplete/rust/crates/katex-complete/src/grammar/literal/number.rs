@@ -190,6 +190,10 @@ impl CharNumber {
             Terminal::Space | Terminal::ControlSpace => Some(' '),
             Terminal::Verb { .. } | Terminal::OpenVerb { .. } => Some('v'),
             Terminal::LoneBackslash | Terminal::Invalid | Terminal::Comment { .. } => None,
+            // The `literals` example compiles this file from outside the crate,
+            // where `Terminal` is non-exhaustive.
+            #[allow(unreachable_patterns, clippy::match_same_arms)]
+            _ => None,
         };
         c.is_some_and(|c| {
             let mut units = [0; 2];

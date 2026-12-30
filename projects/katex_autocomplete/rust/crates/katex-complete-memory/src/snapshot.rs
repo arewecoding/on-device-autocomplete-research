@@ -54,7 +54,8 @@ impl fmt::Debug for Snapshot {
 /// fields are ignored, so that a newer file whose fields changed is refused by
 /// [`check`](Self::check) rather than by the deserializer. Its `Debug` output
 /// holds no text: `format` is whatever the file says.
-#[derive(Clone, serde::Deserialize)]
+#[derive(Clone, serde::Deserialize, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct SnapshotHeader {
     /// Names the format.
     pub format: String,

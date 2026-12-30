@@ -171,9 +171,10 @@ fn read_line(line: &str, strictness: Strictness) -> Line {
     let Some(source) = field(line, "source").and_then(string) else {
         return Line::Plain;
     };
-    let other = match strictness {
-        Strictness::Default => "error",
-        Strictness::Error => "default",
+    let other = if strictness == Strictness::Error {
+        "default"
+    } else {
+        "error"
     };
     let strict = field(line, "strict").and_then(string);
     if field(line, "valid").is_some_and(|v| v.starts_with("false"))

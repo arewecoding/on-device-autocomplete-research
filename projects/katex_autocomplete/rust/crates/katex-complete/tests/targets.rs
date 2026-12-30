@@ -10,11 +10,7 @@ use katex_complete::grammar::{
 use katex_complete::{CmdId, MathMode, Terminal};
 
 fn host_macro(name: &str, expansion: &str, parameters: u8) -> Macro {
-    Macro {
-        name: name.to_owned(),
-        expansion: expansion.to_owned(),
-        parameters,
-    }
+    Macro::new(name.to_owned(), expansion.to_owned()).with_parameters(parameters)
 }
 
 fn grammar(mode: MathMode, strictness: Strictness) -> Arc<Grammar> {

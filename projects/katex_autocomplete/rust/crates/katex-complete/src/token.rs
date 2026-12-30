@@ -22,6 +22,7 @@ pub struct Span {
 
 /// The lexical class of a [`Token`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum TokenKind {
     /// `\` followed by ASCII letters or `@`. The span includes the whitespace
     /// that follows, as in KaTeX.
@@ -66,6 +67,7 @@ pub enum TokenKind {
 
 /// One token of the source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct Token<'s> {
     /// The lexical class.
     pub kind: TokenKind,
@@ -117,6 +119,7 @@ impl CmdId {
 /// A token as the grammar sees it. A decoder builds these directly, so it
 /// never needs to lex.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Terminal<'a> {
     /// A control sequence that the catalog knows.
     Command(CmdId),
@@ -252,6 +255,32 @@ mod tests {
         assert_eq!(resolve("\\al"), Terminal::Name("\\al"));
         assert_eq!(resolve("\\RRR x"), Terminal::Name("\\RRR"));
         assert_eq!(CmdId::from_index(usize::MAX), None);
+    }
+
+    /// `Terminal` is non-exhaustive outside the crate, so
+    /// `grammar/literal/number.rs` needs a wildcard arm that would hide a new
+    /// variant. This match has none: after adding a variant here, add it to
+    /// `after_backtick` there too.
+    #[test]
+    fn a_new_terminal_is_noticed() {
+        match resolve("x") {
+            Terminal::Command(_)
+            | Terminal::Name(_)
+            | Terminal::Char { .. }
+            | Terminal::BeginGroup
+            | Terminal::EndGroup
+            | Terminal::Sup
+            | Terminal::Sub
+            | Terminal::Amp
+            | Terminal::Hash
+            | Terminal::Space
+            | Terminal::ControlSpace
+            | Terminal::Comment { .. }
+            | Terminal::Verb { .. }
+            | Terminal::LoneBackslash
+            | Terminal::Invalid
+            | Terminal::OpenVerb { .. } => {}
+        }
     }
 
     #[test]

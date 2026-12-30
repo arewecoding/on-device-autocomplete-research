@@ -24,6 +24,10 @@ version and anything else the patch
   types, for browsers and Node.
 - Not published: the `katex-complete` command-line tool, and the evaluation
   harness with its evaluation sets.
+- Public enums and structs that can grow are `#[non_exhaustive]`: match them
+  with a wildcard arm, and build options with `Default` or `new` and the
+  `with_*` methods, not with a struct literal
+  ([audit](docs/rust-release-design.md#16-public-api-audit-before-010)).
 
 ### Known limits
 

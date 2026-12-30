@@ -60,11 +60,9 @@ const DEFINING: [(&str, &str); 11] = [
 ];
 
 fn options(definitions: Definitions, macros: &[Macro]) -> CheckOptions<'_> {
-    CheckOptions {
-        definitions,
-        macros,
-        ..CheckOptions::default()
-    }
+    CheckOptions::default()
+        .with_definitions(definitions)
+        .with_macros(macros)
 }
 
 fn run(source: &str, options: &CheckOptions<'_>) -> Vec<Diagnostic> {
@@ -161,10 +159,7 @@ fn a_host_macro_stays_unless_it_defines() {
 fn a_refused_definition_changes_nothing() {
     let grammar = Grammar::with_options(
         MathMode::Inline,
-        &GrammarOptions {
-            definitions: Definitions::Refuse,
-            ..GrammarOptions::default()
-        },
+        &GrammarOptions::default().with_definitions(Definitions::Refuse),
     )
     .unwrap_or_else(|e| panic!("{e}"));
     let start = grammar.start();
@@ -207,11 +202,9 @@ fn what_follows_a_refused_definition_is_reported_too() {
 
 #[test]
 fn check_honours_the_strictness_beside_the_option() {
-    let options = CheckOptions {
-        strictness: Strictness::Error,
-        definitions: Definitions::Refuse,
-        ..CheckOptions::default()
-    };
+    let options = CheckOptions::default()
+        .with_strictness(Strictness::Error)
+        .with_definitions(Definitions::Refuse);
     let kinds: Vec<_> = run("\\def\\a{x}", &options)
         .iter()
         .map(|d| d.kind)
@@ -290,10 +283,10 @@ fn the_pattern_and_the_grammar_agree_on_the_corpus() {
             } else {
                 MathMode::Inline
             };
-            let at = |definitions| CheckOptions {
-                mode,
-                definitions,
-                ..CheckOptions::default()
+            let at = |definitions| {
+                CheckOptions::default()
+                    .with_mode(mode)
+                    .with_definitions(definitions)
             };
             if !run(&source, &at(Definitions::Allow)).is_empty() {
                 continue;

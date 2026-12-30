@@ -84,10 +84,7 @@ impl Grammar {
     /// use katex_complete::MathMode;
     /// use katex_complete::grammar::{Definitions, Grammar, GrammarOptions};
     ///
-    /// let options = GrammarOptions {
-    ///     definitions: Definitions::Refuse,
-    ///     ..GrammarOptions::default()
-    /// };
+    /// let options = GrammarOptions::default().with_definitions(Definitions::Refuse);
     /// let grammar = Grammar::with_options(MathMode::Inline, &options).unwrap();
     /// let result = grammar.check("\\def\\a{x}", Default::default());
     /// assert!(!result.is_valid());

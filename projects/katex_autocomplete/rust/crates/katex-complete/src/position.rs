@@ -10,6 +10,7 @@
     derive(serde::Serialize, serde::Deserialize),
     serde(rename_all = "camelCase")
 )]
+#[non_exhaustive]
 pub enum PositionEncoding {
     /// Byte offsets into the UTF-8 source.
     #[default]

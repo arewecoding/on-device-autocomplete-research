@@ -34,6 +34,7 @@ pub const KATEX_VERSION: &str = "0.19.1";
     derive(serde::Serialize, serde::Deserialize),
     serde(rename_all = "camelCase")
 )]
+#[non_exhaustive]
 pub enum Strictness {
     /// KaTeX's default, `strict: "warn"`.
     #[default]
@@ -160,6 +161,7 @@ pub enum SizeUnits {
 
 /// The units one size argument allows, by the mode the command is used in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct ModeUnits {
     /// In math mode.
     pub math: SizeUnits,
@@ -192,6 +194,7 @@ pub enum ArgType {
 
 /// The modes something is accepted in. Both flags can be false.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Modes {
     /// Accepted in math mode.
     pub math: bool,
@@ -201,6 +204,7 @@ pub struct Modes {
 
 /// A command that takes the rest of the enclosing expression as its body.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Declaration {
     /// A size such as `\large`. It also allows a second infix command:
     /// `a\over\large b\over c` renders.
@@ -223,6 +227,7 @@ impl Declaration {
 
 /// How the braced argument of a command is structured.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum BodyKind {
     /// An ordinary group, or no argument.
     Plain,
@@ -254,6 +259,7 @@ pub enum MaxColumns {
 // Independent probe results; no combination of them forms a state.
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct GrammarFacts {
     /// Modes in which some use of the command renders. It differs from
     /// [`Command::modes`] where the strict setting rejects a mode, or where
@@ -333,6 +339,7 @@ impl GrammarFacts {
 
 /// Where KaTeX defines a command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Source {
     /// The function table.
     Function,
@@ -346,6 +353,7 @@ pub enum Source {
 
 /// Ranking tier of a completion.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Tier {
     /// Curated, everyday entries.
     Core,
@@ -366,6 +374,7 @@ pub enum Placement {
 
 /// What to offer when completing a command or environment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Completion {
     /// Ranking tier.
     pub tier: Tier,
@@ -377,6 +386,7 @@ pub struct Completion {
 
 /// The definition of a macro.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MacroBody {
     /// The replacement text, with `#n` standing for argument `n`.
     Expansion(&'static str),
@@ -389,6 +399,7 @@ pub enum MacroBody {
 // forms a state that an enum could name.
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Command {
     /// The name, including the leading backslash.
     pub name: &'static str,
@@ -463,6 +474,7 @@ impl Command {
 // Independent facts copied from KaTeX and its behaviour.
 #[allow(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Environment {
     /// The name as written between the braces.
     pub name: &'static str,
@@ -507,6 +519,7 @@ impl Environment {
 /// A macro named by a literal character rather than a control sequence, such as
 /// `~` or `≠`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct CharacterMacro {
     /// The character that invokes the macro.
     pub name: &'static str,
@@ -695,6 +708,7 @@ pub fn is_text_operand_char(c: char) -> bool {
 /// A family matters in text only. A font that does not exist at all, such as
 /// bold typewriter, is not a matter of these functions.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum FontContext {
     /// Upright, medium, with no family of its own.
     #[default]

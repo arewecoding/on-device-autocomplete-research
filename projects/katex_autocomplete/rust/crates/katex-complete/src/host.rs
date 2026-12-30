@@ -32,7 +32,7 @@ fn default_candidates() -> u32 {
 
 /// The request of `complete` from a JavaScript host. Positions are UTF-16
 /// unless `encoding` says otherwise; an unknown field is refused.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[non_exhaustive]
 pub struct Complete {
@@ -68,7 +68,7 @@ impl From<Complete> for CompletionRequest<'static> {
 
 /// The request of `analyze` from a JavaScript host, with the defaults of
 /// [`Complete`].
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[non_exhaustive]
 pub struct Analyze {
@@ -95,7 +95,7 @@ impl From<Analyze> for AnalyzeRequest<'static> {
 
 /// The request of `check` from a JavaScript host, with the defaults of
 /// [`Complete`].
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[non_exhaustive]
 pub struct Check {
@@ -119,7 +119,7 @@ impl From<Check> for CheckRequest<'static> {
 
 /// What an engine is built with, from a JavaScript host. Every field may be
 /// left out; an unknown field is refused.
-#[derive(Debug, Default, Deserialize)]
+#[derive(Debug, Default, Deserialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 #[non_exhaustive]
 pub struct EngineOptions {

@@ -45,6 +45,15 @@ pub struct Builder {
     providers: Vec<Box<dyn CandidateProvider>>,
 }
 
+impl std::fmt::Debug for Builder {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Builder")
+            .field("config", &self.config)
+            .field("providers", &self.providers.len())
+            .finish()
+    }
+}
+
 impl Builder {
     /// A builder with `KaTeX`'s own settings and no host macros.
     pub fn new() -> Self {

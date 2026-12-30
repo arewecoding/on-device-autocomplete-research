@@ -161,10 +161,7 @@ fn environments() {
             &["Unclosed $ <19:{", "Unclosed $ <0:\\begin"],
         ),
     ]);
-    let display = CheckOptions {
-        mode: MathMode::Display,
-        ..CheckOptions::default()
-    };
+    let display = CheckOptions::default().with_mode(MathMode::Display);
     expect_with(
         &display,
         &[(
@@ -251,10 +248,7 @@ fn verbs_and_comments() {
         ("x%", &[]),
         ("{x%", &["Unclosed $ <0:{"]),
     ]);
-    let error = CheckOptions {
-        strictness: Strictness::Error,
-        ..CheckOptions::default()
-    };
+    let error = CheckOptions::default().with_strictness(Strictness::Error);
     expect_with(
         &error,
         &[
@@ -268,33 +262,15 @@ fn verbs_and_comments() {
 #[test]
 fn macro_calls() {
     let macros = [
-        Macro {
-            name: "\\pair".to_owned(),
-            expansion: "\\left(#1,#2\\right)".to_owned(),
-            parameters: 2,
-        },
-        Macro {
-            name: "\\open".to_owned(),
-            expansion: "\\left(x".to_owned(),
-            parameters: 0,
-        },
+        Macro::new("\\pair", "\\left(#1,#2\\right)").with_parameters(2),
+        Macro::new("\\open", "\\left(x").with_parameters(0),
     ];
     let error = check(
         "",
-        &CheckOptions {
-            macros: &[Macro {
-                name: "x".to_owned(),
-                expansion: String::new(),
-                parameters: 0,
-            }],
-            ..CheckOptions::default()
-        },
+        &CheckOptions::default().with_macros(&[Macro::new("x", String::new()).with_parameters(0)]),
     );
     assert!(matches!(error, Err(MacroError::Name(_))));
-    let options = CheckOptions {
-        macros: &macros[..1],
-        ..CheckOptions::default()
-    };
+    let options = CheckOptions::default().with_macros(&macros[..1]);
     expect_with(
         &options,
         &[
@@ -318,10 +294,7 @@ fn macro_calls() {
         ],
     );
     // An error inside an expansion is reported at the use.
-    let options = CheckOptions {
-        macros: &macros[1..],
-        ..CheckOptions::default()
-    };
+    let options = CheckOptions::default().with_macros(&macros[1..]);
     expect_with(&options, &[("a\\open", &["Unclosed $ <1:\\open"])]);
 }
 
@@ -337,10 +310,7 @@ fn a_body_that_ends_the_group_of_its_definition_is_refused() {
         "{\\def\\b{}\\gdef\\a#1{\\egroup #1}\\a x",
     ] {
         for strictness in [Strictness::Default, Strictness::Error] {
-            let options = CheckOptions {
-                strictness,
-                ..CheckOptions::default()
-            };
+            let options = CheckOptions::default().with_strictness(strictness);
             let diagnostics = run(source, &options);
             assert_eq!(
                 diagnostics.first().map(|d| d.kind),
@@ -362,15 +332,8 @@ fn openers_of_what_a_body_opens_after_an_argument() {
         // A token that is the whole argument opens what it opens itself.
         ("\\def\\a#1{#1}\\a\\sqrt", &["MissingArgument $ <14:\\sqrt"]),
     ]);
-    let macros = [Macro {
-        name: "\\op".to_owned(),
-        expansion: "#1\\left(".to_owned(),
-        parameters: 1,
-    }];
-    let options = CheckOptions {
-        macros: &macros,
-        ..CheckOptions::default()
-    };
+    let macros = [Macro::new("\\op", "#1\\left(").with_parameters(1)];
+    let options = CheckOptions::default().with_macros(&macros);
     expect_with(
         &options,
         &[
@@ -529,14 +492,8 @@ fn delimiter_braces_in_a_macro_argument_are_counted_once() {
             &["Unclosed $ <21:{", "Unclosed $ <16:{"],
         ),
     ]);
-    let options = CheckOptions {
-        macros: &[Macro {
-            name: "\\id".to_owned(),
-            expansion: "#1".to_owned(),
-            parameters: 1,
-        }],
-        ..CheckOptions::default()
-    };
+    let macros = [Macro::new("\\id", "#1").with_parameters(1)];
+    let options = CheckOptions::default().with_macros(&macros);
     expect_with(&options, &[("\\id{\\big{(x}}", &["InvalidDelimiter 8:{"])]);
 }
 
@@ -634,10 +591,7 @@ fn errors_before_the_end_keep_the_openers() {
 
 #[test]
 fn spans_are_in_the_callers_encoding() {
-    let options = CheckOptions {
-        encoding: PositionEncoding::Utf16,
-        ..CheckOptions::default()
-    };
+    let options = CheckOptions::default().with_encoding(PositionEncoding::Utf16);
     // The letter is four bytes and two UTF-16 units.
     let got: Vec<_> = run("\\text{\u{1d465}}{\\frac{a", &options)
         .iter()
@@ -718,10 +672,9 @@ fn spans_file() {
         let macros: Vec<Macro> = parse("macros")
             .unwrap_or_default()
             .into_iter()
-            .map(|m| Macro {
-                name: m[0].clone(),
-                expansion: m[1].clone(),
-                parameters: m[2].parse().unwrap_or_else(|e| panic!("{e}: {line}")),
+            .map(|m| {
+                Macro::new(m[0].clone(), m[1].clone())
+                    .with_parameters(m[2].parse().unwrap_or_else(|e| panic!("{e}: {line}")))
             })
             .collect();
         let strict = field(line, "strict").and_then(json_string);
@@ -738,17 +691,17 @@ fn spans_file() {
                     assert_ne!(key, "expect", "bad line {line}");
                     continue;
                 };
-                let options = CheckOptions {
-                    mode: if field(line, "display").is_some_and(|d| d.starts_with("true")) {
-                        MathMode::Display
-                    } else {
-                        MathMode::Inline
-                    },
-                    strictness,
-                    macros: &macros,
-                    encoding,
-                    ..CheckOptions::default()
-                };
+                let options = CheckOptions::default()
+                    .with_mode(
+                        if field(line, "display").is_some_and(|d| d.starts_with("true")) {
+                            MathMode::Display
+                        } else {
+                            MathMode::Inline
+                        },
+                    )
+                    .with_strictness(strictness)
+                    .with_macros(&macros)
+                    .with_encoding(encoding);
                 let diagnostics = run(&source, &options);
                 kinds.extend(diagnostics.iter().map(|d| format!("{:?}", d.kind)));
                 let got: Vec<_> = diagnostics.iter().map(listed).collect();

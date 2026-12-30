@@ -48,7 +48,8 @@ pub enum Definitions {
 }
 
 /// What [`Grammar::with_options`] is compiled from, beside the math mode.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct GrammarOptions<'a> {
     /// The default is `KaTeX`'s `strict: "warn"`.
     pub strictness: Strictness,
@@ -56,6 +57,29 @@ pub struct GrammarOptions<'a> {
     pub definitions: Definitions,
     /// The host's macros.
     pub macros: &'a [Macro],
+}
+
+impl<'a> GrammarOptions<'a> {
+    /// Sets how strict the grammar is.
+    #[must_use]
+    pub fn with_strictness(mut self, strictness: Strictness) -> Self {
+        self.strictness = strictness;
+        self
+    }
+
+    /// Sets whether a formula may define macros.
+    #[must_use]
+    pub fn with_definitions(mut self, definitions: Definitions) -> Self {
+        self.definitions = definitions;
+        self
+    }
+
+    /// Sets the host's macros.
+    #[must_use]
+    pub fn with_macros(mut self, macros: &'a [Macro]) -> Self {
+        self.macros = macros;
+        self
+    }
 }
 
 /// A macro that the host defines, such as `\RR` as `\mathbb{R}`, with the
@@ -66,6 +90,7 @@ pub struct GrammarOptions<'a> {
     derive(serde::Serialize, serde::Deserialize),
     serde(rename_all = "camelCase", from = "MacroData")
 )]
+#[non_exhaustive]
 pub struct Macro {
     /// One control sequence, including the backslash.
     pub name: String,
@@ -99,6 +124,14 @@ impl From<MacroData> for Macro {
 }
 
 impl Macro {
+    /// Sets how many arguments it takes, in place of what [`new`](Self::new)
+    /// counted. Compiling the grammar checks it against the text.
+    #[must_use]
+    pub fn with_parameters(mut self, parameters: u8) -> Self {
+        self.parameters = parameters;
+        self
+    }
+
     /// A macro that takes the arguments its text names: `#1` to `#n`, counted
     /// as `KaTeX` counts them. `##` is a `#` and names none.
     ///
@@ -883,10 +916,7 @@ pub struct Diagnostic {
 ///     assert_eq!(first(source, &plain)?, Some(kind), "{source}");
 /// }
 ///
-/// let strict = CheckOptions {
-///     strictness: Strictness::Error,
-///     ..plain
-/// };
+/// let strict = plain.with_strictness(Strictness::Error);
 /// for (source, kind) in [
 ///     (r"\htmlId{a}{x}", ErrorKind::BlockedByStrict),
 ///     ("a % b", ErrorKind::UnterminatedComment),
@@ -894,10 +924,7 @@ pub struct Diagnostic {
 ///     assert_eq!(first(source, &strict)?, Some(kind), "{source}");
 /// }
 ///
-/// let display = CheckOptions {
-///     mode: MathMode::Display,
-///     ..plain
-/// };
+/// let display = plain.with_mode(MathMode::Display);
 /// for (source, kind) in [
 ///     (r"\begin{split} a & b & c \end{split}", ErrorKind::TooManyColumns),
 ///     (r"\tag{1} \tag{2}", ErrorKind::MultipleTag),
@@ -905,10 +932,7 @@ pub struct Diagnostic {
 ///     assert_eq!(first(source, &display)?, Some(kind), "{source}");
 /// }
 ///
-/// let refusing = CheckOptions {
-///     definitions: Definitions::Refuse,
-///     ..plain
-/// };
+/// let refusing = plain.with_definitions(Definitions::Refuse);
 /// let refused = first(r"\def\a{x}", &refusing)?;
 /// assert_eq!(refused, Some(ErrorKind::DefinitionRefused));
 /// # Ok::<(), katex_complete::MacroError>(())
@@ -1095,6 +1119,7 @@ impl ClassSet {
 
 /// What may follow. Informative; `permits` is exact.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Allowed {
     /// The classes of token.
     pub classes: ClassSet,

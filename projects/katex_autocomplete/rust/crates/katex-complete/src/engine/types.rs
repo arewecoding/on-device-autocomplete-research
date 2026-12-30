@@ -11,7 +11,7 @@ use crate::{MathMode, PositionEncoding, Span};
 const MAX_CANDIDATES: usize = 5;
 
 /// What an [`Engine`](crate::Engine) is fixed to.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct EngineConfig {
     /// The default is `KaTeX`'s own.
@@ -52,6 +52,7 @@ impl EngineConfig {
     derive(serde::Serialize, serde::Deserialize),
     serde(rename_all = "camelCase")
 )]
+#[non_exhaustive]
 pub enum TriggerKind {
     /// The user is typing.
     #[default]
@@ -92,7 +93,7 @@ pub enum TriggerKind {
 /// }));
 /// # Ok::<(), katex_complete::MacroError>(())
 /// ```
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(
     feature = "serde",
     derive(serde::Serialize, serde::Deserialize),
@@ -190,7 +191,7 @@ impl<'a> CompletionRequest<'a> {
 }
 
 /// A request to [`Engine::analyze`](crate::Engine::analyze).
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(
     feature = "serde",
     derive(serde::Serialize, serde::Deserialize),
@@ -263,7 +264,7 @@ impl<'a> AnalyzeRequest<'a> {
 /// assert!(engine.check(&align.with_mode(MathMode::Display))?.is_valid());
 /// # Ok::<(), katex_complete::MacroError>(())
 /// ```
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(
     feature = "serde",
     derive(serde::Serialize, serde::Deserialize),

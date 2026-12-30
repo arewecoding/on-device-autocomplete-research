@@ -378,10 +378,8 @@ impl Walker {
     pub fn new(seed: u64, mode: MathMode, strictness: Strictness, max_bytes: usize) -> Self {
         let hosts: Vec<Macro> = HOSTS
             .iter()
-            .map(|&(name, expansion, parameters)| Macro {
-                name: name.to_owned(),
-                expansion: expansion.to_owned(),
-                parameters,
+            .map(|&(name, expansion, parameters)| {
+                Macro::new(name.to_owned(), expansion.to_owned()).with_parameters(parameters)
             })
             .collect();
         let grammar = |macros: &[Macro]| {

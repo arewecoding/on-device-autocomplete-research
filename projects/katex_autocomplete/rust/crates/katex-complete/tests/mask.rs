@@ -491,10 +491,8 @@ const PREFIXES: &[&str] = &[
 ];
 
 fn host() -> Vec<Macro> {
-    let entry = |name: &str, expansion: &str, parameters| Macro {
-        name: name.to_owned(),
-        expansion: expansion.to_owned(),
-        parameters,
+    let entry = |name: &str, expansion: &str, parameters| {
+        Macro::new(name.to_owned(), expansion.to_owned()).with_parameters(parameters)
     };
     vec![
         entry("\\RR", "\\mathbb{R}", 0),
@@ -530,11 +528,7 @@ fn the_mask_is_feed_in_every_kind_of_frame() {
     let macros = host();
     let mut with_hosts = macros.clone();
     for name in ["\\a", "\\b"] {
-        with_hosts.push(Macro {
-            name: name.to_owned(),
-            expansion: String::new(),
-            parameters: 0,
-        });
+        with_hosts.push(Macro::new(name.to_owned(), String::new()).with_parameters(0));
     }
     let mut mask = TokenMask::default();
     for (display, strictness) in settings() {

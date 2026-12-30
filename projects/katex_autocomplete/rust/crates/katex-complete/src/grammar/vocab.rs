@@ -131,6 +131,7 @@ pub enum BadTokenKind {
 
 /// A token that [`Vocabulary::new`] refuses.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct BadToken {
     /// Its index in the vocabulary.
     pub id: usize,
@@ -142,6 +143,7 @@ pub struct BadToken {
 
 /// The tokens that break the tokenizer contract.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct VocabError {
     /// All of them, by id.
     pub tokens: Vec<BadToken>,

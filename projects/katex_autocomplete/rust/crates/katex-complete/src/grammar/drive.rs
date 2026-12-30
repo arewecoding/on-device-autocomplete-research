@@ -6,6 +6,7 @@ use crate::{Span, next_token};
 
 /// The first token of a source that the state refuses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Rejection {
     /// Where the token is in the source.
     pub span: Span,

@@ -24,7 +24,8 @@ use super::{
 use crate::{MathMode, PositionEncoding, Span, Terminal, next_token};
 
 /// Settings for one [`check`] call.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct CheckOptions<'a> {
     /// Inline or display math.
     pub mode: MathMode,
@@ -38,8 +39,45 @@ pub struct CheckOptions<'a> {
     pub definitions: Definitions,
 }
 
+impl<'a> CheckOptions<'a> {
+    /// Sets whether the source is inline or display math.
+    #[must_use]
+    pub fn with_mode(mut self, mode: MathMode) -> Self {
+        self.mode = mode;
+        self
+    }
+
+    /// Sets how strict the grammar is.
+    #[must_use]
+    pub fn with_strictness(mut self, strictness: Strictness) -> Self {
+        self.strictness = strictness;
+        self
+    }
+
+    /// Sets the host's macros.
+    #[must_use]
+    pub fn with_macros(mut self, macros: &'a [Macro]) -> Self {
+        self.macros = macros;
+        self
+    }
+
+    /// Sets the encoding of the returned spans.
+    #[must_use]
+    pub fn with_encoding(mut self, encoding: PositionEncoding) -> Self {
+        self.encoding = encoding;
+        self
+    }
+
+    /// Sets whether a formula may define macros.
+    #[must_use]
+    pub fn with_definitions(mut self, definitions: Definitions) -> Self {
+        self.definitions = definitions;
+        self
+    }
+}
+
 /// What [`check`] found.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 #[cfg_attr(
     feature = "serde",
