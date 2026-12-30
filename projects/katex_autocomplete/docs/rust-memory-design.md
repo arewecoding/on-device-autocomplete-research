@@ -1,7 +1,7 @@
 # M8 design: remembered formulas (`katex-complete-memory`)
 
-Status: built, 2026-12-30, on branch `rust-engine` (design made at
-`c4d9d59`); not marked done until CI passes. Results are in section 18.
+Status: done, 2026-12-30, on branch `rust-engine` (design made at
+`c4d9d59`); CI passed at `0753b4a`. Results are in section 18.
 Builds on [the plan](rust-engine-plan.md) (M8 row, D4, D5, "Lattice
 integration"), [the M4 engine](rust-engine-design.md) (providers,
 section 8.1 validation, section 9 ranking), [the Lattice
