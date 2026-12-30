@@ -5,7 +5,7 @@ const engine = createCompletionEngine();
 
 const main = async () => {
   const result = await engine.complete({
-    requestId: "smoke-playground",
+    requestId: "smoke-ts-engine",
     documentVersion: 1,
     source: "\\sq",
     selection: {
@@ -20,7 +20,7 @@ const main = async () => {
   });
 
   if (result.candidates[0]?.textEdit.newText !== "\\sqrt{}") {
-    throw new Error("Standalone Svelte playground smoke check did not return \\sqrt{}.");
+    throw new Error("TypeScript engine smoke check did not return \\sqrt{}.");
   }
 
   const macroValidation = engine.validate("\\RR", {
@@ -33,7 +33,7 @@ const main = async () => {
   });
 
   if (!macroValidation.valid) {
-    throw new Error("Standalone Svelte playground smoke check failed for a macro-backed example.");
+    throw new Error("TypeScript engine smoke check failed for a macro-backed example.");
   }
 
   const session = createLspSession(engine);
@@ -53,10 +53,10 @@ const main = async () => {
       diagnostic.message.includes("exactly one physical line")
     )
   ) {
-    throw new Error("Standalone Svelte playground smoke check failed to surface the single-line LSP diagnostic.");
+    throw new Error("TypeScript engine smoke check failed to surface the single-line LSP diagnostic.");
   }
 
-  process.stdout.write("svelte playground smoke checks passed\n");
+  process.stdout.write("TypeScript engine smoke checks passed\n");
 };
 
 await main();

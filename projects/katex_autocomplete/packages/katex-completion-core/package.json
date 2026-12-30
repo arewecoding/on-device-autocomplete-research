@@ -2,6 +2,7 @@
   "name": "@arewecoding/katex-completion-core",
   "version": "0.0.0-phase-7",
   "private": true,
+  "description": "Legacy TypeScript prototype; the engine is rust/crates/katex-complete.",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",

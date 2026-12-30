@@ -40,7 +40,7 @@
     "playground:dev": "npm --workspace @arewecoding/katex-playground run dev",
     "playground:build": "npm --workspace @arewecoding/katex-playground run build",
     "playground:check": "npm --workspace @arewecoding/katex-playground run check",
-    "smoke:playground": "node ./scripts/smoke-svelte-playground.mjs",
+    "smoke:ts-engine": "node ./scripts/smoke-ts-engine.mjs",
     "wasm:build": "node ./scripts/build-wasm.mjs",
     "wasm:parity": "node ./scripts/wasm-parity.mjs",
     "prewasm:parity": "npm run wasm:build && tsc -b --force packages/katex-complete-wasm",
@@ -55,7 +55,8 @@
     "pretest": "npm run wasm:build && npm --workspace @arewecoding/katex-playground exec -- svelte-kit sync",
     "test": "vitest run --passWithNoTests false",
     "lint": "node ./scripts/check-workspace-lint.mjs",
-    "format:check": "node ./scripts/check-format.mjs"
+    "format:check": "node ./scripts/check-format.mjs",
+    "links:check": "node ./scripts/check-links.mjs --self-test"
   },
   "devDependencies": {
     "@sveltejs/adapter-auto": "^6.1.0",
@@ -70,5 +71,10 @@
     "typescript": "6.0.3",
     "vite": "^7.1.3",
     "vitest": "4.1.7"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.10.0": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
   }
 }

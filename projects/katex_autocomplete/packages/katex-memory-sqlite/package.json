@@ -2,6 +2,7 @@
   "name": "@arewecoding/katex-memory-sqlite",
   "version": "0.0.0-phase-7",
   "private": true,
+  "description": "Legacy TypeScript prototype; formula memory is rust/crates/katex-complete-memory.",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
