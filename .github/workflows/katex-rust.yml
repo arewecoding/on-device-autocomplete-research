@@ -80,8 +80,15 @@ jobs:
       - run: cargo clippy -p katex-complete --all-targets -- -D warnings
       # The runs above lint the wasm crate for the host only.
       - run: cargo clippy -p katex-complete-wasm --lib --target wasm32-unknown-unknown -- -D warnings
+      # The memory crate must build for the browser too, though no binding
+      # exposes it yet.
+      - run: cargo clippy -p katex-complete-memory --lib --all-features --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo build -p katex-complete-memory --lib --all-features --target wasm32-unknown-unknown
       # Runs the CLI's tests too.
       - run: cargo test --workspace
+      # No crate turns on the memory crate's `serde`, so the workspace run
+      # leaves its snapshot tests out.
+      - run: cargo test -p katex-complete-memory --all-features --locked
       # `serde` only adds serialization code and its tests, so running the
       # library's tests again without it (3 to 4 minutes here) would repeat the
       # run above. Build every test target and run the doc tests without it
@@ -128,6 +135,9 @@ jobs:
       # The notes run itself is local only; its self-test needs cargo, no notes.
       - run: npm run oracle:notes:selftest
         working-directory: projects/katex_autocomplete
+      # The memory evaluation too is run only by the owner of the notes.
+      - run: npm run memory:eval:selftest
+        working-directory: projects/katex_autocomplete
       - run: npm run prefix:check
         working-directory: projects/katex_autocomplete
       - run: npm run walk:check
@@ -136,6 +146,10 @@ jobs:
       # the engine design). The full run: a sample misses failures that only
       # rare commands cause.
       - run: npm run oracle:completions
+        working-directory: projects/katex_autocomplete
+      # Remembered formulas against KaTeX's HTML (section 12.4 of the memory
+      # design). In full, for the same reason.
+      - run: npm run oracle:memory
         working-directory: projects/katex_autocomplete
 
   msrv:
@@ -155,6 +169,7 @@ jobs:
       - run: cargo build --workspace --lib --locked
       # Tests and examples, not benches: `cargo test` does not build those.
       - run: cargo test --workspace --locked
+      - run: cargo test -p katex-complete-memory --all-features --locked
 
   # The language server in real editors (rust-lsp-design.md, section 14). The
   # VS Code extension is only type-checked here; its smoke test is local.
