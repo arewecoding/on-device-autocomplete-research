@@ -2,8 +2,8 @@
 //! `Content-Length` framing.
 //!
 //! Every wait for the server's output or its exit has a time limit, so a server
-//! that hangs fails the test; what is written to it is small enough to fit in
-//! the pipe. Every byte of stdout must belong to a frame that `Message::read`
+//! that hangs fails the test; what is written to it fits in the pipe or is read
+//! at once. Every byte of stdout must belong to a frame that `Message::read`
 //! took. The completion and publish golden files are rewritten with
 //! `UPDATE_GOLDEN=1`.
 // Owned JSON reads better in calls.
@@ -13,6 +13,7 @@ use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
+use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
@@ -51,6 +52,20 @@ impl<R: BufRead> BufRead for Recorded<R> {
             self.taken.extend_from_slice(&buffer[..count]);
         }
         self.inner.consume(count);
+    }
+}
+
+/// A reader that takes nothing new while a test holds the gate.
+struct Gated<R> {
+    inner: R,
+    gate: Arc<Mutex<()>>,
+}
+
+impl<R: Read> Read for Gated<R> {
+    fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+        // Not held over the read, which may block.
+        drop(self.gate.lock());
+        self.inner.read(out)
     }
 }
 
@@ -100,6 +115,8 @@ struct Server {
     child: Child,
     stdin: Option<ChildStdin>,
     frames: Receiver<Result<Value, String>>,
+    /// Held by a test to stop the reading of stdout.
+    gate: Arc<Mutex<()>>,
     stderr: Option<JoinHandle<Vec<u8>>>,
     /// Every message from the server so far.
     seen: Vec<Value>,
@@ -134,7 +151,11 @@ impl Server {
             .spawn()
             .expect("the binary starts");
         let stdin = child.stdin.take();
-        let frames = read_frames(child.stdout.take().expect("piped"));
+        let gate = Arc::new(Mutex::new(()));
+        let frames = read_frames(Gated {
+            inner: child.stdout.take().expect("piped"),
+            gate: Arc::clone(&gate),
+        });
         let mut pipe = child.stderr.take().expect("piped");
         let stderr = thread::spawn(move || {
             let mut bytes = Vec::new();
@@ -145,6 +166,7 @@ impl Server {
             child,
             stdin,
             frames,
+            gate,
             stderr: Some(stderr),
             seen: Vec::new(),
             taken: Vec::new(),
@@ -425,6 +447,46 @@ fn a_malformed_message_ends_with_1_and_is_not_printed() {
         assert!(!ended.stderr.contains(CANARY), "{shown}: {}", ended.stderr);
         assert!(ended.seen.iter().all(|m| !m.to_string().contains(CANARY)));
     }
+}
+
+/// The last answer is still being written when the reader fails: the server
+/// must finish it before it exits. The answer is far larger than a pipe holds
+/// and stdout is not read for a while, so the writer cannot have finished it.
+/// The size comes from the request id, which the answer repeats; the log
+/// level is the default, so nothing follows the answer.
+#[test]
+fn a_malformed_message_does_not_cut_the_last_answer() {
+    let mut server = Server::initialized(vscode(), json!({}));
+    let id = "i".repeat(256 << 10);
+    let mut bytes = Vec::new();
+    Message::from(Request::new(
+        RequestId::from(id.clone()),
+        "$/foo".to_owned(),
+        Value::Null,
+    ))
+    .write(&mut bytes)
+    .expect("a message");
+    let body = format!("{{{CANARY}");
+    write!(bytes, "Content-Length: {}\r\n\r\n{body}", body.len()).expect("a frame");
+
+    let gate = Arc::clone(&server.gate);
+    let held = gate.lock().expect("the gate");
+    server.write(&bytes);
+    // Time for a server that does not wait for its writer to exit.
+    let until = Instant::now() + Duration::from_millis(500);
+    while Instant::now() < until && server.child.try_wait().expect("a child").is_none() {
+        thread::sleep(Duration::from_millis(5));
+    }
+    drop(held);
+
+    // `end` fails on a frame that is cut short.
+    let ended = server.end();
+    assert_eq!(ended.code, Some(1));
+    let answer = ended.seen.last().expect("an answer");
+    assert!(answer["id"] == id.as_str(), "the last answer is missing");
+    assert_eq!(answer["error"]["code"], -32601);
+    assert!(ended.stderr.contains("io error"), "{}", ended.stderr);
+    assert!(!ended.stderr.contains(CANARY), "{}", ended.stderr);
 }
 
 /// A full session at `logLevel: debug` with the canary in every place where

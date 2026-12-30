@@ -80,7 +80,7 @@ which calls the library directly (plan, K1).
 
 | #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Rejected, and why                                                                                                                                                                                                                                                                                                                                                                                         |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L1  | **`lsp-server` 0.10, one synchronous loop**, no tokio. lsp-server supplies the stdio threads, framing, `Message` types and `Connection::memory()` for tests. All three reports agreed.                                                                                                                                                                                                                                                                                                                   | **tower-lsp**: unmaintained since 2023 (F7). **tower-lsp-server**: reorders notifications and requests unless cancellation is given up, needs tokio, and its next line needs 1.87 (F7). **async-lsp**: correct order but tokio and lsp-types 0.95 for microsecond work, against D4.                                                                                                                       |
+| L1  | **`lsp-server` 0.10, one synchronous loop**, no tokio. lsp-server supplies framing, `Message` types and `Connection::memory()` for tests; the stdio threads are our own (5.1). All three reports agreed.                                                                                                                                                                                                                                                                                                 | **tower-lsp**: unmaintained since 2023 (F7). **tower-lsp-server**: reorders notifications and requests unless cancellation is given up, needs tokio, and its next line needs 1.87 (F7). **async-lsp**: correct order but tokio and lsp-types 0.95 for microsecond work, against D4.                                                                                                                       |
 | L2  | **No `lsp-types`.** A hand-written serde subset (`protocol.rs`, about 15 shapes, roughly 250 lines). Incoming shapes are lenient (`#[serde(default)]`, unknown fields ignored); client capabilities are read by JSON pointer from a `serde_json::Value`. URIs are opaque strings, echoed back byte for byte. Outgoing shapes are pinned by golden files. The protocol report won.                                                                                                                        | **lsp-types 0.97** (regions and editors reports): no release since 2024-06; it pulls bitflags 1 and fluent-uri 0.1; a URI it rejects loses the whole `didOpen` (F5). Mainstream clients encode URIs (F6), so this is a robustness argument, not a known bug; the deciding facts are the age and that the server needs few shapes. **gen-lsp-types**: about one breaking release every two weeks (report). |
 | L3  | **Own lifecycle state machine** (section 5). lsp-server is used only for `Connection`, `Message` and framing.                                                                                                                                                                                                                                                                                                                                                                                            | `initialize_start`, `initialize_finish`, `handle_shutdown`: `unwrap` on send, a 30 s blocking wait, and errors on legal message orders (F3).                                                                                                                                                                                                                                                              |
 | L4  | **Position encoding: the first entry of the client's `general.positionEncodings` that is `utf-8`, `utf-16` or `utf-32`**; `utf-16` if the list is missing, empty, the wrong type or has none of these. Always sent in `positionEncoding`. VS Code gets utf-16, Neovim and Helix utf-8.                                                                                                                                                                                                                   | **"utf-8 whenever offered"** (editors report): ignores the client's stated order (F8). **utf-16 only**: conversions on every request for utf-8-first clients.                                                                                                                                                                                                                                             |
@@ -104,7 +104,7 @@ which calls the library directly (plan, K1).
 ```text
 rust/crates/katex-lsp/
   Cargo.toml          publish = false; lints = workspace; [[bin]] name = "katex-lsp", doc = false
-  src/main.rs         args, panic hook, 8 MiB loop thread, Connection::stdio, exit codes
+  src/main.rs         args, panic hook, 8 MiB loop thread, stdio threads, exit codes
   src/lib.rs          pub fn run(connection: Connection) -> Exit  (#[doc(hidden)], for tests)
   src/server.rs       lifecycle state machine, loop, dispatch, panic guard, debounce
   src/protocol.rs     serde subset: params, results, error codes
@@ -127,12 +127,12 @@ editors/              VS Code extension, Neovim and Helix configs, samples (sect
 
 `Cargo.toml` dependencies, each with a one-line reason in a comment:
 
-| Crate                 | Version                | License           | Why                                                             | Notes                                                                           |
-| --------------------- | ---------------------- | ----------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `katex-complete`      | path, features `serde` | Apache-2.0        | the engine; `serde` for the camelCase `ErrorKind` names         | already in the workspace                                                        |
-| `lsp-server`          | `0.10`                 | MIT OR Apache-2.0 | stdio threads, framing, `Message`, `Connection::memory`         | F1; no `rust-version`, so `Cargo.lock` pins it and the MSRV job catches a raise |
-| `crossbeam-channel`   | `0.5`                  | MIT OR Apache-2.0 | `recv_deadline` and `RecvTimeoutError` on lsp-server's receiver | already a dependency of lsp-server; named for the import                        |
-| `serde`, `serde_json` | `1`                    | MIT OR Apache-2.0 | the protocol subset                                             | already used                                                                    |
+| Crate                 | Version                | License           | Why                                                      | Notes                                                                           |
+| --------------------- | ---------------------- | ----------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `katex-complete`      | path, features `serde` | Apache-2.0        | the engine; `serde` for the camelCase `ErrorKind` names  | already in the workspace                                                        |
+| `lsp-server`          | `0.10`                 | MIT OR Apache-2.0 | framing, `Message`, `Connection`                         | F1; no `rust-version`, so `Cargo.lock` pins it and the MSRV job catches a raise |
+| `crossbeam-channel`   | `0.5`                  | MIT OR Apache-2.0 | stdio channels; `recv_deadline` on lsp-server's receiver | already a dependency of lsp-server; named for the import                        |
+| `serde`, `serde_json` | `1`                    | MIT OR Apache-2.0 | the protocol subset                                      | already used                                                                    |
 
 Net new crates in the tree: lsp-server, crossbeam-channel, crossbeam-utils,
 log. No dev-dependency is added: tests use a hand-written seeded xorshift for
@@ -170,11 +170,17 @@ name from the server's own types and is sent as `invalid params: …`; every
 - `$/cancelRequest` is ignored: the loop answers each request before it reads
   the next message, so a cancel always arrives after its answer. The spec lets
   a server ignore `$/` notifications, and requests take milliseconds.
-- On a clean `exit` or EOF the server drops its `Connection` first (otherwise
-  the writer thread never ends), then joins the IO threads. A join error is
-  logged by `io::ErrorKind` only (F3: its text may hold a message body).
-- A malformed body ends the connection inside lsp-server (F3). This is
-  accepted, as rust-analyzer accepts it; the client restarts the server.
+- The stdio transport is our own (`main.rs`): a reader and a writer thread on
+  zero-capacity channels, as in lsp-server's, whose `IoThreads::join` returns a
+  reader error before it joins the writer and so could cut the last frame.
+- The server drops its `Connection` first (otherwise the writer thread never
+  ends), then joins the writer, always, and then the reader, except after a
+  panic of the loop thread. A join error is logged by `io::ErrorKind` only (F3:
+  its text may hold a message body). The server finishes writing before it
+  exits, so a client that stops reading stdout without closing it keeps it
+  alive.
+- A malformed body ends the connection in the reader (F3). This is accepted, as
+  rust-analyzer accepts it; the client restarts the server.
 
 ### 5.2 Capabilities (exact JSON)
 
@@ -948,6 +954,7 @@ hanging CI.
 | a malformed body containing the canary `KATEX-CANARY-7f3a`                            | exit code 1; the canary appears nowhere on stderr                                  |
 | `didOpen` with the canary inside a formula and `logLevel: debug`, then a full session | the canary appears in no `window/logMessage` and nowhere on stderr                 |
 | C1, C2, C7, D1 through the binary                                                     | equal to `tests/golden/completion-*.json` and `publish-*.json`                     |
+| a malformed body while a 256 KiB answer is being written                              | the whole answer arrives; exit code 1                                              |
 | whole session                                                                         | stdout holds only framed messages (every byte is accounted for by `Message::read`) |
 
 Golden files are compared as parsed JSON and rewritten with `UPDATE_GOLDEN=1`
@@ -1421,6 +1428,15 @@ says to revisit incremental sync; that decision is open.
   times, and never a limit under 20 ms.
 - `position::LineIndex::range` and `CompletionContext.trigger_character` are
   compiled for tests only.
+
+### Known limit found in CI
+
+After these results, the Linux CI job failed once in `tests/stdio.rs`
+(`a_malformed_message_ends_with_1_and_is_not_printed`, "failed to fill whole
+buffer"): lsp-server 0.10's `IoThreads::join` returned on the reader's error
+without joining the writer, so the process exited in the middle of a frame. The
+server now has its own stdio threads (5.1), and
+`a_malformed_message_does_not_cut_the_last_answer` covers it.
 
 ### Still open
 

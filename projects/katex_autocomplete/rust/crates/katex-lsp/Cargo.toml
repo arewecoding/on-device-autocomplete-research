@@ -21,9 +21,9 @@ doc = false
 [dependencies]
 # The engine; `serde` gives the camelCase `ErrorKind` names.
 katex-complete = { workspace = true, features = ["serde"] }
-# The stdio threads, message framing and the in-memory connection for tests.
+# Message types, framing and `Connection`; the stdio threads are in main.rs.
 lsp-server = "0.10"
-# `recv_deadline` and `RecvTimeoutError` on lsp-server's receiver.
+# The stdio channels, and `recv_deadline` on lsp-server's receiver.
 crossbeam-channel = "0.5"
 # The hand-written protocol subset.
 serde.workspace = true
