@@ -1,13 +1,4 @@
-//! Remembered formulas as completion candidates for `katex-complete`.
-//!
-//! The host tells a [`Memory`] which formulas each place in its notes holds
-//! ([`Memory::set_origin`]); a [`MemoryProvider`] then offers the rest of a
-//! formula that was written before. The design is
-//! `docs/rust-memory-design.md`.
-//!
-//! The crate does no I/O, reads no clock and logs nothing. No error, report
-//! or `Debug` output of its types holds formula text or an origin key.
-
+#![doc = include_str!("../README.md")]
 // A slice panic message quotes the string it slices, and the strings here are
 // private.
 #![cfg_attr(

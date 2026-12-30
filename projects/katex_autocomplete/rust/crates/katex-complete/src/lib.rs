@@ -1,9 +1,4 @@
-//! Grammar-aware completion for KaTeX math.
-//!
-//! The crate grows milestone by milestone (see `docs/rust-engine-plan.md`):
-//! a tolerant lexer and grammar state (M2), a checker tested against real
-//! KaTeX (M3) and the completion engine (M4). The M2 design is in
-//! `docs/rust-grammar-design.md`.
+#![doc = include_str!("../README.md")]
 
 mod engine;
 pub mod grammar;

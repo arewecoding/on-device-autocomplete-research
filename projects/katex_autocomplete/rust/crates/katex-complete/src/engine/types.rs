@@ -61,6 +61,37 @@ pub enum TriggerKind {
 }
 
 /// A request to [`Engine::complete`](crate::Engine::complete).
+///
+/// [`new`](Self::new) counts in UTF-8 bytes. A JavaScript or LSP host counts
+/// in UTF-16 code units and says so, and a selection is a range instead of a
+/// cursor:
+///
+/// ```
+/// use katex_complete::{
+///     CandidateKind, CompletionRequest, Engine, EngineConfig, PositionEncoding, Span,
+///     TriggerKind,
+/// };
+///
+/// let engine = Engine::new(EngineConfig::default())?;
+///
+/// // The letter before the `+` is 4 bytes and 2 UTF-16 units.
+/// let source = "\u{1d465}+\\al";
+/// let typed = CompletionRequest::new(source, 0)
+///     .with_encoding(PositionEncoding::Utf16)
+///     .with_selection(Span { start: 6, end: 6 });
+/// let response = engine.complete(&typed)?;
+/// assert_eq!(response.replace, Span { start: 3, end: 6 });
+///
+/// // Asked for on a selection, it can wrap the selected text.
+/// let selected = CompletionRequest::new("a+b", 0)
+///     .with_selection(Span { start: 0, end: 3 })
+///     .with_trigger(TriggerKind::Invoked);
+/// let response = engine.complete(&selected)?;
+/// assert!(response.candidates.iter().any(|candidate| {
+///     candidate.kind == CandidateKind::Wrap && candidate.edit.new_text == "(a+b)"
+/// }));
+/// # Ok::<(), katex_complete::MacroError>(())
+/// ```
 #[derive(Clone, Debug)]
 #[cfg_attr(
     feature = "serde",
@@ -218,6 +249,20 @@ impl<'a> AnalyzeRequest<'a> {
 }
 
 /// A request to [`Engine::check`](crate::Engine::check).
+///
+/// ```
+/// use katex_complete::{CheckRequest, Engine, EngineConfig, ErrorKind, MathMode};
+///
+/// let engine = Engine::new(EngineConfig::default())?;
+/// let result = engine.check(&CheckRequest::new(r"\frac{1}"))?;
+/// assert_eq!(result.diagnostics[0].kind, ErrorKind::MissingArgument);
+///
+/// // `align` is allowed in display math only.
+/// let align = CheckRequest::new(r"\begin{align} a &= b \end{align}");
+/// assert!(!engine.check(&align)?.is_valid());
+/// assert!(engine.check(&align.with_mode(MathMode::Display))?.is_valid());
+/// # Ok::<(), katex_complete::MacroError>(())
+/// ```
 #[derive(Clone, Debug)]
 #[cfg_attr(
     feature = "serde",
@@ -275,6 +320,35 @@ impl<'a> CheckRequest<'a> {
 
 /// What [`Engine::complete`](crate::Engine::complete) found. Its positions are
 /// in the request's encoding.
+///
+/// To accept a candidate, replace [`edit.range`](TextEdit::range) with
+/// [`edit.new_text`](TextEdit::new_text). The ranges of
+/// [`String::replace_range`] are UTF-8 bytes, so ask in the default encoding
+/// or convert with [`PositionEncoding::to_byte`].
+///
+/// ```
+/// use katex_complete::{CompletionRequest, Engine, EngineConfig};
+///
+/// let engine = Engine::new(EngineConfig::default())?;
+/// let mut source = String::from(r"f(x) = \fr");
+/// let response = engine.complete(&CompletionRequest::new(source.as_str(), source.len()))?;
+/// assert!(response.preselect);
+///
+/// let first = &response.candidates[0];
+/// let range = first.edit.range;
+/// source.replace_range(range.start as usize..range.end as usize, &first.edit.new_text);
+/// assert_eq!(source, r"f(x) = \frac{}{}");
+///
+/// // The caret goes to the first tab stop, counted inside the new text.
+/// let caret = (range.start + first.tab_stops[0].range.start) as usize;
+/// assert_eq!(&source[..caret], r"f(x) = \frac{");
+///
+/// // What closes the innermost open construct is apart from the list.
+/// let source = "(1-p)^{n-k";
+/// let response = engine.complete(&CompletionRequest::new(source, source.len()))?;
+/// assert_eq!(response.close.map(|close| close.edit.new_text).as_deref(), Some("}"));
+/// # Ok::<(), katex_complete::MacroError>(())
+/// ```
 #[derive(Clone, Debug, PartialEq)]
 #[cfg_attr(
     feature = "serde",
@@ -445,17 +519,27 @@ impl TabStop {
     derive(serde::Serialize, serde::Deserialize),
     serde(rename_all = "camelCase")
 )]
-#[allow(missing_docs)] // The names say it.
 #[non_exhaustive]
 pub enum CandidateKind {
+    /// A command with nothing to fill in, such as `\alpha`.
     Command,
+    /// A text with places to fill in, such as a fraction with its two
+    /// arguments.
     Snippet,
+    /// The name of an environment after `\begin` or `\end`, with what
+    /// follows it.
     Environment,
+    /// A delimiter such as `\langle`, where one belongs.
     Delimiter,
+    /// What closes an open construct, such as a brace or `\right)`.
     Closer,
+    /// Braces for a `^` or `_` that waits for its operand.
     Script,
+    /// The selected text, in parentheses.
     Wrap,
+    /// A macro of the host or one defined in the formula.
     Macro,
+    /// A longer piece of a formula, as a provider proposes.
     Formula,
 }
 
@@ -466,14 +550,22 @@ pub enum CandidateKind {
     derive(serde::Serialize, serde::Deserialize),
     serde(rename_all = "camelCase")
 )]
-#[allow(missing_docs)] // The names say it.
 #[non_exhaustive]
 pub enum CandidateSource {
+    /// `KaTeX`'s own commands, delimiters and environments.
     Catalog,
+    /// A macro from [`EngineConfig::macros`] or from the request.
     HostMacro,
+    /// Built from what is open or selected at the cursor.
     Structure,
+    /// A formula that was written before. It is never preselected, and it
+    /// must start with the typed text.
     Memory,
+    /// A language model. Its text must start with the typed text and may
+    /// not use the commands of the default
+    /// [`DenySet`](crate::grammar::DenySet).
     Model,
+    /// Any other source, such as a macro defined in the formula itself.
     Other,
 }
 
@@ -481,6 +573,36 @@ pub enum CandidateSource {
 /// proposes.
 ///
 /// It is not called where completion does not apply, as in a comment or a URL.
+///
+/// ```
+/// use katex_complete::{
+///     CandidateProvider, CandidateSource, CompletionContext, CompletionRequest, ContextKind,
+///     Engine, EngineConfig, Proposal,
+/// };
+///
+/// /// Offers one constant while a command is typed.
+/// struct Constants;
+///
+/// impl CandidateProvider for Constants {
+///     fn propose(&self, context: &CompletionContext<'_>, out: &mut Vec<Proposal>) {
+///         let ContextKind::Command { prefix } = context.kind else {
+///             return;
+///         };
+///         let constant = r"\varepsilon_0";
+///         if constant.starts_with(prefix) {
+///             let proposal = Proposal::new(context.replace, constant, CandidateSource::Other);
+///             out.push(proposal.with_confidence(1.0));
+///         }
+///     }
+/// }
+///
+/// let engine = Engine::new(EngineConfig::default())?.with_provider(Box::new(Constants));
+/// let response = engine.complete(&CompletionRequest::new(r"\vare", 5))?;
+/// assert!(response.candidates.iter().any(|candidate| {
+///     candidate.source == CandidateSource::Other && candidate.edit.new_text == r"\varepsilon_0"
+/// }));
+/// # Ok::<(), katex_complete::MacroError>(())
+/// ```
 pub trait CandidateProvider: Send + Sync {
     /// Appends proposals for `context` to `out`.
     fn propose(&self, context: &CompletionContext<'_>, out: &mut Vec<Proposal>);

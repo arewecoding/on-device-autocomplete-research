@@ -2,7 +2,8 @@
 
 A Tauri v2 plugin for grammar-aware KaTeX completion, analysis and checking. It
 wraps `katex-complete`; the commands do no I/O. It needs Rust 1.92 and tauri
-2.13 or later. It is not published.
+2.13 or later. It is not published. It is not affiliated with the KaTeX
+project.
 
 The crate is a Cargo workspace of its own, so run `cargo` in this folder, not in
 `rust/`. Mobile has not been built.
@@ -13,6 +14,13 @@ In the app's `Cargo.toml`, with a path to this folder:
 
 ```toml
 tauri-plugin-katex = { path = ".../rust/crates/tauri-plugin-katex" }
+```
+
+After the first release on crates.io, the registry form will take its place. It
+does not work yet, and the name may change:
+
+```toml
+tauri-plugin-katex = "0.1"
 ```
 
 Register it, with the settings the app needs:
@@ -37,7 +45,7 @@ a grammar is compiled on every call.
 
 ### Remembered formulas
 
-[`katex-complete-memory`](../katex-complete-memory/README.md) plugs in with
+[`katex-complete-memory`](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/rust/crates/katex-complete-memory/README.md) plugs in with
 `provider`; the plugin needs no other change. Depend on it by path
 (`features = ["serde"]` to save it). The app keeps a clone of the memory and
 feeds it through commands of its own:

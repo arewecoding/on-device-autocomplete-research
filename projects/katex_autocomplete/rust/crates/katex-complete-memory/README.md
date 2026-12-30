@@ -1,11 +1,11 @@
 # katex-complete-memory
 
 Remembered formulas as completion candidates for
-[`katex-complete`](../katex-complete). Your app says which formulas each place in
+[`katex-complete`](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/rust/crates/katex-complete/README.md). Your app says which formulas each place in
 its notes holds; while a formula is typed again, the engine offers the rest of
 it. It does not learn a model, it does not rewrite text before the caret, and it
-is not published. The design is
-[`rust-memory-design.md`](../../../docs/rust-memory-design.md).
+is not published. It is not affiliated with the KaTeX project. The design is
+[`rust-memory-design.md`](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/docs/rust-memory-design.md).
 
 The crate does no I/O, reads no clock, logs nothing and uses no database. It
 needs Rust 1.85 and builds for `wasm32-unknown-unknown`.
@@ -16,22 +16,25 @@ needs Rust 1.85 and builds for `wasm32-unknown-unknown`.
 use katex_complete::{CandidateSource, CompletionRequest, Engine, EngineConfig};
 use katex_complete_memory::{FormulaId, Memory, MemoryConfig, SharedMemory};
 
-let memory = SharedMemory::new(Memory::new(MemoryConfig::default()));
-let engine = Engine::new(EngineConfig::default())?.with_provider(Box::new(memory.provider()));
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let memory = SharedMemory::new(Memory::new(MemoryConfig::default()));
+    let engine = Engine::new(EngineConfig::default())?.with_provider(Box::new(memory.provider()));
 
-// What one place in the notes holds now. The key is yours; it is opaque here.
-memory.write(|m| m.set_origin("note-1/block-1", [r"E = mc^2"]));
+    // What one place in the notes holds now. The key is yours; it is opaque here.
+    memory.write(|m| m.set_origin("note-1/block-1", [r"E = mc^2"]));
 
-let source = "E = mc";
-let response = engine.complete(&CompletionRequest::new(source, 6))?;
-let candidate = &response.candidates[0];
-assert_eq!(candidate.source, CandidateSource::Memory);
-assert_eq!(candidate.edit.new_text, "^2");
-assert!(!response.preselect);
+    let source = "E = mc";
+    let response = engine.complete(&CompletionRequest::new(source, 6))?;
+    let candidate = &response.candidates[0];
+    assert_eq!(candidate.source, CandidateSource::Memory);
+    assert_eq!(candidate.edit.new_text, "^2");
+    assert!(!response.preselect);
 
-// When the user accepts it.
-if let Some(id) = candidate.data.as_deref().and_then(FormulaId::from_data) {
-    memory.write(|m| m.accepted(id));
+    // When the user accepts it.
+    if let Some(id) = candidate.data.as_deref().and_then(FormulaId::from_data) {
+        memory.write(|m| m.accepted(id));
+    }
+    Ok(())
 }
 ```
 
@@ -58,27 +61,41 @@ With the `serde` feature, `Memory::snapshot` gives a value to serialize and
 `Memory::restore` reads it back. Where to write it, and whether to, is yours.
 
 ```rust
-let bytes = serde_json::to_vec(&memory.read(Memory::snapshot))?;
+#[cfg(feature = "serde")]
+use katex_complete_memory::{Memory, MemoryConfig, SharedMemory, Snapshot, SnapshotHeader};
 
-// Read the header first: a newer version is refused before a full parse.
-serde_json::from_slice::<SnapshotHeader>(&bytes)?.check()?;
-let snapshot: Snapshot = serde_json::from_slice(&bytes)?;
-let (restored, _skipped) = Memory::restore(snapshot, MemoryConfig::default())?;
-memory.replace(restored);
+#[cfg(feature = "serde")]
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let memory = SharedMemory::new(Memory::new(MemoryConfig::default()));
+    memory.write(|m| m.set_origin("note-1/block-1", [r"E = mc^2"]));
+
+    let bytes = serde_json::to_vec(&memory.read(Memory::snapshot))?;
+
+    // Read the header first: a newer version is refused before a full parse.
+    serde_json::from_slice::<SnapshotHeader>(&bytes)?.check()?;
+    let snapshot: Snapshot = serde_json::from_slice(&bytes)?;
+    let (restored, _skipped) = Memory::restore(snapshot, MemoryConfig::default())?;
+    memory.replace(restored);
+    assert_eq!(memory.read(Memory::len), 1);
+    Ok(())
+}
+
+#[cfg(not(feature = "serde"))]
+fn main() {}
 ```
 
 Ids given before a restore or a replace are not valid after it. If `check` or
 `restore` says `UnsupportedVersion`, leave the file as it is. A host that keeps
 memory across restarts must also forget notes that were deleted or changed
-outside it; see [the Lattice guide](../../../docs/lattice-integration.md),
+outside it; see [the Lattice guide](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/docs/lattice-integration.md),
 section 7.
 
 ## Privacy
 
 The formulas are the user's own text.
 
-- No error, count or `Debug` output of this crate holds a formula or an origin
-  key.
+- No error, count, report or `Debug` output of this crate holds a formula or
+  an origin key.
 - `Candidate`, `Proposal` and `CompletionResponse` of `katex-complete` derive
   `Debug` **with** the text. Never format them, a snapshot or a deserializer's
   error into a log: a `serde_json` error can quote the file. Report only what
@@ -92,8 +109,8 @@ The budget for the p99 of one `complete` is 1 ms at 200 characters and 5 ms at
 4,000. With up to 50,000 synthetic records it was met except in two cases: at 200
 characters an `Invoked` request could take up to about 1.3 ms, and when
 thousands of records share a long typed start it took up to about 12 ms. The
-numbers are at the top of `benches/recall.rs`. `cargo bench` needs a `[[bench]]`
-entry with `harness = false` that `Cargo.toml` does not have yet.
+numbers are at the top of `benches/recall.rs`. `cargo bench -p
+katex-complete-memory` runs [the benchmark](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/rust/crates/katex-complete-memory/benches/recall.rs).
 
 ## Owner evaluation
 
@@ -123,4 +140,4 @@ cargo test -p katex-complete-memory --all-features
 Without `--all-features` the snapshot tests do not run. The comparison with
 KaTeX is `npm run oracle:memory`, from the project root.
 
-Licensed under Apache-2.0 (see [LICENSE](../../../LICENSE)).
+Licensed under Apache-2.0 (see [LICENSE](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/LICENSE)).

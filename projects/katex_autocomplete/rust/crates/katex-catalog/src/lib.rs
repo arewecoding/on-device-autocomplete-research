@@ -1,27 +1,4 @@
-//! Tables of the commands, symbols, macros and environments that a pinned
-//! KaTeX version accepts.
-//!
-//! The tables are generated from KaTeX's own source: argument types, modes,
-//! environments, delimiters, literal characters and the macros named by a
-//! character (such as `~`), joined with completion data. Every table is
-//! sorted by name, so lookups are binary searches and all commands sharing a
-//! prefix form one slice. Regenerate them with `npm run grammar:rust`.
-//!
-//! The facts a grammar needs that KaTeX's tables do not state, such as which
-//! commands can be an unbraced superscript, are probed against KaTeX itself
-//! with `trust: false`: see [`GrammarFacts`], the column, tag and `\cr` fields
-//! of [`Environment`], and the code point lookups such as [`is_math_char`].
-//!
-//! Plain fields and free functions describe `strict: "error"`. What KaTeX's
-//! default setting additionally accepts is asked for with a [`Strictness`]:
-//! [`Command::facts_for`], [`Environment::max_columns_for`],
-//! [`CharacterMacro::for_strictness`] and the methods of [`Strictness`].
-//!
-//! ```
-//! let frac = katex_catalog::command("\\frac").expect("KaTeX has \\frac");
-//! assert_eq!(frac.required_args().len(), 2);
-//! assert!(frac.facts.operand.math);
-//! ```
+#![doc = include_str!("../README.md")]
 
 #[rustfmt::skip]
 mod generated;

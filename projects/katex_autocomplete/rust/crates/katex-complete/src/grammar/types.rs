@@ -834,7 +834,82 @@ pub struct Diagnostic {
 }
 
 /// Why a terminal cannot follow.
-#[allow(missing_docs)] // The names say it.
+///
+/// Each variant names a formula whose first diagnostic it is, in inline math
+/// with `KaTeX`'s default settings unless the line says otherwise. They are all
+/// checked here:
+///
+/// ```
+/// use katex_complete::grammar::Definitions;
+/// use katex_complete::{CheckOptions, ErrorKind, MathMode, Strictness, check};
+///
+/// let first = |source: &str, options: &CheckOptions<'_>| {
+///     check(source, options).map(|result| result.diagnostics.first().map(|d| d.kind))
+/// };
+///
+/// let plain = CheckOptions::default();
+/// for (source, kind) in [
+///     (r"\fooo", ErrorKind::UnknownCommand),
+///     (r"\text{\frac12}", ErrorKind::WrongMode),
+///     (r"\tag{1}", ErrorKind::DisplayOnly),
+///     (r"x^\sum", ErrorKind::NotAllowedAsArgument),
+///     (r"\frac{1}", ErrorKind::MissingArgument),
+///     ("a}", ErrorKind::UnmatchedCloser),
+///     ("x^1^2", ErrorKind::DoubleSuperscript),
+///     ("x_1_2", ErrorKind::DoubleSubscript),
+///     (r"x\limits", ErrorKind::LimitsWithoutOperator),
+///     (r"a \over b \over c", ErrorKind::DoubleInfix),
+///     (r"\left x", ErrorKind::InvalidDelimiter),
+///     (r"\middle|", ErrorKind::MiddleWithoutLeft),
+///     (r"\begin{foo}", ErrorKind::UnknownEnvironment),
+///     (r"\begin{matrix} a \end{pmatrix}", ErrorKind::EnvironmentMismatch),
+///     ("a & b", ErrorKind::AmpersandOutsideAlignment),
+///     (r"x \hline", ErrorKind::MisplacedHline),
+///     (r"\kern{1foo}", ErrorKind::InvalidSize),
+///     (r"\color{12}{x}", ErrorKind::InvalidColor),
+///     (r"\char'9", ErrorKind::InvalidNumber),
+///     ("x\\", ErrorKind::InvalidCharacter),
+///     (r"\verb|a", ErrorKind::UnterminatedVerb),
+///     (r"\def\x{\x} \x", ErrorKind::ExpansionLimit),
+///     (r"\newcommand\frac{x}", ErrorKind::AlreadyDefined),
+///     (r"\renewcommand\zz{x}", ErrorKind::NotDefined),
+///     (r"\sqrt[\left(]{x}", ErrorKind::UnreachableClose),
+///     (&"{".repeat(300), ErrorKind::TooDeep),
+///     ("{x", ErrorKind::Unclosed),
+/// ] {
+///     assert_eq!(first(source, &plain)?, Some(kind), "{source}");
+/// }
+///
+/// let strict = CheckOptions {
+///     strictness: Strictness::Error,
+///     ..plain
+/// };
+/// for (source, kind) in [
+///     (r"\htmlId{a}{x}", ErrorKind::BlockedByStrict),
+///     ("a % b", ErrorKind::UnterminatedComment),
+/// ] {
+///     assert_eq!(first(source, &strict)?, Some(kind), "{source}");
+/// }
+///
+/// let display = CheckOptions {
+///     mode: MathMode::Display,
+///     ..plain
+/// };
+/// for (source, kind) in [
+///     (r"\begin{split} a & b & c \end{split}", ErrorKind::TooManyColumns),
+///     (r"\tag{1} \tag{2}", ErrorKind::MultipleTag),
+/// ] {
+///     assert_eq!(first(source, &display)?, Some(kind), "{source}");
+/// }
+///
+/// let refusing = CheckOptions {
+///     definitions: Definitions::Refuse,
+///     ..plain
+/// };
+/// let refused = first(r"\def\a{x}", &refusing)?;
+/// assert_eq!(refused, Some(ErrorKind::DefinitionRefused));
+/// # Ok::<(), katex_complete::MacroError>(())
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 #[cfg_attr(
@@ -843,81 +918,152 @@ pub struct Diagnostic {
     serde(rename_all = "camelCase")
 )]
 pub enum ErrorKind {
+    /// A command that does not exist: `\fooo`.
     UnknownCommand,
+    /// A command of math in text, or the reverse: `\text{\frac12}`.
     WrongMode,
+    /// Allowed in display math only: `\tag{1}` inline.
     DisplayOnly,
+    /// Refused under `strict: "error"`: `\htmlId{a}{x}`.
     BlockedByStrict,
+    /// Cannot stand where an argument is read: `x^\sum`.
     /// Also a command or character that this library does not follow once a
     /// character has been given a meaning, wherever it stands.
     NotAllowedAsArgument,
+    /// An argument is not there: `\frac{1}`.
     MissingArgument,
+    /// A closer with nothing to close: `a}`.
     UnmatchedCloser,
+    /// Two superscripts on one atom: `x^1^2`.
     DoubleSuperscript,
+    /// Two subscripts on one atom: `x_1_2`.
     DoubleSubscript,
+    /// `\limits` that follows no operator: `x\limits`.
     LimitsWithoutOperator,
+    /// Two infix commands in one group: `a \over b \over c`.
     DoubleInfix,
+    /// Not a delimiter, where one belongs: `\left x`.
     InvalidDelimiter,
+    /// `\middle` outside `\left`: `\middle|`.
     MiddleWithoutLeft,
+    /// No such environment: `\begin{foo}`.
     UnknownEnvironment,
+    /// The names differ: `\begin{matrix} a \end{pmatrix}`.
     EnvironmentMismatch,
+    /// `&` outside an environment with columns: `a & b`.
     AmpersandOutsideAlignment,
+    /// More cells than the environment takes:
+    /// `\begin{split} a & b & c \end{split}` in display math.
     TooManyColumns,
+    /// `\hline` anywhere but at the start of a row: `x \hline`.
     MisplacedHline,
+    /// A second `\tag`: `\tag{1} \tag{2}` in display math.
     MultipleTag,
+    /// Not a size with a unit: `\kern{1foo}`.
     InvalidSize,
+    /// Not a colour: `\color{12}{x}`.
     InvalidColor,
+    /// Not a number: `\char'9`, whose digits are octal.
     InvalidNumber,
+    /// A character or token that cannot stand here: a `\` that ends
+    /// the input.
     InvalidCharacter,
+    /// A `\verb` without its closing delimiter: `\verb|a`.
     UnterminatedVerb,
+    /// A `%` comment that no newline ends: `a % b` under
+    /// `strict: "error"`.
     UnterminatedComment,
+    /// Too many macro expansions: `\def\x{\x} \x`.
     ExpansionLimit,
+    /// `\newcommand` of a name that exists: `\newcommand\frac{x}`.
     AlreadyDefined,
+    /// `\renewcommand` of a name that does not: `\renewcommand\zz{x}`.
     NotDefined,
+    /// What this opens could not be closed: `\sqrt[\left(]{x}`, where
+    /// the first `]` would end the option.
     UnreachableClose,
+    /// Nesting past the limit of this library: 300 `{` in a row.
     TooDeep,
+    /// Still open at the end of the input: `{x`.
     Unclosed,
-    /// A command that defines, under [`Definitions::Refuse`].
+    /// A command that defines, under [`Definitions::Refuse`]:
+    /// `\def\a{x}`.
     DefinitionRefused,
 }
 
 /// A class of token, for [`Allowed`].
-#[allow(missing_docs)] // The names say it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum TokenClass {
+    /// `{`, `\bgroup` or `\begingroup`.
     OpenBrace,
+    /// `}`, `\egroup` or `\endgroup`.
     CloseBrace,
+    /// The `[` of an optional argument.
     OpenOption,
+    /// The `]` of an optional argument.
     CloseOption,
+    /// A character or a command without arguments.
     Symbol,
+    /// A command that takes arguments or defines, or a macro's name.
     Function,
+    /// The operand of `^`, `_` or a command that takes one token or group.
     Operand,
+    /// The start of an argument: a `{` or a single token.
     BareArgument,
+    /// The delimiter after `\left` and its kind.
     Delimiter,
+    /// `^`.
     Sup,
+    /// `_`.
     Sub,
+    /// `'` in math.
     Prime,
+    /// A Unicode superscript or subscript, such as `²`.
     UnicodeScript,
+    /// `\limits` or `\nolimits`.
     Limits,
+    /// An infix command such as `\over`.
     Infix,
+    /// A command that changes the rest of its group, such as
+    /// `\displaystyle`.
     Declaration,
+    /// `&`.
     Ampersand,
+    /// `\\`, `\cr` or `\newline`.
     RowSeparator,
+    /// `\hline` or `\hdashline`.
     Hline,
+    /// `\tag`.
     Tag,
+    /// `\begin`.
     Begin,
+    /// `\end`.
     End,
+    /// `\right`.
     Right,
+    /// `\middle`.
     Middle,
+    /// `$` or `\(`, which opens math inside text.
     MathOpen,
+    /// `$` or `\)`, which closes it.
     MathClose,
+    /// A character of an environment's name.
     EnvNameChar,
+    /// A character of a colour.
     ColorChar,
+    /// A character of a size.
     SizeChar,
+    /// A digit of a number.
     Digit,
+    /// Text that is read as it is, such as a URL or a column
+    /// specification.
     Verbatim,
+    /// The name that a definition gives a meaning.
     DefName,
+    /// Whitespace.
     Space,
+    /// The input may end here.
     EndOfInput,
 }
 
