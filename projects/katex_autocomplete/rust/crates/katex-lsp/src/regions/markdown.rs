@@ -7,32 +7,254 @@
 //! lines, without their quote prefixes, are joined into one text, scanned, and
 //! the offsets mapped back. Every search goes through an [`Index`] built once
 //! per text, so the scan stays linear (up to a logarithm).
+//!
+//! After an edit the walk does not start over. It records a [`Mark`] after
+//! each blank line that nothing reaches across; [`update`] starts at the last
+//! mark before the edit, or without one after the front matter, and stops at
+//! the first old mark after it at which the new text is clean too. Everything
+//! before and after keeps its regions.
 
 use std::collections::HashMap;
 use std::ops::Range;
 
 use katex_complete::MathMode;
 
-use super::{OpenRegion, Region, RegionSettings, Regions};
+use super::{Edit, OpenRegion, Region, RegionSettings, Regions};
 
 /// The regions of a Markdown document.
 pub(super) fn extract(text: &str, settings: &RegionSettings) -> Regions {
-    let mut lines = lines(text).peekable();
-    skip_front_matter(text, &mut lines);
-    let mut walk = Walk {
-        text,
-        settings,
-        regions: Regions::default(),
-        segment: Segment::default(),
-        depth: 0,
-        fence: None,
-        display: None,
-    };
-    for line in lines {
+    analyse(text, settings).0
+}
+
+/// A line start where the walk can begin again: the line before it is blank,
+/// no fence is open, and no formula of the segment before it reaches across it
+/// or could be paired anew by what follows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Mark {
+    /// The first byte of the line.
+    at: usize,
+    /// The quote depth of the segment.
+    depth: usize,
+    /// How many closed and open regions come before.
+    closed: usize,
+    open: usize,
+    /// The first byte of the segment's first line.
+    segment: usize,
+    /// Whether that segment has an unfinished display opener, which is then
+    /// after `at` and turns checking off before it too.
+    unfinished: bool,
+}
+
+/// What [`update`] needs of the last extraction, besides its regions.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct State {
+    /// The first byte after the front matter.
+    body: usize,
+    marks: Vec<Mark>,
+}
+
+/// The regions of a Markdown document and the state to update them from.
+pub(super) fn analyse(text: &str, settings: &RegionSettings) -> (Regions, State) {
+    let body = front_matter_end(text);
+    let mut walk = Walk::new(text, settings);
+    for line in lines(text, body) {
         walk.line(line);
     }
     walk.finish();
-    walk.regions
+    let state = State {
+        body,
+        marks: walk.marks,
+    };
+    (walk.regions, state)
+}
+
+/// The change to the regions and the state of a text that `edit` turned into
+/// `text`; `None` if it has to be analysed whole. It changes nothing: see
+/// [`Patch::apply`].
+pub(super) fn update(
+    state: &State,
+    edit: &Edit,
+    text: &str,
+    settings: &RegionSettings,
+) -> Option<Patch> {
+    let body = front_matter_end(text);
+    if body != state.body || (body > 0 && edit.start <= body) {
+        return None;
+    }
+    let from = state.marks.partition_point(|mark| mark.at < edit.start);
+    let last = from.checked_sub(1).and_then(|last| state.marks.get(last));
+
+    let mut walk = Walk::new(text, settings);
+    if let Some(mark) = last {
+        walk.depth = mark.depth;
+        walk.segment.start = Some(mark.segment);
+    }
+    // Before the first mark the walk begins as that of the whole text does.
+    let restart = last.copied().unwrap_or(Mark {
+        at: body,
+        depth: 0,
+        closed: 0,
+        open: 0,
+        segment: body,
+        unfinished: false,
+    });
+    let mut reused = None;
+    for line in lines(text, restart.at) {
+        walk.line(line);
+        let after = line.next;
+        if after < edit.new_end
+            || walk.segment.candidates.last().map(|c| c.line) != Some(after)
+            || walk.segment.text.len() < 2 * walk.segment.tried
+        {
+            continue;
+        }
+        let old = after - edit.new_end + edit.old_end;
+        let Ok(number) = state.marks.binary_search_by_key(&old, |mark| mark.at) else {
+            continue;
+        };
+        let Some(&mark) = state.marks.get(number) else {
+            continue;
+        };
+        if mark.depth != walk.depth {
+            continue;
+        }
+        walk.segment.tried = walk.segment.text.len();
+        if walk.converge(after, mark.unfinished) {
+            reused = Some((number, mark));
+            break;
+        }
+    }
+    if reused.is_none() {
+        walk.finish();
+    }
+    Some(Patch {
+        from,
+        restart,
+        reused,
+        first_unfinished: walk.first_unfinished.unwrap_or(false),
+        regions: walk.regions,
+        marks: walk.marks,
+        edit: *edit,
+    })
+}
+
+/// The new part of an updated extraction.
+pub(crate) struct Patch {
+    /// How many marks stay before the walked part, and where the walk began:
+    /// the last of them, or the body's start without one.
+    from: usize,
+    restart: Mark,
+    /// The old mark from which on everything is kept, and its number.
+    reused: Option<(usize, Mark)>,
+    /// Whether the segment of `restart` now has an unfinished display opener.
+    first_unfinished: bool,
+    /// The regions and marks of the walked part; the marks count the regions
+    /// from its start.
+    regions: Regions,
+    marks: Vec<Mark>,
+    edit: Edit,
+}
+
+impl Patch {
+    /// How many bytes were walked.
+    #[cfg(test)]
+    pub(super) fn walked(&self, text: &str) -> usize {
+        let end = self.reused.map_or(text.len(), |_| {
+            self.marks.last().map_or(text.len(), |mark| mark.at)
+        });
+        end - self.restart.at
+    }
+
+    /// Splices the walked part into the old `regions` and `state`, which
+    /// become those of `text`.
+    pub(super) fn apply(self, text: &str, regions: &mut Regions, state: &mut State) {
+        let Self {
+            from,
+            restart,
+            reused,
+            first_unfinished,
+            regions: new,
+            mut marks,
+            edit,
+        } = self;
+        for mark in &mut marks {
+            mark.closed += restart.closed;
+            mark.open += restart.open;
+        }
+        let (old_closed, old_open, old_marks) = reused.map_or(
+            (regions.closed.len(), regions.open.len(), state.marks.len()),
+            |(number, mark)| (mark.closed, mark.open, number + 1),
+        );
+        let moved = |at: usize| at - edit.old_end + edit.new_end;
+        let masked = |ranges: &mut Vec<Range<usize>>| {
+            for range in ranges {
+                *range = moved(range.start)..moved(range.end);
+            }
+        };
+        for region in regions.closed.iter_mut().skip(old_closed) {
+            region.start = moved(region.start);
+            region.end = moved(region.end);
+            masked(&mut region.masked);
+        }
+        for region in regions.open.iter_mut().skip(old_open) {
+            region.start = moved(region.start);
+            region.limit = moved(region.limit);
+            masked(&mut region.masked);
+        }
+        let closed_end = restart.closed + new.closed.len();
+        let open_end = restart.open + new.open.len();
+        // The mark at the end of the walk stands for the reused one.
+        if let Some((_, old)) = reused {
+            let segment = marks.last().map_or(restart.segment, |mark| mark.segment);
+            for mark in state.marks.iter_mut().skip(old_marks) {
+                mark.at = moved(mark.at);
+                mark.segment = if mark.segment == old.segment {
+                    segment
+                } else {
+                    moved(mark.segment)
+                };
+                mark.closed = mark.closed - old.closed + closed_end;
+                mark.open = mark.open - old.open + open_end;
+            }
+        }
+        regions
+            .closed
+            .splice(restart.closed..old_closed, new.closed);
+        regions.open.splice(restart.open..old_open, new.open);
+        state.marks.splice(from..old_marks, marks);
+
+        // What the walk began in the middle of may have gained or lost an
+        // unfinished opener further on.
+        if restart.unfinished != first_unfinished {
+            let first = regions
+                .closed
+                .partition_point(|region| region.start < restart.segment);
+            let prefix = regions.closed.get_mut(first..restart.closed);
+            recheck(text, prefix.unwrap_or_default(), first_unfinished);
+            for mark in state.marks.iter_mut().take(from).rev() {
+                if mark.segment != restart.segment {
+                    break;
+                }
+                mark.unfinished = first_unfinished;
+            }
+        }
+    }
+}
+
+/// Sets `check` of the formulas of one segment, which [`Segment::regions`]
+/// found with another answer to whether it has an unfinished display opener.
+fn recheck(text: &str, regions: &mut [Region], unfinished: bool) {
+    for region in regions {
+        if region.mode != MathMode::Display {
+            continue;
+        }
+        let bracket = region
+            .start
+            .checked_sub(2)
+            .is_some_and(|at| slice(text, at..region.start) == "\\[");
+        let nested = bracket && !Index::new(&region.text(text)).openers.is_empty();
+        region.check = !(unfinished || nested);
+    }
 }
 
 // ------------------------------------------------------------------- Lines
@@ -50,10 +272,10 @@ struct Line {
     next: usize,
 }
 
-/// The lines of `text`, ended by `\n`, `\r\n` or `\r`. A text that ends with a
-/// line end has an empty last line.
-fn lines(text: &str) -> impl Iterator<Item = Line> + '_ {
-    let mut from = Some(0);
+/// The lines of `text` from the line start `from` on, ended by `\n`, `\r\n` or
+/// `\r`. A text that ends with a line end has an empty last line.
+fn lines(text: &str, from: usize) -> impl Iterator<Item = Line> + '_ {
+    let mut from = Some(from);
     std::iter::from_fn(move || {
         let start = from?;
         let rest = text.get(start..)?;
@@ -80,19 +302,17 @@ fn slice(text: &str, range: Range<usize>) -> &str {
     text.get(range).unwrap_or_default()
 }
 
-/// Skips a `---` block at line 0, if it has a closing line.
-fn skip_front_matter<I: Iterator<Item = Line>>(text: &str, lines: &mut std::iter::Peekable<I>) {
+/// The first byte after a `---` block at line 0 that has a closing line; 0
+/// without one.
+fn front_matter_end(text: &str) -> usize {
     let trimmed = |line: &Line| slice(text, line.start..line.end).trim_end_matches([' ', '\t']);
-    let Some(first) = lines.peek() else { return };
-    if trimmed(first) != "---" {
-        return;
+    let mut lines = lines(text, 0);
+    if lines.next().is_none_or(|first| trimmed(&first) != "---") {
+        return 0;
     }
-    let close = self::lines(text)
-        .skip(1)
-        .find(|line| matches!(trimmed(line), "---" | "..."));
-    if let Some(close) = close {
-        while lines.next_if(|line| line.start <= close.start).is_some() {}
-    }
+    lines
+        .find(|line| matches!(trimmed(line), "---" | "..."))
+        .map_or(0, |close| close.next)
 }
 
 // ----------------------------------------------------------- Prefixes, fences
@@ -261,7 +481,7 @@ fn opens_or_ends(inner: &Range<usize>, at: usize) -> bool {
 
 /// The display formula open after a line. One `holds` if its opener starts or
 /// ends its line: only then is a later `>` math.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Guess {
     kind: Kind,
     holds: bool,
@@ -269,6 +489,28 @@ struct Guess {
 
 /// The display formula open after `line`, given the one open before it.
 fn display_after(line: &str, open: Option<Guess>, brackets: bool) -> Option<Guess> {
+    // A `$$` alone on its line is most of the display lines of a document and
+    // needs no scan: it closes a `$$` formula, or opens one.
+    if line.trim_matches([' ', '\t']) == "$$" {
+        match open {
+            None => {
+                return Some(Guess {
+                    kind: Kind::Dollars,
+                    holds: true,
+                });
+            }
+            Some(Guess {
+                kind: Kind::Dollars,
+                ..
+            }) => return None,
+            Some(_) => return open,
+        }
+    }
+    scan_display_after(line, open, brackets)
+}
+
+/// [`display_after`] by scanning the line.
+fn scan_display_after(line: &str, open: Option<Guess>, brackets: bool) -> Option<Guess> {
     // Without these bytes nothing opens, or the open formula cannot close.
     // Checked first so that most lines need no index.
     let possible = match open.map(|guess| guess.kind) {
@@ -320,9 +562,26 @@ struct Walk<'a> {
     depth: usize,
     fence: Option<Fence>,
     display: Option<Guess>,
+    marks: Vec<Mark>,
+    /// Whether the first segment has an unfinished display opener.
+    first_unfinished: Option<bool>,
 }
 
-impl Walk<'_> {
+impl<'a> Walk<'a> {
+    fn new(text: &'a str, settings: &'a RegionSettings) -> Self {
+        Self {
+            text,
+            settings,
+            regions: Regions::default(),
+            segment: Segment::default(),
+            depth: 0,
+            fence: None,
+            display: None,
+            marks: Vec::new(),
+            first_unfinished: None,
+        }
+    }
+
     fn line(&mut self, mut line: Line) {
         let raw = slice(self.text, line.start..line.end);
         if let Some(fence) = &mut self.fence {
@@ -385,10 +644,45 @@ impl Walk<'_> {
 
     /// Scans the segment and starts a new one.
     fn flush(&mut self) {
-        self.segment
-            .regions(self.settings.brackets, &mut self.regions);
+        let unfinished = self.segment.regions(
+            self.settings.brackets,
+            self.depth,
+            &mut self.regions,
+            &mut self.marks,
+        );
+        self.first_unfinished.get_or_insert(unfinished);
         self.segment = Segment::default();
         self.display = None;
+    }
+
+    /// Ends the walk at the line start `after`, if the segment is clean up to
+    /// it; the rest of the segment then has `unfinished`. Otherwise nothing
+    /// changes.
+    fn converge(&mut self, after: usize, unfinished: bool) -> bool {
+        let (closed, open) = (self.regions.closed.len(), self.regions.open.len());
+        let marks = self.marks.len();
+        self.segment.regions(
+            self.settings.brackets,
+            self.depth,
+            &mut self.regions,
+            &mut self.marks,
+        );
+        let clean = self.marks.len() > marks && self.marks.last().is_some_and(|m| m.at == after);
+        if !clean {
+            self.regions.closed.truncate(closed);
+            self.regions.open.truncate(open);
+            self.marks.truncate(marks);
+            return false;
+        }
+        if unfinished {
+            let new = self.regions.closed.get_mut(closed..).unwrap_or_default();
+            recheck(self.text, new, true);
+            for mark in self.marks.iter_mut().skip(marks) {
+                mark.unfinished = true;
+            }
+        }
+        self.first_unfinished.get_or_insert(unfinished);
+        true
     }
 
     fn finish(&mut self) {
@@ -413,15 +707,32 @@ struct Segment {
     breaks: Vec<usize>,
     /// The end of the last line's content, in `text`.
     last_end: usize,
+    /// The first byte of the first line, in the document.
+    start: Option<usize>,
+    /// The blank lines that a mark may follow.
+    candidates: Vec<Candidate>,
+    /// The length of `text` when an update last tried to end here, so that
+    /// its tries of one segment cost no more than two scans of it.
+    tried: usize,
+}
+
+/// A blank line of a segment.
+struct Candidate {
+    /// The first byte of the line after it, in the document.
+    line: usize,
+    /// Its end, in the segment's text.
+    end: usize,
 }
 
 impl Segment {
     fn push(&mut self, document: &str, line: Line) {
         let content = slice(document, line.content..line.end);
+        // A blank line with no line end does not end a paragraph.
+        let blank =
+            line.next > line.end && content.bytes().all(|byte| byte == b' ' || byte == b'\t');
+        self.start.get_or_insert(line.start);
         if let Some(previous) = self.lines.last() {
-            // A blank line with no line end does not end a paragraph.
-            let blank = content.bytes().all(|byte| byte == b' ' || byte == b'\t');
-            if blank && line.next > line.end {
+            if blank {
                 self.breaks.push(self.last_end);
             }
             self.text
@@ -434,6 +745,12 @@ impl Segment {
         self.text.push_str(content);
         self.last_end = self.text.len();
         self.lines.push(line);
+        if blank {
+            self.candidates.push(Candidate {
+                line: line.next,
+                end: self.last_end,
+            });
+        }
     }
 
     /// The line that holds the byte `at` of `text`.
@@ -460,9 +777,17 @@ impl Segment {
             .is_some_and(|inner| opens_or_ends(inner, at))
     }
 
-    fn regions(&self, brackets: bool, regions: &mut Regions) {
+    /// Adds the regions of the segment and the marks in it; returns whether
+    /// it has an unfinished display opener.
+    fn regions(
+        &self,
+        brackets: bool,
+        depth: usize,
+        regions: &mut Regions,
+        marks: &mut Vec<Mark>,
+    ) -> bool {
         if self.lines.is_empty() {
-            return;
+            return false;
         }
         let index = Index::new(&self.text);
         let found = scan(&self.text, &index, &self.breaks, brackets);
@@ -470,8 +795,34 @@ impl Segment {
         let unfinished = found
             .iter()
             .any(|found| found.close.is_none() && found.kind.is_display());
+        let mut candidates = self.candidates.iter().peekable();
+        // How far the formulas so far reach, and whether one of them may yet
+        // be paired with what follows.
+        let (mut reach, mut loose) = (0, false);
+        let mut mark = |candidate: &Candidate, regions: &Regions| {
+            marks.push(Mark {
+                at: candidate.line,
+                depth,
+                closed: regions.closed.len(),
+                open: regions.open.len(),
+                segment: self.start.unwrap_or_default(),
+                unfinished,
+            });
+        };
         for (number, opener) in found.iter().enumerate() {
             let kind = opener.kind;
+            while let Some(candidate) = candidates.next_if(|c| c.end <= opener.at) {
+                if !loose && reach <= candidate.end {
+                    mark(candidate, regions);
+                }
+            }
+            match opener.close {
+                Some(close) => reach = reach.max(close + kind.opener_length()),
+                None => loose |= kind.is_display(),
+            }
+            // A closer inside braces holds only while none follows outside
+            // them.
+            loose |= !opener.stable;
             let at = opener.at + kind.opener_length();
             let start = self.to_document(at);
             let mode = if kind.is_display() {
@@ -507,6 +858,12 @@ impl Segment {
                 });
             }
         }
+        for candidate in candidates {
+            if !loose && reach <= candidate.end {
+                mark(candidate, regions);
+            }
+        }
+        unfinished
     }
 }
 
@@ -541,6 +898,8 @@ struct Found {
     kind: Kind,
     /// The closer's byte.
     close: Option<usize>,
+    /// `false` for a display closer that is deeper in braces than its opener.
+    stable: bool,
 }
 
 /// Where the paragraph that holds `at` ends.
@@ -606,7 +965,14 @@ fn scan(text: &str, index: &Index, breaks: &[usize], brackets: bool) -> Vec<Foun
                     && !bytes.get(close + 1).is_some_and(u8::is_ascii_digit)
             });
         }
-        found.push(Found { at, kind, close });
+        let stable = !kind.is_display()
+            || close.is_none_or(|close| index.depth_at(close) <= index.depth_at(at + length));
+        found.push(Found {
+            at,
+            kind,
+            close,
+            stable,
+        });
         // A closer is as long as its opener.
         at = close.unwrap_or(at) + length;
     }
@@ -768,12 +1134,16 @@ impl Index {
             Kind::Paren => &self.paren,
             Kind::Bracket => &self.bracket,
         };
-        let before = self.braces.partition_point(|&(at, _)| at < from);
-        let depth = before
+        closers.find(from, limit, self.depth_at(from))
+    }
+
+    /// The brace depth before the byte `at`.
+    fn depth_at(&self, at: usize) -> isize {
+        let before = self.braces.partition_point(|&(brace, _)| brace < at);
+        before
             .checked_sub(1)
             .and_then(|last| self.braces.get(last))
-            .map_or(0, |&(_, depth)| depth);
-        closers.find(from, limit, depth)
+            .map_or(0, |&(_, depth)| depth)
     }
 
     /// The first run of exactly `length` backticks from `from` on.
@@ -795,7 +1165,7 @@ mod tests {
 
     use super::super::testing::{assert_linear, check_invariants, run_fixtures};
     use super::super::{DocKind, RegionSettings, Regions, extract};
-    use super::{Index, Kind};
+    use super::{Guess, Index, Kind, display_after, scan_display_after};
 
     fn markdown(text: &str) -> Regions {
         let found = extract(DocKind::Markdown, text, &RegionSettings::default());
@@ -1072,6 +1442,28 @@ $\def\a#1{}\a{\begin{Word}}$
         (0..count)
             .map(|_| pieces[usize::try_from(next(pieces.len() as u64)).expect("small")])
             .collect()
+    }
+
+    #[test]
+    fn a_bare_dollars_line_is_read_as_a_scan_reads_it() {
+        let open = |kind, holds| Some(Guess { kind, holds });
+        for line in ["$$", "  $$", "$$ \t", "\t$$\t"] {
+            for before in [
+                None,
+                open(Kind::Dollars, true),
+                open(Kind::Dollars, false),
+                open(Kind::Bracket, true),
+                open(Kind::Bracket, false),
+            ] {
+                for brackets in [false, true] {
+                    assert_eq!(
+                        display_after(line, before, brackets),
+                        scan_display_after(line, before, brackets),
+                        "{line:?} {before:?}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

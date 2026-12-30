@@ -72,6 +72,97 @@ pub(crate) struct Regions {
     pub open: Vec<OpenRegion>,
 }
 
+/// What [`update`] needs of an extraction besides its regions.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct State(Option<markdown::State>);
+
+/// The one stretch of a text that changed: `old[start..old_end]` became
+/// `new[start..new_end]`, and the rest is the same.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Edit {
+    pub start: usize,
+    pub old_end: usize,
+    pub new_end: usize,
+}
+
+impl Edit {
+    /// The smallest such stretch, in bytes; its ends need not be character
+    /// boundaries.
+    pub(crate) fn between(old: &str, new: &str) -> Self {
+        let (old, new) = (old.as_bytes(), new.as_bytes());
+        let shorter = old.len().min(new.len());
+        // Whole blocks first: comparing slices is much faster than bytes.
+        let mut start = 0;
+        for (a, b) in old.chunks(64).zip(new.chunks(64)) {
+            if a != b {
+                break;
+            }
+            start += a.len().min(b.len());
+        }
+        while start < shorter && old.get(start) == new.get(start) {
+            start += 1;
+        }
+        let mut same = 0;
+        for (a, b) in old.rchunks(64).zip(new.rchunks(64)) {
+            if a != b || same + a.len() > shorter - start {
+                break;
+            }
+            same += a.len();
+        }
+        while same < shorter - start
+            && old.get(old.len() - 1 - same) == new.get(new.len() - 1 - same)
+        {
+            same += 1;
+        }
+        Self {
+            start,
+            old_end: old.len() - same,
+            new_end: new.len() - same,
+        }
+    }
+}
+
+/// [`extract`], keeping what a later [`update`] needs.
+pub(crate) fn analyse(kind: DocKind, text: &str, settings: &RegionSettings) -> (Regions, State) {
+    if kind == DocKind::Markdown {
+        let (regions, state) = markdown::analyse(text, settings);
+        (regions, State(Some(state)))
+    } else {
+        (extract(kind, text, settings), State(None))
+    }
+}
+
+/// The change from the extraction that `state` is of to that of `text`, which
+/// `edit` turned the old text into; `None` if `text` has to be analysed whole,
+/// as a LaTeX document always is. The settings must be the same.
+pub(crate) fn update(
+    state: &State,
+    edit: &Edit,
+    text: &str,
+    settings: &RegionSettings,
+) -> Option<Patch> {
+    let state = state.0.as_ref()?;
+    markdown::update(state, edit, text, settings).map(Patch)
+}
+
+/// The new part of an updated extraction.
+pub(crate) struct Patch(markdown::Patch);
+
+impl Patch {
+    /// Makes `regions` and `state`, which [`update`] read, those of `text`.
+    pub(crate) fn apply(self, text: &str, regions: &mut Regions, state: &mut State) {
+        if let Some(state) = &mut state.0 {
+            self.0.apply(text, regions, state);
+        }
+    }
+
+    /// How many bytes were walked.
+    #[cfg(test)]
+    pub(crate) fn walked(&self, text: &str) -> usize {
+        self.0.walked(text)
+    }
+}
+
 /// The regions of `text`.
 pub(crate) fn extract(kind: DocKind, text: &str, settings: &RegionSettings) -> Regions {
     match kind {

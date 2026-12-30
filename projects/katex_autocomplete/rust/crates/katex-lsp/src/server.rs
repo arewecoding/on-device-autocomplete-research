@@ -380,7 +380,8 @@ impl Session {
             let message = "didChange with a version that does not increase; applied";
             self.logger.log(Level::Warn, message);
         }
-        // A change of the whole text needs no copy of the old one.
+        // A change of the whole text needs no copy of the old one, nor its
+        // line index.
         let changes = params.content_changes;
         let whole = changes.iter().rposition(|change| change.range.is_none());
         let mut text = if whole.is_some() {
@@ -388,8 +389,9 @@ impl Session {
         } else {
             document.text.clone()
         };
+        let mut index = whole.is_none().then(|| document.index.clone());
         for change in &changes[whole.unwrap_or(0)..] {
-            apply_change(&mut text, change, self.client.encoding);
+            apply_change(&mut text, &mut index, change, self.client.encoding);
         }
         let mut env = Env {
             base: &self.engine,

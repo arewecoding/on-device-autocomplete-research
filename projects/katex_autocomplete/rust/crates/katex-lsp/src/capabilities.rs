@@ -89,8 +89,8 @@ pub(crate) fn initialize_result(encoding: Encoding) -> Value {
     json!({
         "capabilities": {
             "positionEncoding": encoding.name(),
-            // 1 is full text sync (L6).
-            "textDocumentSync": { "openClose": true, "change": 1 },
+            // 2 is incremental sync (L6); a whole text is taken too.
+            "textDocumentSync": { "openClose": true, "change": 2 },
             "completionProvider": {
                 "triggerCharacters": ["\\", "{", "^", "_"],
                 "resolveProvider": false

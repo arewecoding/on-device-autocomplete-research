@@ -3,6 +3,7 @@
 use katex_complete::PositionEncoding;
 
 use crate::protocol::{ContentChange, Position};
+use crate::regions::Edit;
 
 /// How the `character` of a position is counted.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -52,6 +53,7 @@ impl Encoding {
 
 /// The byte offsets of the line starts of one text. Every method takes the
 /// same text that the index was built from.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct LineIndex {
     starts: Vec<usize>,
 }
@@ -68,6 +70,25 @@ impl LineIndex {
             }
         }
         Self { starts }
+    }
+
+    /// Makes the index that of `text`, in which `edit` changed the text it
+    /// was built from. It reads only the changed bytes.
+    pub(crate) fn edit(&mut self, text: &str, edit: &Edit) {
+        let bytes = text.as_bytes();
+        // A start depends on the byte before it and on the byte at it.
+        let first = edit.start.max(1);
+        let from = self.starts.partition_point(|&start| start < first);
+        let to = self.starts.partition_point(|&start| start <= edit.old_end);
+        let to = to.max(from);
+        for start in self.starts.iter_mut().skip(to) {
+            *start = *start - edit.old_end + edit.new_end;
+        }
+        let new = (first..=edit.new_end).filter(|&at| {
+            let before = bytes.get(at - 1);
+            before == Some(&b'\n') || (before == Some(&b'\r') && bytes.get(at) != Some(&b'\n'))
+        });
+        self.starts.splice(from..to, new);
     }
 
     /// The start of a line and its text without the line end.
@@ -126,15 +147,34 @@ impl LineIndex {
 
 /// Applies one change of `didChange` to `text`. Positions are clamped as in
 /// [`LineIndex::offset`]; a reversed range is read in order.
-pub(crate) fn apply_change(text: &mut String, change: &ContentChange, encoding: Encoding) {
+///
+/// `index` is that of `text`, or `None` if it has not been built: a ranged
+/// change builds it and keeps it in step, a whole text drops it.
+pub(crate) fn apply_change(
+    text: &mut String,
+    index: &mut Option<LineIndex>,
+    change: &ContentChange,
+    encoding: Encoding,
+) {
     let Some(range) = change.range else {
         text.clone_from(&change.text);
+        *index = None;
         return;
     };
-    let index = LineIndex::new(text);
+    let index = index.get_or_insert_with(|| LineIndex::new(text));
     let start = index.offset(text, range.start, encoding);
     let end = index.offset(text, range.end, encoding);
-    text.replace_range(start.min(end)..start.max(end), &change.text);
+    let (start, old_end) = (start.min(end), start.max(end));
+    text.replace_range(start..old_end, &change.text);
+    let new_end = start + change.text.len();
+    index.edit(
+        text,
+        &Edit {
+            start,
+            old_end,
+            new_end,
+        },
+    );
 }
 
 #[cfg(test)]
@@ -245,30 +285,58 @@ mod tests {
 
     #[test]
     fn changes() {
+        let mut index = None;
         let mut text = String::from("one\r\ntwo\rthree");
-        apply_change(&mut text, &change(Some((pos(0, 3), pos(1, 0))), " "), Utf16);
+        apply_change(
+            &mut text,
+            &mut index,
+            &change(Some((pos(0, 3), pos(1, 0))), " "),
+            Utf16,
+        );
         assert_eq!(text, "one two\rthree");
         // Past the end appends.
-        apply_change(&mut text, &change(Some((pos(9, 0), pos(9, 9))), "!"), Utf16);
+        apply_change(
+            &mut text,
+            &mut index,
+            &change(Some((pos(9, 0), pos(9, 9))), "!"),
+            Utf16,
+        );
         assert_eq!(text, "one two\rthree!");
         // A reversed range.
-        apply_change(&mut text, &change(Some((pos(0, 3), pos(0, 0))), "1"), Utf16);
+        apply_change(
+            &mut text,
+            &mut index,
+            &change(Some((pos(0, 3), pos(0, 0))), "1"),
+            Utf16,
+        );
         assert_eq!(text, "1 two\rthree!");
-        apply_change(&mut text, &change(None, "new"), Utf16);
+        apply_change(&mut text, &mut index, &change(None, "new"), Utf16);
         assert_eq!(text, "new");
     }
 
     #[test]
     fn changes_at_positions_that_name_no_boundary() {
         // A character past the line end stops before the line end.
+        let mut index = None;
         let mut text = String::from("ab\r\ncd");
-        apply_change(&mut text, &change(Some((pos(0, 9), pos(0, 9))), "!"), Utf16);
+        apply_change(
+            &mut text,
+            &mut index,
+            &change(Some((pos(0, 9), pos(0, 9))), "!"),
+            Utf16,
+        );
         assert_eq!(text, "ab!\r\ncd");
         // Between the surrogates, and inside a UTF-8 sequence.
         for (encoding, inside) in [(Utf16, 2), (Utf8, 3)] {
+            let mut index = None;
             let mut text = String::from("a\u{1d465}b");
             let at = pos(0, inside);
-            apply_change(&mut text, &change(Some((at, at)), "!"), encoding);
+            apply_change(
+                &mut text,
+                &mut index,
+                &change(Some((at, at)), "!"),
+                encoding,
+            );
             assert_eq!(text, "a!\u{1d465}b", "{encoding:?}");
         }
     }
@@ -361,9 +429,11 @@ mod tests {
         let mut rng = Rng(0x2545_f491_4f6c_dd1d);
         for encoding in ENCODINGS {
             let mut text = rng.text(24);
+            let mut index = None;
             for _ in 0..2000 {
                 if text.len() > 200 {
                     text = rng.text(24);
+                    index = None;
                 }
                 let at = boundaries(&text);
                 let (a, b) = (at[rng.below(at.len())], at[rng.below(at.len())]);
@@ -375,8 +445,9 @@ mod tests {
                 );
                 let mut expected = text.clone();
                 expected.replace_range(start..end, &new);
-                apply_change(&mut text, &change(Some(range), &new), encoding);
+                apply_change(&mut text, &mut index, &change(Some(range), &new), encoding);
                 assert_eq!(text, expected);
+                assert_eq!(index, Some(LineIndex::new(&text)), "{text:?}");
             }
         }
     }

@@ -2,7 +2,9 @@
 //! `cargo test --release -p katex-complete-lsp --test latency -- --ignored --nocapture`.
 //!
 //! Each figure is taken twice: in process (the handling alone) and over the
-//! built binary's stdio, which adds framing, JSON and the pipes.
+//! built binary's stdio, which adds framing, JSON and the pipes. A change is
+//! sent as a range, as a client of incremental sync does, or as the whole
+//! text.
 
 use std::fmt::Write as _;
 use std::io::BufReader;
@@ -122,13 +124,79 @@ fn open(uri: &str, language: &str, text: &str) -> Message {
     .into()
 }
 
-fn change(version: usize, text: &str) -> Message {
+fn change(version: usize, content: &Value) -> Message {
     Notification::new(
         "textDocument/didChange".to_owned(),
         json!({"textDocument": {"uri": URI, "version": version},
-            "contentChanges": [{"text": text}]}),
+            "contentChanges": [content]}),
     )
     .into()
+}
+
+/// Where the edits are typed, and how they are sent.
+#[derive(Clone, Copy)]
+enum Typing {
+    /// At the end of the document.
+    End,
+    /// The same, each change being the whole text.
+    Whole,
+    /// Between two sections in the middle.
+    Middle,
+    /// On the first line, with no blank line before it.
+    First,
+    /// In the middle, an opener that pairs anew every `$$` after it.
+    Unclosed,
+}
+
+/// The document that is edited: the edited line goes between the two halves,
+/// which are apart from it by blank lines.
+struct Edited {
+    typing: Typing,
+    head: String,
+    tail: String,
+}
+
+impl Edited {
+    fn new(bytes: usize, typing: Typing) -> Self {
+        let mut head = markdown(bytes);
+        let at = match typing {
+            Typing::End | Typing::Whole => head.len(),
+            Typing::First => 0,
+            Typing::Middle | Typing::Unclosed => {
+                head[..bytes / 2].rfind("## Section").expect("a section")
+            }
+        };
+        let tail = head.split_off(at);
+        Self { typing, head, tail }
+    }
+
+    /// The text before any edit.
+    fn base(&self) -> String {
+        format!("{}\n\n{}", self.head, self.tail)
+    }
+
+    /// The `i`-th edit: the line, and only it, is new. Also returns the
+    /// position of a cursor after its `\al`.
+    fn edit(&self, i: usize) -> (Value, Value) {
+        let row = self.head.matches('\n').count();
+        let opener = match self.typing {
+            Typing::Unclosed => "$$",
+            _ => "$",
+        };
+        let typed = format!("{opener}y_{{{i}}} + \\al");
+        let line = match self.typing {
+            Typing::Unclosed => typed.clone(),
+            _ => format!("{typed}$"),
+        };
+        let content = if matches!(self.typing, Typing::Whole) {
+            json!({"text": format!("{}{line}\n\n{}", self.head, self.tail)})
+        } else {
+            let at = json!({"line": row, "character": 0});
+            let end = json!({"line": row, "character": 99});
+            json!({"range": {"start": at, "end": end}, "text": line})
+        };
+        (content, json!({"line": row, "character": typed.len()}))
+    }
 }
 
 /// About `bytes` of notes: prose with inline and display formulas, each
@@ -146,13 +214,6 @@ fn markdown(bytes: usize) -> String {
         );
     }
     text
-}
-
-/// The text of the `i`-th edit: the last formula, and only it, is new. The
-/// returned line is that of the cursor, after `\al`.
-fn edited(base: &str, i: usize) -> (String, usize) {
-    let line = base.matches('\n').count();
-    (format!("{base}$y_{{{i}}} + \\al$\n"), line)
 }
 
 fn report(name: &str, mut times: Vec<Duration>, budget: u32) {
@@ -176,20 +237,16 @@ fn report(name: &str, mut times: Vec<Duration>, budget: u32) {
 
 /// `didChange` and a completion, with no diagnostics pass; then the same
 /// completion again, to tell how much of it the change costs.
-fn completion(link: Link, name: &str, bytes: usize, samples: usize, budget: u32) {
-    let base = markdown(bytes);
+fn completion(link: Link, name: &str, document: &Edited, samples: usize, budget: u32) {
     let mut link = link.start(false);
-    link.send(open(URI, "markdown", &base));
+    link.send(open(URI, "markdown", &document.base()));
     link.publication();
     let mut times = Vec::with_capacity(samples);
     let mut alone = Vec::with_capacity(samples);
     for i in 0..samples {
-        let (new_text, row) = edited(&base, i);
-        // `$y_{i} + \al`
-        let character = format!("$y_{{{i}}} + \\al").len();
-        let message = change(i + 2, &new_text);
-        let params = json!({"textDocument": {"uri": URI},
-            "position": {"line": row, "character": character}});
+        let (content, position) = document.edit(i);
+        let message = change(i + 2, &content);
+        let params = json!({"textDocument": {"uri": URI}, "position": position});
         let id = 2 * i32::try_from(i).expect("few samples") + 1;
         let start = Instant::now();
         link.send(message);
@@ -205,14 +262,13 @@ fn completion(link: Link, name: &str, bytes: usize, samples: usize, budget: u32)
 }
 
 /// From `didChange` to its diagnostics, with every other formula cached.
-fn warm_pass(link: Link, name: &str, bytes: usize, samples: usize, budget: u32) {
-    let base = markdown(bytes);
+fn warm_pass(link: Link, name: &str, document: &Edited, samples: usize, budget: u32) {
     let mut link = link.start(true);
-    link.send(open(URI, "markdown", &base));
+    link.send(open(URI, "markdown", &document.base()));
     link.publication();
     let mut times = Vec::with_capacity(samples);
     for i in 0..samples {
-        let message = change(i + 2, &edited(&base, i).0);
+        let message = change(i + 2, &document.edit(i).0);
         let start = Instant::now();
         link.send(message);
         let published = link.publication();
@@ -272,27 +328,32 @@ fn budgets() {
     let links: [How; 2] = [("in process", Link::memory), ("stdio", Link::stdio)];
     for (how, make) in links {
         let name = |what: &str| format!("{what} ({how})");
-        completion(
-            make(),
-            &name("change+completion, 100 KB"),
-            100 << 10,
-            300 / fewer,
-            3,
-        );
-        completion(
-            make(),
-            &name("change+completion, 1 MB"),
-            1 << 20,
-            100 / fewer,
-            20,
-        );
-        warm_pass(
-            make(),
-            &name("change+warm pass, 100 KB"),
-            100 << 10,
-            300 / fewer,
-            5,
-        );
+        for (typing, typed) in [
+            (Typing::End, "at the end"),
+            (Typing::Whole, "at the end, whole text"),
+            (Typing::Middle, "in the middle"),
+            (Typing::First, "on the first line"),
+            (Typing::Unclosed, "unclosed $$ in the middle"),
+        ] {
+            for (size, bytes, samples, budget) in
+                [("100 KB", 100 << 10, 300, 3), ("1 MB", 1 << 20, 100, 20)]
+            {
+                completion(
+                    make(),
+                    &name(&format!("change+completion, {size}, {typed}")),
+                    &Edited::new(bytes, typing),
+                    samples / fewer,
+                    budget,
+                );
+            }
+            warm_pass(
+                make(),
+                &name(&format!("change+warm pass, 100 KB, {typed}")),
+                &Edited::new(100 << 10, typing),
+                300 / fewer,
+                5,
+            );
+        }
         cold_latex(make, &name("cold LaTeX pass"), 50 / fewer, 50);
     }
 }
