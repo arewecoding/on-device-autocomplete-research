@@ -113,6 +113,9 @@ jobs:
       - run: cargo test --release -p katex-complete --test engine_latency -- --ignored --nocapture
         env:
           KATEX_LATENCY_REPORT_ONLY: "1"
+      # The memory crate's four long property and fuzz tests, a little over 3
+      # minutes on a 16-thread laptop.
+      - run: cargo test --release -p katex-complete-memory --all-features --locked -- --ignored
       # check() against the committed KaTeX labels; the report is in the log.
       - run: cargo test --release -p katex-complete --test differential -- --nocapture
       # The gates below render what the Rust examples write in the real KaTeX.

@@ -4,7 +4,15 @@
 --   KATEX_LSP=<path to the binary> nvim --clean --headless -l smoke.lua
 --
 -- Opens smoke.md, requests completion after `$\fr`, waits for the diagnostic of
--- `$\frac{a}{b$`, fixes the line, waits for it to clear and stops the server.
+-- `$\frac{a}{b$`, then fixes, breaks and fixes the line, each sent as an
+-- incremental didChange that the diagnostics must follow.
+--
+-- Then a second, embedded Neovim with editors/nvim/example-init.lua accepts
+-- items with <C-y> through vim.lsp.completion and checks the buffer: snippet tab
+-- stops, a word tail that Neovim keeps, the indentation of a snippet of several
+-- lines, and the `\r` that such a snippet leaves in a `dos` buffer. It is a second process because Insert mode needs a main loop
+-- that reads keys, which a `-l` script does not have.
+--
 -- Nothing is written to disk. Exits 0, or 1 with a message.
 
 local TIMEOUT_MS = 5000
@@ -52,6 +60,169 @@ local function check_shipped_config(path)
   end
 end
 
+-- Accepting completions, in an embedded Neovim driven over RPC.
+local function apply_completions(server, project, here)
+  local init = project .. '/editors/nvim/example-init.lua'
+  local child = vim.fn.jobstart(
+    { vim.v.progpath, '--clean', '-u', init, '--embed', '--headless' },
+    { rpc = true }
+  )
+  check(child > 0, 'cannot start the embedded Neovim')
+
+  local function request(method, ...)
+    return vim.rpcrequest(child, method, ...)
+  end
+  local function lua(code, ...)
+    return request('nvim_exec_lua', code, { ... })
+  end
+  local function keys(input)
+    request('nvim_input', input)
+  end
+  local function mode()
+    local state = request('nvim_get_mode')
+    -- A prompt would make the next request hang.
+    check(not state.blocking, 'the embedded Neovim waits at a prompt')
+    return state.mode
+  end
+  local function lines()
+    return request('nvim_buf_get_lines', 0, 0, -1, false)
+  end
+  local function await_lines(what, expected)
+    local found = vim.wait(TIMEOUT_MS, function()
+      return vim.deep_equal(lines(), expected)
+    end, 10)
+    check(found, ('%s: the buffer is %s, not %s'):format(what, vim.inspect(lines()), vim.inspect(expected)))
+  end
+  local function check_cursor(what, row, col)
+    local cursor = request('nvim_win_get_cursor', 0)
+    check(
+      cursor[1] == row and cursor[2] == col,
+      ('%s: the cursor is at %d,%d, not %d,%d'):format(what, cursor[1], cursor[2], row, col)
+    )
+  end
+
+  -- The buffer is named but never written.
+  lua(
+    [[
+      local server, file = ...
+      vim.o.swapfile = false
+      vim.lsp.config('katex_lsp', { cmd = { server } })
+      vim.cmd.edit(vim.fn.fnameescape(file))
+      -- Not the platform's default: `dos` is a known bug, checked last.
+      vim.bo.fileformat = 'unix'
+    ]],
+    server,
+    here .. '/apply.md'
+  )
+  await('the client to attach in the embedded Neovim', function()
+    return lua([[
+      local client = vim.lsp.get_clients({ bufnr = 0, name = 'katex_lsp' })[1]
+      return client ~= nil and client.initialized == true
+    ]])
+  end)
+
+  -- Puts `before` in the buffer, asks for completion at `row` (from 1), byte
+  -- `col`, selects the item `label`, accepts it and returns it.
+  local function accept(before, row, col, label)
+    keys('<Esc>')
+    await('Normal mode', function()
+      return mode() == 'n'
+    end)
+    lua('vim.snippet.stop()')
+    request('nvim_buf_set_lines', 0, 0, -1, false, before)
+    local at_end = col == #before[row]
+    request('nvim_win_set_cursor', 0, { row, at_end and 0 or col })
+    keys(at_end and 'A' or 'i')
+    await('Insert mode', function()
+      return mode() == 'i'
+    end)
+    lua('vim.lsp.completion.get()')
+
+    local found
+    await('the item ' .. label, function()
+      found = lua(
+        [[
+          local label = ...
+          if vim.fn.pumvisible() == 0 then
+            return false
+          end
+          for index, entry in ipairs(vim.fn.complete_info({ 'items' }).items) do
+            local item = vim.tbl_get(entry, 'user_data', 'nvim', 'lsp', 'completion_item')
+            if item and item.label == label then
+              return { index = index - 1, item = item }
+            end
+          end
+          return false
+        ]],
+        label
+      )
+      return found ~= false
+    end)
+    -- `noselect`: the first <C-n> selects the first item.
+    keys(('<C-n>'):rep(found.index + 1))
+    await('the selection of ' .. label, function()
+      return lua([[return vim.fn.complete_info({ 'selected' }).selected]]) == found.index
+    end)
+    check(found.item.additionalTextEdits == nil, label .. ' has additionalTextEdits')
+    keys('<C-y>')
+    return found.item
+  end
+
+  -- A snippet: the typed word is replaced, the cursor is in the first slot and
+  -- <Tab> moves to the second. No other line changes.
+  local head = 'Completion: $\\'
+  local item = accept({ head .. 'fr', 'next' }, 1, #head + 2, '\\frac')
+  check(item.insertTextFormat == 2, '\\frac is not a snippet')
+  await_lines('\\frac', { head .. 'frac{}{}', 'next' })
+  check_cursor('\\frac', 1, #head + #'frac{')
+  keys('a<Tab>b')
+  await_lines('\\frac slots', { head .. 'frac{a}{b}', 'next' })
+  say('accept: \\frac{}{}, cursor in the first slot, <Tab> to the second')
+
+  -- In the middle of a word the server's range covers the whole word, but
+  -- Neovim ignores its end and keeps the tail (editors/README.md, known
+  -- limits). If this fails, Neovim has changed: update that text.
+  local col = #'$\\al'
+  item = accept({ '$\\alpha' }, 1, col, '\\alpha')
+  check(item.textEdit.range['end'].character > col, 'the range of \\alpha ends at the cursor')
+  await_lines('\\alpha in a word', { '$\\alphapha' })
+  check_cursor('\\alpha in a word', 1, #'$\\alpha')
+  say('accept in a word: the tail stays (\\alphapha), as documented')
+
+  -- Several lines, on an indented line: Neovim adds the line's indentation,
+  -- once.
+  local line = '  \\begin{al'
+  item = accept({ '  $$', line, '  $$' }, 2, #line, 'aligned')
+  check(item.insertTextFormat == 2, 'aligned is not a snippet')
+  await_lines('aligned', { '  $$', '  \\begin{aligned}', '    ', '  \\end{aligned}', '  $$' })
+  check_cursor('aligned', 3, 4)
+  keys('x')
+  await_lines('aligned slot', { '  $$', '  \\begin{aligned}', '    x', '  \\end{aligned}', '  $$' })
+  say('accept on an indented line: aligned keeps the indentation')
+
+  -- Known bug, the default for a new file on Windows: in a `dos` buffer the
+  -- server puts CRLF in the snippet and vim.snippet splits only on `\n`.
+  keys('<Esc>')
+  lua([[vim.bo.fileformat = 'dos']])
+  accept({ '  $$', line, '  $$' }, 2, #line, 'aligned')
+  await_lines(
+    'aligned in a dos buffer (if no line has `\\r` the bug is fixed: expect the unix lines)',
+    { '  $$', '  \\begin{aligned}\r', '    \r', '  \\end{aligned}', '  $$' }
+  )
+  say('accept in a dos buffer: \\r stays in the lines (known bug)')
+
+  keys('<Esc>')
+  lua([[
+    for _, client in ipairs(vim.lsp.get_clients({ name = 'katex_lsp' })) do
+      client:stop()
+    end
+  ]])
+  await('the server of the embedded Neovim to stop', function()
+    return lua([[return #vim.lsp.get_clients({ name = 'katex_lsp' })]]) == 0
+  end)
+  vim.fn.jobstop(child)
+end
+
 local function run()
   local server = vim.env.KATEX_LSP
   check(server and server ~= '', 'set KATEX_LSP to the katex-lsp binary')
@@ -85,6 +256,23 @@ local function run()
   check(client.offset_encoding == 'utf-8', 'encoding is ' .. client.offset_encoding)
   say('attached: katex_lsp, encoding utf-8')
 
+  -- Keep what is sent as didChange from here on.
+  local sync = client.server_capabilities.textDocumentSync
+  check(sync.change == 2, 'textDocumentSync is ' .. vim.inspect(sync))
+  local changes = {}
+  local notify = client.notify
+  client.notify = function(self, method, params, ...)
+    if method == 'textDocument/didChange' then
+      vim.list_extend(changes, vim.deepcopy(params.contentChanges))
+    end
+    return notify(self, method, params, ...)
+  end
+
+  -- The items below are not resolved, so an edit that only `resolve` returns
+  -- would go unchecked.
+  local completion = client.server_capabilities.completionProvider
+  check(not completion.resolveProvider, 'the server resolves items: check the resolved edits')
+
   -- Completion with the cursor after `$\fr`; utf-8 characters are bytes.
   local row, line = find_line('$\\fr')
   local _, last = line:find('$\\fr', 1, true)
@@ -100,6 +288,14 @@ local function run()
   check(item, 'completion returned no items')
   check(item.label == '\\frac', 'first label is ' .. item.label)
   check(item.insertTextFormat == 2, 'insertTextFormat is ' .. tostring(item.insertTextFormat))
+  -- From the backslash to the cursor. Neovim drops an item that starts
+  -- elsewhere and ignores the range of a snippet when it accepts one.
+  local range = item.textEdit.range
+  check(
+    vim.deep_equal(range.start, { line = row, character = last - #'\\fr' })
+      and vim.deep_equal(range['end'], { line = row, character = last }),
+    'the range of \\frac is ' .. vim.inspect(range)
+  )
   say(('completion: %d items, first %s (snippet)'):format(#answer.result.items, item.label))
 
   -- One `unclosed` diagnostic on the broken formula, and no other.
@@ -123,12 +319,38 @@ local function run()
   end)
   say('fixed line: 0 diagnostics')
 
+  -- Delete one `}` in the middle of the line, then put it back.
+  local column = fixed:find('}$', 1, true) - 1
+  vim.api.nvim_buf_set_text(0, broken, column, broken, column + 1, {})
+  await('the diagnostic to come back', function()
+    return #vim.diagnostic.get(0) == 1
+  end)
+  local again = vim.diagnostic.get(0)[1]
+  check(
+    again.code == 'unclosed' and again.lnum == found.lnum and again.col == found.col,
+    'unexpected diagnostic after the edit: ' .. vim.inspect(again)
+  )
+  vim.api.nvim_buf_set_text(0, broken, column, broken, column, { '}' })
+  await('the diagnostic to clear again', function()
+    return #vim.diagnostic.get(0) == 0
+  end)
+  check(#changes >= 3, 'didChange was sent ' .. #changes .. ' times')
+  for _, change in ipairs(changes) do
+    check(
+      change.range and not change.text:find('# Neovim', 1, true),
+      'not an incremental change: ' .. vim.inspect(change)
+    )
+  end
+  say(('incremental sync: %d ranged changes, diagnostics followed'):format(#changes))
+
   client:stop()
   await('the server to exit', function()
     return exit_code ~= nil
   end)
   check(exit_code == 0, 'the server exited with ' .. exit_code)
   say('server exit code 0')
+
+  apply_completions(server, project, here)
 end
 
 local ok, message = pcall(run)
