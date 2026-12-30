@@ -1,0 +1,55 @@
+{"set": "base", "records": [{"name": "R1", "tex": "E = mc^2", "origins": 1, "accepted": 0}, {"name": "R2", "tex": "\\int_0^1 x^n \\, dx = \\frac{1}{n+1}", "origins": 3, "accepted": 2}, {"name": "R3", "tex": "\\int_0^\\infty e^{-x^2} dx = \\frac{\\sqrt{\\pi}}{2}", "origins": 1, "accepted": 0}, {"name": "R4", "tex": "\\sigma(x) = \\frac{1}{1 + e^{-x}}", "origins": 2, "accepted": 0}, {"name": "R5", "tex": "\\frac{\\partial L}{\\partial w_i} = \\sum_{j} (y_j - \\hat{y}_j) x_{ij}", "origins": 1, "accepted": 0}, {"name": "R6", "tex": "\\frac{\\partial L}{\\partial b} = \\sum_{j} (y_j - \\hat{y}_j)", "origins": 1, "accepted": 0}, {"name": "R7", "tex": "x^2 + y^2 = r^2", "origins": 1, "accepted": 0}, {"name": "R8", "tex": "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}", "origins": 1, "accepted": 0}, {"name": "R9", "tex": "\\mathbb{E}_{x \\sim p}[f(x)]", "origins": 1, "accepted": 0}, {"name": "R10", "tex": "\\text{if } x > 0", "origins": 1, "accepted": 0}, {"name": "R11", "tex": "\\begin{align} a &= b \\\\ c &= d \\end{align}", "origins": 1, "accepted": 0}, {"name": "R12", "tex": "\\RR^n \\times \\RR^m", "origins": 1, "accepted": 0}, {"name": "R13", "tex": "\\frac{ab}{c} + \\sqrt{d}", "origins": 1, "accepted": 0}]}
+{"row": "1", "set": "base", "source": "E = ‸", "candidates": []}
+{"row": "2", "set": "base", "source": "E = mc‸", "candidates": [{"replace": [6, 6], "text": "^2", "score": 0.73}]}
+{"row": "3", "set": "base", "source": "E=mc‸", "candidates": [{"replace": [4, 4], "text": "^2", "score": 0.73}]}
+{"row": "4", "set": "base", "source": "E = m‸", "candidates": []}
+{"row": "5", "set": "base", "source": "E = m‸", "trigger": "invoked", "candidates": [{"replace": [5, 5], "text": "c^2", "score": 0.73}]}
+{"row": "6", "set": "base", "source": "E = mc^‸", "trigger": "invoked", "candidates": []}
+{"row": "7", "set": "base", "source": "\\int_0‸", "candidates": [{"replace": [6, 6], "text": "^1 x^n \\, dx = \\frac{1}{n+1}", "score": 0.81}]}
+{"row": "8", "set": "base", "source": "\\int_0‸", "trigger": "invoked", "candidates": [{"replace": [6, 6], "text": "^1 x^n \\, dx = \\frac{1}{n+1}", "score": 0.81}, {"replace": [6, 6], "text": "^\\infty e^{-x^2} dx = \\frac{\\sqrt{\\pi}}{2}", "score": 0.725}]}
+{"row": "9", "set": "base", "source": "\\int_0^‸", "first": [{"text": "{}", "score": 0.95}], "candidates": [{"replace": [7, 7], "text": "1 x^n \\, dx = \\frac{1}{n+1}", "score": 0.81}]}
+{"row": "10", "set": "base", "source": "\\int_0^\\infty‸", "empty": true, "candidates": []}
+{"row": "11", "set": "base", "source": "\\int_0^\\infty ‸", "candidates": [{"replace": [14, 14], "text": "e^{-x^2} dx = \\frac{\\sqrt{\\pi}}{2}", "score": 0.73}]}
+{"row": "12", "set": "base", "source": "\\sigma(‸", "candidates": []}
+{"row": "13", "set": "base", "source": "\\sigma(x‸", "candidates": [{"replace": [8, 8], "text": ") = \\frac{1}{1 + e^{-x}}", "score": 0.75}]}
+{"row": "14", "set": "base", "source": "\\sigma(z‸", "candidates": []}
+{"row": "15", "set": "base", "source": "\\sigma(x‸)", "candidates": [{"replace": [8, 9], "text": ") = \\frac{1}{1 + e^{-x}}", "score": 0.75}]}
+{"row": "16", "set": "base", "source": "\\frac{\\partial L}{\\partial ‸", "candidates": [{"replace": [27, 27], "text": "b} = \\sum_{j} (y_j - \\hat{y}_j)", "score": 0.73}]}
+{"row": "17", "set": "base", "source": "\\frac{\\partial L}{\\partial w‸", "candidates": [{"replace": [28, 28], "text": "_i} = \\sum_{j} (y_j - \\hat{y}_j) x_{ij}", "score": 0.73}]}
+{"row": "18", "set": "base", "source": "\\frac{\\partial L}{\\partial‸", "empty": true, "candidates": []}
+{"row": "19", "set": "base", "source": "\\frac{\\partial L}{\\partial‸", "trigger": "invoked", "first": [{"text": "\\partial", "score": 0.98}], "candidates": [{"replace": [18, 26], "text": "\\partial b} = \\sum_{j} (y_j - \\hat{y}_j)", "score": 0.69}, {"replace": [18, 26], "text": "\\partial w_i} = \\sum_{j} (y_j - \\hat{y}_j) x_{ij}", "score": 0.685}]}
+{"row": "20", "set": "base", "source": "\\frac{\\partial L‸}{}", "candidates": [{"replace": [16, 19], "text": "}{\\partial b} = \\sum_{j} (y_j - \\hat{y}_j)", "score": 0.73}]}
+{"row": "21", "set": "base", "source": "\\sum_{i=1‸}^{}", "candidates": [{"replace": [9, 13], "text": "}^{n} i = \\frac{n(n+1)}{2}", "score": 0.73}]}
+{"row": "22", "set": "base", "source": "\\frac{ab‸}", "candidates": [{"replace": [8, 9], "text": "}{c} + \\sqrt{d}", "score": 0.73}]}
+{"row": "23", "set": "base", "source": "\\mathbb{E}_{x \\sim p}‸", "candidates": [{"replace": [21, 21], "text": "[f(x)]", "score": 0.73}]}
+{"row": "24", "set": "base", "source": "\\mathbb{E}_{x \\sim p}[‸]", "candidates": [{"replace": [22, 23], "text": "f(x)]", "score": 0.73}]}
+{"row": "25", "set": "base", "source": "x^2‸", "candidates": []}
+{"row": "26", "set": "base", "source": "x^2+‸", "candidates": [{"replace": [4, 4], "text": " y^2 = r^2", "score": 0.73}]}
+{"row": "27", "set": "base", "source": "x^{2}+‸", "candidates": []}
+{"row": "28", "set": "base", "add": [{"name": "R14", "tex": "x^2+y^2=r^2", "origins": 1, "accepted": 0}], "source": "x^2+‸", "candidates": [{"replace": [4, 4], "text": "y^2=r^2", "score": 0.73}]}
+{"row": "29", "set": "base", "source": "E = mc‸ + 1", "candidates": []}
+{"row": "30", "set": "base", "source": "x % E = mc‸", "candidates": []}
+{"row": "31", "set": "base", "source": "E = ‸mc‸", "note": "two marks are the ends of a selection", "candidates": []}
+{"row": "32", "set": "base", "source": "x^‸", "first": [{"text": "{}", "score": 0.95}], "candidates": []}
+{"row": "33", "set": "base", "source": "\\text{if ‸", "candidates": [{"replace": [9, 9], "text": "} x > 0", "score": 0.73}]}
+{"row": "34", "set": "base", "source": "\\text{if‸", "candidates": [{"replace": [8, 8], "text": " } x > 0", "score": 0.73}]}
+{"row": "35", "set": "base", "source": "\\begin{align} a‸", "mode": "display", "candidates": [{"replace": [15, 15], "text": " &= b \\\\ c &= d \\end{align}", "score": 0.73}]}
+{"row": "36", "set": "base", "source": "\\begin{align} a‸", "candidates": []}
+{"row": "37", "set": "base", "source": "\\RR^n ‸", "candidates": []}
+{"row": "38", "set": "base", "source": "\\RR^n ‸", "macros": [{"name": "\\RR", "expansion": "\\mathbb{R}"}], "candidates": [{"replace": [6, 6], "text": "\\times \\RR^m", "score": 0.73}]}
+{"row": "39", "set": "base", "source": "‸", "trigger": "invoked", "candidates": [{"replace": [0, 0], "text": "\\int_0^1 x^n \\, dx = \\frac{1}{n+1}", "score": 0.81}, {"replace": [0, 0], "text": "\\sigma(x) = \\frac{1}{1 + e^{-x}}", "score": 0.745}, {"replace": [0, 0], "text": "\\frac{ab}{c} + \\sqrt{d}", "score": 0.72}]}
+{"row": "40", "set": "base", "source": "‸", "candidates": []}
+{"row": "41", "set": "base", "source": "\\frac{\\partial L}{\\partial b} = ‸", "candidates": [{"replace": [32, 32], "text": "\\sum_{j} (y_j - \\hat{y}_j)", "score": 0.73}]}
+{"row": "42", "records": [{"name": "h", "tex": "a + b + \\href{x}{y}", "origins": 1, "accepted": 0}], "source": "a + b + ‸", "stored": 1, "candidates": []}
+{"row": "43", "records": [{"name": "d", "tex": "\\gdef\\RR{\\mathbb{R}} \\RR", "origins": 1, "accepted": 0}], "source": "\\gdef‸", "trigger": "invoked", "stored": 0, "ingest": {"definition": 1}, "candidates": []}
+{"row": "44", "records": [{"name": "c", "tex": "a + b % note", "origins": 1, "accepted": 0}], "source": "a + b‸", "trigger": "invoked", "stored": 0, "ingest": {"comment": 1}, "candidates": []}
+{"row": "45", "records": [{"name": "a", "tex": "\\begin{aligned} p &= q \\\\\nr &= s \\end{aligned}", "origins": 1, "accepted": 0}], "source": "\\begin{aligned} p‸", "stored": 1, "candidates": []}
+{"row": "46", "records": [{"name": "a", "tex": "\\begin{aligned} p &= q \\\\\nr &= s \\end{aligned}", "origins": 1, "accepted": 0}], "source": "\\begin{aligned} p‸", "mode": "display", "stored": 1, "candidates": [{"replace": [17, 17], "text": " &= q \\\\\nr &= s \\end{aligned}", "score": 0.73}]}
+{"row": "47", "set": "base", "then": [{"remove_origin": "R1/1"}], "source": "E = mc‸", "candidates": []}
+{"row": "48", "set": "base", "then": [{"clear": true}], "source": "\\sigma(x‸", "candidates": []}
+{"row": "49", "set": "base", "then": [{"set_origin": "R7/1", "formulas": []}], "source": "x^2+‸", "candidates": []}
+{"row": "50", "set": "base", "then": [{"set_origin": "R2/1", "formulas": ["\\int_0^1 x^n \\, dx = \\frac{1}{n+1}", "p + q = s + t"]}], "source": "\\int_0‸", "candidates": [{"replace": [6, 6], "text": "^1 x^n \\, dx = \\frac{1}{n+1}", "score": 0.81}]}
+{"row": "51", "set": "base", "add": [{"name": "R14", "tex": "a + 2\\alpha b", "origins": 1, "accepted": 0}], "source": "a + ‸b", "trigger": "invoked", "candidates": [{"replace": [4, 4], "text": "2\\alpha ", "score": 0.73}]}
+{"row": "52", "set": "base", "then": [{"restore": true}], "source": "E = mc‸", "note": "with the serde feature the fresh memory is restored from a snapshot; without it, filled again", "candidates": [{"replace": [6, 6], "text": "^2", "score": 0.73}]}
+{"row": "utf16-end", "records": [{"name": "u", "tex": "\\text{né} + a + b = c", "origins": 1, "accepted": 0}], "source": "\\text{né} + a‸", "stored": 1, "candidates": [{"replace": [14, 14], "text": " + b = c", "score": 0.73}]}
+{"row": "utf16-fill", "records": [{"name": "u", "tex": "\\text{né} + a + b = c", "origins": 1, "accepted": 0}], "source": "\\text{né‸}", "stored": 1, "candidates": [{"replace": [9, 10], "text": "} + a + b = c", "score": 0.73}]}

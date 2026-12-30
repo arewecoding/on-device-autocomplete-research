@@ -1,0 +1,32 @@
+{
+  "format": "katex-complete-memory",
+  "version": 1,
+  "clock": 5,
+  "records": [
+    {
+      "tex": "E = mc^2",
+      "origins": [
+        "file-1/block-3",
+        "file-2/block-1"
+      ],
+      "accepted": 0,
+      "tick": 4
+    },
+    {
+      "tex": "\\text{area} = \\pi r^2",
+      "origins": [
+        "file-2/block-1"
+      ],
+      "accepted": 0,
+      "tick": 5
+    },
+    {
+      "tex": "a^2 + b^2 = c^2",
+      "origins": [
+        "file-1/block-3"
+      ],
+      "accepted": 0,
+      "tick": 2
+    }
+  ]
+}

@@ -209,6 +209,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "katex-complete-memory"
+version = "0.0.0"
+dependencies = [
+ "criterion",
+ "katex-complete",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "katex-complete-wasm"
 version = "0.0.0"
 dependencies = [

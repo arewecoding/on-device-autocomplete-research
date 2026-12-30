@@ -1,0 +1,33 @@
+[package]
+name = "katex-complete-memory"
+description = "Remembered formulas as completion candidates for katex-complete."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The snapshot a host saves and restores.
+serde = ["dep:serde"]
+
+[dependencies]
+katex-complete = { path = "../katex-complete" }
+serde = { workspace = true, optional = true }
+
+[dev-dependencies]
+# 0.7 declares Rust 1.80; 0.8 needs a newer one than the workspace.
+criterion = { version = "0.7", default-features = false, features = ["cargo_bench_support"] }
+# For the golden snapshot.
+serde_json = "1"
+
+[lints]
+workspace = true
+
+[[test]]
+name = "snapshot"
+required-features = ["serde"]
+
+[[bench]]
+name = "recall"
+harness = false
