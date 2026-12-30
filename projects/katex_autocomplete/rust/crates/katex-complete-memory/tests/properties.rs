@@ -426,6 +426,17 @@ impl World {
                     dropped.chars().all(|c| "}])^_{[ \t\r\n".contains(c)),
                     "P2: {what}"
                 );
+                // Each closer it drops, empty groups aside, is in the new text,
+                // in order.
+                let mut outside: String = dropped.split_whitespace().collect();
+                for empty in ["^{}", "_{}", "{}", "[]"] {
+                    outside = outside.replace(empty, "");
+                }
+                let mut new = candidate.edit.new_text.chars();
+                assert!(
+                    outside.chars().all(|c| new.any(|n| n == c)),
+                    "P2 closers: {what}"
+                );
                 seen.fill += 1;
             }
             assert!(

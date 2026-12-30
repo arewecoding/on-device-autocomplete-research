@@ -1,7 +1,8 @@
 # M8 design: remembered formulas (`katex-complete-memory`)
 
 Status: done, 2026-12-30, on branch `rust-engine` (design made at
-`c4d9d59`); CI passed at `0753b4a`. Results are in section 18.
+`c4d9d59`); CI passed at `0753b4a` and later at `50322e8`. Results are in
+section 18.
 Builds on [the plan](rust-engine-plan.md) (M8 row, D4, D5, "Lattice
 integration"), [the M4 engine](rust-engine-design.md) (providers,
 section 8.1 validation, section 9 ranking), [the Lattice
@@ -340,6 +341,25 @@ order:
 | suffix | `key(T)` is a suffix of `key(F)` that starts after the matched prefix (below)                               | `R`                | where that suffix starts in `F` |
 | none   | anything else                                                                                               | -                  | -                               |
 
+A record is used in fill mode only if it has every closer that the edit would
+delete: the `}`, `]` and `)` of `T` outside its empty groups must be found, in
+`T`'s order, among the closers of the rest of `F` (from the token aligned with
+`R.start`) that close something typed. So `\sigma(x‸))` is not offered
+`\sigma(x) = y`, which has one `)` for the two. Which closer closes what:
+
+- braces pair with braces;
+- `(` and `[` pair with `)` and `]`, either with either, so that `(0, 1]` and
+  `[0, 1)` are pairs, and only inside one brace group. So the `)` of
+  `\text{)}` in the rest is not the user's, and a `(` inside `\text{ (}` takes
+  no closer from outside it;
+- `\left` to `\right` is a group too: the delimiter of `\right` closes its
+  `\left`, typed or not, and those of `\left` and `\middle` are no brackets.
+
+Such a record is left out, with no fall back to suffix mode, and takes none of
+the 16 probes. Empty groups are placeholders: they are replaced whether or not
+`F` has them. Each record keeps the closers of its key, made at ingest
+(`MEM:src/key.rs`), so recall does not read the formula again for this.
+
 `\right` and `\end{name}` in `T` are not fill tokens in v1. The matched
 prefix is `H` plus the partial token, if any; with `k` its token count, suffix
 needs `k + |key(T)| <= |key(F)|`, so the inserted part and the suffix never
@@ -405,11 +425,13 @@ record or finds it again, and on `accepted`.
 ### 6.8 Cost
 
 One range scan, at most 16 probes, at most 8,000 checked bytes and at most 3
-validations by the engine. The probe (F10) puts one accepted proposal at
-about 20 µs on a 210-byte formula. Target (**Assumed** until T5's bench): p99
-of `complete` with 50,000 synthetic records stays within the plan's 1 ms at
-200 characters and 5 ms at 4,000. RAM for 50,000 records of about 100 bytes:
-a few tens of MB (**Assumed**).
+validations by the engine. In fill mode, also at most one look at each closer
+of each scanned record (6.4); the 8,000 bytes do not bound that. The probe
+(F10) puts one accepted proposal at about 20 µs on a 210-byte formula. Target
+(**Assumed** until T5's bench): p99 of `complete` with 50,000 synthetic records
+stays within the plan's 1 ms at 200 characters and 5 ms at 4,000. RAM for
+50,000 records of about 100 bytes: a few tens of MB (**Assumed** then; measured
+in section 18).
 
 ## 7. Storage and persistence
 
@@ -847,9 +869,9 @@ threshold and the weights.
 - **Snapshot** files are plaintext; erasure on SSDs is not guaranteed.
 - **Panics in the core** can quote the source; hosts must not log panic
   payloads.
-- **Cost at 50,000 records** with a common prefix: **Assumed** within budget;
-  the scan limit biases toward low keys when it is hit with a short prefix
-  (the empty formula uses the order index instead).
+- **Cost at 50,000 records** with a common prefix: over budget in some cases
+  (section 18); the scan limit biases toward low keys when it is hit with a
+  short prefix (the empty formula uses the order index instead).
 - **Lattice facts** are read at `cc83036` on a branch not yet merged to its
   main line; ADR-0026 is still Proposed.
 - **Effort**: about 2 days of agent work as cut here (**Assumed**; M7's 14
@@ -935,10 +957,11 @@ is hard on `wasm32-unknown-unknown`; that `std::time::Instant` panics on
 `wasm32-unknown-unknown`; Lattice's release `panic` setting; that Shift+Delete,
 ghost decorations and the preview behave in WebView2; Lattice's plans for a
 vault scan; the shape of a text block's data in Lattice's registry; whether
-Lattice's working copies are encrypted; RAM and latency at 50,000 records; that
-KaTeX keeps white space in raw string arguments; that Lezer's parser can run
-on a block without a view; that Lattice can read a note's modification time
-beside `list`; that `AtomicU32` is available on `wasm32-unknown-unknown`; that
+Lattice's working copies are encrypted; RAM and latency at 50,000 records
+(both measured since, section 18); that KaTeX keeps white space in raw string
+arguments; that Lezer's parser can run on a block without a view; that Lattice
+can read a note's modification time beside `list`; that `AtomicU32` is
+available on `wasm32-unknown-unknown`; that
 the expected results of section 11 hold, except the probe column.
 
 ## 17. Tasks
@@ -995,19 +1018,16 @@ Notes on the rows and choices where section 6 is silent:
 - Added to M13: the provider also offers nothing while a `write` or `replace`
   waits for the lock. Without this, completions on 4 threads kept a write
   waiting for up to 0.8 s (p99 under 1 ms with it).
-- Open, for the design owner: 6.4 lets fill replace closers that the record
-  does not have, so `\sigma(x‸))` loses the second `)`.
-- Open, 6.8: a release measurement with every record sharing the typed text
-  misses the budget (p99 about 1.5 ms at 208 characters, 5,000 records; 5 to
-  7 ms at 1,856 characters). Most of the excess at long sources was the scan
-  comparing the whole prefix for each entry; `Memory::with_key_prefix` now
-  reads a bounded range instead (not measured again).
+- Fixed after M8 (6.4): fill replaced closers that the record did not have, so
+  `\sigma(x‸))` lost the second `)`. Unit tests in `MEM:src/recall.rs` and
+  property P2 in `MEM:tests/properties.rs` cover it.
+- 6.8 is missed in some cases; see the bench below.
 
 ### T1 to T7 and T8: state on 2026-12-30
 
-M8 is built; CI has not run on it, and the owner steps of section 17 are open.
-Sections 1 to 17 are the design as written; where the code differs, this section
-holds.
+M8 is built. CI passed at `0753b4a` and later at `50322e8`. Q1-Q4 are open,
+and no counts of the notes evaluation (12.8) are recorded here. Sections 1 to
+17 are the design as written; where the code differs, this section holds.
 
 **Settled before the push.**
 
@@ -1029,13 +1049,50 @@ an argument, so no inserted text starts there. The unit test
 new command that reads a literal argument and is not blocked would need recall
 to lex with `lex_mode`.
 
-**Bench (6.8).** Measured before the bounded range. For up to 50,000 records
-p99 is within budget, with two exceptions. `Invoked` misses it narrowly at 200
-characters (`hit/200`, 0.5-1.3 ms). When thousands of records share a long typed
-head it takes 0.9-2.2 ms at 200 characters and 5.4-11.9 ms at 1,856. The table
-is at the top of `MEM:benches/recall.rs`. The bounded range brought 1,856
-characters to 3 to 5 ms on a scratch copy (T3); it has not been measured since
-it was applied.
+**Bench (6.8), 2026-12-30, release, 2,000 calls a case.** After the bounded
+range in `Memory::with_key_prefix` and the fill rule of 6.4, on one Windows 11
+laptop with rustc 1.101, not idle. p99 in ms, `Automatic` / `Invoked`, over one
+to three runs; other runs have differed by up to twice:
+
+| Case                                          | p99                   | Budget |
+| --------------------------------------------- | --------------------- | ------ |
+| `hit/short`, 100 to 50,000 records            | 0.2-1.1 / 0.5-1.7     | 1      |
+| `hit/200`, 100 to 50,000 records              | 0.2-1.0 / 0.6-1.4     | 1      |
+| `miss/4000`, 100 to 50,000 records            | 4.8-9.1 / 4.7-5.7     | 5      |
+| `fill/short`, 100 to 50,000 records           | 0.2-2.8 / 0.5-2.6     | 1      |
+| `long/200`, 5,000 and 50,000 records          | 1.1-4.1 / 1.8-2.1     | 1      |
+| `long/1856`, 5,000 records                    | 5.3-6.2 / 10.5-20.4   | 5      |
+| `long_fill/200`, 5,000 records                | 1.2-1.4 / 2.3-2.6     | 1      |
+| `long_fill/1856`, 5,000 records               | 7.8-8.1 / 12.8-13.8   | 5      |
+| `short_fill`, 5,000 records of 200 bytes      | 1.2 / 2.4-3.0         | 1      |
+| `short_fill`, 5,000 records of 1,856 bytes    | 5.5-5.9 / 12.2-12.5   | 1      |
+| `no_fill`, 5,000 records of 200 bytes         | 0.9-1.1 / 0.9-1.0     | 1      |
+| `no_fill`, 5,000 records of 1,856 bytes       | 5.1-5.4 / 5.1-5.7     | 1      |
+
+`miss/200` and `hit/4000` are within budget. Before each record kept its
+closers, recall read the records' keys, and `short_fill` and `no_fill` took 41
+to 70 ms with records of 1,856 bytes.
+
+**`MAX_SCAN` stays at 4,096: a recorded trade-off.** 12.7 says to lower the
+scan limit on a miss. The scan is a cause: `Invoked hit/200` is within budget at
+100 and 1,000 records and misses, by up to 0.4 ms, where thousands of records
+are scanned. Trials at 1,024, made before the records kept their closers, met
+the budget for `hit/200` at every size and for `long/200` on `Automatic` (0.6 to
+0.8 ms), and brought `long/1856` on `Automatic` to 4.8 to 5.5 ms. They still
+missed it for `long/200` and `long/1856` on `Invoked` (1.3 to 1.4 and 9.6 to
+10.8 ms). The price of 1,024 is what is found: the scan reads in key order, so
+with more records than the limit under one typed start, only those with the
+lowest keys are seen, a quarter as many as now. 4,096 is kept for that, against
+misses of under 1 ms on short sources. The owner may choose otherwise.
+
+**RAM.** `MEM:examples/ram.rs` fills a memory with 50,000 made-up records of
+about 100 bytes (4.9 MB of text), 50 to an origin. The process grew by 61 MB of
+private bytes, about 1.2 KB a record, in two runs on Windows. Keeping each
+record's closers is 6 MB of that.
+
+**Long tests.** The four ignored tests of `MEM:tests/properties.rs` and
+`MEM:tests/fuzz.rs` passed in release with `--all-features` on 2026-12-30, with
+the closers kept: properties 114 s, fuzz 81 s on the same laptop.
 
 **Where the code differs from the design.**
 

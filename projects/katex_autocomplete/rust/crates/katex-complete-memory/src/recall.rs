@@ -8,7 +8,7 @@ use katex_complete::{
 };
 
 use crate::Memory;
-use crate::key::{Keyed, SEPARATOR, evidence};
+use crate::key::{Closer, Keyed, SEPARATOR, evidence};
 use crate::store::Record;
 
 /// The most index entries one range scan reads.
@@ -30,8 +30,9 @@ const SPACE: [char; 4] = [' ', '\t', '\r', '\n'];
 enum Tail {
     /// Only white space.
     End,
-    /// Only closers and empty groups, which the edit replaces.
-    Fill,
+    /// Only closers and empty groups, which the edit replaces; `closers` are
+    /// those outside the empty groups, which the record must have.
+    Fill { closers: String },
     /// Tokens that must end the record; `key` is theirs.
     Suffix {
         key: String,
@@ -113,7 +114,9 @@ impl Memory {
             source_tokens: words(&whole.key),
             tail: tail(source, context.replace.end as usize, whole)?,
         };
-        let found = best(scan.filter(|record| request.fits(record)));
+        let found = best(scan.filter(|record| request.fits(record)), |record| {
+            request.keeps_closers(record)
+        });
 
         let limit = if invoked { 3 } else { 1 };
         let mut checked = 0;
@@ -173,7 +176,7 @@ impl Request<'_, '_> {
             return false;
         }
         match &self.tail {
-            Tail::End | Tail::Fill => true,
+            Tail::End | Tail::Fill { .. } => true,
             Tail::Suffix { key, tokens, .. } => {
                 self.matched + tokens <= count
                     && record
@@ -181,6 +184,22 @@ impl Request<'_, '_> {
                         .strip_suffix(key.as_str())
                         .is_some_and(|rest| rest.is_empty() || rest.ends_with(SEPARATOR))
             }
+        }
+    }
+
+    /// Whether `record` has every closer that a fill edit would delete. It
+    /// reads the record's closers, so [`best`] asks only for records that
+    /// could be tried.
+    fn keeps_closers(&self, record: &Record) -> bool {
+        match &self.tail {
+            Tail::Fill { closers } => covers(
+                &record.closers,
+                &record.token_starts,
+                &record.text,
+                self.before,
+                closers,
+            ),
+            _ => true,
         }
     }
 
@@ -200,7 +219,7 @@ impl Request<'_, '_> {
         let mut replace = context.replace;
         let to = match &self.tail {
             Tail::End => text.len(),
-            Tail::Fill => {
+            Tail::Fill { .. } => {
                 replace.end = u32::try_from(source.len()).ok()?;
                 text.len()
             }
@@ -257,8 +276,8 @@ fn tail(source: &str, end: usize, whole: &Keyed) -> Option<Tail> {
     if rest.trim_start_matches(SPACE).is_empty() {
         return Some(Tail::End);
     }
-    if only_closers(rest) {
-        return Some(Tail::Fill);
+    if let Some(closers) = closers_of(rest) {
+        return Some(Tail::Fill { closers });
     }
     let first = whole
         .tokens
@@ -278,23 +297,59 @@ fn tail(source: &str, end: usize, whole: &Keyed) -> Option<Tail> {
     })
 }
 
-/// Whether `rest` is only `}`, `]`, `)`, empty `{}` and `[]` groups, `^{}`,
-/// `_{}` and white space.
-fn only_closers(rest: &str) -> bool {
+/// The `}`, `]` and `)` of `rest` that are outside empty groups, if `rest` is
+/// only those, empty `{}` and `[]` groups, `^{}`, `_{}` and white space.
+fn closers_of(rest: &str) -> Option<String> {
     let mut chars = rest.chars().filter(|c| !SPACE.contains(c));
+    let mut closers = String::new();
     while let Some(c) = chars.next() {
         let ok = match c {
-            '}' | ']' | ')' => true,
+            '}' | ']' | ')' => {
+                closers.push(c);
+                true
+            }
             '{' => chars.next() == Some('}'),
             '[' => chars.next() == Some(']'),
             '^' | '_' => chars.next() == Some('{') && chars.next() == Some('}'),
             _ => false,
         };
         if !ok {
-            return false;
+            return None;
         }
     }
-    true
+    Some(closers)
+}
+
+/// Whether a record has `wanted`, in this order, among its closers that close
+/// something in its first `typed` tokens, which are what is typed. It reads
+/// them from the last one, which is where they mostly are.
+fn covers(
+    closers: &[Closer],
+    token_starts: &[u32],
+    text: &str,
+    typed: usize,
+    wanted: &str,
+) -> bool {
+    let mut wanted = wanted.bytes().rev();
+    let Some(mut next) = wanted.next() else {
+        return true;
+    };
+    let rest = closers.iter().rev();
+    for closer in rest.take_while(|closer| closer.at as usize >= typed) {
+        if closer.after as usize > typed {
+            continue;
+        }
+        let byte = token_starts
+            .get(closer.at as usize)
+            .and_then(|&start| text.as_bytes().get(start as usize));
+        if byte == Some(&next) {
+            let Some(c) = wanted.next() else {
+                return true;
+            };
+            next = c;
+        }
+    }
+    false
 }
 
 /// `piece` without the white space at its end, which stays if it belongs to a
@@ -327,9 +382,13 @@ fn words(key: &str) -> usize {
         .count()
 }
 
-/// The best [`MAX_PROBES`] of `records`, best first. It holds only a few of
-/// them at a time.
-fn best<'a>(records: impl Iterator<Item = &'a Record>) -> Vec<&'a Record> {
+/// The best [`MAX_PROBES`] of the `records` that `keep` takes, best first. It
+/// holds only a few of them at a time, and does not ask `keep` about a record
+/// that cannot be among the best.
+fn best<'a>(
+    records: impl Iterator<Item = &'a Record>,
+    keep: impl Fn(&Record) -> bool,
+) -> Vec<&'a Record> {
     /// Cut back only when this full, so that a cut pays for many records.
     const ROOM: usize = 4 * MAX_PROBES;
     fn cut(held: &mut Vec<&Record>) {
@@ -339,10 +398,16 @@ fn best<'a>(records: impl Iterator<Item = &'a Record>) -> Vec<&'a Record> {
         }
     }
     let mut held = Vec::with_capacity(ROOM);
+    // The last of the best at the latest cut.
+    let mut worst: Option<&Record> = None;
     // `for_each` lets a chained iterator run as two plain loops.
     records.for_each(|record| {
+        if worst.is_some_and(|worst| best_first(record, worst) != Ordering::Less) || !keep(record) {
+            return;
+        }
         if held.len() == ROOM {
             cut(&mut held);
+            worst = held.get(MAX_PROBES - 1).copied();
         }
         held.push(record);
     });
@@ -384,7 +449,10 @@ fn label(text: &str) -> String {
 mod tests {
     use katex_complete::{CompletionRequest, Engine, EngineConfig, Proposal, TriggerKind};
 
-    use super::{breaks_inline, confidence, label, only_closers, without_trailing_space, words};
+    use super::{
+        breaks_inline, closers_of, confidence, covers, label, without_trailing_space, words,
+    };
+    use crate::key::{KeyGrammar, closers};
     use crate::{Memory, MemoryConfig};
 
     /// What a memory of `formulas`, one origin each and in this order,
@@ -422,11 +490,89 @@ mod tests {
     #[test]
     fn closers_and_empty_groups_are_fill() {
         for rest in ["}", "]", ")", "}{}", "}^{}", "_{ }", " ] [] ", "}})", "]{}"] {
-            assert!(only_closers(rest), "{rest:?}");
+            assert!(closers_of(rest).is_some(), "{rest:?}");
         }
         for rest in ["{", "^", "^2", "{x}", "\\}", "}+", "{{}}", "[)"] {
-            assert!(!only_closers(rest), "{rest:?}");
+            assert!(closers_of(rest).is_none(), "{rest:?}");
         }
+        assert_eq!(closers_of("}^{} [] ) ]").as_deref(), Some("})]"));
+    }
+
+    /// Whether `record` covers `wanted` when its first `typed` tokens are
+    /// typed.
+    fn covered(record: &str, typed: usize, wanted: &str) -> bool {
+        let keyed = KeyGrammar::new().lex(record);
+        let starts: Vec<u32> = keyed.tokens.iter().map(|t| t.start).collect();
+        covers(&closers(&keyed.key), &starts, record, typed, wanted)
+    }
+
+    #[test]
+    fn closers_are_covered_by_those_that_close_what_is_typed() {
+        // `(x` is typed: two tokens.
+        assert!(covered("(x)+1", 2, ")"));
+        assert!(!covered("(x)+1", 2, "))"));
+        // The `)` of `(y)` closes its own `(`.
+        assert!(!covered("(x)+(y)", 2, "))"));
+        assert!(!covered("(x+(y)", 2, "))"));
+        assert!(covered("{(x)}", 3, ")}"));
+        assert!(!covered("{(x)}", 3, "})"));
+        // `\\}` is not a closer.
+        assert!(!covered("{x\\}", 2, "}"));
+        // Half-open intervals, typed and in the rest.
+        assert!(covered("[0,1)", 4, ")"));
+        assert!(covered("(x+(0,1])", 2, ")"));
+        // Not the user's: in a group or a `\\right` that comes later.
+        assert!(!covered("(x\\text{)}", 2, ")"));
+        assert!(!covered("(x+\\left[a\\right)", 2, ")"));
+        // The `\\right` of a typed `\\left` closes what is typed.
+        assert!(covered("\\left(x\\right)", 3, ")"));
+        assert!(!covered("(x+\\left|a\\right)", 2, ")"));
+        // A `(` in a later group does not take the user's closer.
+        assert!(covered("(x\\text{ (})", 2, ")"));
+        // Typed inside the group, the closer in it is the user's.
+        assert!(covered("\\text{(x)}", 4, ")}"));
+        assert!(covered("x", 1, ""));
+    }
+
+    #[test]
+    fn fill_keeps_the_closers_that_the_record_lacks() {
+        let record = ["\\sigma(x) = \\frac{1}{1+e^{-x}}"];
+        let out = propose(&record, "\\sigma(x\u{2038})", ASKED);
+        assert_eq!(texts(&out), [") = \\frac{1}{1+e^{-x}}"]);
+        for input in [
+            "\\sigma(x\u{2038}))",
+            "\\sigma(x\u{2038})]",
+            "\\sigma(x\u{2038})}",
+        ] {
+            assert!(propose(&record, input, ASKED).is_empty(), "{input}");
+        }
+        // With an outer `(` typed, both `)` are the record's.
+        let out = propose(&["f(\\sigma(x)) + 1"], "f(\\sigma(x\u{2038}))", ASKED);
+        assert_eq!(texts(&out), [")) + 1"]);
+        // A `)` in text or after `\\right` is not the user's; `]` of an
+        // interval does not use up the `)` after it.
+        for record in ["f(x\\text{)} + 1 + y", "f(x+\\left[a\\right) + 1"] {
+            assert!(
+                propose(&[record], "f(x\u{2038})", ASKED).is_empty(),
+                "{record}"
+            );
+        }
+        let out = propose(&["\\mu(x \\cap (0, 1]) = 1"], "\\mu(x\u{2038})", ASKED);
+        assert_eq!(texts(&out), [" \\cap (0, 1]) = 1"]);
+    }
+
+    #[test]
+    fn a_record_that_lacks_a_closer_takes_no_probe() {
+        // 16 newer records have one `)`; the oldest has two.
+        let mut formulas = vec!["x+y+(z+(a)) + 1".to_owned()];
+        formulas.extend((0..16).map(|i| format!("x+y+(z+(a) + {i}")));
+        let mut memory = Memory::new(MemoryConfig::default());
+        for (i, formula) in formulas.iter().enumerate() {
+            memory.set_origin(&i.to_string(), [formula.as_str()]);
+        }
+        assert_eq!(memory.len(), 17);
+        let out = ask(&memory, "x+y+(z+(a\u{2038}))", ASKED);
+        assert_eq!(texts(&out), [")) + 1"]);
     }
 
     #[test]

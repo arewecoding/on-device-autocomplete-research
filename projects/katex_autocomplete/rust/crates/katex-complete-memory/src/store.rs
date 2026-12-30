@@ -11,7 +11,7 @@ use std::ops::Bound;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use crate::key::{KeyGrammar, KeyToken, Keyed, trim};
+use crate::key::{Closer, KeyGrammar, KeyToken, Keyed, closers, trim};
 use crate::{FormulaId, Ingest, MemoryConfig};
 
 /// The epoch of the next memory, so that no two share their ids. It wraps
@@ -26,6 +26,8 @@ pub(crate) struct Record {
     pub(crate) key: Arc<str>,
     /// The byte where each token of the key starts in `text`.
     pub(crate) token_starts: Box<[u32]>,
+    /// Its closers, so that fill need not read the formula.
+    pub(crate) closers: Box<[Closer]>,
     /// The places that hold it. Never empty.
     pub(crate) origins: BTreeSet<Arc<str>>,
     /// How often the user took it.
@@ -270,10 +272,12 @@ impl Memory {
         };
         self.next_serial = next;
         let text: Arc<str> = Arc::from(text);
+        let closers = closers(&keyed.key);
         let record = Record {
             text: Arc::clone(&text),
             key: Arc::from(keyed.key),
             token_starts: keyed.tokens.iter().map(starts).collect(),
+            closers,
             origins,
             accepted,
             tick,

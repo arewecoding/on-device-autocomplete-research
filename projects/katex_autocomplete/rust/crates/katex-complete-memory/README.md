@@ -47,6 +47,9 @@ deleted. A formula is forgotten when no origin holds it. `remove_origin`,
 
 - Only what continues the formula typed so far, token by token from its start.
   Spaces that KaTeX ignores do not matter; `x^2` and `x^{2}` differ.
+- With the caret before closers, as after auto-pairing, the offer replaces them
+  only if the remembered formula has them: in `\sigma(x‸))`, with `‸` the caret,
+  a formula with one `)` for the two is not offered.
 - While typing (`Automatic`), after a few tokens (`E = mc`, `\int_0`), one
   offer. On request (`Invoked`), up to three, also for a half-typed command.
 - Never preselected, so Enter does not insert a formula by accident. Show it as
@@ -106,10 +109,20 @@ The formulas are the user's own text.
 ## Cost
 
 The budget for the p99 of one `complete` is 1 ms at 200 characters and 5 ms at
-4,000. With up to 50,000 synthetic records it was met except in two cases: at 200
-characters an `Invoked` request could take up to about 1.3 ms, and when
-thousands of records share a long typed start it took up to about 12 ms. The
-numbers are at the top of `benches/recall.rs`. `cargo bench -p
+4,000. Measured on 2026-12-30 on one Windows 11 laptop with up to 50,000
+synthetic records, it is met in the ordinary cases and missed in these:
+
+| Case | p99 | Budget |
+| ---- | --- | ------ |
+| `Invoked`, 200 characters or fewer, 10,000 records or more | up to about 1.7 ms | 1 |
+| 4,000 characters that match no record | about 5 to 9 ms (2.5 ms without memory) | 5 |
+| Thousands of records share a long typed start | 1 to 4 ms at 200 characters, 5 to 20 ms at 1,856 | 1, 5 |
+| Closers after the caret, thousands of records share a start | about 1 to 3 ms with records of 200 bytes, 5 to 14 ms with 1,856 | 1, 5 |
+
+A memory of 50,000 formulas of about 100 bytes (4.9 MB of text) grew the process
+by about 61 MB of private bytes, 1.2 KB a formula
+([`examples/ram.rs`](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/rust/crates/katex-complete-memory/examples/ram.rs)).
+The cases are described at the top of `benches/recall.rs`; `cargo bench -p
 katex-complete-memory` runs [the benchmark](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/rust/crates/katex-complete-memory/benches/recall.rs).
 
 ## Owner evaluation
@@ -137,7 +150,14 @@ From `rust/`:
 cargo test -p katex-complete-memory --all-features
 ```
 
-Without `--all-features` the snapshot tests do not run. The comparison with
+Without `--all-features` the snapshot tests do not run. Four long tests are
+ignored by default; in release they take 3 to 5 minutes:
+
+```sh
+cargo test --release -p katex-complete-memory --all-features --test properties --test fuzz -- --ignored
+```
+
+The comparison with
 KaTeX is `npm run oracle:memory`, from the project root.
 
 Licensed under Apache-2.0 (see [LICENSE](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/LICENSE)).

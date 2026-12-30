@@ -46,6 +46,71 @@ pub(crate) struct KeyToken {
     pub(crate) evidence: u8,
 }
 
+/// A `}`, `]` or `)` of a key, as a fill edit sees it (design 6.4).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Closer {
+    /// Which token of the key it is.
+    pub(crate) at: u32,
+    /// The least number of typed tokens at which it closes something typed:
+    /// one past what it closes, if that is in the key.
+    pub(crate) after: u32,
+}
+
+/// The closers of a key, in its order. Braces pair with braces; `(` and `[`
+/// pair with `)` and `]`, either with either, as in `(0, 1]`, and only inside
+/// one brace group. A `)` or `]` with no partner in its group closes what is
+/// outside the group. `\left` to `\right` is a group too, and the delimiter
+/// of `\right` closes its `\left`; those of `\left` and `\middle` are no
+/// brackets.
+pub(crate) fn closers(key: &str) -> Box<[Closer]> {
+    let mut found = Vec::new();
+    // The formula and each open group: one past its `{`, and one past each of
+    // its open `(` and `[`.
+    let mut outer = (0, Vec::new());
+    let mut groups: Vec<(u32, Vec<u32>)> = Vec::new();
+    // Set for the token after `\left` or `\middle`, which is left out, and
+    // after `\right`, with the `after` of its `\left`.
+    let mut delimiter: Option<Option<u32>> = None;
+    for (at, token) in (0_u32..).zip(key.split_terminator(SEPARATOR)) {
+        if token == " " {
+            continue;
+        }
+        if let Some(right) = delimiter.take() {
+            if let (Some(after), ")" | "]") = (right, token) {
+                found.push(Closer { at, after });
+            }
+            continue;
+        }
+        let group = groups.last_mut().unwrap_or(&mut outer);
+        let after = match token {
+            "\\middle" => {
+                delimiter = Some(None);
+                continue;
+            }
+            "\\right" => {
+                delimiter = Some(Some(groups.pop().map_or(0, |group| group.0)));
+                continue;
+            }
+            "{" | "\\left" => {
+                if token != "{" {
+                    delimiter = Some(None);
+                }
+                groups.push((at.saturating_add(1), Vec::new()));
+                continue;
+            }
+            "(" | "[" => {
+                group.1.push(at.saturating_add(1));
+                continue;
+            }
+            "}" => groups.pop().map_or(0, |group| group.0),
+            ")" | "]" => group.1.pop().unwrap_or(group.0),
+            _ => continue,
+        };
+        found.push(Closer { at, after });
+    }
+    found.into_boxed_slice()
+}
+
 /// The tokens of a source. It holds formula text, so it has no `Debug`.
 pub(crate) struct Keyed {
     /// The token texts, each followed by [`SEPARATOR`].
