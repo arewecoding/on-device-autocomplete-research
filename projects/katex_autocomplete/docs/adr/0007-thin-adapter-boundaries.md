@@ -2,6 +2,9 @@
 
 Status: accepted
 
+Note, 2026-12-31: this records the TypeScript adapters. "Sushi" was the planned
+host then; the first host is now Lattice ([ADR 0009](0009-rust-library.md)).
+
 ## Context
 
 Phase 6 introduces the first host-facing surfaces for the standalone KaTeX

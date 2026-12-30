@@ -1,9 +1,10 @@
 # Standalone KaTeX Completion Engine
 
 > Describes the TypeScript prototype; the current design is the
-> [Rust plan](rust-engine-plan.md).
+> [Rust plan](rust-engine-plan.md). "Sushi" below was the planned host then; the
+> first host is now Lattice (note added 2026-12-31).
 
-Status: active implementation plan
+Status: historical (was the active plan for the TypeScript prototype)
 
 This plan describes the engine foundation. Subsequent data collection and
 transformer work follow the [cloud execution plan](data/cloud-execution-plan.md):

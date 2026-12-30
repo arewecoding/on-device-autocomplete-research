@@ -82,6 +82,10 @@ pub struct Diagnostic {
 }
 ```
 
+Before 0.1.0 `CheckOptions` became `#[non_exhaustive]` too: outside the crate
+it is built with `Default` and `with_*` methods
+([release design](rust-release-design.md), section 16).
+
 `ErrorKind` gains `Unclosed`. It is already `non_exhaustive`. `Diagnostic`
 gains a field, which is breaking, but nothing is published yet.
 

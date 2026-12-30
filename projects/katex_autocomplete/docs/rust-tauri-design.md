@@ -67,7 +67,7 @@ build of the engine (M6); an example Tauri app in this repository.
 | F16 | Plain sync commands run on the main thread; `#[tauri::command(async)]` does not.                                                                                                                                                                                                                                                           | `tauri-macros-2.8.0/src/lib.rs:46-52`                                                      |
 | F17 | Lattice's backend crate cannot import Tauri. Its frontend calls commands only through the `tauri-specta` bindings, and every crossing type derives `specta::Type`.                                                                                                                                                                         | `L:\app\backend\src\lib.rs:1-5`; `L:\agent_docs\ipc-contract.md`, `frontend-rules.md`      |
 | F18 | Lattice edits text in one always-mounted textarea per block that code never writes. `mathAtCaret(source, caret)` gives `{from, to, tex}` in UTF-16 units, `from` at the opening `$`, or null (block over 2,500, TeX over 2,000, caret not inside).                                                                                         | `L:\app\src\lib\features\notes\blocks\text\TextBlock.svelte`, `markdown\math-at-caret.ts`  |
-| F19 | Lattice has no git remote. This repository's `origin/main` has no `rust/` files and `rust-engine` is not pushed.                                                                                                                                                                                                                           | `git remote`, `git ls-tree origin/main`                                                    |
+| F19 | Lattice has no git remote. This repository's `origin/main` has no `rust/` files and `rust-engine` was not pushed (it was later).                                                                                                                                                                                                           | `git remote`, `git ls-tree origin/main`                                                    |
 | F20 | `rust/crates/tauri-plugin-katex/target/` and `dist-js/` would not be git-ignored today (only `rust/target` is).                                                                                                                                                                                                                            | `git check-ignore`                                                                         |
 | F21 | Release `complete` took 0.15 ms at about 20 characters and 0.9 ms at about 2,000; debug 1.2 ms and 8 ms. `Engine::new` took under 0.5 ms.                                                                                                                                                                                                  | Report R2, one run each, not re-run                                                        |
 
@@ -253,7 +253,9 @@ The setting must reach every grammar. `Engine::grammar_for` rebuilds one with
 it passes the config's `definitions` instead. The public `check()` builds its
 own grammar, so `CheckOptions` gets the field too. It is not marked
 `#[non_exhaustive]`: callers build it with `..CheckOptions::default()`, which
-the attribute forbids outside the crate.
+the attribute forbids outside the crate. (Changed before 0.1.0: it is now
+`#[non_exhaustive]` and has `with_*` methods; see
+[the release design](rust-release-design.md), section 16.)
 
 Lattice's regex and `Refuse` are not the same. Lattice also refuses these,
 which the library accepts:

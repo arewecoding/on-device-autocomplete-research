@@ -1,7 +1,8 @@
 # Rust deterministic engine plan
 
-Status: draft, 2026-12-22. Supersedes the "non-neural v1 in TypeScript" boundary
-of ADR 0008 once ADR 0009 (milestone M0) is accepted.
+Status: done, 2026-12-31: M0 to M9 are built, and ADR 0009 (milestone M0) is
+accepted, so the Rust engine replaces the TypeScript one of ADR 0008. Nothing is
+published. The plan was drafted on 2026-12-22.
 
 ## Goal
 
@@ -46,10 +47,11 @@ rust/
     katex-complete-memory/  optional: remembered formulas (in memory; the host saves them)
     katex-lsp/            `katex-complete-lsp`: language server, binary `katex-lsp`
     katex-complete-cli/   debugging CLI (analyze / check / complete, JSON out)
+    katex-complete-eval/  benchmark harness, binary `katex-eval`; not published
     katex-complete-wasm/  wasm-bindgen bindings (npm release prepared at M9)
     tauri-plugin-katex/   `tauri-plugin-katex-complete`: Tauri v2 plugin, JS bindings
   oracle/                 Node scripts that run real KaTeX to produce test expectations
-  fixtures/               shared golden cases (ported from the TypeScript tests)
+  fixtures/               shared golden cases and the frozen evaluation set (eval/v1)
 ```
 
 The core is one crate with modules rather than many small crates, so the public
@@ -145,6 +147,9 @@ environments, 53 delimiters), and `scripts/generate-rust-catalog.mjs` turns it
 into the Rust tables. Function-style macros take their argument count from the
 probe catalog, with a small hand-written table for the rest (`\tag`).
 
+Note, 2026-12-31: the counts above are those of M1. The file now has 1,035
+commands, 33 environments and 61 delimiters.
+
 ## Correctness targets
 
 The TypeScript engine had known grammar defects. The Rust version must get these
@@ -182,7 +187,7 @@ Day counts are focused working days.
 
 ### Minimal usable version (about 13–23 days)
 
-Progress as of 2026-12-29: M0, M1 and M2 are done. M2 met its gates except the
+Progress as of 2026-12-30: M0, M1 and M2 are done. M2 met its gates except the
 mask speed: `feed` takes about 0.4 µs per token against a 10 µs target, but the
 vocabulary mask takes 0.4–0.5 ms on its slowest states against 100 µs. That
 only matters for model decoding, not for completion. Measurements, known
@@ -204,31 +209,37 @@ a host can refuse macro definitions, `tauri-plugin-katex` (now `tauri-plugin-kat
 [the M5 design](rust-tauri-design.md), section 10. Lattice's own work follows
 its process. M6 is done (2026-12-29): the engine builds to WebAssembly, a typed
 npm package wraps it (not published) and the playground runs on it in the
-browser. CI passed on GitHub; still pending: a hand test of undo and IME in a
-browser. Results and what is still open are in
+browser. CI passed on GitHub; a hand test of undo and IME in a browser was
+pending then (undo was tried later, see below). Results and what is still open are in
 [the M6 design](rust-wasm-design.md), section 16. M7 is done
 (2026-12-30): CI passed and the owner tried the server in VS Code; results and
 what is open are in [the M7 design](rust-lsp-design.md), section 21. M8 is done
 (2026-12-30): CI passed; results and what is open are in
 [the M8 design](rust-memory-design.md), section 18. M9 is built (2026-12-30):
 the evaluation harness, the frozen set v1 of real formulas, the docs and the
-release checks; CI has not run on it yet. Results are in
+release checks; CI passed at `50322e8`. Results are in
 [the M9 design](rust-release-design.md), section 14.
 
-|     | Milestone                  | Days  | Done when                                                                                                                                                |
-| --- | -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M0  | Decisions and skeleton     | 0.5–1 | ADR 0009 written (Rust library, D1–D7 decided); Cargo workspace builds; CI runs `cargo test`, `clippy`, `fmt`.                                           |
-| M1  | Catalog v2                 | 1–2   | Metadata JSON extracted from KaTeX's tables; `generated.rs` produced and checked; probe cross-check passes.                                              |
-| M2  | Lexer and grammar state    | 4–7   | Every correctness target above has a passing test; prefix completability is 100% on the catalog examples and fixtures; per-token benchmark meets target. |
-| M3  | Checker and oracle harness | 3–5   | `oracle/` generates expectations; differential test reaches at least 99.5% agreement on the committed corpus; error spans point at the right token.      |
-| M4  | Completion engine          | 2–4   | Prefix, `\begin{`, closer and script triggers work; core-before-extended and exact-match ranking; ported TypeScript tests pass; CLI prints JSON.         |
-| M5  | Tauri plugin and Lattice   | 2–4   | **Done.** KaTeX 0.19.1; `tauri-plugin-katex` exposes `complete`, `analyze` and `check`; Lattice guide written. Lattice's suggestions are its own work.   |
+Since then (2026-12-30 and 31) the open items of the designs were worked
+through; each design records its own results. Commits after `7eef469` are not
+pushed, so CI has not run on them. Undo after an accept was tried in a Chromium
+browser ([M6 design](rust-wasm-design.md), section 16.1); undo in WebView2 and
+input methods (IME) are still untried.
+
+|     | Milestone                  | Days  | Done when                                                                                                                                                          |
+| --- | -------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M0  | Decisions and skeleton     | 0.5–1 | **Done.** ADR 0009 written (Rust library, D1–D7 decided); Cargo workspace builds; CI runs `cargo test`, `clippy`, `fmt`.                                           |
+| M1  | Catalog v2                 | 1–2   | **Done.** Metadata JSON extracted from KaTeX's tables; `generated.rs` produced and checked; probe cross-check passes.                                              |
+| M2  | Lexer and grammar state    | 4–7   | **Done.** Every correctness target above has a passing test; prefix completability is 100% on the catalog examples and fixtures; per-token benchmark meets target. |
+| M3  | Checker and oracle harness | 3–5   | **Done.** `oracle/` generates expectations; differential test reaches at least 99.5% agreement on the committed corpus; error spans point at the right token.      |
+| M4  | Completion engine          | 2–4   | **Done.** Prefix, `\begin{`, closer and script triggers work; core-before-extended and exact-match ranking; ported TypeScript tests pass; CLI prints JSON.         |
+| M5  | Tauri plugin and Lattice   | 2–4   | **Done.** KaTeX 0.19.1; `tauri-plugin-katex-complete` has `complete`, `analyze` and `check`; Lattice guide written. Lattice suggestions are its own work.          |
 
 ### After that (about 7–12 days)
 
 |     | Milestone                 | Days | Done when                                                                                                                                                                                                                                   |
 | --- | ------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI passed; hand test of undo and IME pending. `wasm-pack` build, private npm package, playground on it.                                                                                                              |
+| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI passed. Undo tried in Chromium on 2026-12-30; WebView2 undo and IME untried. `wasm-pack` build, private npm package, playground on it.                                                                            |
 | M7  | Language server           | 2–3  | **Done** (2026-12-30); CI passed, VS Code tried by hand, Neovim by a headless smoke test. `katex-lsp`: completion and diagnostics in `.tex` and Markdown math.                                                                              |
 | M8  | Memory                    | 1–2  | **Done** (2026-12-30); CI passed. Optional `katex-complete-memory` provider, its tests, an owner-only counts evaluation and a Lattice guide section. Showing candidates in Lattice is its own work.                                         |
 | M9  | Evaluation, docs, release | 3–5  | **Done** (2026-12-30); CI passed at `50322e8`. Release-ready, nothing published: README and API docs, changelog, release checks and workflow. The evaluation set v1 is frozen: 730 prefix cases cut from 1,089 formulas, most of them real. |
@@ -242,8 +253,10 @@ release checks; CI has not run on it yet. Results are in
   under Lattice's own process, from [the guide](lattice-integration.md). The
   invoke round trip was not measured (Assumed a few ms or less), so calling on
   each keystroke should be fine; the editor should still drop stale responses.
-- **Editor:** Lattice edits text in a textarea, so a Svelte component there
-  turns candidates into the dropdown, and later ghost text.
+- **Editor:** Lattice edits a text block in CodeMirror 6 (Lattice commit
+  `4e2b169`, checked 2026-12-30; a textarea when M5 was designed), so CodeMirror
+  extensions there turn candidates into the dropdown, and later ghost text. See
+  [the guide](lattice-integration.md), sections 2.3, 3 and 5.
 - **Math regions:** Lattice decides where math starts and ends (`$…$`, `$$…$$`,
   fenced blocks) and sends only that region plus the mode. The library stays
   unaware of Markdown.
@@ -254,8 +267,8 @@ release checks; CI has not run on it yet. Results are in
 
 ## What happens to the TypeScript code
 
-- It stays as the reference until M4's ported tests pass, then the engine
-  packages are marked legacy.
+- It stayed as the reference until M4's ported tests passed. The engine
+  packages are now marked legacy.
 - The playground switches to the WASM build in M6.
 - The Phase 2 data tooling (validation and ingestion) stays in TypeScript for now.
   Its acceptance rule can later call the Rust checker through the CLI or WASM, so
@@ -275,8 +288,9 @@ release checks; CI has not run on it yet. Results are in
 
 1. ~~The public crate and npm names (D7).~~ Decided 2026-12-30: the
    `katex-complete` family. The license is Apache-2.0.
-2. ~~Which editor component Lattice uses~~: a textarea (F18 of
-   [the M5 design](rust-tauri-design.md)).
+2. ~~Which editor component Lattice uses~~: a textarea when this was answered
+   (F18 of [the M5 design](rust-tauri-design.md)); CodeMirror 6 since (see
+   "Lattice integration" above).
 3. ~~Whether Lattice offers user-defined macros~~: no. It renders with fresh
    `macros: {}` and refuses definitions (F1, F2 and K4).
 4. ~~Whether to start in this repository~~: yes, decided (D6).

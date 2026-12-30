@@ -1,6 +1,9 @@
 # ADR 0008: Non-neural v1 remains the right next product boundary
 
-Status: accepted
+Status: accepted; the non-neural boundary still holds. The TypeScript
+implementation described below is superseded by
+[ADR 0009](0009-rust-library.md), which rebuilds the engine in Rust (note added
+2026-12-31).
 
 ## Context
 

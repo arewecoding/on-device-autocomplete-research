@@ -5,7 +5,8 @@ hand trial (results in section 21). Design of 2026-12-29, made on branch
 `rust-engine` at `92150a6`. Later on 2026-12-30 the server moved to incremental
 sync (L6, 7.6) and gained resource-limit tests (12); that code has not run in
 GitHub CI.
-Builds on [the plan](rust-engine-plan.md) (M7 row, D3, D4, D7, "Math
+The package is now named `katex-complete-lsp`; `katex-lsp` is its folder and
+binary. Builds on [the plan](rust-engine-plan.md) (M7 row, D3, D4, D7, "Math
 regions"), [the M4 engine](rust-engine-design.md), [the M3
 checker](rust-checker-design.md) and the adapter pattern of
 [M5](rust-tauri-design.md) and [M6](rust-wasm-design.md): a thin crate over `katex_complete::Engine`,
@@ -620,6 +621,16 @@ noise (VS Code auto-closes braces anyway, F13).
 
 Absent optional fields are left out, never `null`.
 
+**Line breaks, changed 2026-12-31.** The next paragraph is the design as first
+written. In the code, a snippet now breaks lines with `\n` alone, whatever the
+document uses: Neovim's `vim.snippet` splits only on `\n`, so a `\r` stayed in
+the buffer of a CRLF file (VS Code and Helix write the document's line ending
+for a snippet: read in their source, **Assumed** until tried). Plain text, sent
+to a client without snippet support, takes the document's first line ending
+(`\r\n`, `\r` or `\n`). The prefix rule is unchanged. Also, an item sent as plain
+text never has kind Snippet (15): it gets Function (3), because Helix parses
+every item of that kind as a snippet.
+
 **Continuation.** Every `\n` in `newText` becomes the document's first line
 ending (`\r\n` or `\n`) followed by a prefix taken from the cursor line, so a
 display template typed inside `> $$` stays in the quote. The prefix is the
@@ -1076,6 +1087,12 @@ The exact API calls are **Assumed** and settled while writing the script.
 The script reads responses, so it cannot see how Neovim applies an edit; the
 range-end limit of 15.2 is checked by hand.
 
+Since 2026-12-30 the script has a further step that does see it: a second, embedded Neovim accepts items
+with `<C-y>` and compares the buffer and the cursor (tab stops, a completion in
+the middle of a word, where Neovim keeps the tail, and a multi-line snippet on
+an indented line with `fileformat=unix` and `dos`; the `dos` buffer assertion
+was changed on 2026-12-31 with the line-break fix).
+
 ## 14. CI
 
 `.github/workflows/katex-rust.yml`:
@@ -1442,11 +1459,12 @@ sync of L6 and `tests/limits.rs` came after `50322e8` and have not run in CI.
 ### Tests and gates
 
 `cargo test -p katex-complete-lsp` (the package; the binary is `katex-lsp`)
-passes 214 tests and ignores 4 on stable (debug):
+passes 216 tests and ignores 4 on stable (debug, 2026-12-31, after the line
+break change of 8.2):
 
 | Target                         | Passed | Ignored                |
 | ------------------------------ | ------ | ---------------------- |
-| unit tests (library)           | 129    | 2 (linear time)        |
+| unit tests (library)           | 130    | 2 (linear time)        |
 | unit tests (binary)            | 1      | 0                      |
 | `tests/fuzz.rs`                | 9      | 0                      |
 | `tests/incremental.rs`         | 1      | 0                      |
@@ -1454,7 +1472,7 @@ passes 214 tests and ignores 4 on stable (debug):
 | `tests/limits.rs`              | 5      | 1 (memory measurement) |
 | `tests/readme_keys.rs`         | 1      | 0                      |
 | `tests/session.rs`             | 15     | 0                      |
-| `tests/session_completion.rs`  | 16     | 0                      |
+| `tests/session_completion.rs`  | 17     | 0                      |
 | `tests/session_diagnostics.rs` | 27     | 0                      |
 | `tests/stdio.rs`               | 10     | 0                      |
 
@@ -1509,6 +1527,9 @@ the L6 decision (section 3).
   `katex.macros` and `markdown.math.macros` are not flagged, and are flagged
   once removed; `maxCandidates` 2 turns 20 items into 2; a new
   `katex.server.path` takes effect. `npm ci` and `npm run check` pass.
+- Neovim 0.13.0 again, 2026-12-31, against a debug binary on Windows: the
+  extended script passes, including the accepts in `unix` and `dos` buffers
+  (13.5). This version has not run in CI.
 - Helix: not tried.
 
 ### Deviations from the design
@@ -1528,7 +1549,8 @@ the L6 decision (section 3).
 - 6.2: the kind of a document is read from its URI with any `?query` and
   `#fragment` stripped before the suffix is tested.
 - 8.2: the continuation of a multi-line template also takes a lone `\r` line
-  ending. A list marker on the opener's line becomes spaces.
+  ending. A list marker on the opener's line becomes spaces. (Since 2026-12-31
+  only plain text takes the document's line ending; snippets use `\n`, 8.2.)
 - 10.1, row C6: "kind 24" applies only to a client whose `valueSet` lists 24. A
   client with no `valueSet` gets 14. Tests check both.
 - 7.1: in quote markers, only extra markers are allowed inside a holding
@@ -1558,7 +1580,8 @@ server now has its own stdio threads (5.1), and
 
 ### Still open
 
-- Neovim by hand: only the headless smoke test has run (on Windows and in CI).
+- Neovim by hand: only the headless smoke test has run (on Windows; CI has run
+  its earlier form, which did not accept items).
 - The Neovim log step of the `lsp-editors` job has not run, since nothing failed.
 - The latency budgets for an unclosed or stray `$$` (above).
 - Incremental sync with VS Code and Helix: **Assumed** to work. The VS Code

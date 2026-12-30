@@ -1,9 +1,11 @@
 # Standalone Svelte playground handoff contract
 
 > Describes the TypeScript prototype; the current design is the
-> [Rust plan](rust-engine-plan.md).
+> [Rust plan](rust-engine-plan.md). "Sushi" below was the planned host then; the
+> first host is now Lattice (note added 2026-12-31).
 
-Status: current host-integration contract for future Sushi wiring
+Status: historical; it was the host-integration contract of the TypeScript
+playground
 
 ## Purpose
 

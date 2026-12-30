@@ -1,7 +1,8 @@
 # Standalone KaTeX Playground in Svelte — phase-wise implementation plan
 
 > Describes the TypeScript prototype; the current design is the
-> [Rust plan](rust-engine-plan.md).
+> [Rust plan](rust-engine-plan.md). "Sushi" below was the planned host then; the
+> first host is now Lattice (note added 2026-12-31).
 
 ## Summary
 

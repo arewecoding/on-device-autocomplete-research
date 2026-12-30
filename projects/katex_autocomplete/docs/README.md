@@ -7,7 +7,7 @@ phase notes with the project that they describe.
 ## Reading order
 
 For the current direction, start with the
-[Rust deterministic engine plan](rust-engine-plan.md): the engine is being
+[Rust deterministic engine plan](rust-engine-plan.md): the engine has been
 rebuilt as a Rust library (crate, npm/WASM, LSP, Tauri plugin) that later
 becomes the grammar layer for the transformer track. Its designs, by milestone,
 are [M2 grammar](rust-grammar-design.md), [M3 checker](rust-checker-design.md),
@@ -20,8 +20,12 @@ are [M2 grammar](rust-grammar-design.md), [M3 checker](rust-checker-design.md),
 use the library in
 Lattice, read [the integration guide](lattice-integration.md).
 
-For users and the owner: the [evaluation set](../rust/fixtures/eval/README.md),
-the [release guide](releasing.md) and the [changelog](../CHANGELOG.md).
+For users and the owner: the [project README](../README.md), the
+[editor setups](../editors/README.md), the
+[evaluation set](../rust/fixtures/eval/README.md), the
+[release guide](releasing.md) and the [changelog](../CHANGELOG.md). For
+contributors: the [Rust workspace](../rust/README.md) and the
+[comparisons with KaTeX](../rust/oracle/README.md).
 
 For current data and transformer work, first read the
 [cloud execution plan](data/cloud-execution-plan.md), which maps Phase 2A–2G

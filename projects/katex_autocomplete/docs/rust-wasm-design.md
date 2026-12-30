@@ -17,6 +17,10 @@ has `katex-complete-wasm`; it says "published to npm", but nothing is
 published in M6 (names are open, D7). The request types that JavaScript hosts
 use move from the Tauri plugin into the core, behind a feature (W3).
 
+Note, 2026-12-31: the names were chosen on 2026-12-30. The npm package is
+`katex-complete` and the plugin `tauri-plugin-katex-complete`; this design uses
+the older names, and the folders kept theirs.
+
 Paths are relative to `projects/katex_autocomplete/` unless they start with
 `.github/` (repository root). "Measured" means section 15 (the judge's runs)
 or a design report's run, which section 15 names; anything else that was not
@@ -393,7 +397,8 @@ apps/katex-playground/
 ```
 
 `scripts/smoke-svelte-playground.mjs` exercises only the TypeScript packages
-and is not in CI; it stays (Q4).
+and is not in CI; it stays (Q4). (Since 2026-12-30 it is
+`scripts/smoke-ts-engine.mjs`, run by `npm run smoke:ts-engine`.)
 
 ### 8.2 Flow
 
@@ -657,16 +662,16 @@ engine after T6, about a day in; total 1.5-2 days (**Assumed**).
 
 ## 14. Open questions
 
-| #   | Question                                                                       | Recommendation                                                                                                                                                                 |
-| --- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Q1  | Package name (D7)                                                              | Decided (D7, 2026-12-30): `katex-complete`, not reserved yet; the package stays `private`.                                                                                     |
-| Q2  | Optimize for size instead of speed?                                            | Decided: no, keep `3`. `s` saves 44 KB gzip but is slower (section 16.1).                                                                                                       |
-| Q3  | Make wasm-pack a root devDependency so `npm ci` installs it?                   | Not now: every `npm ci`, including the Rust workflow's and the data tools', would download a binary. Reconsider if setup annoys.                                               |
-| Q4  | `smoke:playground` tests only the TypeScript packages; rename or delete?       | Leave it in M6 (not in CI); rename to `smoke:ts-engine` when the legacy packages are next touched.                                                                             |
-| Q5  | Keep a TypeScript-versus-Rust comparison view?                                 | No (W9).                                                                                                                                                                       |
-| Q6  | Should the moved DTOs widen the core's public API?                             | Yes, behind `host`, `#[non_exhaustive]`; the crates are unpublished, so this is no semver concern yet.                                                                        |
-| Q7  | Deploy the playground somewhere?                                               | Out of scope. With `ssr = false` it is static, so `adapter-static` is a small later step.                                                                                     |
-| Q8  | Re-enable wasm-opt later?                                                      | Only if raw size or browser compile time matters; it made gzip larger here. With `strip` it needs `wasm-opt = ["-O3", "--enable-bulk-memory", "--enable-nontrapping-float-to-int", "--enable-sign-ext", "--enable-multivalue", "--enable-reference-types", "--enable-mutable-globals"]` (F8). |
+| #   | Question                                                                 | Recommendation                                                                                                                                                                                                                                                                                |
+| --- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Package name (D7)                                                        | Decided (D7, 2026-12-30): `katex-complete`, not reserved yet; the package stays `private`.                                                                                                                                                                                                    |
+| Q2  | Optimize for size instead of speed?                                      | Decided: no, keep `3`. `s` saves 44 KB gzip but is slower (section 16.1).                                                                                                                                                                                                                     |
+| Q3  | Make wasm-pack a root devDependency so `npm ci` installs it?             | Not now: every `npm ci`, including the Rust workflow's and the data tools', would download a binary. Reconsider if setup annoys.                                                                                                                                                              |
+| Q4  | `smoke:playground` tests only the TypeScript packages; rename or delete? | Leave it in M6 (not in CI); rename to `smoke:ts-engine` when the legacy packages are next touched. Renamed 2026-12-30.                                                                                                                                                                        |
+| Q5  | Keep a TypeScript-versus-Rust comparison view?                           | No (W9).                                                                                                                                                                                                                                                                                      |
+| Q6  | Should the moved DTOs widen the core's public API?                       | Yes, behind `host`, `#[non_exhaustive]`; the crates are unpublished, so this is no semver concern yet.                                                                                                                                                                                        |
+| Q7  | Deploy the playground somewhere?                                         | Out of scope. With `ssr = false` it is static, so `adapter-static` is a small later step.                                                                                                                                                                                                     |
+| Q8  | Re-enable wasm-opt later?                                                | Only if raw size or browser compile time matters; it made gzip larger here. With `strip` it needs `wasm-opt = ["-O3", "--enable-bulk-memory", "--enable-nontrapping-float-to-int", "--enable-sign-ext", "--enable-multivalue", "--enable-reference-types", "--enable-mutable-globals"]` (F8). |
 
 ## 15. Measurements (judge's checks)
 
@@ -839,8 +844,12 @@ Still open:
   recorded test: **Assumed**.
 - Publishing. The name `katex-complete` is chosen (D7), not reserved; the
   package stays `private`.
-- The wasm build on Rust 1.85 (section 13).
-- Node 22: CI uses Node 24. `engines` in the root `package.json` is
-  `>=22.12.0`, which Vite accepts.
+- The wasm build on Rust 1.85 (section 13). Since 2026-12-30 CI's MSRV job
+  runs `cargo check` of the WASM and memory crates for
+  `wasm32-unknown-unknown`; that job change has not run on GitHub yet.
 - The questions of section 14 that have no decision.
+
+Node 22 is not open: the TypeScript workflow (`katex-engine-phase0.yml`) runs
+its steps, the WASM and playground builds included, on Node 22 and 24, and
+`engines` in the root `package.json` is `>=22.12.0`.
 

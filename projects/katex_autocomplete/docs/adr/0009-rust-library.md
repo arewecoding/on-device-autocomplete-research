@@ -38,9 +38,10 @@ part of the deterministic milestones. The provider interface and grammar state
 are designed so a model can be added later without changing the core.
 
 The project is licensed under Apache-2.0 (decided 2026-12-23), with a NOTICE
-crediting KaTeX, whose source the catalog is generated from. Still open: the
-public crate and npm names (D7). Until they are decided, every crate has
-`publish = false`.
+crediting KaTeX, whose source the catalog is generated from. The public crate and
+npm names (D7) were decided on 2026-12-30: the `katex-complete` family
+([releasing](../releasing.md#names)). They are not reserved, and every crate
+keeps `publish = false` until the release.
 
 ## Consequences
 

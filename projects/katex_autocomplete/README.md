@@ -159,10 +159,8 @@ editor, Tab accepts a suggestion and moves through its tab stops, Enter accepts
 only a preselected row or one you moved to with the arrows, Ctrl+Space asks for
 suggestions, Ctrl+Enter closes what is open and Escape dismisses the list.
 
-Some build warnings are expected: wasm-pack says the `target_features` section
-is missing (the build strips it), Vite cannot find
-`./.svelte-kit/tsconfig.json` on a fresh clone, and npm 11.19 lists install
-scripts not covered by `allowScripts`.
+One build warning is expected: wasm-pack says the `target_features` section is
+missing (the build strips it).
 
 ### Language server
 
@@ -175,7 +173,8 @@ katex-lsp --version
 
 It speaks LSP over stdio and completes and checks math in Markdown and LaTeX.
 [editors/README.md](editors/README.md) has the setup for VS Code (a development
-extension), Neovim and Helix (untested).
+extension, tried by hand), Neovim (tested by a headless script, not by hand) and
+Helix (a configuration that has not been tried).
 
 ### Tauri
 
@@ -259,6 +258,7 @@ npm run typecheck
 npm run wasm:parity
 npm run lint
 npm run format:check
+npm run links:check
 npm run evalset:check
 ```
 
@@ -272,15 +272,22 @@ with KaTeX in [rust/oracle/README.md](rust/oracle/README.md).
 
 The workflows are in `.github/workflows/` at the repository root:
 
-- `katex-engine-phase0.yml`, on Node 22 and 24: format, lint, evaluation,
-  profile and oracle checks, the WASM build, type checks, tests, build, native
-  and WASM parity, and the playground.
-- `katex-rust.yml`: format, clippy, tests, docs, the comparisons with KaTeX and
-  the evaluation set, plus a build and test run on Rust 1.85.
+- `katex-engine-phase0.yml`, on Node 22 and 24: format, lint, the Markdown link
+  check, evaluation, profile and oracle checks, the WASM build, type checks,
+  tests, build, native and WASM parity, and the playground.
+- `katex-rust.yml`, three jobs. `verify`: format, clippy, tests (the memory
+  crate's long ignored tests among them), docs, the latency figures, the
+  comparisons with KaTeX and the evaluation set. `msrv`: a build and test run on
+  Rust 1.85, and a `wasm32` check of the WASM and memory crates on it.
+  `lsp-editors`: the headless Neovim smoke test and a type check of the VS Code
+  extension.
 - `katex-tauri-plugin.yml`: the plugin, which has its own Cargo workspace.
 - `katex-release-check.yml`: checks that the packages are ready to publish.
 - `katex-release.yml`: publishes, only for a pushed `katex-v*` tag that the
   owner approves ([how to release](docs/releasing.md)).
+
+This describes the workflows in this tree. Changes not yet pushed have not run
+on GitHub.
 
 ## Read more
 

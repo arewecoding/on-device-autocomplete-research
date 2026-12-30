@@ -666,7 +666,8 @@ sections above:
   `\begin{equation}a\tag{1}\end{equation}\tag{2}` renders, the same with
   `aligned` gives "Multiple \tag".
 - **Unreachable names.** 13 catalog names that user input cannot produce
-  (`\\cdleft`, `\\globallet`, ...) were dropped; the catalog has 1,031 commands.
+  (`\\cdleft`, `\\globallet`, ...) were dropped; the catalog had 1,031 commands
+  then. It has 1,035 now (counted 2026-12-31).
 - **Over-strict lexer case (section 13).** An unterminated `\verb` that KaTeX
   only collects and never executes (`\url{\verb}`, `\def\a{\verb|}x`) is
   rejected, because the whole-verb token takes the closing brace.

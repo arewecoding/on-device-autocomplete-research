@@ -3,6 +3,8 @@
 Status: done, 2026-12-30, on branch `rust-engine` (design made at
 `c4d9d59`); CI passed at `0753b4a` and later at `50322e8`. Results are in
 section 18.
+Commits after `7eef469`, among them the later closers fix in section 18, are
+not pushed, so CI has not run on them (note of 2026-12-31).
 Builds on [the plan](rust-engine-plan.md) (M8 row, D4, D5, "Lattice
 integration"), [the M4 engine](rust-engine-design.md) (providers,
 section 8.1 validation, section 9 ranking), [the Lattice
@@ -16,6 +18,10 @@ decisions say which won and why.
 
 **Goal (plan, M8 row):** "Optional `katex-complete-memory` provider;
 remembered formulas offered as candidates in Lattice." Budget 1-2 days.
+
+The packages were renamed after this design: `tauri-plugin-katex` below is now
+`tauri-plugin-katex-complete`, and `katex-lsp` is the binary of
+`katex-complete-lsp`.
 
 **Changes to the plan.**
 

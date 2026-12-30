@@ -4,7 +4,7 @@ This repository tracks a real research path rather than a polished single-shot
 project. It starts with recurrent-network learning exercises, moves through
 general next-word autocomplete experiments, and now focuses on a better-scoped
 problem: a standalone KaTeX completion engine that can later plug into notes
-apps such as Sushi.
+apps such as Lattice.
 
 ## Repository map
 
@@ -23,8 +23,12 @@ host-neutral completion library in Rust for KaTeX source. It checks formulas
 the way KaTeX does, suggests only what KaTeX would accept, and ships as:
 
 - a Rust library and a command-line tool;
+- an optional memory crate, which offers formulas written before;
+- a language server, with setups for VS Code, Neovim and Helix;
 - a Tauri v2 plugin, for desktop notes apps;
 - a WebAssembly npm package, with a browser playground built on it.
+
+Nothing is published to crates.io or npm yet.
 
 A TypeScript prototype came first and stays in the repo for reference. A small
 grammar-constrained transformer is the planned next track. The work lives in
@@ -56,7 +60,8 @@ validate, which makes it a better place to pursue useful on-device completion.
 
 - The KaTeX project in `projects/katex_autocomplete/` is licensed under
   Apache-2.0; see its `LICENSE` and `NOTICE`. The other projects have no
-  license yet. The npm packages stay private until their names are chosen.
+  license yet. The package names are chosen (the `katex-complete` family) but
+  not reserved.
 - Large datasets, checkpoints, and generated artifacts are excluded where
   appropriate.
 - Private note content used during local experiments is not redistributed.

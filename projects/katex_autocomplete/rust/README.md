@@ -28,8 +28,10 @@ cargo test --release -p katex-complete --test mask -- --ignored
 cargo bench -p katex-complete
 ```
 
-The benches are in `crates/katex-complete/benches/grammar.rs`; section 10 of
-[the design](../docs/rust-grammar-design.md) has measured numbers. The gates
+The core benches are in `crates/katex-complete/benches/`: `grammar.rs`, with
+measured numbers in section 10 of [the design](../docs/rust-grammar-design.md),
+and `complete.rs` for the engine's latency. The memory crate has
+`benches/recall.rs`. The gates
 that compare with KaTeX are npm scripts, run from the project root; see
 [oracle/README.md](oracle/README.md). The evaluation set is in
 [fixtures/eval](fixtures/eval/README.md), and the packaging lists that
