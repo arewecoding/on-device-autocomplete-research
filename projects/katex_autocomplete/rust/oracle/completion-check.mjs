@@ -7,9 +7,16 @@
 // Fails on a failure that `fixtures/complete/oracle-allow.jsonl` does not
 // cover, on a dead entry of that file (full run), and if the producer dies or
 // writes nothing.
-// Usage: node rust/oracle/completion-check.mjs [--sample N] [--failures FILE]
+// Usage: node rust/oracle/completion-check.mjs [--producer completions|memory]
+//        [--sample N] [--failures FILE]
 // --sample N takes every Nth distinct formula. --failures writes every
 // uncovered failure as a JSON line.
+// --producer memory (memory design, section 12.4) runs `examples/oracle.rs` of
+// katex-complete-memory, which gets the corpus formulas that KaTeX renders
+// under both strictness settings, and checks its candidates with O1, O2 and
+//   O3: KaTeX's HTML for the edited source equals its HTML for the record the
+//   candidate came from. O3 renders with `trust: true`, so that a URL reaches
+//   the HTML; that only builds a string and opens nothing.
 import { spawn, spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -32,6 +39,15 @@ const CLASSES = {
     failure.check === "O2" && !failure.reads,
 };
 const MAX_REPORTED = 20;
+// Invented formulas the memory producer gets besides the corpus, with ids no
+// corpus line has. They differ in white space that is read, inside a URL: a key
+// that drops it offers one's end to the other, which O3 must see.
+const URL_FORMULAS = ["\\url{a b}+x+1", "\\url{ab}+y+2"];
+const URL_ID = 1_000_000;
+const PRODUCERS = {
+  completions: { crate: "katex-complete", example: "completions" },
+  memory: { crate: "katex-complete-memory", example: "oracle" },
+};
 
 if (isMainThread) {
   await main();
@@ -73,6 +89,54 @@ function judger() {
     return result;
   }
 
+  /**
+   * KaTeX's HTML for the source, or why it refuses it. HTML only: the MathML
+   * output quotes the source, which differs in spacing from its record.
+   */
+  function html(source, displayMode, strict) {
+    const key = `html ${displayMode} ${strict} ${source}`;
+    let result = cache.get(key);
+    if (result === undefined) {
+      renders += 1;
+      try {
+        const output = katex.renderToString(source, {
+          displayMode,
+          output: "html",
+          strict: STRICT[strict],
+          throwOnError: true,
+          // Untrusted, KaTeX prints a URL command's name and drops the address.
+          trust: true,
+        });
+        result = { output };
+      } catch (error) {
+        result = { error: error.message };
+      }
+      cache.set(key, result);
+    }
+    return result;
+  }
+
+  /** Why O3 fails for an edited source and its record, or null. */
+  function recordError(edited, record, displayMode, strict) {
+    const result = html(edited, displayMode, strict);
+    if (result.error !== undefined) {
+      return result.error;
+    }
+    return result.output === html(record, displayMode, strict).output
+      ? null
+      : "HTML differs from the record's";
+  }
+
+  /** The source after a candidate's edit, whose offsets are in bytes. */
+  const applied = (source, { start, end, text }) => {
+    const bytes = Buffer.from(source);
+    return Buffer.concat([
+      bytes.subarray(0, start),
+      Buffer.from(text),
+      bytes.subarray(end),
+    ]).toString();
+  };
+
   /** The source with `suffix` in place of what follows byte `from`. */
   const completed = (source, from, suffix) =>
     Buffer.from(source).subarray(0, from).toString() + suffix;
@@ -88,6 +152,7 @@ function judger() {
       close: 0,
       o1: 0,
       o2: 0,
+      o3: 0,
       skipped: 0,
       renders: 0,
     };
@@ -135,6 +200,24 @@ function judger() {
       }
       for (const item of request.items) {
         counts[item.slot === "close" ? "close" : "candidates"] += 1;
+        const edit = {
+          start: item.start,
+          end: item.end,
+          new_text: item.text,
+        };
+        // O3 is asked of every candidate that has a record, also where O1 and
+        // O2 ask nothing: the record renders, so the result must too.
+        if (item.recordSource !== undefined) {
+          counts.o3 += 1;
+          // Rebuilt here, so that O3 does not rest on the producer's string.
+          const edited = applied(source, item);
+          const { recordSource } = item;
+          const reason = recordError(edited, recordSource, display, strict);
+          if (reason !== null) {
+            const named = { ...edit, record: item.record, recordSource };
+            fail("O3", reason, item.slot, named, edited);
+          }
+        }
         // O1 asks nothing of an edit after text that cannot be completed, where
         // the formula does not render in this mode either: a display
         // environment cut in inline mode. A grammar that refuses the start of a
@@ -155,11 +238,6 @@ function judger() {
           ? "closers replace the last word"
           : renderError(result, display, strict);
         if (reason !== null) {
-          const edit = {
-            start: item.start,
-            end: item.end,
-            new_text: item.text,
-          };
           fail(check, reason, item.slot, edit, result);
         }
       }
@@ -229,7 +307,70 @@ function selfCheck() {
     { ...kept, from: 3, suffix: "\\nosuchcmd", items: [item("x^")] },
     2,
   );
+  // A kept source that renders nowhere, so that O3 alone judges the edit.
+  const lost = { ...kept, source: "x^}", from: 3, suffix: "" };
+  const recorded = (edited, recordSource) => ({
+    ...item(edited),
+    end: Buffer.byteLength(lost.source),
+    record: 1,
+    recordSource,
+  });
+  expect("O3, spacing", { ...lost, items: [recorded("x+ y", "x + y")] }, 0);
+  expect("O3", { ...lost, items: [recorded("x+z", "x+y")] }, 1);
+  expect("O3, no render", { ...lost, items: [recorded("x^", "x^2")] }, 1);
+  expect(
+    "O3, white space that is read",
+    { ...lost, items: [recorded("\\text{ab}", "\\text{a b}")] },
+    1,
+  );
+  expect(
+    "O3, white space in a URL",
+    { ...lost, items: [recorded("\\url{ab}", "\\url{a b}")] },
+    1,
+  );
   return wrong;
+}
+
+/**
+ * The lines of the corpus that KaTeX renders, in their mode, under both
+ * strictness settings, each with its line number as `id`, then `URL_FORMULAS`:
+ * what the memory producer remembers, so that memory and check agree on
+ * strictness.
+ */
+function renderedCorpus(root) {
+  const { log, warn, error } = console;
+  console.log = console.warn = console.error = () => {};
+  const path = `${root}rust/fixtures/corpus.jsonl`;
+  const kept = [];
+  for (const [index, line] of readFileSync(path, "utf8")
+    .split("\n")
+    .entries()) {
+    if (line.trim() === "") {
+      continue;
+    }
+    const { source, display } = JSON.parse(line);
+    const renders = Object.values(STRICT).every((strict) => {
+      try {
+        katex.renderToString(source, {
+          displayMode: display,
+          strict,
+          throwOnError: true,
+          trust: false,
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    if (renders) {
+      kept.push(`${JSON.stringify({ id: index + 1, source })}\n`);
+    }
+  }
+  Object.assign(console, { log, warn, error });
+  for (const [index, source] of URL_FORMULAS.entries()) {
+    kept.push(`${JSON.stringify({ id: URL_ID + index, source })}\n`);
+  }
+  return kept.join("");
 }
 
 /** Reads the allow file into the named classes and the listed cases. */
@@ -270,8 +411,12 @@ function caseKey({ source, cursor, display, strict, kept, new_text }) {
 
 function describe(failure) {
   const { check, reason, source, cursor, display, strict, slot } = failure;
+  const origin =
+    failure.record === undefined
+      ? `formula ${failure.id} `
+      : `formula ${failure.id} record ${failure.record} `;
   return (
-    `${check} ${display ? "display" : "inline"} strict=${strict} ` +
+    `${check} ${origin}${display ? "display" : "inline"} strict=${strict} ` +
     `${failure.invoked ? "invoked" : "automatic"} ` +
     `source ${JSON.stringify(source)} cursor ${cursor} ` +
     (slot === "source"
@@ -286,6 +431,7 @@ function describe(failure) {
 async function main() {
   const { values } = parseArgs({
     options: {
+      producer: { type: "string", default: "completions" },
       sample: { type: "string", default: "1" },
       failures: { type: "string" },
     },
@@ -295,6 +441,11 @@ async function main() {
     console.error("--sample needs a positive whole number");
     process.exit(1);
   }
+  if (!Object.hasOwn(PRODUCERS, values.producer)) {
+    console.error("--producer is completions or memory");
+    process.exit(1);
+  }
+  const memory = values.producer === "memory";
   const wrong = selfCheck();
   if (wrong.length > 0) {
     console.error(`self-check failed:\n${wrong.join("\n")}`);
@@ -308,9 +459,9 @@ async function main() {
     "--manifest-path",
     "rust/Cargo.toml",
     "-p",
-    "katex-complete",
+    PRODUCERS[values.producer].crate,
     "--example",
-    "completions",
+    PRODUCERS[values.producer].example,
   ];
   const build = spawnSync(
     "cargo",
@@ -357,10 +508,11 @@ async function main() {
     }
   };
 
+  const args = ["--sample", `${sample}`, ...(memory ? ["-"] : [])];
   const producer = spawn(
     "cargo",
-    ["run", "--release", "--quiet", ...manifest, "--", "--sample", `${sample}`],
-    { cwd: root, stdio: ["ignore", "pipe", "inherit"] },
+    ["run", "--release", "--quiet", ...manifest, "--", ...args],
+    { cwd: root, stdio: [memory ? "pipe" : "ignore", "pipe", "inherit"] },
   );
   const exited = new Promise((resolve) => {
     producer.on("error", (error) => {
@@ -369,6 +521,12 @@ async function main() {
     });
     producer.on("close", (code) => resolve(code ?? 1));
   });
+
+  if (memory) {
+    // A producer that dies early is reported by its exit code.
+    producer.stdin.on("error", () => {});
+    producer.stdin.end(renderedCorpus(root));
+  }
 
   let batch = [];
   let formula = null;
@@ -419,7 +577,10 @@ async function main() {
   console.log(
     `${count("requests")} requests (${count("invoked")} invoked), ` +
       `${count("candidates")} candidates and ${count("close")} closes; ` +
-      `checked ${count("o1")} O1 and ${count("o2")} O2, ` +
+      (memory
+        ? `checked ${count("o1")} O1, ${count("o2")} O2 and ` +
+          `${count("o3")} O3, `
+        : `checked ${count("o1")} O1 and ${count("o2")} O2, `) +
       `${count("skipped")} skipped (nothing to keep or complete), ` +
       `${count("renders")} renders; ` +
       `${((Date.now() - started) / 1000).toFixed(1)} s with ${size} workers` +
@@ -454,7 +615,8 @@ async function main() {
     );
   }
   const dead = [...allow.cases.values()].filter((entry) => !entry.used);
-  if (sample === 1 && dead.length > 0) {
+  // The listed cases are of the completions producer.
+  if (!memory && sample === 1 && dead.length > 0) {
     console.error(
       `allow entries that no failure uses, lines ${dead.map((e) => e.line)}`,
     );
@@ -464,6 +626,10 @@ async function main() {
     console.error(
       `producer exit ${code}, ${count("requests")} requests: failed`,
     );
+    process.exitCode = 1;
+  }
+  if (memory && count("o3") !== count("candidates")) {
+    console.error("a memory candidate names no record: O3 did not see it");
     process.exitCode = 1;
   }
   if (open.length > 0) {
