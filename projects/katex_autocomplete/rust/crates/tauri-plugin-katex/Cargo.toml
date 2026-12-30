@@ -5,16 +5,30 @@
 [package]
 name = "tauri-plugin-katex"
 description = "Tauri v2 plugin for grammar-aware KaTeX completion and checking."
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.92"
 license = "Apache-2.0"
+repository = "https://github.com/arewecoding/on-device-autocomplete-research"
+homepage = "https://github.com/arewecoding/on-device-autocomplete-research/tree/main/projects/katex_autocomplete"
 # Public crate names are still open (ADR 0009, plan D7).
 publish = false
 links = "tauri-plugin-katex"
+keywords = ["tauri", "tauri-plugin", "katex", "latex", "autocomplete"]
+categories = ["gui", "text-editors"]
+readme = "README.md"
+include = [
+    "/src/**",
+    "/build.rs",
+    "/permissions/**",
+    "/README.md",
+    "/LICENSE",
+    "/NOTICE",
+    "/THIRD_PARTY_NOTICES.md",
+]
 
 [dependencies]
-katex-complete = { path = "../katex-complete", features = ["serde", "host"] }
+katex-complete = { path = "../katex-complete", version = "0.1.0", features = ["serde", "host"] }
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2.13", default-features = false }
 

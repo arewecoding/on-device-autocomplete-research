@@ -5,7 +5,13 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 publish.workspace = true
+keywords = ["katex", "latex", "lsp", "markdown", "autocomplete"]
+categories = ["development-tools", "text-editors"]
+readme = "README.md"
+include = ["/src/**", "/README.md", "/LICENSE", "/NOTICE", "/THIRD_PARTY_NOTICES.md"]
 
 [[bin]]
 name = "katex-lsp"
@@ -14,7 +20,7 @@ doc = false
 
 [dependencies]
 # The engine; `serde` gives the camelCase `ErrorKind` names.
-katex-complete = { path = "../katex-complete", features = ["serde"] }
+katex-complete = { workspace = true, features = ["serde"] }
 # The stdio threads, message framing and the in-memory connection for tests.
 lsp-server = "0.10"
 # `recv_deadline` and `RecvTimeoutError` on lsp-server's receiver.

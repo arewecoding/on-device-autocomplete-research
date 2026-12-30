@@ -4,8 +4,9 @@
 
 The KaTeX catalog (`packages/katex-language-profile/data/katex-catalog.json`)
 and the profile and Rust tables generated from it are derived from the source
-of KaTeX 0.19.1 (<https://github.com/KaTeX/KaTeX>), distributed under the
-following license:
+of KaTeX 0.19.1 (<https://github.com/KaTeX/KaTeX>). The lexer of the
+`katex-complete` crate is a reimplementation of KaTeX's `Lexer.ts`. KaTeX is
+distributed under the following license:
 
 ```text
 The MIT License (MIT)

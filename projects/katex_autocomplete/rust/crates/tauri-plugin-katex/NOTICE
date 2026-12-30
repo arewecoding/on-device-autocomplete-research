@@ -1,0 +1,8 @@
+KaTeX completion engine
+Copyright 2026 arewecoding
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes command, symbol and environment tables generated from KaTeX
+(https://katex.org), Copyright (c) 2013-2020 Khan Academy and other
+contributors, used under the MIT License. See THIRD_PARTY_NOTICES.md.

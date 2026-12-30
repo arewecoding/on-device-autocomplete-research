@@ -1292,14 +1292,14 @@ dependencies = [
 
 [[package]]
 name = "katex-catalog"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "katex-complete"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "katex-catalog",
  "serde",
@@ -2420,7 +2420,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-katex"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "katex-complete",
  "serde",

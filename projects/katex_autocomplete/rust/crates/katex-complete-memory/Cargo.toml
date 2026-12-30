@@ -5,14 +5,23 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
 publish.workspace = true
+keywords = ["katex", "latex", "autocomplete"]
+categories = ["text-editors", "mathematics"]
+readme = "README.md"
+include = ["/src/**", "/README.md", "/LICENSE", "/NOTICE", "/THIRD_PARTY_NOTICES.md"]
+
+[package.metadata.docs.rs]
+all-features = true
 
 [features]
 # The snapshot a host saves and restores.
 serde = ["dep:serde"]
 
 [dependencies]
-katex-complete = { path = "../katex-complete" }
+katex-complete = { workspace = true }
 serde = { workspace = true, optional = true }
 
 [dev-dependencies]

@@ -4,8 +4,14 @@ description = "Tables of the commands, symbols, macros and environments a pinned
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license.workspace = true
+license = "Apache-2.0 AND MIT"
+repository.workspace = true
+homepage.workspace = true
 publish.workspace = true
+keywords = ["katex", "latex", "math", "symbols"]
+categories = ["mathematics", "parser-implementations"]
+readme = "README.md"
+include = ["/src/**", "/README.md", "/LICENSE", "/NOTICE", "/THIRD_PARTY_NOTICES.md"]
 
 [features]
 # Serialization of the types that `katex-complete` re-exports.

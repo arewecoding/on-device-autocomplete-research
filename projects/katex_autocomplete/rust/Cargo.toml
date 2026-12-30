@@ -5,16 +5,22 @@ members = ["crates/*"]
 exclude = ["crates/tauri-plugin-katex"]
 
 [workspace.package]
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
+# `katex-catalog` and `katex-complete` set "Apache-2.0 AND MIT" themselves: they
+# carry material derived from KaTeX.
 license = "Apache-2.0"
-# Public crate names are still open (ADR 0009, plan D7), so nothing is
-# publishable yet.
+repository = "https://github.com/arewecoding/on-device-autocomplete-research"
+homepage = "https://github.com/arewecoding/on-device-autocomplete-research/tree/main/projects/katex_autocomplete"
+# Public crate names are still open (ADR 0009, plan D7). Never set to `true`
+# here: the release commit does it in each published crate, so the CLI, WASM and
+# eval crates stay unpublishable.
 publish = false
 
 [workspace.dependencies]
-katex-catalog = { path = "crates/katex-catalog" }
+katex-catalog = { path = "crates/katex-catalog", version = "0.1.0" }
+katex-complete = { path = "crates/katex-complete", version = "0.1.0" }
 serde = { version = "1", features = ["derive"] }
 
 [workspace.lints.rust]
