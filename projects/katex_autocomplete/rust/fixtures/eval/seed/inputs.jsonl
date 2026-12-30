@@ -1,0 +1,549 @@
+{"id":"c-00001","prefix":"\\sqrt{n \\choose 2} + \\sqrt","display":false,"trigger":"automatic"}
+{"id":"c-00002","prefix":"\\forall \\varepsilon > 0 ","display":true,"trigger":"automatic"}
+{"id":"c-00003","prefix":"\\xr","display":true,"trigger":"automatic"}
+{"id":"c-00004","prefix":"\\mathrm{a} \\mathbf{b} \\mathit{c} \\mathsf{d} \\mathtt{e} \\mathbb{R} \\mathcal{L} \\mathfrak{g} \\mathscr{F","display":true,"trigger":"automatic"}
+{"id":"c-00005","prefix":"\\begin{matrix} \\relax \\hline \\hline a \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00006","prefix":"\\def\\x#1{} \\let\\y\\r","display":false,"trigger":"automatic"}
+{"id":"c-00007","prefix":"\\operatorname*{arg\\,max}_","display":true,"trigger":"automatic"}
+{"id":"c-00008","prefix":"\\genfrac{(}{]}{0pt}{1}{a}{b} + \\genfrac{}{}{","display":true,"trigger":"automatic"}
+{"id":"c-00009","prefix":"P(A \\mid B) = \\f","display":true,"trigger":"automatic"}
+{"id":"c-00010","prefix":"\\left\\lfloor \\frac{n}{2} \\right\\rfloor + \\left\\Vert {a \\middle\\vert b} \\right\\V","display":true,"trigger":"automatic"}
+{"id":"c-00011","prefix":"\\frac{a \\over b}{c \\brace d","display":false,"trigger":"automatic"}
+{"id":"c-00012","prefix":"a\\kern1.5 em b\\kern + ","display":true,"trigger":"automatic"}
+{"id":"c-00013","prefix":"\\begin{align*} \\frac{d}{dt} \\int_{a(t)}^{b(t)","display":true,"trigger":"automatic"}
+{"id":"c-00014","prefix":"\\mathcal{L}(\\theta) = \\mathbb{E}_{q_\\phi(z \\mid x)} \\bigl[ \\log p_\\theta(x \\mid z) \\bigr","display":true,"trigger":"automatic"}
+{"id":"c-00015","prefix":"\\frac{1}{\\sqrt{2\\pi\\sigma^2}} \\exp\\left(-\\f","display":true,"trigger":"automatic"}
+{"id":"c-00016","prefix":"\\def","display":true,"trigger":"automatic"}
+{"id":"c-00017","prefix":"\\left( 1 \\ove","display":false,"trigger":"automatic"}
+{"id":"c-00018","prefix":"\\begin{array}{c|cc} & H_0 & H_1 \\\\ \\hline \\text{accept} & 1 - \\alpha & \\beta \\\\ \\text{reject} & \\alpha & 1 - \\beta \\e","display":true,"trigger":"automatic"}
+{"id":"c-00019","prefix":"\\bar{","display":true,"trigger":"automatic"}
+{"id":"c-00020","prefix":"\\widehat{f}(\\xi) = ","display":true,"trigger":"automatic"}
+{"id":"c-00021","prefix":"\\phantom{\\frac{1}{2}} \\hphantom{ab} \\vphantom{\\int} \\smash[t]{y} \\mathstrut \\mathllap{a} \\mathrlap{b} \\m","display":true,"trigger":"automatic"}
+{"id":"c-00022","prefix":"\\begin{pmatrix} a_{11} & a_{12} ","display":true,"trigger":"automatic"}
+{"id":"c-00023","prefix":"\\text{outer {inner $a^2$ \\textbf{bold \\textit{italic $\\frac{1}{2","display":true,"trigger":"automatic"}
+{"id":"c-00024","prefix":"\\mathop{\\rm max}\\li","display":true,"trigger":"automatic"}
+{"id":"c-00025","prefix":"{\\color{#0f0} a} {\\color{#00ff","display":true,"trigger":"automatic"}
+{"id":"c-00026","prefix":"\\not= \\ne \\iff \\implies \\impliedby \\not","display":true,"trigger":"automatic"}
+{"id":"c-00027","prefix":"\\overbrace{x+\\cdots+x}^{n \\text{ times}} + \\underbrace{y+\\cdots+y","display":true,"trigger":"automatic"}
+{"id":"c-00028","prefix":"\\frac{a ","display":false,"trigger":"automatic"}
+{"id":"c-00029","prefix":"\\b","display":true,"trigger":"automatic"}
+{"id":"c-00030","prefix":"\\begin{aligned} % header\n  x &= 1 \\\\ % first row\n  y &= \\frac{% numerator\n    a","display":true,"trigger":"automatic"}
+{"id":"c-00031","prefix":"\\left\\l","display":true,"trigger":"automatic"}
+{"id":"c-00032","prefix":"\\beg","display":true,"trigger":"automatic"}
+{"id":"c-00033","prefix":"\\begin{array}{c|cc} & H_0 & H_1 \\\\ \\hline \\text{accept} & 1 - \\alpha & \\beta \\\\ \\text{reject} & \\alpha & 1 - ","display":true,"trigger":"automatic"}
+{"id":"c-00034","prefix":"x = 1 \\quad \\te","display":true,"trigger":"automatic"}
+{"id":"c-00035","prefix":"\\text{\\ss\\ \\o\\ \\ae\\ \\oe\\ \\AA\\ \\textdagger\\ \\te","display":true,"trigger":"automatic"}
+{"id":"c-00036","prefix":"\\c","display":true,"trigger":"automatic"}
+{"id":"c-00037","prefix":"\\widehat{f","display":true,"trigger":"automatic"}
+{"id":"c-00038","prefix":"\\sqrt{\\sqrt{\\sqrt{\\sqrt{1+\\sqrt{x","display":false,"trigger":"automatic"}
+{"id":"c-00039","prefix":"|x| = \\begin{cases} x & \\text{if } x \\ge 0 \\\\ -x & \\text{otherw","display":true,"trigger":"automatic"}
+{"id":"c-00040","prefix":"\\Braket{\\phi | \\frac{\\partial^","display":true,"trigger":"automatic"}
+{"id":"c-00041","prefix":"\\iiint_V \\left","display":true,"trigger":"automatic"}
+{"id":"c-00042","prefix":"\\def\\a{b","display":false,"trigger":"automatic"}
+{"id":"c-00043","prefix":"\\dbinom{","display":true,"trigger":"automatic"}
+{"id":"c-00044","prefix":"\\begin{gathered} a + b = c \\\\ d = \\frac{e}{f} \\en","display":true,"trigger":"automatic"}
+{"id":"c-00045","prefix":"\\begin{CD} X @<{f^{-1}}<< Y @| Z \\\\ @. @VV{\\text{","display":true,"trigger":"automatic"}
+{"id":"c-00046","prefix":"\\llap{left} ","display":true,"trigger":"automatic"}
+{"id":"c-00047","prefix":"\\left\\{ \\omega \\in \\Omega \\,\\middle|\\, X(\\omega) \\le x \\","display":true,"trigger":"automatic"}
+{"id":"c-00048","prefix":"\\mathrel{\\mathop{=}\\limits^{?}} \\mat","display":true,"trigger":"automatic"}
+{"id":"c-00049","prefix":"\\begin{CD} A @","display":true,"trigger":"automatic"}
+{"id":"c-00050","prefix":"\\raisebox{0.25em}{\\text{up $y^2$}} \\raisebox{-2pt}{do","display":true,"trigger":"automatic"}
+{"id":"c-00051","prefix":"\\# \\$ ","display":false,"trigger":"automatic"}
+{"id":"c-00052","prefix":"f(n) = \\begin{cases} n/2 & \\tex","display":true,"trigger":"automatic"}
+{"id":"c-00053","prefix":"\\operatorname{softmax}(z)_j = \\frac{e^{z_j}}{\\sum_{k=1}^{K","display":true,"trigger":"automatic"}
+{"id":"c-00054","prefix":"\\begin{matrix} a \\o","display":true,"trigger":"automatic"}
+{"id":"c-00055","prefix":"\\tilde{O}\\bigl( ","display":false,"trigger":"automatic"}
+{"id":"c-00056","prefix":"\\det \\begin{v","display":true,"trigger":"automatic"}
+{"id":"c-00057","prefix":"\\iiint_V \\left( \\nabla \\cd","display":true,"trigger":"automatic"}
+{"id":"c-00058","prefix":"\\wid","display":true,"trigger":"automatic"}
+{"id":"c-00059","prefix":"\\text{Caf\\'e \\\"o \\`a \\^i \\~n \\=u \\.z \\u{g} \\","display":true,"trigger":"automatic"}
+{"id":"c-00060","prefix":"\\boxed{\\text{Theorem: } a^2 + b^2 = c^2","display":false,"trigger":"automatic"}
+{"id":"c-00061","prefix":"\\def\\m#1{\\begin{pmatrix} #1 \\end{pmatrix}} \\m{a & b \\\\ c & d","display":true,"trigger":"automatic"}
+{"id":"c-00062","prefix":"\\left\\lfloor \\frac{n}{2} \\ri","display":true,"trigger":"automatic"}
+{"id":"c-00063","prefix":"\\boxed{\\zeta(s) = \\prod_","display":true,"trigger":"automatic"}
+{"id":"c-00064","prefix":"\\sqrt[3]{\\frac{a^3 + b^3}{\\sqrt[4]{c^4 ","display":true,"trigger":"automatic"}
+{"id":"c-00065","prefix":"\\def\\t#1{\\text{#1}} \\t{","display":false,"trigger":"automatic"}
+{"id":"c-00066","prefix":"\\providecommand{\\hal","display":false,"trigger":"automatic"}
+{"id":"c-00067","prefix":"\\oint_{\\partial \\Sigma} \\mathbf{B} \\cdot d\\boldsymbol{\\ell} = \\mu_0 \\iint_{\\Sigma} \\left( \\mathbf{J} + \\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t} \\rig","display":true,"trigger":"automatic"}
+{"id":"c-00068","prefix":"\\begin{CD} A @>a>> B \\\\ @VbVV @AAcA \\\\ C ","display":true,"trigger":"automatic"}
+{"id":"c-00069","prefix":"\\text{\\ss\\ \\o\\ \\ae\\ \\oe\\ \\AA\\ \\tex","display":true,"trigger":"automatic"}
+{"id":"c-00070","prefix":"\\begin{split} H &= ","display":true,"trigger":"automatic"}
+{"id":"c-00071","prefix":"\\frac{\\frac{\\frac{a","display":false,"trigger":"automatic"}
+{"id":"c-00072","prefix":"\\sum\\limits_{i=1}^{n} \\prod\\nolimits_{j} \\int\\limits_0^1 \\lim\\","display":true,"trigger":"automatic"}
+{"id":"c-00073","prefix":"\\begin{equation} \\Gamma(z) = \\int_0^\\infty t^{z-1} e^{-t} \\, dt \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00074","prefix":"\\mathcal{L}(\\theta) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left[ y_i \\log \\hat{y}_i + (1-y_i) \\log","display":true,"trigger":"automatic"}
+{"id":"c-00075","prefix":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right","display":true,"trigger":"automatic"}
+{"id":"c-00076","prefix":"\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^{s}} = \\prod_{p \\te","display":true,"trigger":"automatic"}
+{"id":"c-00077","prefix":"\\left\\langle \\phi \\middle","display":true,"trigger":"automatic"}
+{"id":"c-00078","prefix":"\\begin{darray}{l|r} \\sum_i x_i & \\int_0^1 f \\\\ \\hline \\prod_j y_j & \\lim_{n ","display":true,"trigger":"automatic"}
+{"id":"c-00079","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00080","prefix":"\\left","display":true,"trigger":"automatic"}
+{"id":"c-00081","prefix":"\\begin{gathered} \\cos^2 \\theta + \\sin^2 \\theta = 1 \\\\ e^{i\\pi} + 1 = 0 \\en","display":true,"trigger":"automatic"}
+{"id":"c-00082","prefix":"\\det\\begin{pmatrix} a_{11} - \\lambda & \\cdots & a","display":true,"trigger":"automatic"}
+{"id":"c-00083","prefix":"\\begin{split} H &= -\\sum_i p","display":true,"trigger":"automatic"}
+{"id":"c-00084","prefix":"\\operatorname{softmax}(z)_j = \\frac{e^{z_j}}{\\sum_{k=1}^{K} e^{z_k}} \\quad \\t","display":true,"trigger":"automatic"}
+{"id":"c-00085","prefix":"\\hbox{a ","display":false,"trigger":"automatic"}
+{"id":"c-00086","prefix":"a \\, b \\: c \\; d \\! e \\ f ~ g \\quad h \\qquad i \\enspace j \\t","display":true,"trigger":"automatic"}
+{"id":"c-00087","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00088","prefix":"\\begin{dr","display":true,"trigger":"automatic"}
+{"id":"c-00089","prefix":"\\textcolor{blue}{\\text{colored $x_{\\text{sub}}$}","display":true,"trigger":"automatic"}
+{"id":"c-00090","prefix":"\\begin{d","display":true,"trigger":"automatic"}
+{"id":"c-00091","prefix":"\\begin{aligned} \\hat{\\mu} &= \\frac{1}{n} \\su","display":true,"trigger":"automatic"}
+{"id":"c-00092","prefix":"\\Braket{\\p","display":true,"trigger":"automatic"}
+{"id":"c-00093","prefix":"\\begin{s","display":true,"trigger":"automatic"}
+{"id":"c-00094","prefix":"\\text{\\ss\\ \\o\\ \\ae\\ \\oe\\ \\AA\\ \\textdagger\\ \\t","display":true,"trigger":"automatic"}
+{"id":"c-00095","prefix":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(\\mathbf{r},t) = \\left[ -\\frac{\\hbar^2}{2m} \\nabla^2 + V(\\mathbf{r},t) \\right] \\Psi","display":true,"trigger":"automatic"}
+{"id":"c-00096","prefix":"x_\\begingroup i \\e","display":true,"trigger":"automatic"}
+{"id":"c-00097","prefix":"\\mathrm{a} ","display":true,"trigger":"automatic"}
+{"id":"c-00098","prefix":"\\left[ \\left( \\left\\{ \\left\\langle \\psi \\middle| \\h","display":true,"trigger":"automatic"}
+{"id":"c-00099","prefix":"\\begin{b","display":true,"trigger":"automatic"}
+{"id":"c-00100","prefix":"\\beg","display":true,"trigger":"automatic"}
+{"id":"c-00101","prefix":"\\left","display":true,"trigger":"automatic"}
+{"id":"c-00102","prefix":"\\det \\begin{vmatrix} x - \\lambda & y \\\\ z & w - \\lambda \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00103","prefix":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mat","display":true,"trigger":"automatic"}
+{"id":"c-00104","prefix":"\\xrightarrow[\\text{under}]{\\","display":true,"trigger":"automatic"}
+{"id":"c-00105","prefix":"\\displaystyle\\sum_{i} \\textstyle\\sum_{j} ","display":true,"trigger":"automatic"}
+{"id":"c-00106","prefix":"F(x) = \\Phi\\left","display":true,"trigger":"automatic"}
+{"id":"c-00107","prefix":"\\begin{dcases} \\int_0^\\infty e^{-x}\\,dx & x > 0 \\\\ \\begin{cases} 1 & y \\\\ 0 & z ","display":true,"trigger":"automatic"}
+{"id":"c-00108","prefix":"\\cancel{x} + \\bcancel{y} + \\xcancel{\\frac{a}{b}} + \\text{\\so","display":true,"trigger":"automatic"}
+{"id":"c-00109","prefix":"\\operatorname*{arg\\,max}_{\\theta \\in ","display":true,"trigger":"automatic"}
+{"id":"c-00110","prefix":"\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v","display":true,"trigger":"automatic"}
+{"id":"c-00111","prefix":"x = 1 \\quad \\text{where } \\textrm{rm} \\textsf{sf} \\texttt{tt} \\textmd{md} \\textup{up} \\textnormal{n","display":true,"trigger":"automatic"}
+{"id":"c-00112","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00113","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00114","prefix":"\\mathsf{ReLU}(u) = \\max\\{0, u\\} \\qquad ","display":true,"trigger":"automatic"}
+{"id":"c-00115","prefix":"\\left","display":true,"trigger":"automatic"}
+{"id":"c-00116","prefix":"\\left < \\left [ \\left ( x \\right ) \\right ","display":true,"trigger":"automatic"}
+{"id":"c-00117","prefix":"\\ur","display":false,"trigger":"automatic"}
+{"id":"c-00118","prefix":"x_\\begingroup i \\end","display":true,"trigger":"automatic"}
+{"id":"c-00119","prefix":"\\boxed{\\te","display":false,"trigger":"automatic"}
+{"id":"c-00120","prefix":"\\begin{matrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} & \\begin{bmatrix} e \\end{bmatrix} \\\\ \\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00121","prefix":"\\overline{\\underline{\\wid","display":true,"trigger":"automatic"}
+{"id":"c-00122","prefix":"\\def\\m#1{\\begin{pmatrix} #1 \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00123","prefix":"A \\xri","display":true,"trigger":"automatic"}
+{"id":"c-00124","prefix":"\\oint_{\\partial S} \\mathbf{","display":true,"trigger":"automatic"}
+{"id":"c-00125","prefix":"\\beg","display":true,"trigger":"automatic"}
+{"id":"c-00126","prefix":"\\left\\lgroup \\left\\lmoustache x \\r","display":true,"trigger":"automatic"}
+{"id":"c-00127","prefix":"\\begin{bmatrix} 1 ","display":true,"trigger":"automatic"}
+{"id":"c-00128","prefix":"\\begin{equation} E = mc^2 \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00129","prefix":"\\ma","display":false,"trigger":"automatic"}
+{"id":"c-00130","prefix":"\\be","display":true,"trigger":"automatic"}
+{"id":"c-00131","prefix":"\\left\\{ \\omega \\in ","display":true,"trigger":"automatic"}
+{"id":"c-00132","prefix":"a \\big| b \\Big\\| c \\big","display":true,"trigger":"automatic"}
+{"id":"c-00133","prefix":"\\operatorname{softmax}(z)_j = \\frac{e^{z_j}}{\\sum_{k=1}^{K} e^{z_k}} \\quad \\text{for $j = 1, \\do","display":true,"trigger":"automatic"}
+{"id":"c-00134","prefix":"\\left[\\begin{array}{cc","display":true,"trigger":"automatic"}
+{"id":"c-00135","prefix":"\\begin{gather*} \\sum_{k=1}^","display":true,"trigger":"automatic"}
+{"id":"c-00136","prefix":"\\begin{equation*} \\begin{split} a &= b + c \\\\ &= ","display":true,"trigger":"automatic"}
+{"id":"c-00137","prefix":"\\begin{alignat}{2} x &= 1 & y &= 2 \\tag{i} \\\\ z &= 3 & ","display":true,"trigger":"automatic"}
+{"id":"c-00138","prefix":"\\mathcal{L}(\\theta) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left","display":true,"trigger":"automatic"}
+{"id":"c-00139","prefix":"\\beg","display":true,"trigger":"automatic"}
+{"id":"c-00140","prefix":"\\begin{CD} A @>{f}>> B \\\\ @V{g","display":true,"trigger":"automatic"}
+{"id":"c-00141","prefix":"\\begin{bmatrix*}[l] \\begin{m","display":true,"trigger":"automatic"}
+{"id":"c-00142","prefix":"\\frac{d}{dx} \\operatorname{arsinh} x = \\frac{1}{\\s","display":true,"trigger":"automatic"}
+{"id":"c-00143","prefix":"\\begin{equation} \\Gamma(z) = \\int_0^\\infty t^{z-1} e^{-t} \\, dt ","display":true,"trigger":"automatic"}
+{"id":"c-00144","prefix":"\\begin{CD} A @>a>> B \\\\ @VbVV @AAcA \\\\ C @= D \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00145","prefix":"\\begin{split} \\mathrm{Var}(X) &= \\mathbb{E","display":true,"trigger":"automatic"}
+{"id":"c-00146","prefix":"\\begin{equation} E = mc^2 \\","display":true,"trigger":"automatic"}
+{"id":"c-00147","prefix":"x^\\relax2 ","display":false,"trigger":"automatic"}
+{"id":"c-00148","prefix":"\\url{https://exampl","display":false,"trigger":"automatic"}
+{"id":"c-00149","prefix":"{\\color{#0f0} a} {\\color{#00ff00} b} {\\color{#abcd} c} {\\co","display":true,"trigger":"automatic"}
+{"id":"c-00150","prefix":"\\colorbox{yellow}{a $\\frac{b}{c}$ d} \\fcolorbox{re","display":true,"trigger":"automatic"}
+{"id":"c-00151","prefix":"{\\color{#0f0} a} {\\color{#00ff00","display":true,"trigger":"automatic"}
+{"id":"c-00152","prefix":"\\forall \\varepsilon > 0 \\; \\exists \\delta > 0 : |x - a| ","display":true,"trigger":"automatic"}
+{"id":"c-00153","prefix":"\\begin{alignedat}{2} 10x &+ 3 ","display":true,"trigger":"automatic"}
+{"id":"c-00154","prefix":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(\\mathbf{r},t) = \\left[ -\\frac{\\hbar^2}{2m} \\nabla^2 + V(\\mathbf{r","display":true,"trigger":"automatic"}
+{"id":"c-00155","prefix":"\\boxed{\\zeta(s) = \\prod_{p} \\frac{1}{1 ","display":true,"trigger":"automatic"}
+{"id":"c-00156","prefix":"\\begin{align*} (a+b)^2 &= a^2 + 2ab + b^2 \\\\ (a-b)^2 &= a^2 - 2ab + b^","display":true,"trigger":"automatic"}
+{"id":"c-00157","prefix":"\\def\\a{\\le","display":false,"trigger":"automatic"}
+{"id":"c-00158","prefix":"a\\kern1.5 em b\\k","display":true,"trigger":"automatic"}
+{"id":"c-00159","prefix":"{\\displaystyle a \\o","display":false,"trigger":"automatic"}
+{"id":"c-00160","prefix":"\\sqrt","display":false,"trigger":"automatic"}
+{"id":"c-00161","prefix":"\\mathbb{1}_","display":false,"trigger":"automatic"}
+{"id":"c-00162","prefix":"\\","display":true,"trigger":"automatic"}
+{"id":"c-00163","prefix":"\\begin{gather} x^2 \\tag{A} \\\\ y^2 \\tag{B","display":true,"trigger":"automatic"}
+{"id":"c-00164","prefix":"\\mathrm{Attention}","display":true,"trigger":"automatic"}
+{"id":"c-00165","prefix":"\\left. \\f","display":true,"trigger":"automatic"}
+{"id":"c-00166","prefix":"\\det\\begin{pmatrix} a_{11} - \\lambda & \\cdots & a_{1n} \\\\ \\vdots & \\ddots & \\vdots \\\\ a_{n1} & \\cdots & a_{nn} - \\lambda \\end{pmatrix} = ","display":true,"trigger":"automatic"}
+{"id":"c-00167","prefix":"\\oint_","display":true,"trigger":"automatic"}
+{"id":"c-00168","prefix":"x ","display":true,"trigger":"automatic"}
+{"id":"c-00169","prefix":"\\begin{darray}{l|r} \\sum_","display":true,"trigger":"automatic"}
+{"id":"c-00170","prefix":"\\be","display":true,"trigger":"automatic"}
+{"id":"c-00171","prefix":"{\\rm roman} {\\bf bold} {\\it italic} {\\sf sa","display":true,"trigger":"automatic"}
+{"id":"c-00172","prefix":"\\underbrace{1 + 1 + \\c","display":true,"trigger":"automatic"}
+{"id":"c-00173","prefix":"\\let\\foo=\\alpha \\foo ","display":true,"trigger":"automatic"}
+{"id":"c-00174","prefix":"\\textcolor{blue}{\\","display":true,"trigger":"automatic"}
+{"id":"c-00175","prefix":"\\sqrt\\frac12 + \\sqr","display":false,"trigger":"automatic"}
+{"id":"c-00176","prefix":"\\begin{alignedat}{2} 3x &+ 2y &&= 7 \\\\ x &- y &&= 1 ","display":true,"trigger":"automatic"}
+{"id":"c-00177","prefix":"\\Braket{","display":true,"trigger":"automatic"}
+{"id":"c-00178","prefix":"\\llap{left} \\rlap{right} \\c","display":true,"trigger":"automatic"}
+{"id":"c-00179","prefix":"\\biggl\\{ x \\in \\mathbb{","display":true,"trigger":"automatic"}
+{"id":"c-00180","prefix":"\\operatorname*{arg\\,max}_{\\theta \\in \\Theta} \\mathcal{L}(\\th","display":true,"trigger":"automatic"}
+{"id":"c-00181","prefix":"\\bigl( \\Bigl[ \\biggl\\{ \\Biggl\\langle x \\Biggr\\rangle ","display":true,"trigger":"automatic"}
+{"id":"c-00182","prefix":"\\newcommand{\\norm}[1]{\\left\\l","display":true,"trigger":"automatic"}
+{"id":"c-00183","prefix":"\\begin{pmatrix*}[r] -1 & 3 \\\\ 2 & ","display":true,"trigger":"automatic"}
+{"id":"c-00184","prefix":"\\te","display":false,"trigger":"automatic"}
+{"id":"c-00185","prefix":"\\begin{bmatrix*}[l] \\begin{matrix*} a ","display":true,"trigger":"automatic"}
+{"id":"c-00186","prefix":"\\beg","display":true,"trigger":"automatic"}
+{"id":"c-00187","prefix":"\\begin{align} \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\ \\nabla \\cdot ","display":true,"trigger":"automatic"}
+{"id":"c-00188","prefix":"\\oint_{\\partial S} \\mathbf{F} \\cdot d\\mathbf{r} = \\iint_S (\\nabla \\t","display":true,"trigger":"automatic"}
+{"id":"c-00189","prefix":"\\Br","display":true,"trigger":"automatic"}
+{"id":"c-00190","prefix":"\\begin{pmatrix} a_","display":true,"trigger":"automatic"}
+{"id":"c-00191","prefix":"\\vcenter{\\hbox{v}} + \\fbox{fram","display":false,"trigger":"automatic"}
+{"id":"c-00192","prefix":"\\widehat{f}(\\xi) = \\in","display":true,"trigger":"automatic"}
+{"id":"c-00193","prefix":"f(n) = \\begin{cases} n/2 & \\text{if $","display":true,"trigger":"automatic"}
+{"id":"c-00194","prefix":"\\mathcal{L}(\\theta) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left[ y_i \\log \\hat{y}_","display":true,"trigger":"automatic"}
+{"id":"c-00195","prefix":"\\sqrt[3]{\\","display":true,"trigger":"automatic"}
+{"id":"c-00196","prefix":"{\\rm roma","display":true,"trigger":"automatic"}
+{"id":"c-00197","prefix":"\\sqrt[[]{y} + \\s","display":false,"trigger":"automatic"}
+{"id":"c-00198","prefix":"\\left[\\begin{array}{cc|c} 1 & 0 & \\frac12 \\\\[2pt] 0 & 1 & \\sqrt{2} \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00199","prefix":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( \\begin{matrix} b \\end{matrix} \\rig","display":true,"trigger":"automatic"}
+{"id":"c-00200","prefix":"\\xrightarrow[\\text{under}]{\\frac{over}{2}} \\xleftarrow{g","display":true,"trigger":"automatic"}
+{"id":"c-00201","prefix":"\\vce","display":false,"trigger":"automatic"}
+{"id":"c-00202","prefix":"\\def\\a{bc} \\fr","display":false,"trigger":"automatic"}
+{"id":"c-00203","prefix":"\\text{\\small smal","display":true,"trigger":"automatic"}
+{"id":"c-00204","prefix":"\\begin{aligned} \\hat{\\mu} &= \\frac{1}{n} \\sum_{i=1}^{n} x_i \\\\ \\hat{\\sigma}^2 &= \\fra","display":true,"trigger":"automatic"}
+{"id":"c-00205","prefix":"\\begin{matrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} & \\begin{bmatrix} e \\end{bmatrix} \\\\ \\begin{vmatrix} f \\end{vmatrix} & \\begin{Vmatrix} g \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00206","prefix":"\\kern{}x \\mkern{0mu} \\hspace{0em} \\rule{}{","display":true,"trigger":"automatic"}
+{"id":"c-00207","prefix":"x^\\frac12 + x^","display":true,"trigger":"automatic"}
+{"id":"c-00208","prefix":"\\newcommand\\vect[2]{\\begin{bmatrix} #1 \\\\ #2 \\en","display":true,"trigger":"automatic"}
+{"id":"c-00209","prefix":"\\xrightarrow[\\text{under}]{\\frac{over}{2}} \\xleftarrow{g} \\xleftrightarrow[a","display":true,"trigger":"automatic"}
+{"id":"c-00210","prefix":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < ","display":true,"trigger":"automatic"}
+{"id":"c-00211","prefix":"\\underbrace{1 + 1 + \\cdots + 1}_{n \\text{ ","display":true,"trigger":"automatic"}
+{"id":"c-00212","prefix":"\\sqrt[n]{1 + x^n","display":false,"trigger":"automatic"}
+{"id":"c-00213","prefix":"\\renewcommand{\\vec}[1","display":true,"trigger":"automatic"}
+{"id":"c-00214","prefix":"\\mathsf{ReLU}(u) = \\max\\{","display":true,"trigger":"automatic"}
+{"id":"c-00215","prefix":"\\d","display":true,"trigger":"automatic"}
+{"id":"c-00216","prefix":"\\frac{1}{\\sqrt{2\\pi\\sigma^2}} \\exp\\left(-\\frac{(x-\\mu)^2}{2\\","display":true,"trigger":"automatic"}
+{"id":"c-00217","prefix":"\\sqrt[[]{y} + \\sqrt[\\left[x\\ri","display":false,"trigger":"automatic"}
+{"id":"c-00218","prefix":"\\Big( \\sum_{k} a_k b_k \\Big)^2 \\","display":true,"trigger":"automatic"}
+{"id":"c-00219","prefix":"\\phantom{\\frac{1}{2}} \\hphantom{ab} \\vphantom{\\int} \\smash[t]{y} \\ma","display":true,"trigger":"automatic"}
+{"id":"c-00220","prefix":"\\operatorname*{arg\\,max}_{\\theta \\in \\Theta} \\prod_{i=1}^{N} p(x_","display":true,"trigger":"automatic"}
+{"id":"c-00221","prefix":"\\begin{a","display":true,"trigger":"automatic"}
+{"id":"c-00222","prefix":"\\rule{1em}{2em} \\rule[-1ex]{2pt","display":true,"trigger":"automatic"}
+{"id":"c-00223","prefix":"\\begin{matrix} a \\ov","display":true,"trigger":"automatic"}
+{"id":"c-00224","prefix":"\\kern{}x \\mkern{0m","display":true,"trigger":"automatic"}
+{"id":"c-00225","prefix":"\\begin{gathered} a + b = c \\\\ d = \\frac{e}{f} \\e","display":true,"trigger":"automatic"}
+{"id":"c-00226","prefix":"\\boxed{\\zeta(s) = \\prod_{p","display":true,"trigger":"automatic"}
+{"id":"c-00227","prefix":"a \\, b \\: c \\; d \\! e \\ f ~ g \\quad h \\qquad i \\enspace j \\thi","display":true,"trigger":"automatic"}
+{"id":"c-00228","prefix":"\\","display":true,"trigger":"automatic"}
+{"id":"c-00229","prefix":"\\newcommand\\vect[2]{\\begin{bmatrix} #1 \\\\ #2 \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00230","prefix":"\\textcolor{#228","display":true,"trigger":"automatic"}
+{"id":"c-00231","prefix":"\\left( \\begin{smallmatrix} p & q \\\\ r & s \\end{smallmatrix} \\","display":true,"trigger":"automatic"}
+{"id":"c-00232","prefix":"F(x) = \\Phi\\left( ","display":true,"trigger":"automatic"}
+{"id":"c-00233","prefix":"\\begin{align} \\nabla \\cdot \\mathbf{E","display":true,"trigger":"automatic"}
+{"id":"c-00234","prefix":"e^{i\\pi} + 1 = 0 ","display":true,"trigger":"automatic"}
+{"id":"c-00235","prefix":"\\begin{gathered} \\cos^2 \\theta + \\sin^2 \\theta = 1 \\\\ e^{i\\pi","display":true,"trigger":"automatic"}
+{"id":"c-00236","prefix":"a \\, b \\: c \\; d \\! e \\ f ~ g \\quad h \\qquad i \\enspace j \\thinspace k \\ne","display":true,"trigger":"automatic"}
+{"id":"c-00237","prefix":"\\bigl[ 1 - e^{-\\lambda t} \\bigr] \\quad ","display":true,"trigger":"automatic"}
+{"id":"c-00238","prefix":"\\hat{\\beta} = (X^\\top X)^{-1} X^\\top ","display":false,"trigger":"automatic"}
+{"id":"c-00239","prefix":"\\","display":true,"trigger":"automatic"}
+{"id":"c-00240","prefix":"\\color{tea","display":false,"trigger":"automatic"}
+{"id":"c-00241","prefix":"\\left\\langle \\phi \\middle| \\hat{H} \\middle| \\psi \\right\\ra","display":true,"trigger":"automatic"}
+{"id":"c-00242","prefix":"\\begin{align*} \\frac{d}{dt} \\int_{a(t)}^{b(t)} f(x,t)\\,dx &= f(b(t),t)\\,b'(t) \\\\ &\\quad - f(a(t),t)\\,a'(t) \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00243","prefix":"\\dfrac{\\partial^2 u}{\\partial x^","display":true,"trigger":"automatic"}
+{"id":"c-00244","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00245","prefix":"a \\kern1em b \\kern{-.5ex} c \\mkern18mu d \\mskip{3mu} e \\hskip 2p","display":true,"trigger":"automatic"}
+{"id":"c-00246","prefix":"\\un","display":true,"trigger":"automatic"}
+{"id":"c-00247","prefix":"\\left( 1 \\over 1 + {x \\over y","display":false,"trigger":"automatic"}
+{"id":"c-00248","prefix":"\\oint_{\\partial \\Sigma} \\mathbf{B} \\cdot d\\","display":true,"trigger":"automatic"}
+{"id":"c-00249","prefix":"{","display":false,"trigger":"automatic"}
+{"id":"c-00250","prefix":"\\hat{\\be","display":false,"trigger":"automatic"}
+{"id":"c-00251","prefix":"\\ope","display":true,"trigger":"automatic"}
+{"id":"c-00252","prefix":"\\mathrel{\\mathop{=}\\limits^{?}} \\mathbin{\\star} ","display":true,"trigger":"automatic"}
+{"id":"c-00253","prefix":"\\left\\| \\begin{Vmatrix} u \\\\ v \\end{Vmatrix} \\rig","display":true,"trigger":"automatic"}
+{"id":"c-00254","prefix":"\\begin{alignat}{2} x &= 1 & y &= 2 \\tag{i} \\\\ z &= 3 & w &= 4 \\","display":true,"trigger":"automatic"}
+{"id":"c-00255","prefix":"\\left\\lfloor \\frac{n}{2} \\right\\rfloor + \\le","display":true,"trigger":"automatic"}
+{"id":"c-00256","prefix":"\\left[ \\left( \\left\\{ \\left\\langle \\psi \\middle| \\hat{H} \\middle| \\phi \\right\\rangle \\right","display":true,"trigger":"automatic"}
+{"id":"c-00257","prefix":"\\def\\a{\\left","display":false,"trigger":"automatic"}
+{"id":"c-00258","prefix":"\\url{https://exam","display":false,"trigger":"automatic"}
+{"id":"c-00259","prefix":"\\pha","display":true,"trigger":"automatic"}
+{"id":"c-00260","prefix":"\\mathcal{L}(\\theta) = \\mathbb{E}_{q_\\phi(z \\mid x)} \\bigl[ \\log p_\\theta(x \\mid z) \\big","display":true,"trigger":"automatic"}
+{"id":"c-00261","prefix":"\\begin{matrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} & \\begin{b","display":true,"trigger":"automatic"}
+{"id":"c-00262","prefix":"\\begin{al","display":true,"trigger":"automatic"}
+{"id":"c-00263","prefix":"\\cfrac{1}{1+\\cf","display":false,"trigger":"automatic"}
+{"id":"c-00264","prefix":"\\text{Caf\\'e \\\"o \\`a \\^i \\~","display":true,"trigger":"automatic"}
+{"id":"c-00265","prefix":"\\begin{darray}{l|r} \\sum_i x_i & \\int_0^1 f \\\\ \\hline \\pro","display":true,"trigger":"automatic"}
+{"id":"c-00266","prefix":"\\hspace{1em} x \\h","display":false,"trigger":"automatic"}
+{"id":"c-00267","prefix":"\\begin{align} a &= b \\tag{1} \\\\ c &= d \\tag*","display":true,"trigger":"automatic"}
+{"id":"c-00268","prefix":"\\vec{F} = q \\left","display":true,"trigger":"automatic"}
+{"id":"c-00269","prefix":"a \\o","display":false,"trigger":"automatic"}
+{"id":"c-00270","prefix":"\\Big( \\sum_{k} a_k b_k \\Big)^2 \\le \\Big( \\s","display":true,"trigger":"automatic"}
+{"id":"c-00271","prefix":"\\frac\\sum1 + \\frac'1 + \\frac\\bf x + \\frac\\","display":true,"trigger":"automatic"}
+{"id":"c-00272","prefix":"\\ove","display":true,"trigger":"automatic"}
+{"id":"c-00273","prefix":"\\left( \\color{red} a \\middle| b \\rig","display":true,"trigger":"automatic"}
+{"id":"c-00274","prefix":"\\begin{align*} (a+b)^2 &= a^2 + 2ab + b^2 \\\\ (a-","display":true,"trigger":"automatic"}
+{"id":"c-00275","prefix":"\\biggl","display":true,"trigger":"automatic"}
+{"id":"c-00276","prefix":"\\begin{da","display":true,"trigger":"automatic"}
+{"id":"c-00277","prefix":"\\mathrel{\\mathop{=}\\limits^{?}} \\mathbin{\\star} \\mathord{+","display":true,"trigger":"automatic"}
+{"id":"c-00278","prefix":"\\let\\foo=\\","display":true,"trigger":"automatic"}
+{"id":"c-00279","prefix":"\\phantom{\\frac{1}{2","display":true,"trigger":"automatic"}
+{"id":"c-00280","prefix":"\\textcolor{#228B22}{","display":true,"trigger":"automatic"}
+{"id":"c-00281","prefix":"\\det\\begin{pmatrix} a_{11} - \\lambda & \\cdots & a_{1n} \\\\ \\vdots & \\ddots & ","display":true,"trigger":"automatic"}
+{"id":"c-00282","prefix":"\\operatorname*{arg\\,max}_{\\theta \\in \\Theta","display":true,"trigger":"automatic"}
+{"id":"c-00283","prefix":"\\sigma(z)_j = \\frac{e^{z_j}}{\\sum_{k=1}^{K} e^{z_","display":true,"trigger":"automatic"}
+{"id":"c-00284","prefix":"\\hspace{1em","display":false,"trigger":"automatic"}
+{"id":"c-00285","prefix":"\\beg","display":true,"trigger":"automatic"}
+{"id":"c-00286","prefix":"\\min_{w, b} \\frac{1}{2} ","display":true,"trigger":"automatic"}
+{"id":"c-00287","prefix":"\\sqrt{\\sqrt{\\","display":false,"trigger":"automatic"}
+{"id":"c-00288","prefix":"\\begin{equation} \\Gamma(z) = \\int_0^","display":true,"trigger":"automatic"}
+{"id":"c-00289","prefix":"\\color{red","display":false,"trigger":"automatic"}
+{"id":"c-00290","prefix":"\\c","display":false,"trigger":"automatic"}
+{"id":"c-00291","prefix":"\\frac{1}{\\sqrt{2\\pi\\sig","display":true,"trigger":"automatic"}
+{"id":"c-00292","prefix":"\\text{\\ss\\ \\o\\ ","display":true,"trigger":"automatic"}
+{"id":"c-00293","prefix":"\\text{Étendue : } R = \\max_i x_i - \\m","display":true,"trigger":"automatic"}
+{"id":"c-00294","prefix":"\\iiint_V \\left( \\nabla \\cdot \\mathbf{F} \\right) dV = \\oiint_{\\partial V} \\mathbf{F","display":true,"trigger":"automatic"}
+{"id":"c-00295","prefix":"\\llap{left} \\rlap{right","display":true,"trigger":"automatic"}
+{"id":"c-00296","prefix":"e^","display":false,"trigger":"automatic"}
+{"id":"c-00297","prefix":"\\iiint_V \\left( \\nabla \\cdot \\mathbf{F} \\right) dV = \\oiint_{\\partial V} \\mat","display":true,"trigger":"automatic"}
+{"id":"c-00298","prefix":"\\edef","display":false,"trigger":"automatic"}
+{"id":"c-00299","prefix":"\\left\\uparrow \\begin{matrix} a \\\\ b \\end{matrix} \\right\\D","display":true,"trigger":"automatic"}
+{"id":"c-00300","prefix":"f(k; \\lambda) = \\frac{\\lambda^k e^{-\\","display":true,"trigger":"automatic"}
+{"id":"c-00301","prefix":"\\dfrac{\\partial^2 u}{\\partial x^2} + \\tfrac{1}{c^2}\\frac{\\partial^2 u}{\\p","display":true,"trigger":"automatic"}
+{"id":"c-00302","prefix":"\\begin{Bmatrix} n \\\\ k \\end{Bmatrix} = k \\begin{Bmatrix} n - 1 \\\\ k \\end{Bmatrix} + \\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00303","prefix":"\\begin{darray}{rcl} f'(x) ","display":true,"trigger":"automatic"}
+{"id":"c-00304","prefix":"\\tilde{O}\\bigl( \\sqrt{T \\log T","display":false,"trigger":"automatic"}
+{"id":"c-00305","prefix":"{}^{14}_{6}\\mathrm{C","display":false,"trigger":"automatic"}
+{"id":"c-00306","prefix":"\\ma","display":true,"trigger":"automatic"}
+{"id":"c-00307","prefix":"\\mathrm{Attention}(Q,K,V) = \\mathrm{softmax}\\!\\left( \\frac{QK^{\\top}}{","display":true,"trigger":"automatic"}
+{"id":"c-00308","prefix":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < \\left\\lc","display":true,"trigger":"automatic"}
+{"id":"c-00309","prefix":"\\begin{gather*} \\sum_{","display":true,"trigger":"automatic"}
+{"id":"c-00310","prefix":"\\left\\lfloor \\frac{n}{2} \\right\\rfloor + \\left\\Vert {a \\middle\\vert b} ","display":true,"trigger":"automatic"}
+{"id":"c-00311","prefix":"\\left\\lfloor \\frac{n}{2} \\right\\rfloor + \\left\\lceil \\","display":true,"trigger":"automatic"}
+{"id":"c-00312","prefix":"\\def\\d[#1]{(#1)","display":false,"trigger":"automatic"}
+{"id":"c-00313","prefix":"\\be","display":true,"trigger":"automatic"}
+{"id":"c-00314","prefix":"\\begin{gather*} \\sum_{k=1}^{n} k \\\\ \\prod_{k=1}^{n} k \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00315","prefix":"\\left\\langle ","display":true,"trigger":"automatic"}
+{"id":"c-00316","prefix":"\\min_{w","display":true,"trigger":"automatic"}
+{"id":"c-00317","prefix":"\\left\\lgroup \\left\\lmoustache x \\right\\rm","display":true,"trigger":"automatic"}
+{"id":"c-00318","prefix":"a \\over \\large b ","display":false,"trigger":"automatic"}
+{"id":"c-00319","prefix":"\\binom{n}{k} = \\frac{n!}{","display":false,"trigger":"automatic"}
+{"id":"c-00320","prefix":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < \\left\\lceil \\frac{1}{\\varepsilon} ","display":true,"trigger":"automatic"}
+{"id":"c-00321","prefix":"\\begin{eq","display":true,"trigger":"automatic"}
+{"id":"c-00322","prefix":"\\textcolor{blue}{\\text{colored $x_{\\te","display":true,"trigger":"automatic"}
+{"id":"c-00323","prefix":"\\begin{align} \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\ \\nabla \\cdot \\mathbf{B} &= 0 \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00324","prefix":"\\text{outer {inner $a^2$ \\textbf{bold \\textit{italic $\\frac{1}{","display":true,"trigger":"automatic"}
+{"id":"c-00325","prefix":"\\begin{matrix} a\\\\ [x] \\","display":true,"trigger":"automatic"}
+{"id":"c-00326","prefix":"\\newcommand\\vect[2]{\\begin{bm","display":true,"trigger":"automatic"}
+{"id":"c-00327","prefix":"\\begin{a","display":true,"trigger":"automatic"}
+{"id":"c-00328","prefix":"{\\rm roman} {\\bf bold} {\\it italic","display":true,"trigger":"automatic"}
+{"id":"c-00329","prefix":"\\de","display":true,"trigger":"automatic"}
+{"id":"c-00330","prefix":"\\begin{matrix} a\\\\ [x] ","display":true,"trigger":"automatic"}
+{"id":"c-00331","prefix":"\\begin{dcases} \\int_0^\\infty e^{-x}\\,dx & x > 0 \\\\ \\begin{cases} 1 & y \\\\ 0 & z \\end{cases} & \\text{otherwise} \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00332","prefix":"\\def\\x#1{} \\let","display":false,"trigger":"automatic"}
+{"id":"c-00333","prefix":"\\operatorname*{arg","display":true,"trigger":"automatic"}
+{"id":"c-00334","prefix":"\\be","display":true,"trigger":"automatic"}
+{"id":"c-00335","prefix":"\\begin{split} \\ma","display":true,"trigger":"automatic"}
+{"id":"c-00336","prefix":"\\text{Caf\\'e \\\"o \\`a \\^i \\~n \\=u \\.z \\u{g} \\v{s} \\H{o} \\r{a","display":true,"trigger":"automatic"}
+{"id":"c-00337","prefix":"\\begin{equation*} \\begin{split} a &= b + c \\\\ &= d \\end{split} ","display":true,"trigger":"automatic"}
+{"id":"c-00338","prefix":"\\begin{matrix} \\begin{pm","display":true,"trigger":"automatic"}
+{"id":"c-00339","prefix":"\\begin{Bmatrix} n \\\\ k \\end{Bmatrix} = k \\begin{Bmatrix} n - 1 \\\\ k \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00340","prefix":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mathbf{B} &= 0 \\\\[2pt]\n  \\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\[1em]\n  \\nabla \\times \\mathbf{B} &= \\mu_0 \\mathbf{J}\n\\end{","display":true,"trigger":"automatic"}
+{"id":"c-00341","prefix":"\\hat{\\beta} = (X^","display":false,"trigger":"automatic"}
+{"id":"c-00342","prefix":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00343","prefix":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( \\begin{m","display":true,"trigger":"automatic"}
+{"id":"c-00344","prefix":"\\oint_{\\partial \\Sigma} \\mathbf{B} \\cdot d\\boldsymbol{\\ell} = \\mu_0 \\iint_{\\Sigma} \\left( \\mathbf{J} + \\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t","display":true,"trigger":"automatic"}
+{"id":"c-00345","prefix":"\\left( 1 \\over 1 + {x \\over y} \\ri","display":false,"trigger":"automatic"}
+{"id":"c-00346","prefix":"\\det\\begin{pmatrix} a_{11} - \\lam","display":true,"trigger":"automatic"}
+{"id":"c-00347","prefix":"\\Big( \\sum_{k} a_k b_k \\Big)^2 \\le \\Big( \\sum_{k} a_k^2 \\Big) \\Big( \\sum_{k} b_k^","display":true,"trigger":"automatic"}
+{"id":"c-00348","prefix":"\\g","display":true,"trigger":"automatic"}
+{"id":"c-00349","prefix":"\\begin{pmatrix} a_{11","display":true,"trigger":"automatic"}
+{"id":"c-00350","prefix":"\\mathcal{L}(\\theta) = \\mathbb{E}_{q_","display":true,"trigger":"automatic"}
+{"id":"c-00351","prefix":"x^{\\frac{a}","display":false,"trigger":"automatic"}
+{"id":"c-00352","prefix":"\\begin{CD} A @>{f}>> B \\\\ @V{g}VV @VV{h}V ","display":true,"trigger":"automatic"}
+{"id":"c-00353","prefix":"\\verb|\\frac{a}{b}| + ","display":false,"trigger":"automatic"}
+{"id":"c-00354","prefix":"\\left( \\frac{a}{b} \\middle| ","display":true,"trigger":"automatic"}
+{"id":"c-00355","prefix":"\\displaystyle\\sum_{i} \\textstyle\\sum_{j} \\scriptstyle\\sum_{k} \\","display":true,"trigger":"automatic"}
+{"id":"c-00356","prefix":"\\renewcommand{\\vec}[1]{\\mathbf","display":true,"trigger":"automatic"}
+{"id":"c-00357","prefix":"\\mathrm{Attention}(Q,K,V) = \\mathrm{softmax}\\!\\left( \\frac{QK^{\\top}}{\\s","display":true,"trigger":"automatic"}
+{"id":"c-00358","prefix":"\\begin{equation} ","display":true,"trigger":"automatic"}
+{"id":"c-00359","prefix":"P\\left( A \\,\\middle\\vert\\, B \\right","display":true,"trigger":"automatic"}
+{"id":"c-00360","prefix":"f(k; \\lambda) = \\frac{\\lambda^k e^{-\\lambda}}{","display":true,"trigger":"automatic"}
+{"id":"c-00361","prefix":"\\sqrt[[]{y} + \\sqrt[\\left","display":false,"trigger":"automatic"}
+{"id":"c-00362","prefix":"\\displaystyle\\sum_{i} \\textstyle\\sum_{j} \\scriptstyle\\sum_","display":true,"trigger":"automatic"}
+{"id":"c-00363","prefix":"\\char\"2663 x^","display":false,"trigger":"automatic"}
+{"id":"c-00364","prefix":"\\left[\\begin{array}{cc|c} 1 & 0 & \\frac12 \\\\[2pt] 0 & 1 & \\sqrt{2} \\end{array}","display":true,"trigger":"automatic"}
+{"id":"c-00365","prefix":"\\text{\\verb*+a b+ and \\verb!{!","display":false,"trigger":"automatic"}
+{"id":"c-00366","prefix":"|x| = \\begin{cases} x & \\text{if } x \\g","display":true,"trigger":"automatic"}
+{"id":"c-00367","prefix":"\\sum","display":true,"trigger":"automatic"}
+{"id":"c-00368","prefix":"\\beg","display":true,"trigger":"automatic"}
+{"id":"c-00369","prefix":"\\frac{a \\over b}{c \\br","display":false,"trigger":"automatic"}
+{"id":"c-00370","prefix":"\\raisebox{0.25em}{\\text{u","display":true,"trigger":"automatic"}
+{"id":"c-00371","prefix":"\\cancel{x} + \\bcancel{y} + \\x","display":true,"trigger":"automatic"}
+{"id":"c-00372","prefix":"\\begin{a","display":true,"trigger":"automatic"}
+{"id":"c-00373","prefix":"\\begin{alignat*}{2} a & b & c & ","display":true,"trigger":"automatic"}
+{"id":"c-00374","prefix":"\\left( 1 ","display":false,"trigger":"automatic"}
+{"id":"c-00375","prefix":"\\left","display":true,"trigger":"automatic"}
+{"id":"c-00376","prefix":"\\left\\{ \\omega \\in \\Omega \\,\\middle|","display":true,"trigger":"automatic"}
+{"id":"c-00377","prefix":"e^{-\\fra","display":false,"trigger":"automatic"}
+{"id":"c-00378","prefix":"\\Pr\\Bigl( \\bigl| S_n - n p \\bigr| \\ge \\epsilon n \\B","display":true,"trigger":"automatic"}
+{"id":"c-00379","prefix":"a^{\\text{if $x > 0$}","display":false,"trigger":"automatic"}
+{"id":"c-00380","prefix":"\\dfrac{\\partial^2 u}{\\par","display":true,"trigger":"automatic"}
+{"id":"c-00381","prefix":"\\boxed{\\text{Theorem: } a^2 + b^2 = c^","display":false,"trigger":"automatic"}
+{"id":"c-00382","prefix":"P\\left( A \\,\\middle\\vert\\, B \\right) = \\frac{P(B \\mid A)\\, P(A)}{\\sum_{A' \\in ","display":true,"trigger":"automatic"}
+{"id":"c-00383","prefix":"{\\color{#0f0} a} {\\color{#00ff00} b} {\\c","display":true,"trigger":"automatic"}
+{"id":"c-00384","prefix":"\\colorbox{yellow}{a $\\frac{b}{c}$ d} \\fcolorbox{red}{","display":true,"trigger":"automatic"}
+{"id":"c-00385","prefix":"\\begin{alignedat}{2} 3x &","display":true,"trigger":"automatic"}
+{"id":"c-00386","prefix":"\\begin{Bmatrix} n \\\\ k \\end{Bmatrix} = k \\begin{Bm","display":true,"trigger":"automatic"}
+{"id":"c-00387","prefix":"x^\\frac","display":true,"trigger":"automatic"}
+{"id":"c-00388","prefix":"\\let\\foo=\\alpha \\foo + \\let\\bar","display":true,"trigger":"automatic"}
+{"id":"c-00389","prefix":"\\begin{aligned} \\hat{\\mu} &= \\frac{1}{n} \\sum_{i=1}^{n} x_i \\\\ \\h","display":true,"trigger":"automatic"}
+{"id":"c-00390","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00391","prefix":"\\de","display":true,"trigger":"automatic"}
+{"id":"c-00392","prefix":"\\operatorname*{arg\\,max}_{\\the","display":true,"trigger":"automatic"}
+{"id":"c-00393","prefix":"x^{\\frac{a}{b}","display":false,"trigger":"automatic"}
+{"id":"c-00394","prefix":"\\sqrt[{[a]","display":false,"trigger":"automatic"}
+{"id":"c-00395","prefix":"\\left. \\frac{d}{dx} f(x) \\right","display":true,"trigger":"automatic"}
+{"id":"c-00396","prefix":"\\fr","display":false,"trigger":"automatic"}
+{"id":"c-00397","prefix":"\\begin{aligned} f(x) &= (x+1)^2 \\\\ &= x^2 + 2","display":true,"trigger":"automatic"}
+{"id":"c-00398","prefix":"\\begin{align*} (a+b)^2 &= ","display":true,"trigger":"automatic"}
+{"id":"c-00399","prefix":"\\zeta(s) = \\sum_{","display":true,"trigger":"automatic"}
+{"id":"c-00400","prefix":"x^\\relax2 + y_","display":false,"trigger":"automatic"}
+{"id":"c-00401","prefix":"\\forall \\varepsilon > 0 \\; \\exists \\del","display":true,"trigger":"automatic"}
+{"id":"c-00402","prefix":"\\bigl[ 1 ","display":true,"trigger":"automatic"}
+{"id":"c-00403","prefix":"\\sum_{\\substack{0 \\le i ","display":true,"trigger":"automatic"}
+{"id":"c-00404","prefix":"\\Bra{\\alpha} \\Ket{\\beta} \\bra{\\gamma} \\ket{\\delta} \\bra","display":true,"trigger":"automatic"}
+{"id":"c-00405","prefix":"\\textcolor{#228B22}{\\","display":true,"trigger":"automatic"}
+{"id":"c-00406","prefix":"\\begin{bmatrix*}[l] \\begin{ma","display":true,"trigger":"automatic"}
+{"id":"c-00407","prefix":"\\def\\arraystretch{","display":true,"trigger":"automatic"}
+{"id":"c-00408","prefix":"\\mathchoice{D}{T}{S}{SS","display":false,"trigger":"automatic"}
+{"id":"c-00409","prefix":"\\begin{alignat*}{2} a & b & c & d \\e","display":true,"trigger":"automatic"}
+{"id":"c-00410","prefix":"\\frac{1}{\\sqrt{2\\pi\\sigma^2}} \\exp\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2","display":true,"trigger":"automatic"}
+{"id":"c-00411","prefix":"\\mathrel{\\m","display":true,"trigger":"automatic"}
+{"id":"c-00412","prefix":"e^{-\\frac{(x-\\mu)^","display":false,"trigger":"automatic"}
+{"id":"c-00413","prefix":"\\begin{a","display":true,"trigger":"automatic"}
+{"id":"c-00414","prefix":"\\sum_{\\sub","display":true,"trigger":"automatic"}
+{"id":"c-00415","prefix":"\\left( \\begin{s","display":true,"trigger":"automatic"}
+{"id":"c-00416","prefix":"\\def\\arraystretch{1.5} \\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00417","prefix":"\\begin{bmatrix} 1 & 0 \\\\ 0 & \\lambda \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00418","prefix":"\\left\\lgroup \\left","display":true,"trigger":"automatic"}
+{"id":"c-00419","prefix":"\\def\\a{bc} \\frac","display":false,"trigger":"automatic"}
+{"id":"c-00420","prefix":"\\kern{}x \\mkern{0mu} \\hspace{0","display":true,"trigger":"automatic"}
+{"id":"c-00421","prefix":"\\def\\pair#1#2{\\left\\langle #1, #2 \\right\\rangle","display":true,"trigger":"automatic"}
+{"id":"c-00422","prefix":"\\left","display":true,"trigger":"automatic"}
+{"id":"c-00423","prefix":"\\begin{rcases} a &= b \\\\ c &= d \\end{rcases} \\i","display":true,"trigger":"automatic"}
+{"id":"c-00424","prefix":"\\begin{gather*} \\sum_{k=1}^{n} k \\\\ \\prod_{k=1}^{n} k \\","display":true,"trigger":"automatic"}
+{"id":"c-00425","prefix":"\\l","display":true,"trigger":"automatic"}
+{"id":"c-00426","prefix":"\\frac{\\frac","display":false,"trigger":"automatic"}
+{"id":"c-00427","prefix":"\\textbf\\relax{b} \\text{\\char","display":false,"trigger":"automatic"}
+{"id":"c-00428","prefix":"\\left. \\fr","display":true,"trigger":"automatic"}
+{"id":"c-00429","prefix":"\\overset{\\tex","display":true,"trigger":"automatic"}
+{"id":"c-00430","prefix":"a \\big| b \\Big\\| c \\bigg/ d \\Bigg\\backslash e \\bigm","display":true,"trigger":"automatic"}
+{"id":"c-00431","prefix":"\\text{\\small small \\large large \\footnotesize foot","display":true,"trigger":"automatic"}
+{"id":"c-00432","prefix":"\\frac{\\frac{\\fra","display":false,"trigger":"automatic"}
+{"id":"c-00433","prefix":"\\begin{gathered} a ","display":true,"trigger":"automatic"}
+{"id":"c-00434","prefix":"\\begin{bmatrix} 1 & 0 \\\\ 0 & \\lambda ","display":true,"trigger":"automatic"}
+{"id":"c-00435","prefix":"a^{\\text{if $x > 0","display":false,"trigger":"automatic"}
+{"id":"c-00436","prefix":"\\left\\uparrow \\begin{matrix} ","display":true,"trigger":"automatic"}
+{"id":"c-00437","prefix":"\\providecommand{\\half}{\\tfrac","display":false,"trigger":"automatic"}
+{"id":"c-00438","prefix":"\\mathop{\\rm max}\\limits_{a \\in A","display":true,"trigger":"automatic"}
+{"id":"c-00439","prefix":"\\oint_{\\partial S} \\mathbf{F} \\cdot d\\mathbf{r} = \\iint_S (\\nabla ","display":true,"trigger":"automatic"}
+{"id":"c-00440","prefix":"\\begin{array}{c|c:c} a & b & c \\\\ \\hline d & e & f \\\\ \\hdashline g & h & i \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00441","prefix":"\\Big( \\sum_{k} a_k b_k ","display":true,"trigger":"automatic"}
+{"id":"c-00442","prefix":"\\underbrace{1 + 1 + \\cdots + 1","display":true,"trigger":"automatic"}
+{"id":"c-00443","prefix":"\\begin{r","display":true,"trigger":"automatic"}
+{"id":"c-00444","prefix":"\\tilde{O}\\bigl( \\sqrt{T \\log T} \\bigr","display":false,"trigger":"automatic"}
+{"id":"c-00445","prefix":"\\begin{gathered} ","display":true,"trigger":"automatic"}
+{"id":"c-00446","prefix":"\\Bra{\\alpha} \\Ket{\\beta} \\bra{\\gamma","display":true,"trigger":"automatic"}
+{"id":"c-00447","prefix":"\\sum\\limits_{","display":true,"trigger":"automatic"}
+{"id":"c-00448","prefix":"\\bigl( \\Bigl[ \\bi","display":true,"trigger":"automatic"}
+{"id":"c-00449","prefix":"\\overbrace{x+","display":true,"trigger":"automatic"}
+{"id":"c-00450","prefix":"e^{-\\frac{(x","display":false,"trigger":"automatic"}
+{"id":"c-00451","prefix":"\\begin{dcases} \\int_0^\\infty e^{-x}\\,dx & x > 0 \\\\ ","display":true,"trigger":"automatic"}
+{"id":"c-00452","prefix":"\\begin{al","display":true,"trigger":"automatic"}
+{"id":"c-00453","prefix":"\\kern{}x \\mkern{0mu} ","display":true,"trigger":"automatic"}
+{"id":"c-00454","prefix":"\\begin{gathered} \\cos^2 \\theta + \\sin^2 \\theta = 1 \\\\ e^{i\\pi} + 1 = 0 \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00455","prefix":"\\operatorname*{arg\\,max}_{\\theta \\in \\Theta} \\","display":true,"trigger":"automatic"}
+{"id":"c-00456","prefix":"\\oint_{","display":true,"trigger":"automatic"}
+{"id":"c-00457","prefix":"\\begin{gather} x^2 \\tag{A} \\\\ y^2 \\tag{B} \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00458","prefix":"\\Bra{\\alpha} \\Ket{\\beta} \\bra{\\gamma} \\ke","display":true,"trigger":"automatic"}
+{"id":"c-00459","prefix":"\\begin{aligned} f(x) &= (x+1)^2 \\\\ &= x^","display":true,"trigger":"automatic"}
+{"id":"c-00460","prefix":"\\mathsf{ReLU}(u) = \\max\\{0, u\\} \\qquad \\te","display":true,"trigger":"automatic"}
+{"id":"c-00461","prefix":"\\b","display":true,"trigger":"automatic"}
+{"id":"c-00462","prefix":"\\text{Caf\\'","display":true,"trigger":"automatic"}
+{"id":"c-00463","prefix":"\\Pr\\Bigl( \\bigl| S_n - n p \\bigr| \\ge \\epsilon n \\Bigr) \\le 2 \\exp","display":true,"trigger":"automatic"}
+{"id":"c-00464","prefix":"x = 1 \\quad \\text{where } \\textrm{rm} ","display":true,"trigger":"automatic"}
+{"id":"c-00465","prefix":"\\left% delimiter\n","display":true,"trigger":"automatic"}
+{"id":"c-00466","prefix":"\\def\\pair#1#2{\\left","display":true,"trigger":"automatic"}
+{"id":"c-00467","prefix":"\\overline{z_1 z_","display":true,"trigger":"automatic"}
+{"id":"c-00468","prefix":"|x| = \\begin{cases} x & \\text{if } x \\ge 0 \\\\ -x & \\text{otherwise} \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00469","prefix":"\\newcommand{","display":true,"trigger":"automatic"}
+{"id":"c-00470","prefix":"\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^","display":true,"trigger":"automatic"}
+{"id":"c-00471","prefix":"\\text{outer {inner $a^2$ \\textbf{bold \\textit{","display":true,"trigger":"automatic"}
+{"id":"c-00472","prefix":"\\text{\\small small \\l","display":true,"trigger":"automatic"}
+{"id":"c-00473","prefix":"\\le","display":true,"trigger":"automatic"}
+{"id":"c-00474","prefix":"\\sum_{\\begin{subarray}{c} i < m \\\\ j < n \\end{subarray}} a_{i","display":true,"trigger":"automatic"}
+{"id":"c-00475","prefix":"\\displaystyle\\sum_{i} \\textstyle\\sum_{j} \\scriptstyle\\sum_{k} \\scriptscriptstyle\\s","display":true,"trigger":"automatic"}
+{"id":"c-00476","prefix":"\\begin{split} \\mathrm{Var}(X) &= \\mathbb{E}[X^2] - \\mathbb{E}[X]^2 \\\\ &\\g","display":true,"trigger":"automatic"}
+{"id":"c-00477","prefix":"\\sqrt\\frac12 ","display":false,"trigger":"automatic"}
+{"id":"c-00478","prefix":"\\su","display":true,"trigger":"automatic"}
+{"id":"c-00479","prefix":"D_{\\mathrm{KL}}(P \\parallel Q) = \\int p(x) \\ln \\frac{p(x)}{q(","display":true,"trigger":"automatic"}
+{"id":"c-00480","prefix":"\\sum_{","display":true,"trigger":"automatic"}
+{"id":"c-00481","prefix":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(","display":true,"trigger":"automatic"}
+{"id":"c-00482","prefix":"\\textcolor{blue}{\\text{colored $x_","display":true,"trigger":"automatic"}
+{"id":"c-00483","prefix":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(\\ma","display":true,"trigger":"automatic"}
+{"id":"c-00484","prefix":"\\def\\m#1{\\begin{pmatrix} ","display":true,"trigger":"automatic"}
+{"id":"c-00485","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00486","prefix":"\\begin{aligned} \\hat{\\mu} &= \\frac{1}{n} \\sum_{i=1}^{n} x_i ","display":true,"trigger":"automatic"}
+{"id":"c-00487","prefix":"\\begin{ma","display":true,"trigger":"automatic"}
+{"id":"c-00488","prefix":"{\\rm roman} {\\bf bold} {\\it italic} {\\sf sans} {\\t","display":true,"trigger":"automatic"}
+{"id":"c-00489","prefix":"P(A \\mid ","display":true,"trigger":"automatic"}
+{"id":"c-00490","prefix":"\\left. \\frac{\\partial L}{\\partial \\theta} \\right|_{\\theta = \\hat{\\theta}","display":true,"trigger":"automatic"}
+{"id":"c-00491","prefix":"\\Pr\\Bigl( \\","display":true,"trigger":"automatic"}
+{"id":"c-00492","prefix":"\\left\\langle \\phi \\middle| \\hat{H} \\middle| \\psi \\right\\r","display":true,"trigger":"automatic"}
+{"id":"c-00493","prefix":"\\be","display":true,"trigger":"automatic"}
+{"id":"c-00494","prefix":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( \\be","display":true,"trigger":"automatic"}
+{"id":"c-00495","prefix":"\\def\\t#1{\\text{#1}","display":false,"trigger":"automatic"}
+{"id":"c-00496","prefix":"\\left\\lfloor \\frac{n}{2} \\right\\rfloor + \\left\\Vert {a \\middle\\vert b} \\","display":true,"trigger":"automatic"}
+{"id":"c-00497","prefix":"\\colorbox{yellow}{a $\\frac{b}{c}$ d","display":true,"trigger":"automatic"}
+{"id":"c-00498","prefix":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mathbf{B} &= 0 \\\\[2pt]\n  \\nabla \\times \\mathbf{E","display":true,"trigger":"automatic"}
+{"id":"c-00499","prefix":"\\char\"41 + \\char'101 + \\char65 + \\c","display":false,"trigger":"automatic"}
+{"id":"c-00500","prefix":"\\begin{array}{c|","display":true,"trigger":"automatic"}
+{"id":"c-00501","prefix":"\\gdef\\R{","display":false,"trigger":"automatic"}
+{"id":"c-00502","prefix":"\\hbox{a $b$ c","display":false,"trigger":"automatic"}
+{"id":"c-00503","prefix":"\\text{for all $x \\in \\mathbb{R}$ and \\(y > ","display":true,"trigger":"automatic"}
+{"id":"c-00504","prefix":"\\begin{matrix} a \\over b & c \\atop d \\\\ \\over & e \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00505","prefix":"\\newcommand\\vect[","display":true,"trigger":"automatic"}
+{"id":"c-00506","prefix":"\\overline{z_1 z_2} = \\overline{z_1","display":true,"trigger":"automatic"}
+{"id":"c-00507","prefix":"\\mathrm{a} \\mathbf{b} \\mathit{c} \\m","display":true,"trigger":"automatic"}
+{"id":"c-00508","prefix":"a \\kern1em b \\kern{-.5ex} c \\mkern18mu d \\mskip{3mu} e \\hs","display":true,"trigger":"automatic"}
+{"id":"c-00509","prefix":"f(k; \\lambda) = \\frac{\\lambda^k ","display":true,"trigger":"automatic"}
+{"id":"c-00510","prefix":"\\","display":true,"trigger":"automatic"}
+{"id":"c-00511","prefix":"\\gdef\\R{\\mathbb{","display":false,"trigger":"automatic"}
+{"id":"c-00512","prefix":"\\begin{split} H &= -\\sum_i p_","display":true,"trigger":"automatic"}
+{"id":"c-00513","prefix":"\\bigl[ 1 - e^","display":true,"trigger":"automatic"}
+{"id":"c-00514","prefix":"\\dfrac{","display":true,"trigger":"automatic"}
+{"id":"c-00515","prefix":"\\begin{pmatrix*}[","display":true,"trigger":"automatic"}
+{"id":"c-00516","prefix":"\\mathop{\\rm max}\\limits_{a \\in A} \\m","display":true,"trigger":"automatic"}
+{"id":"c-00517","prefix":"\\operatorname{softmax}(z)_j = \\frac{e^","display":true,"trigger":"automatic"}
+{"id":"c-00518","prefix":"\\mathcal{L}(\\theta) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left[ y_i \\log \\hat{y","display":true,"trigger":"automatic"}
+{"id":"c-00519","prefix":"\\begin{al","display":true,"trigger":"automatic"}
+{"id":"c-00520","prefix":"\\beg","display":true,"trigger":"automatic"}
+{"id":"c-00521","prefix":"\\genfrac{(}{]}{0pt}{1}{a}{b} + \\genfrac{}{}{}{}{c}{d} + \\genfrac{}{}{1p","display":true,"trigger":"automatic"}
+{"id":"c-00522","prefix":"P\\lef","display":true,"trigger":"automatic"}
+{"id":"c-00523","prefix":"\\Pr\\Bigl( \\bigl| S_n - n p \\bigr| \\ge \\epsilon n ","display":true,"trigger":"automatic"}
+{"id":"c-00524","prefix":"\\left( \\begin{smallmatrix} p & q \\\\ r & s \\end{smallmatrix} \\right","display":true,"trigger":"automatic"}
+{"id":"c-00525","prefix":"\\def\\t#1{\\text{#1}} \\t{wo","display":false,"trigger":"automatic"}
+{"id":"c-00526","prefix":"\\begin{matrix} a \\cr b \\cr[1em] c ","display":true,"trigger":"automatic"}
+{"id":"c-00527","prefix":"\\overbrace{x+\\cdots+x}^{n \\text{ times}} + \\un","display":true,"trigger":"automatic"}
+{"id":"c-00528","prefix":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( ","display":true,"trigger":"automatic"}
+{"id":"c-00529","prefix":"\\begin{dcases} \\int_0^\\infty e^{-x}\\,dx & x > 0 \\\\ \\begin{ca","display":true,"trigger":"automatic"}
+{"id":"c-00530","prefix":"\\def\\a","display":true,"trigger":"automatic"}
+{"id":"c-00531","prefix":"\\left[ \\left( \\left\\{ \\left\\langle \\ps","display":true,"trigger":"automatic"}
+{"id":"c-00532","prefix":"a \\ov","display":false,"trigger":"automatic"}
+{"id":"c-00533","prefix":"D_{\\mathrm{KL","display":true,"trigger":"automatic"}
+{"id":"c-00534","prefix":"\\begin{aligned} f(x) &","display":true,"trigger":"automatic"}
+{"id":"c-00535","prefix":"\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1","display":true,"trigger":"automatic"}
+{"id":"c-00536","prefix":"\\begin{aligned} % header\n  x &= 1 \\\\ % first row\n  y &= \\frac{% numerator\n    a}{b} % denominator\n\\end{","display":true,"trigger":"automatic"}
+{"id":"c-00537","prefix":"\\min_{w, b} \\frac{1}{2} \\l","display":true,"trigger":"automatic"}
+{"id":"c-00538","prefix":"\\bigl( \\Bigl[ \\biggl\\{ \\Biggl\\langle x \\B","display":true,"trigger":"automatic"}
+{"id":"c-00539","prefix":"\\rule{1em}{2em} \\rule[-1ex]{2pt}{3ex} \\","display":true,"trigger":"automatic"}
+{"id":"c-00540","prefix":"\\cancel{x} + \\bcancel{y","display":true,"trigger":"automatic"}
+{"id":"c-00541","prefix":"\\left\\| \\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00542","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00543","prefix":"\\biggl\\{ x \\in \\mathbb{R}^d : \\lVert x \\rVert \\le 1 \\b","display":true,"trigger":"automatic"}
+{"id":"c-00544","prefix":"\\href{https://example.","display":false,"trigger":"automatic"}
+{"id":"c-00545","prefix":"P\\left( A \\,\\middle\\vert\\, B \\right) = \\frac{P(B \\mid A)\\, P(A)}{\\su","display":true,"trigger":"automatic"}
+{"id":"c-00546","prefix":"\\B","display":true,"trigger":"automatic"}
+{"id":"c-00547","prefix":"{p \\above 1pt ","display":false,"trigger":"automatic"}
+{"id":"c-00548","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00549","prefix":"\\hat{\\","display":false,"trigger":"automatic"}
