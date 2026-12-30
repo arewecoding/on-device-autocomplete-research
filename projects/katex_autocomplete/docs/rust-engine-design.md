@@ -816,6 +816,9 @@ other programs running:
 - "mean" is criterion's estimate from one run without it (20 samples in 1 s
   of measurement per case, after 0.3 s of warm-up).
 
+The two selection rows are newer: 71f639c plus the change to how a selection
+is read (below, not yet committed when measured), all from the slower speed.
+
 ```sh
 cargo bench -p katex-complete --bench complete                    # mean
 KATEX_BEST_OF=100 cargo bench -p katex-complete --bench complete  # best
@@ -855,8 +858,8 @@ Times in ms:
 | `matrix_row_50`: `\begin{matrix}\m‸ {x} & …`, limit 50            | 0.69 / 0.68            | 0.86 / 0.91              |
 | `providers_end`: 20 provider proposals, `\al‸` at the end         | 0.16 / 0.17            | 1.03 / 1.08              |
 | `providers_start`: the same at cursor 0                           | 0.18 / 0.19            | 0.38 / 0.40              |
-| `selection_closed`: 1,024 bytes selected in 2,000 closed braces   | –                      | 5.23 / 5.49              |
-| `selection_open`: the same, braces left open                      | –                      | 5.08 / 5.32              |
+| `selection_closed`: 1,024 bytes selected in 2,000 closed braces   | –                      | 2.12 / 2.29              |
+| `selection_open`: the same, braces left open                      | –                      | 1.84 / 2.06              |
 
 The laptop runs at two speeds. In one, every case takes about half as long as
 in the other, and it can switch between two cases of one bench process: in one
@@ -867,49 +870,79 @@ timing does not remove this. The cause is Assumed to be a power or clock state
 (the laptop was on mains power with the Balanced plan); the clock speed was
 not measured.
 
-The "best" values in the table are from the slower speed. There, every case but
-the selection cases is under budget, by best time and by mean; at the faster
-speed the selection cases are under it too (about 2.5 ms). "best" is not a
-lower limit: the criterion run was partly faster than the best-of runs, so some
-means are below it. The means are 0.84 to 1.13 times the best (half of them
-within 1.05). An earlier criterion run the same day had means of up to 4.7
-times the best (half of them 2.3 times or more) and put eleven cases over
-budget, with other programs running, so one mean run does not show the code's
-cost.
+The "best" values in the table are from the slower speed. There, every case is
+under budget, by best time and by mean. "best" is not a lower limit: the
+criterion run was partly faster than the best-of runs, so some means are below
+it. In the run of the other rows, the means were 0.84 to 1.13 times the best
+(half of them within 1.05). An earlier criterion run the same day had means of
+up to 4.7 times the best (half of them 2.3 times or more) and put eleven cases
+over budget, with other programs running, so one mean run does not show the
+code's cost.
 
-The selection cases select 1,024 bytes inside 2,000 braces; their sources are
-5,024 bytes (`selection_closed`, over the budget length) and 3,024 bytes
-(`selection_open`, within it). At the slower speed both are over 5 ms, by best
-and by mean; at the faster one both take about 2.5 ms. The grammar's nesting
-limit refuses 1,745 of the 2,000 braces (255 stay open). The probe timed the
-parts, at the slower speed:
+**Selections.** The two selection cases select 1,024 bytes inside 2,000 braces;
+their sources are 5,024 bytes (`selection_closed`, over the budget length) and
+3,024 bytes (`selection_open`, within it). The grammar's nesting limit refuses
+1,745 of the braces (255 stay open). Until 2026-12-30 both took over 5 ms at
+the slower speed. Two things cost much of that time, and both were changed
+without changing any result:
 
-| Part                                             | Best time    |
-| ------------------------------------------------ | ------------ |
-| `context` of either request (locating the range) | 4.0 ms       |
-| `analyze` of the 2,000 braces                    | 2.0 ms       |
-| `analyze` of the braces and the 1,024 bytes      | 2.3 ms       |
-| `analyze` of 1,000 and of 255 braces             | 0.9, 0.11 ms |
-| `complete`, `selection_open`                     | 5.1 ms       |
-| `complete`, `selection_closed`                   | 5.4 ms       |
+- A selection read its prefix twice: to the cursor, for the comment and
+  `\verb` check, and to the start of the selection. The part that the two
+  share is now read once (`engine/context.rs`, `locate`).
+- Each refused `{` counted the open groups twice, over the whole stack of 256
+  frames (`Recovery::feed` in `grammar/recover.rs`). The count only tells
+  whether a refused command may still take input. It is now left out once that
+  answer cannot change: after a refused `{` has opened nothing, or a refusal
+  has met no braces around it or was inside a macro call or a definition.
 
-So most of the time is locating the range, which reads the prefix twice for a
-selection (to the cursor, for the comment and `\verb` check, and to the start
-of the selection; `engine/context.rs`, `locate`). Reading is slow past the
-nesting limit. Assumed, from the code and not profiled: each refused `{`
-counts the open groups twice (`Recovery::feed` in `grammar/recover.rs`). The
-other 1.1 to 1.4 ms is the wrap candidate and its checks.
+Locating the range of `selection_open`, at the slower speed, best of 60 calls
+with temporary timers that were not kept: 4.0 ms before (2.2 ms to the cursor,
+1.8 ms to the start), 2.3 ms with the first change only, 0.81 ms with both.
+The wrap candidate and its checks, 1.1 to 1.3 ms, were not changed and are now
+the larger part.
 
-On 2026-12-28 (2d07dc1 plus the MSRV fixes of section 14) these cases took
-either 2.0 to 2.3 ms or 4.5 to 5.3 ms from one run to the next. Both timings
-appear again on 2026-12-30, so the split is the two speeds above and not
-something in the selection code: these two cases run last in the bench, so a
-change of speed during a run often falls on them. The code changed between the
-two dates (among others, how a braced `\big{(}` delimiter is read), so the
-times of the two days do not compare exactly. Page faults are too few to matter
-(about 6,000 in a process of 100 calls of `selection_closed`, 1,700 of
-`selection_open`), and pinning the process to any one of the 16 logical
-processors did not change the time.
+The second change is the larger one. The two are not additive, because the
+count was paid in each read. A later measurement built each change alone and
+ran the builds in turns (median of the slower-speed rounds among 36 per build,
+each the best of 30 calls, in ms):
+
+| Build                   | `selection_open` | `selection_closed` | `analyze`, 2,000 braces |
+| ----------------------- | ---------------- | ------------------ | ----------------------- |
+| neither change          | 5.08             | 5.32               | 1.89                    |
+| shared read only        | 3.35             | 3.61               | 1.95                    |
+| group count change only | 2.14             | 2.38               | 0.45                    |
+| both                    | 1.89             | 2.15               | 0.46                    |
+
+The builds before and after were run in turns, each process measuring the two
+controls `left_left_d/4000` and `cd_begin_over/4000` next to the selection
+cases. Slower speed: `KATEX_BEST_OF=100`, median of three processes. Faster
+speed: one process per build with `KATEX_BEST_OF=30 KATEX_ROUNDS=6`, the median
+of the rounds that ran at that speed (four before, six after). Times in ms:
+
+| Case                 | Slower, before | Slower, after | Faster, before | Faster, after |
+| -------------------- | -------------- | ------------- | -------------- | ------------- |
+| `selection_closed`   | 5.34           | 2.12          | 2.66           | 1.07          |
+| `selection_open`     | 5.06           | 1.84          | 2.53           | 0.90          |
+| `left_left_d/4000`   | 3.46           | 3.46          | 1.76           | 1.69          |
+| `cd_begin_over/4000` | 3.59           | 3.62          | 1.87           | 1.77          |
+
+At the slower speed `selection_open` went from 1.46 to 0.53 times
+`left_left_d/4000`, and `selection_closed` from 1.54 to 0.61 times. The faster
+columns rest on few rounds, and the speed can change within a round, so read
+them as approximate. One other measurement also had some best times about twice
+the slower ones (`left_left_d/4000` 6.65 ms, `selection_open` 3.53 ms with both
+changes). Whether that was a third speed or other programs is not known.
+
+On 2026-12-28 (2d07dc1 plus the MSRV fixes of section 14) the selection cases
+took either 2.0 to 2.3 ms or 4.5 to 5.3 ms from one run to the next. Both
+timings appeared again on 2026-12-30, before the change above, so the split is
+the two speeds and not something in the selection code: these two cases run
+last in the bench, so a change of speed during a run often falls on them. The
+code changed between the two dates (among others, how a braced `\big{(}`
+delimiter is read), so the times of the two days do not compare exactly. Page
+faults are too few to matter (about 6,000 in a process of 100 calls of
+`selection_closed`, 1,700 of `selection_open`), and pinning the process to any
+one of the 16 logical processors did not change the time.
 
 The remaining cost is one read of the rest per class of environment rules or
 per refused candidate. The speed passes a5d1e28 and 712d369 compared full
@@ -1103,10 +1136,10 @@ already runs those tests with it, and `serde` only adds serialization code
 and its tests), rustdoc, the bench build, the release differential, the release
 mask test and `many_mutated_rows`, `profile:check` and every oracle gate,
 including the full completion oracle. It also runs the latency gate and prints
-its figures, but a miss does not fail the job: a shared runner's timing is
-noisy and its speed unknown. The step sets `KATEX_LATENCY_REPORT_ONLY=1`, so
-a p99 budget miss is a warning on the run and does not fail the job; an engine
-error or a corpus that does not load fails it.
+its figures. A shared runner's timing is noisy and its speed unknown, so the
+step sets `KATEX_LATENCY_REPORT_ONLY=1`: a p99 budget miss is a warning on the
+run and does not fail the job; an engine error or a corpus that does not load
+fails it.
 
 ## 15. Not verified, risks and open questions
 
@@ -1126,10 +1159,10 @@ Not verified:
 - Mean times on a quiet machine. On the measuring laptop, with other programs
   running, one criterion run of 2026-12-30 had every mean under budget but the
   selection cases', and another run that day had eleven over (section 12).
-- The selection cases of section 12 take over 5 ms at the slower of the
-  laptop's two speeds, `selection_open` within the 4,000-character budget length
-  too (5.1 ms best), and about 2.5 ms at the faster one. What switches the speed
-  is Assumed to be a power or clock state; it was not measured.
+- What switches the laptop between its two speeds (section 12): Assumed to be a
+  power or clock state, not measured. The selection cases are under budget at
+  both speeds; at the slower one `selection_open` takes 1.84 ms and
+  `selection_closed` 2.12 ms (best, 2026-12-30).
 
 Still open:
 

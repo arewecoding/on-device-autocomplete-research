@@ -7,7 +7,10 @@
 //! Criterion reports each case by name. With `KATEX_BEST_OF=15` the bench
 //! instead prints the best of that many calls of each case, as the budget
 //! table of section 12 is measured. `KATEX_CASE` then keeps only the cases
-//! whose names contain it.
+//! whose names contain it, or one of its comma-separated parts.
+//! `KATEX_ROUNDS` goes over those cases that many times, so that cases are
+//! measured in turns: a machine whose clock changes speed then shows it in
+//! all of them alike.
 //!
 //! The budget is 1 ms at 200 characters and 5 ms at 4,000.
 
@@ -255,10 +258,15 @@ fn complete(criterion: &mut Criterion) {
 /// Prints the best of `runs` calls of each case.
 fn best_of(runs: usize) {
     let only = std::env::var("KATEX_CASE").unwrap_or_default();
-    for case in cases() {
-        if !case.name.contains(&only) {
-            continue;
-        }
+    let rounds = std::env::var("KATEX_ROUNDS")
+        .ok()
+        .and_then(|rounds| rounds.parse().ok())
+        .unwrap_or(1);
+    let cases: Vec<Case> = cases()
+        .into_iter()
+        .filter(|case| only.split(',').any(|part| case.name.contains(part)))
+        .collect();
+    for case in std::iter::repeat_n(&cases, rounds).flatten() {
         let engine = case.engine();
         let request = case.request();
         let mut best = Duration::MAX;

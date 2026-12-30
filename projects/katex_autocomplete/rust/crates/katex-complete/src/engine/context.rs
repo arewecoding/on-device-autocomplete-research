@@ -47,16 +47,19 @@ pub(super) fn locate<'a>(
     let (a, b) = (byte(selection.start), byte(selection.end));
     let (start, cursor) = (a.min(b), a.max(b));
     let selection = span(start, cursor);
+    let mut read = Read::start(grammar);
     // The cursor of a selection is its end, which the state at its start does
-    // not see.
-    if start < cursor
-        && Read::new(grammar, &source[..cursor])
-            .reader
-            .in_comment_or_verb()
-    {
-        return None;
+    // not see. The two prefixes are lexed alike up to their last token before
+    // `start`, so that part is read once.
+    if start < cursor {
+        read.advance(&source[..cursor], start);
+        let mut through = read.clone();
+        through.advance(&source[..cursor], usize::MAX);
+        if through.reader.in_comment_or_verb() {
+            return None;
+        }
     }
-    let mut read = Read::new(grammar, &source[..start]);
+    read.advance(&source[..start], usize::MAX);
     let site = |replace, kind, reader: &Reader| Site {
         selection,
         cursor,
@@ -151,6 +154,7 @@ fn open(reader: &Reader, replaces_word: bool) -> bool {
 }
 
 /// What reading a prefix of the source gives.
+#[derive(Clone)]
 struct Read<'a> {
     /// Has read the prefix, without [`word`](Self::word).
     reader: Reader,
@@ -158,35 +162,53 @@ struct Read<'a> {
     word: Option<Token<'a>>,
     /// How much of `\begin{name` the prefix ends with.
     environment: Environment,
+    /// Where the next token starts.
+    at: usize,
 }
 
 impl<'a> Read<'a> {
     fn new(grammar: &Arc<Grammar>, prefix: &'a str) -> Self {
-        let mut reader = Reader::new(grammar);
-        let mut environment = Environment::None;
-        let mut word = None;
-        let mut at = 0;
-        while let Some(token) = next_token(prefix, at, reader.state().lex_mode()) {
-            at = token.span.end as usize;
-            environment = environment.after(&token, reader.state());
+        let mut read = Self::start(grammar);
+        read.advance(prefix, usize::MAX);
+        read
+    }
+
+    /// Nothing read yet.
+    fn start(grammar: &Arc<Grammar>) -> Self {
+        Self {
+            reader: Reader::new(grammar),
+            word: None,
+            environment: Environment::None,
+            at: 0,
+        }
+    }
+
+    /// Reads the tokens of `prefix` not read yet that end before `limit`.
+    ///
+    /// Such a token is the same in every prefix that reaches `limit`: the
+    /// lexer looks no further than the character after it. So reading can go
+    /// on in a prefix that differs from `limit` on.
+    fn advance(&mut self, prefix: &'a str, limit: usize) {
+        while let Some(token) = next_token(prefix, self.at, self.reader.state().lex_mode()) {
+            let end = token.span.end as usize;
+            if end >= limit {
+                break;
+            }
+            self.at = end;
+            self.environment = self.environment.after(&token, self.reader.state());
             let unfinished = match token.kind {
                 TokenKind::LoneBackslash => true,
                 // A space after the word would be part of its span.
                 TokenKind::ControlWord => {
-                    at == prefix.len() && token.text.len() == at - token.span.start as usize
+                    end == prefix.len() && token.text.len() == end - token.span.start as usize
                 }
                 _ => false,
             };
             if unfinished {
-                word = Some(token);
+                self.word = Some(token);
                 break;
             }
-            reader.feed(&token);
-        }
-        Self {
-            reader,
-            word,
-            environment,
+            self.reader.feed(&token);
         }
     }
 }
@@ -656,6 +678,50 @@ mod tests {
             ("\\newcommand{\\al\u{2038}", "shut"),
             ("\\gdef \u{2038}", "shut"),
         ]);
+    }
+
+    /// A selection reads the common part of its two prefixes once. Each must
+    /// still be read as if it were read alone.
+    #[test]
+    fn a_shared_read_is_that_of_each_prefix() {
+        let sources = [
+            "a % b\n\\alpha{x}% c",
+            "\\verb|a b| \\verb*x\n\\verb|y",
+            "\\url{a%b}\\begin {align*} x \\\\ \\end{align*}",
+            "\\al pha\\ \n \\a@b e\u{301}\u{302}{}}^_",
+            "\\def\\a#1{#1}\\a{x}\\left( \\frac{1}\\right) \\",
+        ];
+        let grammar = grammar(&[]);
+        let all = |read: &Read<'_>| {
+            format!(
+                "{:?} {} {} {} {:?} {:?} {}",
+                read.reader.state(),
+                read.reader.in_comment_or_verb(),
+                read.reader.is_clean(),
+                read.reader.owns_what_follows(),
+                read.word,
+                read.environment.name(),
+                read.at,
+            )
+        };
+        for source in sources {
+            let ends: Vec<usize> = (0..=source.len())
+                .filter(|&at| source.is_char_boundary(at))
+                .collect();
+            for (i, &start) in ends.iter().enumerate() {
+                for &cursor in &ends[i + 1..] {
+                    let mut read = Read::start(&grammar);
+                    read.advance(&source[..cursor], start);
+                    let mut through = read.clone();
+                    through.advance(&source[..cursor], usize::MAX);
+                    read.advance(&source[..start], usize::MAX);
+                    let alone = Read::new(&grammar, &source[..start]);
+                    assert_eq!(all(&read), all(&alone), "{source:?} {start}");
+                    let alone = Read::new(&grammar, &source[..cursor]);
+                    assert_eq!(all(&through), all(&alone), "{source:?} {start} {cursor}");
+                }
+            }
+        }
     }
 
     #[test]

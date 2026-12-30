@@ -21,6 +21,7 @@ use super::{ErrorKind, GrammarState, apply::apply, defs, env, expr, macros};
 use crate::{Span, Terminal};
 
 /// Reads terminals and collects what is wrong with them.
+#[derive(Clone)]
 pub(super) struct Recovery {
     pub(super) state: GrammarState,
     /// With spans in bytes.
@@ -334,8 +335,12 @@ impl Recovery {
             self.refuse_delimiters(depth);
         }
         self.count_item(terminal, span);
-        let groups = (terminal == Terminal::BeginGroup).then(|| self.groups());
         if let Err(kind) = self.accept(terminal, span) {
+            // Counting goes over the whole stack, so it is left out where the
+            // owner cannot change any more. A refusal leaves the state as it
+            // was.
+            let counted = terminal == Terminal::BeginGroup && self.owner != Some(UNCOUNTED);
+            let groups = counted.then(|| self.groups());
             self.refused(terminal, span, kind);
             // Nothing was opened for it, and nothing counts it.
             if self.skip.is_none() && groups.is_some_and(|before| self.groups() <= before) {

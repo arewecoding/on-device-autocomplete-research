@@ -85,6 +85,7 @@ pub(crate) struct DefinedName<'a> {
 /// Lex each token with [`GrammarState::lex_mode`] of [`state`](Self::state),
 /// and leave out a word that is still being typed: the state is then the one
 /// before it.
+#[derive(Clone)]
 pub(crate) struct Reader {
     recovery: Recovery,
     in_comment_or_verb: bool,
