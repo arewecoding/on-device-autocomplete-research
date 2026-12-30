@@ -79,4 +79,5 @@ time of writing) are dropped: add them back to the list if you use them.
 ## Zed
 
 Not supported yet: Zed registers a new language server only through an
-extension, which has not been written.
+extension, which has not been written. Whether to write one is the owner's
+decision on how the editor support is distributed.

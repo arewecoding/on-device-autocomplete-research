@@ -2,7 +2,9 @@
 
 Status: done, 2026-12-30: CI passed on GitHub and the owner did the VS Code
 hand trial (results in section 21). Design of 2026-12-29, made on branch
-`rust-engine` at `92150a6`.
+`rust-engine` at `92150a6`. Later on 2026-12-30 the server moved to incremental
+sync (L6, 7.6) and gained resource-limit tests (12); that code has not run in
+GitHub CI.
 Builds on [the plan](rust-engine-plan.md) (M7 row, D3, D4, D7, "Math
 regions"), [the M4 engine](rust-engine-design.md), [the M3
 checker](rust-checker-design.md) and the adapter pattern of
@@ -44,7 +46,7 @@ Goals:
    Neovim smoke test in CI, and a recorded hand trial in VS Code and Neovim.
 
 Non-goals (section 16 has the full list): publishing; hover, code actions,
-signature help; incremental sync; pull diagnostics; Markdown dialects other
+signature help; pull diagnostics; Markdown dialects other
 than the one validated on the owner's notes; LaTeX outside math; Lattice,
 which calls the library directly (plan, K1).
 
@@ -85,7 +87,7 @@ which calls the library directly (plan, K1).
 | L3  | **Own lifecycle state machine** (section 5). lsp-server is used only for `Connection`, `Message` and framing.                                                                                                                                                                                                                                                                                                                                                                                            | `initialize_start`, `initialize_finish`, `handle_shutdown`: `unwrap` on send, a 30 s blocking wait, and errors on legal message orders (F3).                                                                                                                                                                                                                                                              |
 | L4  | **Position encoding: the first entry of the client's `general.positionEncodings` that is `utf-8`, `utf-16` or `utf-32`**; `utf-16` if the list is missing, empty, the wrong type or has none of these. Always sent in `positionEncoding`. VS Code gets utf-16, Neovim and Helix utf-8.                                                                                                                                                                                                                   | **"utf-8 whenever offered"** (editors report): ignores the client's stated order (F8). **utf-16 only**: conversions on every request for utf-8-first clients.                                                                                                                                                                                                                                             |
 | L5  | **The engine always gets UTF-8 offsets relative to the region**, with `PositionEncoding::Utf8`. The server converts `{line, character}` ↔ document byte with a line index, per line, in the negotiated encoding; utf-32 counts `char`s. All reports agreed.                                                                                                                                                                                                                                              | Passing `Utf16` to the engine: its offsets are flat while LSP positions are per line, so it would convert twice; and there is no utf-32.                                                                                                                                                                                                                                                                  |
-| L6  | **Full text sync** (`change: 1`). A ranged change that a client sends anyway is still applied, in order. The protocol and editors reports won.                                                                                                                                                                                                                                                                                                                                                           | **Incremental sync with incremental re-extraction** (regions report): checkpoints, an incremental line index and a 10,000-edit equivalence test are 1-2 days alone. The region scan is linear and notes are small; revisit if the latency test misses its budget (section 12).                                                                                                                            |
+| L6  | **Incremental sync** (`change: 2`), and a Markdown document is re-extracted only around the edit (7.6). A whole text is still accepted. A LaTeX document is still analysed whole. Decided 2026-12-30: the first decision, full text sync, missed the change budgets of section 12 (21).                                                                                                                                                                                                                  | **Full text sync with the whole document re-extracted** (the first decision; the protocol and editors reports): re-extraction was most of the cost of a change, about 5 ms at 100 KB and 48 ms at 1 MB. **Incremental re-extraction for LaTeX**: not done; see the limits in 7.6.                                                                                                                         |
 | L7  | **Markdown regions follow `notes.mjs`** (F19), ported to Rust with byte offsets: one rule set, validated on the owner's corpus. Additions: math fences, front matter, masking instead of stripping, open regions for completion, and no diagnostics where an unfinished `$$` or `\[` may have re-paired the delimiters (7.1). The editors report's choice.                                                                                                                                               | **Three dialects plus a pulldown-cmark oracle** (regions report): more faithful to CommonMark and VS Code's preview, but 4-6 days by its own estimate. Dialects can be added later behind a setting; the corpus rules are the ones the owner's notes are written in.                                                                                                                                      |
 | L8  | **Regions keep offsets 1:1.** A region's engine text is the document slice with Markdown block-quote markers on continuation lines replaced by spaces of the same length. The markers are ASCII, so every encoding keeps its length, and KaTeX reads spaces as whitespace. Document offset = region offset + `region.start`. The protocol and editors reports won.                                                                                                                                       | **A region as a list of pieces with synthetic text** (regions report): needed only for escaped `\|` in table cells and synthetic wrappers around LaTeX environments KaTeX lacks; both are out of scope (section 7.3, 16).                                                                                                                                                                                 |
 | L9  | **Open regions are first-class for completion only.** When no closed region holds the cursor, the latest qualifying opener before it starts an open region that runs to the end of the cursor's line (clipped). In Markdown this includes a `$` whose first closer does not qualify, such as a new formula typed before an existing one. `$\fr‸` completes before `$` is closed, which matters because nobody auto-closes `$` (F13). Open regions never get diagnostics. All reports agreed on the need. | No completion until the closer is typed: breaks the normal typing order in every editor.                                                                                                                                                                                                                                                                                                                  |
@@ -94,10 +96,10 @@ which calls the library directly (plan, K1).
 | L12 | **Completion items**: always a plain `textEdit`, `filterText` from the engine (it starts with `\`), `sortText` = rank, `preselect` only on item 0 and only if the client supports it, snippets only for items with tab stops and only if the client supports them. Multi-line items are snippets where supported and get the cursor line's quote markers (and, for clients that support `asIs`, its indentation) after each newline (8.2). `isIncomplete` is true for any non-empty word list.           | `InsertReplaceEdit`: the "insert" variant would keep a word's tail (`\alphapha`), which the engine never validated. `insertText` alone: `\` is outside the word patterns (F13). Trusting the engine's `is_incomplete` alone (truncation): the list changes shape as a word grows (`\lef` has one pair, `\left` four), so a client filtering a stale list hides the right items (editors report).          |
 | L13 | **Trigger kind**: LSP `Invoked` (1) becomes engine `Invoked` only if the character before the cursor is not an ASCII letter or digit; everything else is `Automatic`. Trigger characters: `\`, `{`, `^`, `_`.                                                                                                                                                                                                                                                                                            | Mapping kind 1 straight through: VS Code also sends kind 1 while the user types an identifier in `.tex` (quick suggestions on), so typing `a` in `\frac{a‸` would list the closer `}{}` and Enter would accept it (editors report). The prototype's `}` trigger: the engine lists nothing there (F21).                                                                                                    |
 | L14 | **Settings: one `katex` object**, read **field by field and leniently** from `initializationOptions` and from `workspace/didChangeConfiguration` when `settings.katex` is an object. A bad field falls back to its default with one `window/showMessage` warning; a bad macro is dropped by name. No pull, no dynamic registration.                                                                                                                                                                      | **`host::EngineOptions` with `deny_unknown_fields`, `initializationOptions` only** (editors report): one typo would fail `initialize` and the editor would show a dead server. **Pull plus registration plus a settings gate** (protocol report): three more states for a feature only VS Code needs; the VS Code extension restarts the server on a settings change instead.                             |
-| L15 | **Panics are contained**: `catch_unwind` around each dispatched message and each engine call; documents are replaced, never half-mutated; the loop runs on a thread with an 8 MiB stack; `unwrap_used`, `expect_used`, `panic`, `print_stdout` and `dbg_macro` are denied outside tests (`--version` and `--help` use `writeln!(io::stdout(), …)`).                                                                                                                                                      | Letting the process die: VS Code stops restarting after 5 crashes (F11); Neovim does not restart by default (**Assumed**).                                                                                                                                                                                                                                                                                |
+| L15 | **Panics are contained**: `catch_unwind` around each dispatched message and each engine call; a document changes only after its new analysis is computed, though not atomically (6.1); the loop runs on a thread with an 8 MiB stack; `unwrap_used`, `expect_used`, `panic`, `print_stdout` and `dbg_macro` are denied outside tests (`--version` and `--help` use `writeln!(io::stdout(), …)`).                                                                                                         | Letting the process die: VS Code stops restarting after 5 crashes (F11); Neovim does not restart by default (**Assumed**).                                                                                                                                                                                                                                                                                |
 | L16 | **Logs never contain document or formula text.** Logging goes through `window/logMessage` after `initialize` is answered and to stderr before that; no global `log` logger is installed, so lsp-server's message dump stays silent (F3); its error strings are not logged.                                                                                                                                                                                                                               | The `log` or `tracing` crates: they would switch on lsp-server's dump of every message.                                                                                                                                                                                                                                                                                                                   |
 | L17 | **Crate `rust/crates/katex-lsp`**, member of the 1.85 workspace, `publish = false`, `[lints] workspace = true`, lib + bin, binary `katex-lsp` (placeholder, D7). Stdio only; `--stdio` is accepted and ignored, `--version` and `--help` work, anything else exits 2.                                                                                                                                                                                                                                    | A workspace of its own: only needed if a dependency raised the MSRV; none does (F1). TCP: no editor needs it.                                                                                                                                                                                                                                                                                             |
-| L18 | **Editors**: a private dev extension in `editors/vscode` (plain JavaScript, `vscode-languageclient` 12.0.0, own lockfile, outside the npm workspaces), a Neovim `lsp/katex_lsp.lua` config, a Helix snippet. Zed needs an extension and is deferred.                                                                                                                                                                                                                                                     | A published extension or an nvim-lspconfig entry: both wait for the public name (D7).                                                                                                                                                                                                                                                                                                                     |
+| L18 | **Editors**: a private dev extension in `editors/vscode` (plain JavaScript, `vscode-languageclient` 12.0.0, own lockfile, outside the npm workspaces), a Neovim `lsp/katex_lsp.lua` config, a Helix snippet. Zed needs an extension; whether to write one is an owner decision on editor distribution.                                                                                                                                                                                                   | A published extension or an nvim-lspconfig entry: both wait for the public name (D7).                                                                                                                                                                                                                                                                                                                     |
 
 ## 4. Crate layout and dependencies
 
@@ -109,9 +111,9 @@ rust/crates/katex-lsp/
   src/server.rs       lifecycle state machine, loop, dispatch, panic guard, debounce
   src/protocol.rs     serde subset: params, results, error codes
   src/capabilities.rs reads client capabilities (JSON pointers), negotiates, builds the result
-  src/position.rs     LineIndex, Encoding {Utf8, Utf16, Utf32}, ranged-change applier
-  src/document.rs     Store, Document {uri, kind, version, text, index, regions, macros, engine}
-  src/regions/mod.rs  Region, OpenRegion, DocKind, extract(), lookup()
+  src/position.rs     LineIndex (with in-place edit), Encoding {Utf8, Utf16, Utf32}, ranged-change applier
+  src/document.rs     Store, Document {uri, kind, version, text, index, regions, state, macros, engine}
+  src/regions/mod.rs  Region, OpenRegion, DocKind, State, Edit, Patch, extract(), analyse(), update(), lookup()
   src/regions/markdown.rs
   src/regions/latex.rs
   src/config.rs       Settings, lenient parse, engine build with macro isolation
@@ -191,7 +193,7 @@ is the answer to VS Code:
 {
   "capabilities": {
     "positionEncoding": "utf-16",
-    "textDocumentSync": { "openClose": true, "change": 1 },
+    "textDocumentSync": { "openClose": true, "change": 2 },
     "completionProvider": {
       "triggerCharacters": ["\\", "{", "^", "_"],
       "resolveProvider": false
@@ -200,6 +202,9 @@ is the answer to VS Code:
   "serverInfo": { "name": "katex-lsp", "version": "0.0.0" }
 }
 ```
+
+`change: 2` is incremental sync (L6): the client sends ranges. A change
+without a range is still accepted and replaces the text.
 
 No `diagnosticProvider` (push only), no `codeActionProvider`, no
 `hoverProvider`. Golden files: `tests/golden/initialize-utf8.json`,
@@ -241,7 +246,8 @@ as absent.
 {"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{
   "uri":"file:///c%3A/notes/a.md","languageId":"markdown","version":1,"text":"Euler: $e^{i\\pi}\\al$"}}}
 {"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{
-  "uri":"file:///c%3A/notes/a.md","version":2},"contentChanges":[{"text":"Euler: $e^{i\\pi}\\alp$"}]}}
+  "uri":"file:///c%3A/notes/a.md","version":2},"contentChanges":[{"range":{"start":{"line":0,"character":19},
+  "end":{"line":0,"character":19}},"text":"p"}]}}
 {"jsonrpc":"2.0","method":"textDocument/didClose","params":{"textDocument":{"uri":"file:///c%3A/notes/a.md"}}}
 {"jsonrpc":"2.0","id":7,"method":"textDocument/completion","params":{
   "textDocument":{"uri":"file:///c%3A/notes/a.md"},"position":{"line":0,"character":19},
@@ -267,8 +273,20 @@ Errors are standard JSON-RPC errors:
   increase is applied anyway with a warning: the client's text is the truth
   (the old prototype threw, F21). Changes apply in order; a change without a
   range replaces the text, one with a range goes through the applier.
-- A new `Document` value is built and then swapped in, so a panic during an
-  update leaves the old one.
+- `Document::update` then finds the one stretch that differs between the old
+  and the new text (their common prefix and suffix), so a client that sends
+  whole texts gains too. It edits the line index for those bytes and
+  re-extracts a Markdown document around them (7.6). A LaTeX document is
+  analysed and its macros harvested again. New settings analyse every
+  document whole.
+- The new analysis is computed before the document changes, so a panic there
+  leaves it as it was. The region patch and then the line index are changed in
+  place, which is not atomic. While the patch is applied, the extraction state
+  is taken out: after a panic at that point the next update analyses the whole
+  text, and the regions may be inconsistent until then. A panic in the line
+  index edit would leave new regions beside the old text and a partly edited
+  index, and later updates do not rebuild the index (new settings or reopening
+  do). No input is known to cause either panic, and no test covers them.
 - `didClose` removes the document, cancels its deadline and publishes
   `{"uri": …, "diagnostics": []}` without a version.
 
@@ -291,8 +309,10 @@ diagnostics are `[]`.
 ### 6.3 Line index and conversion
 
 - `starts: Vec<usize>`: byte offsets of line starts, after `\n`, after
-  `\r\n`, and after a `\r` not followed by `\n` (F8). Built for each new
-  text.
+  `\r\n`, and after a `\r` not followed by `\n` (F8). Built when a document
+  is opened; a change then edits the stored index in place, reading only the
+  changed bytes. To apply ranged changes, the server first works on a copy of
+  the text and of the index.
 - Position → byte: `line` past the last line gives the document end.
   Otherwise `character` is counted over the line without its line end, in the
   negotiated encoding, with `PositionEncoding::Utf16.to_byte` /
@@ -517,6 +537,47 @@ the document to get offsets, so the table and the fixture cannot drift.
 | R57 | tex  | `\begin{tabular}{>{$}c<{$}}`                      | none                                                                                                        |
 | R58 | tex  | `$\text{a$`                                       | Inline `\text{a` (closed at the paragraph end)                                                              |
 | R59 | tex  | `\newcommand{\be}{\begin{equation}}↵$x$`          | Inline `x`                                                                                                  |
+
+### 7.6 Re-extraction after an edit (L6)
+
+While it reads a Markdown document, the extraction records a **mark** at a line
+start after a blank line, where no fence is open and no formula of the segment
+before it reaches across the line or could be paired anew by what follows. No
+such mark is recorded in a segment after an unfinished `$$` or `\[`, or after a
+display closer that counts only because it is inside braces.
+
+After an edit, the walk starts at the last mark before it, or after the front
+matter if there is none. It can stop at an old mark after the edit where the
+new text is clean too, at the same quote depth. Inside one segment it tries
+such a mark again only once the segment's text has doubled since the last try,
+so it may pass some marks before it stops. The new regions and marks
+are spliced in and the later ones shifted. If the walked part gains or loses an
+unfinished `$$` or `\[`, `check` is set again for the earlier formulas of the
+same segment. The whole document is analysed when an edit touches the front
+matter or changes where it ends, and when the settings change.
+
+A test in `document.rs` compares regions, marks, line index and macros with a
+full analysis after random edits in the three encodings;
+`tests/incremental.rs` sends ranged changes through the server and compares
+diagnostics and completion with a freshly opened document.
+
+Known limits:
+
+- While an unclosed `$$` or `\[`, or a display closer inside braces, stays in
+  the document, edits after it (or after the last mark before it) are read on
+  to the next clean mark, which may be the end of the document. Section 21 has
+  the figures; some are over budget.
+- A Markdown document without blank lines has no marks and is extracted whole.
+- Several changes far apart in one `didChange` become one stretch, so
+  everything between them is read again.
+- A first line `---` with no closing line is not front matter, but each change
+  scans the document for the closing line.
+- A LaTeX document is analysed whole on every change. Harvest and extraction
+  alone measured 4.4 ms at 100 KB and 43 ms at 1 MB, before the line index and
+  JSON, so a LaTeX document of those sizes would exceed the change budgets of
+  section 12, which are stated for Markdown only.
+
+The second, third and fourth limits were not timed.
 
 ## 8. Completion
 
@@ -882,8 +943,14 @@ it is an object and is otherwise ignored.
   dispatched message and each engine call. The release profile unwinds (only
   `[profile.wasm]` aborts); a test asserts a guarded panic is caught.
 - **Stack**: the loop runs on a thread with 8 MiB of stack (the Windows main
-  thread has 1 MiB). M6 saw no trap at 100,000 nested `{`; **Assumed**
-  enough here.
+  thread has 1 MiB). `tests/limits.rs` drives the built binary: 250 nested `{`
+  are checked and completed; regions of nearly 64 KiB of `{`, `\frac{`,
+  `\sqrt{`, `x^{`, `\left(`, `\begin{matrix}` or `\text{$`, in `.tex` and
+  `.md`, report "The formula is nested too deeply"; a harvested macro with a
+  250-deep body reports the same, and one with a 64 KiB body is dropped (the
+  engine accepts at most 512 body tokens). No case overflowed the stack. The
+  tests do not measure how much stack is left, and were run on Windows in a
+  debug build.
 - **Logging** (L16): `window/logMessage` after `initialize` is answered, stderr
   before and for fatal errors; level from `logLevel`. Never document or
   formula text, never lsp-server's error strings. The panic hook prints
@@ -893,8 +960,25 @@ it is an object and is otherwise ignored.
   `completion` handled in under 3 ms at p99 for a 100 KB Markdown document
   and under 20 ms at 1 MB; a diagnostics pass after one edit with a warm
   cache under 5 ms at 100 KB; a cold pass over a LaTeX document with 200
-  `\newcommand`s and 400 formulas under 50 ms. **Assumed** reachable: the scan is linear and
-  the engine's p99 is 0.39-0.53 ms at up to 200 characters (M4).
+  `\newcommand`s and 400 formulas under 50 ms. Section 21 has the figures: all
+  are met except where an unclosed `$$` keeps edits slow (7.6).
+- **Memory per open document**: what 100 open documents, each checked and
+  completed once, add to the server's private bytes, divided by 100 (debug
+  build, Windows; `tests/limits.rs`, ignored). Release runs were within about
+  1 KiB. Larger documents and long editing sessions were not measured.
+
+| Document                     | Text   | KiB per document |
+| ---------------------------- | ------ | ---------------- |
+| Markdown (the shared engine) | 2019 B | 7.1              |
+| LaTeX, no macros of its own  | 29 B   | 9.2              |
+| LaTeX, 10 macros             | 419 B  | 24.3             |
+| LaTeX, 50 macros             | 2019 B | 80.2             |
+
+- **A huge macro body** is costly to harvest although it is then dropped: for a
+  2 MiB `.tex` document with a body 1 MiB deep, `didOpen` to diagnostics took
+  1.67 s in release (**Assumed** a binary of the current source) and 13.9 s in
+  debug, with no overflow. A 1 MiB unclosed body took 0.04 s and 0.3 s. The
+  cost of a later change to such a document was not measured.
 
 ## 13. Tests
 
@@ -928,8 +1012,8 @@ it is an object and is otherwise ignored.
 `diagnostics.delay` 0, so results do not depend on timing. All messages can
 be queued before the loop starts. Shared helpers are in `tests/common/mod.rs`.
 Covered: every row of section 10; open,
-change, close, reopen; a version that does not increase; a ranged change
-under full sync; with `delay` 200, after a burst of three changes the last
+change, close, reopen; a version that does not increase; a ranged change;
+with `delay` 200, after a burst of three changes the last
 publish carries the last version (no exact count: it depends on real time); a settings push re-checks everything; a cache hit skips the
 engine (a counter behind `#[cfg(test)]`); a panic injected through a
 test-only method answers -32603 and the next request works.
@@ -968,7 +1052,12 @@ Golden files are compared as parsed JSON and rewritten with `UPDATE_GOLDEN=1`
   fences and quotes; random and out-of-range positions; interleaved close and
   reopen. Exactly one response per request, no panic, every range inside the
   document, every completion range on one line and containing the position.
-- Latency: `#[ignore]`, prints p50 and p99 against section 12.
+- Latency: `#[ignore]`, prints p50 and p99 against section 12, with ranged
+  changes at the end, in the middle and on the first line, whole texts, and an
+  unclosed `$$` typed in the middle.
+- Incremental sync (`tests/incremental.rs`): see 7.6.
+- Resource limits (`tests/limits.rs`): deep nesting through the binary, and an
+  ignored memory measurement, Windows only (section 12).
 
 ### 13.5 Headless Neovim (`rust/crates/katex-lsp/tests/nvim/smoke.lua`)
 
@@ -996,7 +1085,7 @@ range-end limit of 15.2 is checked by hand.
   session, stdio and fuzz tests) on stable, and `cargo test --workspace
 --locked` on 1.85.
 - New job `lsp-editors` (ubuntu-latest, `timeout-minutes: 10`): checkout,
-  stable toolchain, rust-cache, `cargo build --release -p katex-lsp`, download
+  stable toolchain, rust-cache, `cargo build --release -p katex-complete-lsp`, download
   the Neovim v0.13.0 `nvim-linux-x86_64.tar.gz` and check its SHA-256 (pinned
   in the workflow), run the smoke test; then Node 24, `npm ci` and
   `npx tsc -p jsconfig.json --noEmit` in `editors/vscode`.
@@ -1040,7 +1129,7 @@ editors/sample/    sample.md, sample.tex (synthetic; never notes)
 1. Server path, first hit wins: setting `katex.server.path`; environment
    `KATEX_LSP_PATH`; `../../rust/target/release/katex-lsp(.exe)`, then
    `…/debug/…` relative to the extension; `katex-lsp` on `PATH`. None → an
-   error message with the `cargo build -p katex-lsp` line.
+   error message with the `cargo build --release -p katex-complete-lsp` line.
 2. `serverOptions = { command }` with no `transport`, so no `--stdio` is
    appended (report; the server accepts it anyway).
 3. `documentSelector`: languages `markdown`, `latex`, `tex`, any scheme.
@@ -1053,7 +1142,7 @@ editors/sample/    sample.md, sample.tex (synthetic; never notes)
 Run, from PowerShell (Git Bash's `link.exe` shadows MSVC):
 
 ```powershell
-cd rust; cargo build --release -p katex-lsp; cd ..
+cd rust; cargo build --release -p katex-complete-lsp; cd ..
 cd editors\vscode; npm ci; cd ..\..
 & "$env:LOCALAPPDATA\Programs\Microsoft VS Code\bin\code.cmd" `
   --disable-extensions `
@@ -1154,7 +1243,8 @@ language-servers = ["texlab", "katex-lsp"]
 
 Marked untested unless the owner tries it. Helix lacks `relatedInformation`
 (F12), so it exercises that fallback. Zed registers new servers only through
-an extension (report); deferred to M9, and `editors/README.md` says so.
+an extension (report). None is written: it is an owner decision on editor
+distribution, and `editors/README.md` says so.
 
 ### 15.4 Hand trial (part of done)
 
@@ -1191,7 +1281,7 @@ results section, for VS Code and Neovim on Windows:
   (D7).
 - Hover, code actions (close-at-cursor, quick fixes), signature help,
   semantic tokens, formatting, document symbols.
-- Incremental sync and incremental re-extraction (L6).
+- Incremental re-extraction of LaTeX documents (L6).
 - Pull diagnostics, `workspace/configuration` pull, dynamic registration.
 - Markdown dialects (CommonMark, VS Code preview, Lattice) and GitHub's
   ``$`…`$``; tables, HTML blocks, indented code and link destinations in
@@ -1220,8 +1310,8 @@ results section, for VS Code and Neovim on Windows:
   go unnoticed, and a stray mid-line `$$` in prose turns off display
   diagnostics for its segment.
 - **Neovim's built-in completion** ignores the range end (15.2).
-- **Request-free macros** mean one engine per LaTeX document; memory is not
-  measured (**Assumed** small).
+- **Request-free macros** mean one engine per LaTeX document; a document with
+  50 harvested macros of its own costs about 80 KiB (section 12).
 - **LaTeX diagnostics are KaTeX's view of LaTeX.** Package commands
   (physics, siunitx) still produce `unknownCommand`, at Warning severity.
 - **VS Code's Enter behaviour** and sortText order for same-prefix items:
@@ -1230,9 +1320,11 @@ results section, for VS Code and Neovim on Windows:
   (**Assumed**; trial item 11), a Windows install (`winget`, **Assumed**
   package id `Neovim.Neovim`; the smoke test used the official zip).
 - **Helix and Zed behaviour**: **Assumed**, untested.
-- **Latency budgets** (section 12): **Assumed**, measured by the ignored test.
-- **8 MiB stack is enough**: **Assumed**; a stack overflow and out-of-memory
-  cannot be caught.
+- **Latency budgets** (section 12): measured by the ignored test on one
+  laptop (section 21); an unclosed `$$` can exceed them.
+- **8 MiB stack is enough** for the shapes of `tests/limits.rs` (section 12).
+  The headroom is not measured; a stack overflow and out-of-memory cannot be
+  caught.
 - **Effort**: about 2.5-3 days of agent work as cut here. If it runs long,
   cut in this order: the macro harvest (T7, keep the shims), the continuation
   rule, `relatedInformation`, the Helix file.
@@ -1243,8 +1335,9 @@ Decided 2026-12-29: Q1 keep `katex`. Q3 keep `["math"]`: Lattice today
 renders inline `$...$` only (Pandoc's rule: no newline or backtick inside, no
 digit after the closer), with display math and fences not built yet. Q4
 document the limit. Q2's download was approved later: the official Neovim
-0.13.0 Windows zip, SHA-256 checked, unpacked in scratch. The hand trial and
-the push are still open.
+0.13.0 Windows zip, SHA-256 checked, unpacked in scratch. Since then (noted
+2026-12-30): the owner did the VS Code hand trial, and CI passed on GitHub at
+`50322e8`. The Neovim hand trial is still open.
 
 | #   | Question                                                                                                                                                                                                                          | Recommendation                                                         |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -1341,46 +1434,69 @@ about two days in. Estimated total 2.5-3 days (**Assumed**).
 
 ## 21. Results
 
-Measured 2026-12-30 on Windows 11, AMD Ryzen 7 7730U, after wave 6. The code
-is done. CI passed on GitHub for `aafa617`, including the `lsp-editors` job,
-and the owner did the VS Code hand trial.
+Measured 2026-12-30 on Windows 11, AMD Ryzen 7 7730U. The code is done. CI
+passed on GitHub at `50322e8` (M7 first passed at `aafa617`, including the
+`lsp-editors` job), and the owner did the VS Code hand trial. The incremental
+sync of L6 and `tests/limits.rs` came after `50322e8` and have not run in CI.
 
 ### Tests and gates
 
-`cargo test -p katex-lsp` passes 203 tests and ignores 3, on stable and on
-1.85 with `--locked`:
+`cargo test -p katex-complete-lsp` (the package; the binary is `katex-lsp`)
+passes 214 tests and ignores 4 on stable (debug):
 
-| Target                         | Passed | Ignored            |
-| ------------------------------ | ------ | ------------------ |
-| unit tests (library)           | 125    | 2 (linear time)    |
-| unit tests (binary)            | 1      | 0                  |
-| `tests/fuzz.rs`                | 9      | 0                  |
-| `tests/latency.rs`             | 0      | 1 (prints figures) |
-| `tests/readme_keys.rs`         | 1      | 0                  |
-| `tests/session.rs`             | 15     | 0                  |
-| `tests/session_completion.rs`  | 16     | 0                  |
-| `tests/session_diagnostics.rs` | 27     | 0                  |
-| `tests/stdio.rs`               | 9      | 0                  |
+| Target                         | Passed | Ignored                |
+| ------------------------------ | ------ | ---------------------- |
+| unit tests (library)           | 129    | 2 (linear time)        |
+| unit tests (binary)            | 1      | 0                      |
+| `tests/fuzz.rs`                | 9      | 0                      |
+| `tests/incremental.rs`         | 1      | 0                      |
+| `tests/latency.rs`             | 0      | 1 (prints figures)     |
+| `tests/limits.rs`              | 5      | 1 (memory measurement) |
+| `tests/readme_keys.rs`         | 1      | 0                      |
+| `tests/session.rs`             | 15     | 0                      |
+| `tests/session_completion.rs`  | 16     | 0                      |
+| `tests/session_diagnostics.rs` | 27     | 0                      |
+| `tests/stdio.rs`               | 10     | 0                      |
 
-The two linear-time tests pass when run in release. `cargo fmt --all --check`
-and `cargo clippy -p katex-lsp --all-targets -- -D warnings` pass.
+The two linear-time tests pass when run in release, and
+`cargo clippy -p katex-complete-lsp --all-targets -- -D warnings` passes.
 
 ### Latency
 
-From one release run of `tests/latency.rs`, in ms. It does not gate.
+p99 in ms of release runs of `tests/latency.rs`, in process / over stdio. It
+does not gate. "Before" is full text sync with the edit at the end of the
+document; "after" sends ranged changes unless the row says whole text. Both
+were measured on a laptop. Other agents were using it during the "before" run.
+**Assumed**: it was loaded during the "after" run too, and load raises the p99
+figures, over stdio most of all.
 
-| Measure (p50 / p99)           | Budget (p99) | In process  | Stdio       |
-| ----------------------------- | ------------ | ----------- | ----------- |
-| change and completion, 100 KB | 3            | 3.4 / 5.2   | 4.5 / 7.2   |
-| change and completion, 1 MB   | 20           | 30.1 / 47.3 | 39.7 / 63.9 |
-| completion alone, 100 KB      | -            | 0.27 / 0.45 | 0.54 / 0.77 |
-| completion alone, 1 MB        | -            | 0.31 / 0.81 | 0.58 / 0.86 |
-| change and warm pass, 100 KB  | 5            | 3.1 / 5.6   | 4.6 / 6.2   |
-| cold LaTeX pass               | 50           | 10.3 / 11.2 | 12.4 / 22.4 |
+| Case (change and completion unless said) | Budget | Before        | After         |
+| ---------------------------------------- | ------ | ------------- | ------------- |
+| 100 KB, at the end                       | 3      | 7.98 / 8.66   | 0.67 / 0.94   |
+| 1 MB, at the end                         | 20     | 90.97 / 80.11 | 1.39 / 1.69   |
+| change and warm pass, 100 KB, at the end | 5      | 7.88 / 10.08  | 1.34 / 1.30   |
+| 100 KB, at the end, whole text           | 3      | -             | 0.50 / 1.94   |
+| 1 MB, at the end, whole text             | 20     | -             | 1.24 / 11.05  |
+| 100 KB, in the middle                    | 3      | -             | 0.52 / 0.93   |
+| 1 MB, in the middle                      | 20     | -             | 1.33 / 1.85   |
+| 100 KB, on the first line                | 3      | -             | 0.48 / 1.07   |
+| 1 MB, on the first line                  | 20     | -             | 1.62 / 2.41   |
+| 100 KB, unclosed `$$` in the middle      | 3      | -             | 2.31 / 3.10   |
+| 1 MB, unclosed `$$` in the middle        | 20     | -             | 15.93 / 17.02 |
+| cold LaTeX pass                          | 50     | 24.11 / 26.58 | 16.91 / 23.58 |
 
-Only the cold LaTeX pass is within budget. Completion alone takes under 1 ms,
-so the cost is in handling `didChange`. This is the condition under which L6
-says to revisit incremental sync; that decision is open.
+The other warm-pass cases are under 2.5 ms (budget 5). Over budget:
+
+- the unclosed `$$` at 100 KB over stdio, 3.10 ms against 3 (p50 2.09). An
+  earlier run of the same day gave 5.17 ms there and 28.03 ms at 1 MB (p50
+  2.47 and 18.08). **Assumed**: load explains part of the difference.
+- a stray `$$` on line 1, measured by a review run that is not a case of
+  `latency.rs`, before the last fix, and not measured again: 4.4 ms at 100 KB
+  (p50 2.9) and 36 ms at 1 MB (p50 22).
+
+The run after M7's wave 6, with full text sync, gave 5.2 / 7.2 ms at 100 KB,
+47.3 / 63.9 ms at 1 MB and 5.6 / 6.2 ms for the warm pass: the miss that led to
+the L6 decision (section 3).
 
 ### Editor smoke tests
 
@@ -1402,7 +1518,9 @@ says to revisit incremental sync; that decision is open.
   cache-hit counter test is in `diagnostics.rs`, because integration tests
   cannot reach `cfg(test)` items. No hidden hook ships.
 - 6.1: `Document::update` computes the new analysis first and then assigns it,
-  which is as safe against a panic as a swap.
+  or splices it into the regions, in place of a swapped-in new document.
+- L6: incremental sync and partial Markdown re-extraction, first out of scope,
+  are built (7.6).
 - Settings: warnings and unknown keys that the client has already been told
   about are not repeated on a push. Refused settings macros are kept out of the
   settings in force, so a document's own `\newcommand` of that name is
@@ -1442,7 +1560,9 @@ server now has its own stdio threads (5.1), and
 
 - Neovim by hand: only the headless smoke test has run (on Windows and in CI).
 - The Neovim log step of the `lsp-editors` job has not run, since nothing failed.
-- The latency budgets above.
+- The latency budgets for an unclosed or stray `$$` (above).
+- Incremental sync with VS Code and Helix: **Assumed** to work. The VS Code
+  test and hand trial were run with full text sync and not repeated.
 - Not exercised: the "Run katex-lsp" (F5) launch configuration, VS Code's
   Restricted Mode, a `katex.trace.server` trace in the UI.
 - The launch command of 15.1: T12 saw VS Code, started from an agent's shell
