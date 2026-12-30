@@ -77,10 +77,10 @@ that tests need.
 | W4  | `wasm-pack build --target web`. Both agreed.                                                                                                                                                                   | **`bundler`**: fails under Vitest ("ESM integration proposal for Wasm") and needs `vite-plugin-wasm`. **`nodejs`**: no browser. **`experimental-nodejs-module`**: not in wasm-pack 0.14.0.                                                                                                                                                                                                               |
 | W5  | Profile `[profile.wasm]`: `opt-level = 3` (playground report), `lto = true`, `codegen-units = 1`, `panic = "abort"`, **`strip = true` and no wasm-opt** (`--no-opt`; library report). Measured 775 KB raw, 259 KB gzip, 202 KB brotli. wasm-bindgen warns that `target_features` is missing (F8) on every build; the warning is expected and accepted, and the build script passes it through. | **`opt-level = "s"`** (library): 43 KB smaller gzip, but `complete` about 30-40% slower at p50; at 4,000 characters its p99 reached 4.2-4.9 ms against the 5 ms budget on a loaded laptop (15.2). **wasm-opt on** (without strip, or with strip and `--enable-*` flags): 676-677 KB raw but 273 KB gzip, a binaryen download, and a feature list to maintain with strip (F8, F9). **`z`**: 2-8x slower (playground report).                                       |
 | W6  | Build output is **not committed**. `scripts/build-wasm.mjs` builds it; `pre*` npm scripts call it; no `postinstall`, so `npm ci` needs no Rust. Both agreed.                                                  | **Commit the `.wasm`**: 775 KB per change, and it goes stale (F16 is the lesson). **A hash stamp to skip the build** (playground report): a warm `wasm-pack` run is about 1 s (15.3); not worth the code.                                                                                                                                                                                              |
-| W7  | Package `packages/katex-complete-wasm`, name `@arewecoding/katex-complete-wasm` (placeholder until D7), `private`, built by `tsc -b` into `dist/` like the other packages, with an explicit `./node` subpath and no conditional exports. | **`exports` pointing at `src/*.ts`** (playground report): no `.d.ts`, so it is not an npm package with typings, and it breaks the repository's pattern. **`@arewecoding/katex-complete`** (library) and **`@arewecoding/katex-wasm`** (playground): the first is one letter-group away from the legacy `katex-completion-*` packages; the crate's name is the least surprising placeholder. **A `node` export condition**: `svelteTesting` adds the `browser` condition under Vitest, so it would resolve wrongly (library report). |
+| W7  | Package `packages/katex-complete-wasm`, name `@arewecoding/katex-complete-wasm` (placeholder until D7; now `katex-complete`), `private`, built by `tsc -b` into `dist/` like the other packages, with an explicit `./node` subpath and no conditional exports. | **`exports` pointing at `src/*.ts`** (playground report): no `.d.ts`, so it is not an npm package with typings, and it breaks the repository's pattern. **`@arewecoding/katex-complete`** (library) and **`@arewecoding/katex-wasm`** (playground): the first is one letter-group away from the legacy `katex-completion-*` packages; the crate's name is the least surprising placeholder. **A `node` export condition**: `svelteTesting` adds the `browser` condition under Vitest, so it would resolve wrongly (library report). |
 | W8  | Typings are hand-written, copied from the plugin's guest bindings, and kept in step by: golden files written by a Rust test and type-checked as literals; a type-equality file in the plugin's golden project (F15); a Vitest that compares the TypeScript unions with the Rust enum variants. | **Generated types** (specta, tsify): see W2 and K11. **A same-text test of the two files** (playground report): forbids different doc comments and breaks on formatting; type equality checks what matters.                                                                                                                                                                                            |
 | W9  | The playground runs everything in the browser on the main thread, with `export const ssr = false` (playground report). Its API routes, server service, client, contracts and the LSP panel are deleted; the TypeScript packages stay as the reference. Both agreed on deleting. | **A switch between TypeScript and Rust**: doubles the UI contract and the tests; git keeps the old page. **SSR kept** (library): it works (F12), but the page is all client state and `ssr = false` keeps a later `adapter-static` step small. **A Worker**: p99 is under 2 ms up to 2,000 characters in the browser (15.2); a worker would add async and stale responses and hide the real cost. |
-| W10 | `apps/katex-playground/vite.config.ts` adds the package's `wasm/` folder to `server.fs.allow`. No `optimizeDeps.exclude`.                                                                                     | **Nothing** (library): 403 in `vite dev` (F11, measured). **`optimizeDeps.exclude`** (playground): a linked workspace package is not pre-bundled, and dev worked without it (15.4). An installed copy may need it (README note, **Assumed**).                                                                                                                                                         |
+| W10 | `apps/katex-playground/vite.config.ts` adds the package's `wasm/` folder to `server.fs.allow`. No `optimizeDeps.exclude`.                                                                                     | **Nothing** (library): 403 in `vite dev` (F11, measured). **`optimizeDeps.exclude`** (playground): a linked workspace package is not pre-bundled, and dev worked without it (15.4). An installed copy does need it (section 16.1; the package README says so).                                                                                                                                                         |
 | W11 | The preview follows the toggles: Default gives KaTeX `strict: "ignore"` (the same accepted set as `"warn"`, M5 F3), Error gives `"error"`; `displayMode` follows Inline/Display; `maxExpand` stays KaTeX's 1,000; `trust: false`; `throwOnError: true`; a fresh `macros` object per render. Both agreed. | **Today's fixed settings** (F2): they disagree with the engine on every Default-only formula.                                                                                                                                                                                                                                                                                                          |
 | W12 | Keyboard: Tab accepts whenever the list is open, Enter only on `preselect` or after arrow navigation, then Tab walks the tab stops (library report, and the Lattice guide's rule, M5 7.4); Ctrl+Enter applies the closer; text goes in with `document.execCommand("insertText")` (playground report). | **Tab accepts only on preselect, else walks stops** (playground): differs from VS Code and from the rule Lattice will follow. **Ctrl+]** for the closer: depends on the keyboard layout. **Assigning `value`**: breaks native undo.                                                                                                                                                                 |
 | W13 | A Rust failure is thrown as the JSON string `{"code","message"}`; the wrapper turns it into `KatexError` with a code. Any other throw from the wasm call itself is a trap: `KatexError("crashed")`, and the module refuses every later call. | **`JsError`**: drops the code. **A panic hook crate**: size, and `panic = "abort"` traps anyway. **Reusing the instance after a trap**: its memory may be inconsistent (**Assumed** unsafe).                                                                                                                                                                                                       |
@@ -461,9 +461,8 @@ Accepting replaces `edit.range` with `edit.newText` through
 `document.execCommand("insertText")` (native undo, fires `input`), with
 `setRangeText` as the fallback when `typeof document.execCommand` is not
 `"function"`, as in jsdom (the fallback fires no `input`, so the code
-dispatches one) (**Assumed** for undo in Chromium;
-T6 tries it by hand, which also answers M5's open WebView2 question in a
-browser). It selects the first tab stop (a filler is selected so typing
+dispatches one). Undo was checked in Chromium (section 16); WebView2 was not.
+It selects the first tab stop (a filler is selected so typing
 replaces it), else puts the caret at the end. The `{}` guessing goes.
 
 Tab-stop session: absolute UTF-16 ranges; each input shifts the stops after
@@ -633,15 +632,17 @@ engine after T6, about a day in; total 1.5-2 days (**Assumed**).
 - `wasm32-unknown-unknown` on Rust 1.85: not built (the target is installed
   for stable only). The MSRV job builds the crate on the host. Do not claim an
   MSRV for the wasm build.
-- `vite dev` was checked in a scratch SvelteKit workspace with a junction-linked
-  package, not in the real app; T6 checks it first.
-- `execCommand("insertText")` undo in Chromium and WebView2: **Assumed**.
+- A linked package under `vite dev` was first checked in a scratch SvelteKit
+  workspace (F11); the playground itself has since run under `vite dev`
+  (sections 16 and 16.1).
+- `execCommand("insertText")` undo: checked in Chromium (section 16),
+  **Assumed** in WebView2.
 - Browser timing was taken in the desktop app's browser pane, possibly in a
   background tab; per-call figures there were about twice Node's.
 - `taiki-e/install-action` with wasm-pack 0.14.0, and the wasm-bindgen CLI
   download on a GitHub runner: **Assumed**.
-- An installed (not linked) copy of the package under `vite dev` may need
-  `optimizeDeps.exclude`: **Assumed**, README note only.
+- An installed (not linked) copy of the package under `vite dev` needs
+  `optimizeDeps.exclude` (section 16). The package README says so.
 - Behaviour after a trap: **Assumed** unsafe; the wrapper refuses further
   calls.
 - `npm test` and `npm run typecheck` now need Rust and wasm-pack; the build
@@ -650,15 +651,16 @@ engine after T6, about a day in; total 1.5-2 days (**Assumed**).
 - wasm-pack downloads the wasm-bindgen CLI from GitHub on a cold machine;
   offline first builds fail.
 - Main-thread blocking on very long input: p99 about 2 ms at 2,000 characters
-  in the browser; hosts with longer input should use a Worker (M9 docs).
+  in the browser; hosts with longer input should use a Worker (the package
+  README shows one).
 - Disk: C: had under 4 GB free during this design.
 
 ## 14. Open questions
 
 | #   | Question                                                                       | Recommendation                                                                                                                                                                 |
 | --- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Q1  | Package name (D7)                                                              | `@arewecoding/katex-complete-wasm`, private; rename with the crates at M9.                                                                                                     |
-| Q2  | Optimize for size instead of speed?                                            | No for M6 (W5). Revisit at M9 for the npm release: `s` saves 43 KB gzip.                                                                                                      |
+| Q1  | Package name (D7)                                                              | Decided (D7, 2026-12-30): `katex-complete`, not reserved yet; the package stays `private`.                                                                                     |
+| Q2  | Optimize for size instead of speed?                                            | Decided: no, keep `3`. `s` saves 44 KB gzip but is slower (section 16.1).                                                                                                       |
 | Q3  | Make wasm-pack a root devDependency so `npm ci` installs it?                   | Not now: every `npm ci`, including the Rust workflow's and the data tools', would download a binary. Reconsider if setup annoys.                                               |
 | Q4  | `smoke:playground` tests only the TypeScript packages; rename or delete?       | Leave it in M6 (not in CI); rename to `smoke:ts-engine` when the legacy packages are next touched.                                                                             |
 | Q5  | Keep a TypeScript-versus-Rust comparison view?                                 | No (W9).                                                                                                                                                                       |
@@ -785,16 +787,60 @@ Where the build differs from the design above:
 - There is one more script than section 6 lists: `preplayground:dev` builds the
   WASM and the package.
 
+### 16.1 Later checks (2026-12-30)
+
+`opt-level` (Q2), measured on the source of `7eef469` with `strip`, no wasm-opt.
+Node 24.21.0, p50 / p99 of `complete` per call, median of 5 runs that alternate
+the two builds:
+
+| What                        | `3` (kept)        | `s`               |
+| --------------------------- | ----------------- | ----------------- |
+| raw bytes                   | 774,906           | 680,416           |
+| gzip -9 bytes               | 261,746           | 217,342           |
+| brotli bytes                | 202,638           | 173,933           |
+| `\frac{\al`                 | 203 / 404 µs      | 256 / 478 µs      |
+| 151 characters              | 232 / 499 µs      | 352 / 562 µs      |
+| 2,001 characters            | 0.93 / 2.4 ms     | 1.12 / 2.7 ms     |
+| 3,999 characters            | 1.78 / 3.5 ms     | 2.44 / 4.6 ms     |
+
+In the desktop app's Chromium pane, two passes: at 3,999 characters `3` gave p50
+2.4-2.6 and p99 3.0-3.2 ms, `s` p50 3.4 and p99 4.2-4.3 ms. `3` stays: `s` is
+smaller but not clearly better, and its p99 comes close to the 5 ms budget. The
+p99 figures are noisy (other work ran on the laptop).
+
+The inputs other than `\frac{\al` were made up for this run and not recorded,
+and the script was not kept, so the latency rows can be compared between the two
+columns but not reproduced. Latency depends on the input: another 3,999-character
+text gave a p50 of 2.8-3.2 ms in Node with the `3` build. The `3` figures are
+also higher than section 15.2's (short: 203 against 132 µs at p50); the two runs
+did not record a shared input, and the cause was not examined.
+
+The `npm pack` tarball (288.7 kB, 25 files), installed into a small Vite 7.3.6
+app: `vite dev` failed to load the `.wasm` until
+`optimizeDeps.exclude: ["katex-complete"]` was set; `vite build` with `vite
+preview` worked without it. Completion worked on the main thread and in a
+module worker.
+
+The playground under `vite dev`, in the same Chromium pane, with trusted key
+events:
+
+- Ctrl+Z after an accept restored the text and the caret for Tab, Enter, a
+  click on a row, Ctrl+Enter, an accept with text after the cursor and an accept
+  inside a tab stop. Typing after the undo did not overwrite anything. Ctrl+Y
+  redid the text; the caret went to the end of the insertion, not to the first
+  tab stop.
+- Tab, Shift+Tab, Enter (preselected, chosen with the arrows, neither),
+  Shift+Enter, Escape (list, then session), Ctrl+Space, Ctrl+Enter and Up/Down
+  with wrapping did what section 8.4 says. Left closed the list.
+
 Still open:
 
-- The workflows have not run on GitHub: nothing of M6 is pushed. They were not
-  linted with actionlint. Linux runners and Node 22 are **Assumed** to work.
-- `engines` in the root `package.json` says `>=22.0.0`, but Vite needs
-  `^20.19.0 || >=22.12.0`.
-- Undo after accepting (`execCommand`) and IME composition in a real browser or
-  WebView2 have no recorded hand test: **Assumed**.
-- Publishing and the package names (D7). The package stays `private`.
-- The wasm build on Rust 1.85, and an installed (not linked) copy of the package
-  under `vite dev` (section 13).
-- A Web Worker for very long inputs, and the questions of section 14.
+- Undo in WebView2, and IME composition in a real browser or WebView2, have no
+  recorded test: **Assumed**.
+- Publishing. The name `katex-complete` is chosen (D7), not reserved; the
+  package stays `private`.
+- The wasm build on Rust 1.85 (section 13).
+- Node 22: CI uses Node 24. `engines` in the root `package.json` is
+  `>=22.12.0`, which Vite accepts.
+- The questions of section 14 that have no decision.
 

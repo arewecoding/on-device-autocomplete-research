@@ -47,9 +47,47 @@ engine.dispose();
   every call: reload the page or restart the process.
 - `init()` fetches the `.wasm` beside the glue. To serve it from elsewhere,
   pass a URL, a `Response` or the bytes; `./wasm` is exported for bundlers.
-- Vite's dev server must be allowed to serve this folder (`server.fs.allow`).
-  An installed copy, as opposed to a linked one, may also need
-  `optimizeDeps.exclude` (not tried).
+
+## Vite
+
+An installed copy needs this for `vite dev`:
+
+```js
+// vite.config.js
+export default { optimizeDeps: { exclude: ["katex-complete"] } };
+```
+
+Without it, Vite pre-bundles the package, the request for the `.wasm` returns
+an HTML page, and `init()` fails with `expected magic word`. `vite build` works
+without it. Tried on the `npm pack` tarball with Vite 7.3.6.
+
+A linked copy (a workspace package outside the app's folder) is different. Under
+SvelteKit, which narrows `server.fs.allow`, or when the package is outside
+Vite's workspace root, add its `wasm/` folder to `server.fs.allow`.
+
+## Long input
+
+The calls block the calling thread. In Chromium on the development laptop,
+`complete` took p99 about 2 ms on 2,000 characters and 3 ms on 4,000 (the time
+also depends on what the text holds). A host
+with longer input, or a tighter frame budget, can run the engine in a Web
+Worker. Each worker calls `init()` for its own instance:
+
+```ts
+// worker.ts, started with:
+// new Worker(new URL("./worker.ts", import.meta.url), { type: "module" })
+import { createEngine, init } from "katex-complete";
+
+const ready = init().then(() => createEngine());
+
+onmessage = async ({ data: { id, source, selection } }) => {
+  const engine = await ready;
+  postMessage({ id, response: engine.complete({ source, selection }) });
+};
+```
+
+The answer arrives after the text may have changed: send an `id` with each
+request and drop any answer that is not for the latest one.
 
 ## Keeping the types in step
 
