@@ -13,12 +13,15 @@ later, `npm ci` and Rust 1.85 or later (on Windows, from PowerShell).
 - `seed/`: formulas written here, to build and gate the harness. **Its numbers
   are in-sample**: many of the formulas are part of the corpus the engine was
   built against. Do not quote them as quality.
-- `v1/`: **not fetched yet.** It will hold formulas from the math in SciPy
-  docstrings and scikit-learn's user guide (BSD-3-Clause), with KaTeX's
-  screenshot data (MIT) and formulas written here as separate strata. Its
-  license texts will be in `v1/NOTICE.md`, and each formula row names its file
-  and object. Fetching it needs the owner's approval. The files, commits and
-  licenses are pinned in `rust/oracle/eval/sources.json`.
+- `v1/`: frozen. 1,089 formulas and 730 cases: math from SciPy v1.16.0
+  docstrings (387) and scikit-learn 1.7.0's user guide (358), with KaTeX
+  v0.19.1's screenshot data (119) and the formulas of `seed/` (225) as separate
+  strata. **The headline is `scipy` and `sklearn` only**; `invented` is
+  in-sample. It leans to statistics, and `ENV0`, `ENV1`,
+  `ENV2`, `END` and `DELIM` are small. License texts are in
+  [`v1/NOTICE.md`](v1/NOTICE.md), and each formula row names its file and
+  object. The files, commits and hashes are pinned in
+  `rust/oracle/eval/sources.json`.
 
 A frozen set never changes: the manifest holds the SHA-256 of its files and the
 KaTeX version. A change of the cases or of the matching rules makes a new
@@ -46,14 +49,16 @@ npm run evalset:report   # the same, writing the files
 ```
 
 The check fails if any byte differs, if an offered edit is invalid, or, once a
-set has `floors.json`, if a gated figure falls below it.
+set has `floors.json`, if a gated figure falls below it. The floors of `v1`
+hold over all its strata: `ksr`, `hit@5` of P2 and `useful@1` of P0-P3 on
+`test`.
 
 ## Submit a producer
 
 Write the two input files:
 
 ```sh
-node rust/oracle/eval/check.mjs --set seed --emit-inputs ../../../eval-out
+node rust/oracle/eval/check.mjs --set v1 --emit-inputs ../../../eval-out
 ```
 
 `inputs.jsonl` holds the prefix cases and `sim-inputs.jsonl` every gold prefix
@@ -132,7 +137,7 @@ UTF-16.)
 
 ```sh
 node toy.mjs ../../../eval-out
-node rust/oracle/eval/check.mjs --set seed --predictions ../../../eval-out/model.jsonl --out ../../../eval-out
+node rust/oracle/eval/check.mjs --set v1 --predictions ../../../eval-out/model.jsonl --out ../../../eval-out
 ```
 
 **Product track**: your candidates are given to the engine as model proposals,
@@ -141,7 +146,7 @@ user would see. A proposal must start with what is typed, or the engine drops
 it.
 
 ```sh
-node rust/oracle/eval/check.mjs --set seed --extra ../../../eval-out/model.jsonl --out ../../../eval-out
+node rust/oracle/eval/check.mjs --set v1 --extra ../../../eval-out/model.jsonl --out ../../../eval-out
 ```
 
 Either writes `engine.score.json`, `model.score.json`, `report.json` and

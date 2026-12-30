@@ -489,8 +489,24 @@ pub fn metrics(cases: &[&CaseResult]) -> Value {
     })
 }
 
+/// The strata of the headline (section 4.1): the others are reported apart.
+const HEADLINE: [&str; 2] = ["scipy", "sklearn"];
+
+/// The metrics of the cases under each value of `key`.
+fn by(cases: &[&CaseResult], key: fn(&CaseResult) -> String) -> Value {
+    let mut groups: BTreeMap<String, Vec<&CaseResult>> = BTreeMap::new();
+    for case in cases {
+        groups.entry(key(case)).or_default().push(case);
+    }
+    let rows: Map<String, Value> = groups
+        .into_iter()
+        .map(|(key, cases)| (key, metrics(&cases)))
+        .collect();
+    rows.into()
+}
+
 /// The metrics per split (and over both), by class, group, origin, trigger and
-/// the two tags.
+/// the two tags, and those of the headline strata, if the set has any.
 fn tables(cases: &[CaseResult]) -> Value {
     type Key = fn(&CaseResult) -> String;
     let dimensions: [(&str, Key); 6] = [
@@ -510,15 +526,20 @@ fn tables(cases: &[CaseResult]) -> Value {
         let mut table = Map::new();
         table.insert("all".to_owned(), metrics(&of_split));
         for (name, key) in dimensions {
-            let mut groups: BTreeMap<String, Vec<&CaseResult>> = BTreeMap::new();
-            for case in &of_split {
-                groups.entry(key(case)).or_default().push(case);
-            }
-            let rows: Map<String, Value> = groups
-                .into_iter()
-                .map(|(key, cases)| (key, metrics(&cases)))
-                .collect();
-            table.insert(name.to_owned(), rows.into());
+            table.insert(name.to_owned(), by(&of_split, key));
+        }
+        let headline: Vec<&CaseResult> = of_split
+            .iter()
+            .copied()
+            .filter(|c| HEADLINE.contains(&c.origin.as_str()))
+            .collect();
+        if !headline.is_empty() {
+            let rows = json!({
+                "all": metrics(&headline),
+                "class": by(&headline, |c| c.class.clone()),
+                "group": by(&headline, |c| c.group.clone()),
+            });
+            table.insert("headline".to_owned(), rows);
         }
         splits.insert(split.to_owned(), table.into());
     }

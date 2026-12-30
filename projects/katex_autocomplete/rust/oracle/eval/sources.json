@@ -7,7 +7,7 @@
     "path": "scipy/stats/_continuous_distns.py",
     "url": "https://raw.githubusercontent.com/scipy/scipy/4d3dcc103612a2edaec7069638b7f8d0d75cab8b/scipy/stats/_continuous_distns.py",
     "bytes": 406271,
-    "sha256": null,
+    "sha256": "1b700ad58a3ae08566d7d24e233bf1beaf8365720131b4cf2277e86a06c7bbf0",
     "license": "BSD-3-Clause"
   },
   {
@@ -18,7 +18,7 @@
     "path": "scipy/stats/_discrete_distns.py",
     "url": "https://raw.githubusercontent.com/scipy/scipy/4d3dcc103612a2edaec7069638b7f8d0d75cab8b/scipy/stats/_discrete_distns.py",
     "bytes": 65473,
-    "sha256": null,
+    "sha256": "2d9fcc6a40db9b5e3282edb897e06a593f64e35952a6d56ef4e56af756d0d8ad",
     "license": "BSD-3-Clause"
   },
   {
@@ -29,7 +29,7 @@
     "path": "scipy/stats/_multivariate.py",
     "url": "https://raw.githubusercontent.com/scipy/scipy/4d3dcc103612a2edaec7069638b7f8d0d75cab8b/scipy/stats/_multivariate.py",
     "bytes": 248624,
-    "sha256": null,
+    "sha256": "1bce4d73d672c438e245ed9131b9a9b763aff52bf67bd4560075600c595440d8",
     "license": "BSD-3-Clause"
   },
   {
@@ -40,7 +40,7 @@
     "path": "scipy/special/_add_newdocs.py",
     "url": "https://raw.githubusercontent.com/scipy/scipy/4d3dcc103612a2edaec7069638b7f8d0d75cab8b/scipy/special/_add_newdocs.py",
     "bytes": 272716,
-    "sha256": null,
+    "sha256": "8f965a77de0f268d4916a9d31e21a056845b662b068e14ef1e30828a4e8e875e",
     "license": "BSD-3-Clause"
   },
   {
@@ -50,8 +50,8 @@
     "commit": "4d3dcc103612a2edaec7069638b7f8d0d75cab8b",
     "path": "LICENSE.txt",
     "url": "https://raw.githubusercontent.com/scipy/scipy/4d3dcc103612a2edaec7069638b7f8d0d75cab8b/LICENSE.txt",
-    "bytes": null,
-    "sha256": null,
+    "bytes": 1531,
+    "sha256": "221e59f5e910fd7f94e44f0dac77436a11338c285c6346232e4a850a50da0e94",
     "license": "BSD-3-Clause"
   },
   {
@@ -62,7 +62,7 @@
     "path": "doc/modules/linear_model.rst",
     "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/linear_model.rst",
     "bytes": 80737,
-    "sha256": null,
+    "sha256": "24baf44c174eed5c9131850fe8d5a05d7a10126e0e83ddf052a77ba078608ae3",
     "license": "BSD-3-Clause"
   },
   {
@@ -73,7 +73,7 @@
     "path": "doc/modules/svm.rst",
     "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/svm.rst",
     "bytes": 34842,
-    "sha256": null,
+    "sha256": "116e9e4a87f80b2993370e1e4697fc4e8f0395b05e4961bc6dd6c33a28827dbb",
     "license": "BSD-3-Clause"
   },
   {
@@ -84,7 +84,7 @@
     "path": "doc/modules/model_evaluation.rst",
     "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/model_evaluation.rst",
     "bytes": 135382,
-    "sha256": null,
+    "sha256": "c88392f2389365834a8647b93fbfbb9c9fcaf5fa9de286e690b67d1b8673705c",
     "license": "BSD-3-Clause"
   },
   {
@@ -95,7 +95,7 @@
     "path": "doc/modules/decomposition.rst",
     "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/decomposition.rst",
     "bytes": 46912,
-    "sha256": null,
+    "sha256": "9513eded4e40057ac998fc70440d68ee3262af8a564e0c1f04b097182aba3072",
     "license": "BSD-3-Clause"
   },
   {
@@ -106,7 +106,7 @@
     "path": "doc/modules/mixture.rst",
     "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/mixture.rst",
     "bytes": 16214,
-    "sha256": null,
+    "sha256": "7b7014872892d55f45b211059a023f2ebccb7194e5588eae10af78a096272a94",
     "license": "BSD-3-Clause"
   },
   {
@@ -117,7 +117,7 @@
     "path": "doc/modules/neural_networks_supervised.rst",
     "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/neural_networks_supervised.rst",
     "bytes": 15447,
-    "sha256": null,
+    "sha256": "536117a77f67ebd7cbf99a64af60e881be5d192adec92a348b0b9329349396b4",
     "license": "BSD-3-Clause"
   },
   {
@@ -128,7 +128,7 @@
     "path": "doc/modules/sgd.rst",
     "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/sgd.rst",
     "bytes": 25346,
-    "sha256": null,
+    "sha256": "28cedd359aefe4381ab5b465923c8f5ceb452734664dd675318e80726bfed728",
     "license": "BSD-3-Clause"
   },
   {
@@ -139,7 +139,7 @@
     "path": "doc/modules/kernel_approximation.rst",
     "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/doc/modules/kernel_approximation.rst",
     "bytes": 13868,
-    "sha256": null,
+    "sha256": "4468e6403f95947f57ebb4f5e507ce2e8531ccec17cce4ea563d4ccce191c717",
     "license": "BSD-3-Clause"
   },
   {
@@ -149,8 +149,8 @@
     "commit": "5194440b5d41e73ff436c45e35aa1476223f753c",
     "path": "COPYING",
     "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/5194440b5d41e73ff436c45e35aa1476223f753c/COPYING",
-    "bytes": null,
-    "sha256": null,
+    "bytes": 1532,
+    "sha256": "75684d16f4662ab842ed5af9482ac01939aee83c8243d89993616d959d3053f8",
     "license": "BSD-3-Clause"
   },
   {
@@ -161,7 +161,7 @@
     "path": "test/screenshotter/ss_data.yaml",
     "url": "https://raw.githubusercontent.com/KaTeX/KaTeX/8000fbd4e29cca2c0cb1e88b745af3ed2f436b66/test/screenshotter/ss_data.yaml",
     "bytes": 22385,
-    "sha256": null,
+    "sha256": "a5b1fb7b123dea398d04ffddef530a26af9e5f099244be2675f11aceb3f5baba",
     "license": "MIT"
   },
   {
@@ -171,8 +171,8 @@
     "commit": "8000fbd4e29cca2c0cb1e88b745af3ed2f436b66",
     "path": "LICENSE",
     "url": "https://raw.githubusercontent.com/KaTeX/KaTeX/8000fbd4e29cca2c0cb1e88b745af3ed2f436b66/LICENSE",
-    "bytes": null,
-    "sha256": null,
+    "bytes": 1107,
+    "sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
     "license": "MIT"
   }
 ]

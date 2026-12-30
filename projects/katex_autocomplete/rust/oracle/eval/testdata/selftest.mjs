@@ -118,6 +118,7 @@ const tests = {
       "no-control-word": 1,
       "too-long": 1,
       duplicate: 0,
+      "needs-trust": 0,
     });
     assert.deepEqual(
       kept.map(({ id, wrapped }) => [id, wrapped]),
@@ -136,6 +137,20 @@ const tests = {
     assert.deepEqual(
       again.kept.map((kept_) => kept_.id),
       ["toy-0001", "seed-1"],
+    );
+    // A refused row still takes its number; the seed formulas stay.
+    const trust = filterRows([
+      row("\\includegraphics{a.png} + \\alpha x"),
+      row("\\sqrt{x}"),
+      row("\\href{https://a.test}{x} + \\beta", {
+        id: "seed-1",
+        origin: "invented",
+      }),
+    ]);
+    assert.equal(trust.rejected["needs-trust"], 1);
+    assert.deepEqual(
+      trust.kept.map((kept_) => kept_.id),
+      ["toy-0002", "seed-1"],
     );
     assert.deepEqual(tokens("\\a b %c\n\\ab\\\\"), [
       "\\a",

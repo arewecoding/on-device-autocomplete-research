@@ -4,6 +4,8 @@
 //        node rust/oracle/eval/filter.mjs --stamp KEYS [--out FILE] FILE
 // Reads harvest.py rows (stdin without a FILE), keeps what KaTeX renders under
 // both strictness settings, and counts every rejection under its first reason.
+// A harvested row that asks for trust is rejected: without it KaTeX draws an
+// error in place of the command instead of failing.
 // A row with an id (the seed formulas) keeps it; others get <origin>-NNNN.
 // --stamp copies the final unit and split of `katex-eval cut --keys` into the
 // rows, which only the Rust code computes (near-duplicates share a unit).
@@ -27,6 +29,7 @@ export const REASONS = [
   "no-control-word",
   "too-long",
   "duplicate",
+  "needs-trust",
 ];
 
 // KaTeX's tokens: space, comment, \verb, control word, control symbol, then one
@@ -60,6 +63,27 @@ function renders(source, displayMode) {
   } finally {
     Object.assign(console, { log, warn, error });
   }
+}
+
+/** Whether a formula that renders holds a command that needs trust. */
+function needsTrust(source, displayMode) {
+  let asked = false;
+  // KaTeX prints (\message) through the console.
+  const { log, warn, error } = console;
+  console.log = console.warn = console.error = () => {};
+  try {
+    katex.renderToString(source, {
+      displayMode,
+      strict: "ignore",
+      trust: () => {
+        asked = true;
+        return false;
+      },
+    });
+  } finally {
+    Object.assign(console, { log, warn, error });
+  }
+  return asked;
 }
 
 /** The kept rows, and the number rejected for each reason. */
@@ -112,6 +136,12 @@ export function filterRows(rows) {
         id = `${row.origin}-${String(number).padStart(4, "0")}`;
       }
       const { display, origin, path, object, unit } = row;
+      // Checked after the id, so that the other rows keep theirs. The seed
+      // formulas hold such commands on purpose.
+      if (origin !== "invented" && needsTrust(source, display)) {
+        reject("needs-trust");
+        continue;
+      }
       kept.push({
         id,
         source,

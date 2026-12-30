@@ -42,6 +42,8 @@ const CARGO = [
 ];
 // The fewest test cases a class or group needs to be gated (R9).
 const FEWEST = 30;
+// The strata of the headline (section 4.1), as in score.rs.
+const HEADLINE = ["scipy", "sklearn"];
 const MAX_REPORTED = 20;
 const COLUMNS = [
   "n",
@@ -357,6 +359,22 @@ function missed(cases) {
     .map(([target, count]) => ({ target, count }));
 }
 
+/** The typing simulation of the headline strata, or nothing without any. */
+function headline(formulas) {
+  const found = formulas.filter((one) => HEADLINE.includes(one.origin));
+  if (found.length === 0) {
+    return undefined;
+  }
+  const sum = (key) => found.reduce((total, one) => total + one[key], 0);
+  const [chars, keys] = [sum("chars"), sum("keys")];
+  return {
+    formulas: found.length,
+    chars,
+    keys,
+    ksr: Math.round(((chars - keys) / chars) * 10_000) / 10_000,
+  };
+}
+
 function report(manifest, score) {
   const { chars, keys, ksr, malformed, missing, extraUnfit } = score.sim;
   return {
@@ -385,6 +403,7 @@ function report(manifest, score) {
       malformed,
       missing,
       extraUnfit,
+      headline: headline(score.sim.formulas),
     },
     metrics: score.metrics,
     missedDev: missed(score.cases),
@@ -402,7 +421,43 @@ function table(first, rows) {
   return lines.map((line) => `| ${line.join(" | ")} |`).join("\n");
 }
 
-function markdown(data) {
+/**
+ * The bias of the harvested formulas (section 4.1), counted, and the headline
+ * groups too small to read on their own.
+ */
+function caveats(folder, data) {
+  const harvested = readText(join(folder, "formulas.jsonl"))
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line))
+    .filter((row) => row.origin !== "invented");
+  const count = (found) => harvested.filter(found).length;
+  const bias =
+    harvested.length === 0
+      ? ""
+      : "**Bias of the sources.** Of the " +
+        `${harvested.length} harvested formulas, ` +
+        `${count((row) => row.path.startsWith("scipy/stats/"))} are from ` +
+        "`scipy.stats`,\n" +
+        `${count((row) => /^\w\([\w;, ]*\)\s*=/.test(row.source))} start ` +
+        "like `f(x) =`, " +
+        `${count((row) => row.display)} are display style and only ` +
+        `${count((row) => row.source.includes("\\begin{"))} hold an\n` +
+        "environment. Statistics leads, so read the figures with that in " +
+        "mind.\n";
+  const groups = data.metrics.test.headline?.group ?? {};
+  const thin = Object.entries(groups)
+    .filter(([, row]) => row.n < FEWEST)
+    .map(([name, row]) => `${name} (${row.n})`);
+  const small =
+    thin.length === 0
+      ? ""
+      : `Headline groups with fewer than ${FEWEST} \`test\` cases: ` +
+        `${thin.join(", ")}. Do not read\ntheir figures on their own.\n`;
+  return { bias, small };
+}
+
+function markdown(data, { bias, small }) {
   const { metrics, simulation, units } = data;
   const note = data.inSample
     ? "**These numbers are in-sample.** The seed formulas were written here, " +
@@ -422,6 +477,7 @@ function markdown(data) {
       `unclosable: ${data.unclosable.length}\n` +
       `- Cases with no prediction: ${data.missing}; malformed: ` +
       `${data.malformed}\n`,
+    ...(bias ? [bias] : []),
     "## Typing simulation (`test` formulas)\n",
     `\`ksr\` ${simulation.ksr}: ${simulation.keys} keys for ` +
       `${simulation.chars} characters of ${simulation.formulas} formulas. ` +
@@ -431,6 +487,22 @@ function markdown(data) {
       `${simulation.malformed}; \`--extra\` candidates out of range: ` +
       `${simulation.extraUnfit}.\n`,
   ];
+  const head = simulation.headline;
+  if (head) {
+    parts.push(
+      "## Headline: SciPy and scikit-learn\n",
+      "The other strata (`katex`, and `invented`, which is in-sample) are " +
+        "counted in every figure\noutside the headline.\n",
+      `\`ksr\` ${head.ksr} on \`test\`: ${head.keys} keys for ` +
+        `${head.chars} characters of ${head.formulas} formulas.\n`,
+      ...(small ? [small] : []),
+    );
+    for (const split of ["test", "dev"]) {
+      const { all, class: classes, group } = metrics[split].headline;
+      parts.push(`### Headline (${split})\n`);
+      parts.push(`${table("Cases", { all, ...group, P2: classes.P2 })}\n`);
+    }
+  }
   const sections = [
     ["class", "Class"],
     ["group", "Group"],
@@ -551,7 +623,7 @@ async function checkSet(set, write, work) {
     ...data,
     ["manifest.json", json(manifest)],
     ["report.json", json(result)],
-    ["report.md", markdown(result)],
+    ["report.md", markdown(result, caveats(folder, result))],
   ];
   const wrong = [];
   if (result.invalid !== 0) {
@@ -617,7 +689,7 @@ async function external(set, producer, out, work) {
   writeFileSync(join(out, "engine.score.json"), `${JSON.stringify(base)}\n`);
   writeFileSync(join(out, "model.score.json"), `${JSON.stringify(model)}\n`);
   writeFileSync(join(out, "report.json"), json(result));
-  writeFileSync(join(out, "report.md"), markdown(result));
+  writeFileSync(join(out, "report.md"), markdown(result, caveats(folder, result)));
   const all = result.metrics.all.all;
   console.log(
     `model: producer ${result.producer}, hit@1 ${all["hit@1"]}, ` +

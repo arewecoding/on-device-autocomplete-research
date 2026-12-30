@@ -1,0 +1,730 @@
+{"id":"c-00001","prefix":"\\sqrt{n \\choose 2} + \\sqrt","display":false,"trigger":"automatic"}
+{"id":"c-00002","prefix":"\\begin{matrix} \\relax \\hline \\hline a \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00003","prefix":"f(x, c) = \\frac{c}{\\log(1+c","display":true,"trigger":"automatic"}
+{"id":"c-00004","prefix":"\\begin{aligned}\nf(x, \\kappa) &= \\frac{1}{\\kap","display":true,"trigger":"automatic"}
+{"id":"c-00005","prefix":"\\operatorname*{arg\\,max}_","display":true,"trigger":"automatic"}
+{"id":"c-00006","prefix":"n_{\\text{samples}} \\geq n_{\\text{features","display":false,"trigger":"automatic"}
+{"id":"c-00007","prefix":"f(x, \\kappa) = \\frac{|\\beta|}{\\Gamma(\\alpha)}\n               (\\beta (x - \\zeta))^{\\a","display":true,"trigger":"automatic"}
+{"id":"c-00008","prefix":"R(A, B) := \\frac{\\left| A \\c","display":false,"trigger":"automatic"}
+{"id":"c-00009","prefix":"\\genfrac{(}{]}{0pt}{1}{a}{b} + \\genfrac{}{}{","display":true,"trigger":"automatic"}
+{"id":"c-00010","prefix":"\\begin{array}{cc}\n    \\scriptstyle a\\bmod 2 & \\scriptstyle b \\pod 3 \\\\\n    \\scriptstyle c\\pmod{4} & \\scriptstyle d \\mod{56}\n\\","display":false,"trigger":"automatic"}
+{"id":"c-00011","prefix":"\\texttt{balanced-accuracy","display":true,"trigger":"automatic"}
+{"id":"c-00012","prefix":"\\begin{array}{l}\n    ab\\mathllap{f}cd\\mathrlap{g}hij\\mathclap{k}lm \\; ab\\llap{f}cd\\rlap{g}hij\\clap{k}lm \\\\\n    \\mathrlap{\\frac a b} \\frac a b \\\\\n    \\mathrlap{\\overbrace{\\phantom{a_0+a_1+a_2}}^m}a_0+a","display":false,"trigger":"automatic"}
+{"id":"c-00013","prefix":"\\frac{1}{2}\\|W\\|_F^2 = \\frac{1}{2}\\sum_{i=1}^m\\sum_{j=1","display":false,"trigger":"automatic"}
+{"id":"c-00014","prefix":"a^{\\big| x^{\\big(}}_{\\Big\\uparrow} +\ni^{i^{\\Huge x}_y}_{\\Huge z} +\n\\dfrac{\\Huge x}{y","display":false,"trigger":"automatic"}
+{"id":"c-00015","prefix":"d_{\\mathrm{Fro}}(X, Y) = \\frac{1}{2} ||X - Y||_{\\mathrm{Fro}}^2 = \\frac{1}{2} \\sum_{i,j} (X_{ij} - {Y}_","display":true,"trigger":"automatic"}
+{"id":"c-00016","prefix":"\\frac{a \\over b}{c \\brace d","display":false,"trigger":"automatic"}
+{"id":"c-00017","prefix":"P_n^{(\\alpha, \\beta)}(x) = \\frac{(","display":true,"trigger":"automatic"}
+{"id":"c-00018","prefix":"\\begin{matrix}\n    {\\sin_2^2 \\lim_2^2 \\int_2^2 \\sum_2^2}\n    {\\displaystyle \\lim_2^2 \\int_2^2 \\intop_2^2 \\sum_2^2} \\\\\n    \\limsup_{x \\rightarrow \\infty} x \\stackrel{?}= \\liminf_{x \\rightarrow \\infty} x \\\\\n    {\\displaystyle \\limsup_{x \\rightarrow \\infty} x\\:\\: \\sum","display":false,"trigger":"automatic"}
+{"id":"c-00019","prefix":"\\begin{matrix} \\text{for $a < b$ and $ c < d $}. \\\\ \\te","display":false,"trigger":"automatic"}
+{"id":"c-00020","prefix":"\\text{odds} = \\frac{\\text{probability}}{","display":true,"trigger":"automatic"}
+{"id":"c-00021","prefix":"\\begin{array}{l}\n    \\overrightarrow{AB} \\qu","display":false,"trigger":"automatic"}
+{"id":"c-00022","prefix":"\\sum_{i=0}^\\infty \\frac{1}{i","display":true,"trigger":"automatic"}
+{"id":"c-00023","prefix":"n_{\\max} \\cdot n_","display":false,"trigger":"automatic"}
+{"id":"c-00024","prefix":"\\begin{matrix} \\textsf{abc123 \\textbf{abc123} \\textit{abc123}}\\\\ \\text{abc123 \\textbf{abc123} \\textit{abc123}}\\\\ \\textrm{abc123 \\textbf{abc123} \\textit{abc123}}\\\\ \\textsf{\\textrm{\\textbf{abc123}} \\textbf{abc123} \\textit{a","display":false,"trigger":"automatic"}
+{"id":"c-00025","prefix":"\\text{dev}(y, \\hat{y}) = \\text{pin","display":true,"trigger":"automatic"}
+{"id":"c-00026","prefix":"\\phantom{\\frac{1}{2}} \\hphantom{ab} \\vphantom{\\int} \\smash[t]{y} \\mathstrut \\mathllap{a} \\mathrlap{b} \\m","display":true,"trigger":"automatic"}
+{"id":"c-00027","prefix":"f(x, n_1, n_2, \\lambda) =\n    \\exp\\left(\\frac{\\lambda}{2} +\n              \\lambda n_1 \\frac{x}{2(n_1 x + n_2)}\n        \\right)\n    n_1^{n_1/2} n_2^{n_2/2} x^{n_1/2 - 1} \\\\\n    (n_2 + n_1 x)^{-(n_1 + n_2)/2}\n    \\gamma(n_1/2) \\gamma(1 + n_2/2) \\\\\n    \\frac{L^{\\frac{n_1}{","display":true,"trigger":"automatic"}
+{"id":"c-00028","prefix":"\\min_W -\\frac{1}{S}\\sum_{i=1}^n \\sum_{k=0}^{K-1} s_","display":true,"trigger":"automatic"}
+{"id":"c-00029","prefix":"\\begin{CD} A @>{f}>> ","display":true,"trigger":"automatic"}
+{"id":"c-00030","prefix":"d_{\\mathrm{Fro}}(X, Y) = \\frac{1}{2} ||X - Y||_{\\mathrm{Fro}}^2 = \\frac{1}{2} \\sum_{i,j} (X_{ij} - {Y}_{","display":true,"trigger":"automatic"}
+{"id":"c-00031","prefix":"\\lim_{(a, b) ","display":true,"trigger":"automatic"}
+{"id":"c-00032","prefix":"\\overbrace{x+\\cdots+x}^{n \\text{ times}} + \\underbrace{y+\\cdots+y","display":true,"trigger":"automatic"}
+{"id":"c-00033","prefix":"f(x, a, b, c) = (a + b (1 - \\exp(-c x)))\n                \\exp(-a x - b x + \\frac{b","display":true,"trigger":"automatic"}
+{"id":"c-00034","prefix":"\\frac{x^2}{y^2} + z^2 =\nz^2 + \\fra","display":false,"trigger":"automatic"}
+{"id":"c-00035","prefix":"\\text{MAE}(y, \\hat{y}) = \\frac{1}{n_{\\text{samples}}} \\sum_{i=0}^{n_{\\text{samples}}-1} \\","display":true,"trigger":"automatic"}
+{"id":"c-00036","prefix":"f(x, k, s) = \\frac{k x^{","display":true,"trigger":"automatic"}
+{"id":"c-00037","prefix":"\\begin{matrix}\n  \\rm rm & it & \\it it & \\bf bf & \\sf sf & \\tt tt \\\\\n  \\text{\\rm rm} & \\text{rm} & \\text{\\it ","display":false,"trigger":"automatic"}
+{"id":"c-00038","prefix":"y_i = 1, 1 \\leq i \\l","display":false,"trigger":"automatic"}
+{"id":"c-00039","prefix":"\\begin{al","display":true,"trigger":"automatic"}
+{"id":"c-00040","prefix":"(\\ga","display":false,"trigger":"automatic"}
+{"id":"c-00041","prefix":"\\","display":true,"trigger":"automatic"}
+{"id":"c-00042","prefix":"a_2f_2{f","display":false,"trigger":"automatic"}
+{"id":"c-00043","prefix":"\\left\\l","display":true,"trigger":"automatic"}
+{"id":"c-00044","prefix":"f(x) = \\frac{1}{\\pi \\sq","display":true,"trigger":"automatic"}
+{"id":"c-00045","prefix":"\\beg","display":true,"trigger":"automatic"}
+{"id":"c-00046","prefix":"R_{\\mathrm{C}}(x, y) =\n   \\frac{1}{2} \\int_0^{+\\infty} (t + x)^{-1/2} (t + y)^","display":true,"trigger":"automatic"}
+{"id":"c-00047","prefix":"\\begin{matrix}\n    \\frac{\\partial^2 f}{\\partial x_1^2} & \\frac{\\partial^2 f}{\\partial x_1\\,\\partial x_2} & \\cdots & \\frac{\\partial^2 f}{\\partial x_1\\,\\partial x_n} \\\\\n    \\frac{\\partial^2 f}{\\partial x_2\\,\\partial x_1} & \\frac{\\partial^2 f}{\\partial x_2^2} & \\cdots & \\frac{\\partial^2 f}{\\partial x_2\\,\\partial x_n} \\\\\n    \\vdots & \\vdots & \\ddots & \\vdots \\\\\n    \\frac{\\partial^2 f}{\\partial x_n\\,\\partial x_1} & \\frac{\\partial^2 f}{\\partial x_n\\,\\partial x_2","display":true,"trigger":"automatic"}
+{"id":"c-00048","prefix":"\\exp(\\frac{\\imath \\pi v}{2}) K_v(z exp(\\frac{\\ima","display":true,"trigger":"automatic"}
+{"id":"c-00049","prefix":"H^{(1)}_{-v}(z) = H^{(1)}_v(z) \\exp(\\imath","display":true,"trigger":"automatic"}
+{"id":"c-00050","prefix":"\\log(\\hat{L}) = - \\frac{n}{2} \\lo","display":true,"trigger":"automatic"}
+{"id":"c-00051","prefix":"\\fra","display":false,"trigger":"automatic"}
+{"id":"c-00052","prefix":"\\begin{matrix} \\text{for $a < b$ and $ c < d $}. \\\\ \\textsf{for $a < b$ and $ c < d $}. \\\\ \\textsf{for $a < b \\textbf{ and } c < d $} \\\\ \\text{\\sf for $a < b$ and $c < d$.} \\end{","display":false,"trigger":"automatic"}
+{"id":"c-00053","prefix":"\\c","display":true,"trigger":"automatic"}
+{"id":"c-00054","prefix":"f(x, \\sigma^2; \\mu, \\lambda, \\alpha, \\beta) =\n    \\frac{\\sqrt{\\lambda}}{\\sq","display":true,"trigger":"automatic"}
+{"id":"c-00055","prefix":"\\begin{aligned}\n(U^*, V^*) = \\underset{U, V}{\\operatorname{arg\\,min\\,}} & \\frac{1}{2}\n             ||X-UV||_{\\text{Fro}}^2+\\alpha||V||_{1,1} \\\\\n             \\text{subject to } & ||U_k||_2 \\leq 1 \\text{ for all }\n             0 \\leq k < n_{components}\n\\end{","display":true,"trigger":"automatic"}
+{"id":"c-00056","prefix":"|x| = \\begin{cases} x & \\text{if } x \\ge 0 \\\\ -x & \\text{otherw","display":true,"trigger":"automatic"}
+{"id":"c-00057","prefix":"\\left(\\begin{a","display":false,"trigger":"automatic"}
+{"id":"c-00058","prefix":"\\iiint_V \\left","display":true,"trigger":"automatic"}
+{"id":"c-00059","prefix":"f(x, \\beta) = \\frac{\\beta","display":true,"trigger":"automatic"}
+{"id":"c-00060","prefix":"p(z, \\theta, \\beta ","display":true,"trigger":"automatic"}
+{"id":"c-00061","prefix":"\\sigma^2 = \\mu + \\a","display":false,"trigger":"automatic"}
+{"id":"c-00062","prefix":"O(i \\cdot n \\cdot (m \\cdot h + (k - 1) \\cdot h \\c","display":false,"trigger":"automatic"}
+{"id":"c-00063","prefix":"y \\in ","display":false,"trigger":"automatic"}
+{"id":"c-00064","prefix":"2 \\cdot n_{\\max} \\c","display":false,"trigger":"automatic"}
+{"id":"c-00065","prefix":"\\red{\\overrightarrow{AB}} \\quad \\color{blue","display":false,"trigger":"automatic"}
+{"id":"c-00066","prefix":"{\\displaystyle\\sqrt{x}}{\\sqrt{x}}\n{\\displaystyle \\fra","display":false,"trigger":"automatic"}
+{"id":"c-00067","prefix":"\\gamma + \\log(x) + \\int_0^x \\frac{\\cos{t} - 1}{t","display":true,"trigger":"automatic"}
+{"id":"c-00068","prefix":"\\begin{al","display":true,"trigger":"automatic"}
+{"id":"c-00069","prefix":"\\mathrm{rel\\_entr}(x, y) =\n    \\begin{cases}\n        x \\log(x / y) & x > 0, y > 0 \\\\\n        0 & x = 0, y \\ge 0 \\\\\n        \\infty & \\text{otherwise}\n    \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00070","prefix":"p(x; N, n, M) = \\binom{n}{x} \\binom{M - n}{N-x}\n\\int_0^1 \\left(1-t^{\\omega/D}","display":true,"trigger":"automatic"}
+{"id":"c-00071","prefix":"\\mathrel{\\mathop{=}\\limits^{?}} \\mat","display":true,"trigger":"automatic"}
+{"id":"c-00072","prefix":"f(S) = \\frac{|\\Sigma|^\\frac{\\nu}{2}","display":true,"trigger":"automatic"}
+{"id":"c-00073","prefix":"+\\left\\{\\rule{0.1em}{1em}\\right.\nx^{+\\left\\{\\rule{0.1em}{1em}\\right.\nx^{+\\left\\{\\rule{0.1em}{1em}\\right","display":false,"trigger":"automatic"}
+{"id":"c-00074","prefix":"\\begin{CD} A @","display":true,"trigger":"automatic"}
+{"id":"c-00075","prefix":"\\text{Max Error}(y, \\hat{y}) = \\max(| y_i - \\hat{y","display":true,"trigger":"automatic"}
+{"id":"c-00076","prefix":"k(x,y) = \\prod_i \\frac{2\\sqrt{x_i+c}\\sq","display":true,"trigger":"automatic"}
+{"id":"c-00077","prefix":"f(x, c) = \\frac{c x^{c-1}","display":true,"trigger":"automatic"}
+{"id":"c-00078","prefix":"F_\\beta","display":false,"trigger":"automatic"}
+{"id":"c-00079","prefix":"\\text{MedAE}(y, \\hat{y}) = \\text{median}(\\mid y_1 - \\hat{y}_1 \\mid, \\ld","display":true,"trigger":"automatic"}
+{"id":"c-00080","prefix":"\\sum_{\\boldsymbol{\\alpha}}^{\\boldsymbol{","display":false,"trigger":"automatic"}
+{"id":"c-00081","prefix":"a\\mathrel{","display":false,"trigger":"automatic"}
+{"id":"c-00082","prefix":"\\min_ {w, b} \\frac{1}{2} w^T w + C \\sum_{i=1}^{n}\\max(0, ","display":true,"trigger":"automatic"}
+{"id":"c-00083","prefix":"f(n) = \\begin{cases} n/2 & \\tex","display":true,"trigger":"automatic"}
+{"id":"c-00084","prefix":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mathbf{B} &= 0 \\\\[2pt]\n  \\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{","display":true,"trigger":"automatic"}
+{"id":"c-00085","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00086","prefix":"D_","display":true,"trigger":"automatic"}
+{"id":"c-00087","prefix":"\\det \\begin{v","display":true,"trigger":"automatic"}
+{"id":"c-00088","prefix":"\\wid","display":true,"trigger":"automatic"}
+{"id":"c-00089","prefix":"\\begin{matrix}\n    \\operatorname g (z) + 5\\operatorname{g}z + \\operatorname{Gam-ma}(z) \\\\\n    \\operatorname{Gam ma}(z) + \\operatorname{\\Gamma}(z) + \\operatorname{}x \\\\\n    \\operatorname*{asin} x + \\operatorname*{asin}_y x + \\operatorname","display":false,"trigger":"automatic"}
+{"id":"c-00090","prefix":"d_{\\mathrm{Fro","display":true,"trigger":"automatic"}
+{"id":"c-00091","prefix":"x^{x^{x","display":false,"trigger":"automatic"}
+{"id":"c-00092","prefix":"\\text{pinball}(y, \\hat{y}) = \\frac{1}{n_{\\text{samples}}} \\sum_{i=0}^{n_{\\text{samples}}-1}  \\alpha \\max(y_","display":true,"trigger":"automatic"}
+{"id":"c-00093","prefix":"\\left\\lfloor \\frac{n}{2} \\ri","display":true,"trigger":"automatic"}
+{"id":"c-00094","prefix":"K = U \\Lambda U^T\n= \\begin{bmatrix} U_1 \\\\ U_2\\end{bmatrix} \\Lambda \\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00095","prefix":"f(","display":true,"trigger":"automatic"}
+{"id":"c-00096","prefix":"\\eta^{(t)} = \\f","display":true,"trigger":"automatic"}
+{"id":"c-00097","prefix":"\\text{dev}(y, \\hat{y}) = \\text{MAE}(y, \\h","display":true,"trigger":"automatic"}
+{"id":"c-00098","prefix":"\\begin{aligned}\n\\min_{w, \\rho, \\xi","display":true,"trigger":"automatic"}
+{"id":"c-00099","prefix":"\\providecommand{\\hal","display":false,"trigger":"automatic"}
+{"id":"c-00100","prefix":"d_{\\mathrm{Fro}}(X, WH)\n+ (\\alpha_W \\rho ||W||_1 + \\frac{\\alpha_W(1-\\rho)}{2} ||W||_{\\","display":true,"trigger":"automatic"}
+{"id":"c-00101","prefix":"\\mathrm{bdtrc}(k, n, p) =\n\\sum_{j=\\lfloor k \\rfloor +1}^n {{n}\\choose{j}} p^","display":true,"trigger":"automatic"}
+{"id":"c-00102","prefix":"f(x) = \\frac{\\exp(-x)","display":true,"trigger":"automatic"}
+{"id":"c-00103","prefix":"\\frac{\\Gamma((df+1)/2)}{\\sqrt{\\pi df} \\Gamma(df/2)}\n\\int_{-\\in","display":true,"trigger":"automatic"}
+{"id":"c-00104","prefix":"\\begin{split} H &= ","display":true,"trigger":"automatic"}
+{"id":"c-00105","prefix":"\\hat{p}_k(X_i) = \\frac{\\exp(X_i W_k + W_{0, k})}{\\sum_{l=0}^{K-1} ","display":true,"trigger":"automatic"}
+{"id":"c-00106","prefix":"\\begin{matrix}\n  \\rm rm & it & \\it it & \\bf bf & \\sf sf & \\tt tt \\\\\n  \\text{\\rm rm} & \\text{rm} & \\text{\\it it} & \\text{\\bf bf} & \\text{\\sf sf} & \\text{\\tt tt} \\\\\n  i\\rm r\\it i & \\text{r\\","display":false,"trigger":"automatic"}
+{"id":"c-00107","prefix":"L_{\\log}(y, \\hat{p}) = -\\log \\operatorname{Pr}(y|\\hat{p}) = -(y \\log (\\hat{p}) + (1 - y) \\log (1 - \\hat{","display":true,"trigger":"automatic"}
+{"id":"c-00108","prefix":"f(x; \\nu, \\lambda) = \\sqrt{\\frac{\\lambda}{2 \\pi x^3","display":true,"trigger":"automatic"}
+{"id":"c-00109","prefix":"\\begin{equation} \\Gamma(z) = \\int_0^\\infty t^{z-1} e^{-t} \\, dt \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00110","prefix":"\\mathcal{L}(\\theta) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left[ y_i \\log \\hat{y}_i + (1-y_i) \\log\\left(1-\\hat{y}_i\\right) \\","display":true,"trigger":"automatic"}
+{"id":"c-00111","prefix":"p(x; N, n, M) = \\binom{n}{x} \\binom{M - n}{N-x}\n\\int_0^1 \\left(1-t^{\\omega/D}\\right)^x\\left(1-t^{","display":true,"trigger":"automatic"}
+{"id":"c-00112","prefix":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right","display":true,"trigger":"automatic"}
+{"id":"c-00113","prefix":"\\left\\langle \\phi \\middle","display":true,"trigger":"automatic"}
+{"id":"c-00114","prefix":"\\bigl\\uparrow\\Bigl\\downarrow\\biggl","display":false,"trigger":"automatic"}
+{"id":"c-00115","prefix":"2(\\log\\frac{\\hat{y}}{y}+\\frac{y}{\\hat{y","display":false,"trigger":"automatic"}
+{"id":"c-00116","prefix":"\\text{AUC}","display":false,"trigger":"automatic"}
+{"id":"c-00117","prefix":"f(x, \\mu, \\sigma, \\alpha, \\beta) =\n\\frac{\\alpha \\beta}{(\\alpha + \\beta) x}\n\\phi\\left( \\frac{\\log x - ","display":true,"trigger":"automatic"}
+{"id":"c-00118","prefix":"\\bigl\\uparrow\\Bigl\\downarrow\\big","display":false,"trigger":"automatic"}
+{"id":"c-00119","prefix":"\\begin{gathered} \\cos^2 \\theta + \\sin^2 \\theta = 1 \\\\ e^{i\\pi} + 1 = 0 \\en","display":true,"trigger":"automatic"}
+{"id":"c-00120","prefix":"P_v^","display":true,"trigger":"automatic"}
+{"id":"c-00121","prefix":"f(x) = \\frac{1}{\\mathrm{B}(\\boldsymbol\\alpha)} \\prod_","display":true,"trigger":"automatic"}
+{"id":"c-00122","prefix":"\\bol","display":false,"trigger":"automatic"}
+{"id":"c-00123","prefix":"\\displaystyle \\int_{2+3","display":false,"trigger":"automatic"}
+{"id":"c-00124","prefix":"\\left( X^{\\smash 2} \\right) \\sqrt{\\smash[","display":false,"trigger":"automatic"}
+{"id":"c-00125","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00126","prefix":"f(x, \\kappa) = \\frac{|\\beta|}{\\Gamma(","display":true,"trigger":"automatic"}
+{"id":"c-00127","prefix":"\\begin{matrix}\n    ^3+[-1][1-1]1=1(=1)\\lvert a\\rvert~b \\\\\n    \\scriptstyle{^3+[-1][1-1]1=1(=1)\\lvert a\\rvert~b} \\\\\n    \\scriptscriptstyle{^3+[-1][1-1]1=1(=1)\\lvert a\\rvert~","display":false,"trigger":"automatic"}
+{"id":"c-00128","prefix":"\\begin{matrix} \\frac{a}{a\\raisebox{0.5em}{b}} \\cdot \\frac{a\\raisebox{-0.5em}{b}}{a} \\cdot \\sqrt{a\\raisebox{0.5em}{b}} \\cdot \\sqrt{a\\rai","display":false,"trigger":"automatic"}
+{"id":"c-00129","prefix":"\\begin{matrix}\n    \\frac{\\partial^2 f}{\\partial x_1^2} & \\frac{\\partial^2 f}{\\partial x_1\\,\\partial x_2} & \\cdots & \\frac{\\partial^2 f}{\\partial x_1\\,\\partial x_n} \\\\\n    \\frac{\\partial^2 f}{\\partial x_2\\,\\partial x_1} & \\frac{\\partial^2 f}{\\partial x_2^2} & \\cdots & \\frac{\\partial^2 f}{\\partial x_2\\,\\partial x_n} \\\\\n    \\vdots & \\vdots & \\ddots & \\vdots ","display":true,"trigger":"automatic"}
+{"id":"c-00130","prefix":"\\begin{d","display":true,"trigger":"automatic"}
+{"id":"c-00131","prefix":"\\begin{aligned} \\hat{\\mu} &= \\frac{1}{n} \\su","display":true,"trigger":"automatic"}
+{"id":"c-00132","prefix":"\\begin{matrix*}[l] a & -1 \\\\ -1 & d \\end{matrix*} \\; \\begin{pmatrix*}[r] a & -1 \\\\ -1 & d \\end{","display":false,"trigger":"automatic"}
+{"id":"c-00133","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00134","prefix":"a\\cdot b\\scriptstyle a\\cdot ba\\textstyle\\cdot ba\\sc","display":false,"trigger":"automatic"}
+{"id":"c-00135","prefix":"d_{KL}(X, Y) = \\sum_{i,j} (X_{ij} \\log(","display":true,"trigger":"automatic"}
+{"id":"c-00136","prefix":"\\langle \\cdot, \\cdot ","display":false,"trigger":"automatic"}
+{"id":"c-00137","prefix":"\\","display":false,"trigger":"automatic"}
+{"id":"c-00138","prefix":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(\\mathbf{r},t) = \\left[ -\\frac{\\hbar^2}{2m} \\nabla^2 + V(\\mathbf{r},t) \\right] \\Psi","display":true,"trigger":"automatic"}
+{"id":"c-00139","prefix":"2 R_{\\mathrm{G}}(x, y, z) =\n   z R_{\\mathrm{F","display":true,"trigger":"automatic"}
+{"id":"c-00140","prefix":"\\a","display":false,"trigger":"automatic"}
+{"id":"c-00141","prefix":"\\begin{b","display":true,"trigger":"automatic"}
+{"id":"c-00142","prefix":"\\begin{a","display":false,"trigger":"automatic"}
+{"id":"c-00143","prefix":"\\left","display":true,"trigger":"automatic"}
+{"id":"c-00144","prefix":"\\det \\begin{vmatrix} x - \\lambda & y \\\\ z & w - \\lambda \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00145","prefix":"\\text{probability} = \\frac{\\text{odds}}{1 + ","display":true,"trigger":"automatic"}
+{"id":"c-00146","prefix":"A = (m / |\\beta|)^m  \\exp(-\\bet","display":false,"trigger":"automatic"}
+{"id":"c-00147","prefix":"\\begin{array}{l}\n  \\boxed{F=ma} \\quad \\boxed{ac}","display":false,"trigger":"automatic"}
+{"id":"c-00148","prefix":"\\displaystyle\\sum_{i} \\textstyle\\sum_{j} ","display":true,"trigger":"automatic"}
+{"id":"c-00149","prefix":"\\min_{w, \\rho} \\frac{1}{2}\\Vert w \\Ve","display":true,"trigger":"automatic"}
+{"id":"c-00150","prefix":"f(x, c) = c \\phi(x) (\\Phi(-","display":true,"trigger":"automatic"}
+{"id":"c-00151","prefix":"\\begin{dcases} \\int_0^\\infty e^{-x}\\,dx & x > 0 \\\\ \\begin{cases} 1 & y \\\\ 0 & z ","display":true,"trigger":"automatic"}
+{"id":"c-00152","prefix":"d_{\\beta}(","display":true,"trigger":"automatic"}
+{"id":"c-00153","prefix":"\\alpha^{0}_{","display":false,"trigger":"automatic"}
+{"id":"c-00154","prefix":"y_1 = \\alpha \\sigma - \\frac{\\log x - \\mu}{\\sigma","display":false,"trigger":"automatic"}
+{"id":"c-00155","prefix":"(\\gamma \\langle x, x'\\rangle ","display":false,"trigger":"automatic"}
+{"id":"c-00156","prefix":"f(x, \\mu) = \\frac{1}{\\sqrt{2\\pi x}}\n            \\exp\\le","display":true,"trigger":"automatic"}
+{"id":"c-00157","prefix":"\\cancel{x} + \\bcancel{y} + \\xcancel{\\frac{a}{b}} + \\text{\\so","display":true,"trigger":"automatic"}
+{"id":"c-00158","prefix":"\\log(\\hat{L}) = - \\frac{n}{2} \\log(2 \\pi) - \\fra","display":true,"trigger":"automatic"}
+{"id":"c-00159","prefix":"\\renewcommand{\\vec}[1]{\\mathbf{#1}} \\vec{v","display":true,"trigger":"automatic"}
+{"id":"c-00160","prefix":"f(x, \\chi) = \\frac{\\chi^3}{\\sqr","display":true,"trigger":"automatic"}
+{"id":"c-00161","prefix":"x = 1 \\quad \\text{where } \\textrm{rm} \\textsf{sf} \\texttt{tt} \\textmd{md} \\textup{up} \\textnormal{n","display":true,"trigger":"automatic"}
+{"id":"c-00162","prefix":"\\alpha^{1}_","display":false,"trigger":"automatic"}
+{"id":"c-00163","prefix":"\\left","display":true,"trigger":"automatic"}
+{"id":"c-00164","prefix":"\\left < \\left [ \\left ( x \\right ) \\right ","display":true,"trigger":"automatic"}
+{"id":"c-00165","prefix":"\\begin{aligned}\n    a &= 1 & b &= ","display":false,"trigger":"automatic"}
+{"id":"c-00166","prefix":"\\mathrel{\\mathop{=}\\limits^{?}} \\mathbin{\\star} \\mathord{","display":true,"trigger":"automatic"}
+{"id":"c-00167","prefix":"\\begin{aligned}\n\\min_{w, \\rho, \\xi} & \\quad \\frac{1}{2}\\Vert w \\Vert^2 - \\rho + \\frac{1}{\\nu n} \\sum_{i=1}^n \\xi_i \\\\\n\\text{s.t.} & \\quad \\langle w, x_i \\rangle \\geq \\rho - \\xi_i \\quad 1 \\leq i \\leq n \\\\\n& \\quad \\xi_i \\geq 0 \\quad 1 \\leq i \\le","display":true,"trigger":"automatic"}
+{"id":"c-00168","prefix":"x \\in ( - \\infty; \\in","display":false,"trigger":"automatic"}
+{"id":"c-00169","prefix":"\\begin{matrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} & \\begin{bmatrix} e \\end{bmatrix} \\\\ \\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00170","prefix":"\\overline{\\underline{\\wid","display":true,"trigger":"automatic"}
+{"id":"c-00171","prefix":"\\frac{1}{\\left","display":false,"trigger":"automatic"}
+{"id":"c-00172","prefix":"f(x, \\mu, \\sigma, \\alpha, \\beta) =\n\\frac{\\alpha \\beta}{(\\al","display":true,"trigger":"automatic"}
+{"id":"c-00173","prefix":"\\begin{aligned}\np &= \\frac{\\mu}{\\sigma^2} \\\\\nn &= \\frac{\\mu^2}{","display":true,"trigger":"automatic"}
+{"id":"c-00174","prefix":"f(k) = \\binom{k+n-1","display":true,"trigger":"automatic"}
+{"id":"c-00175","prefix":"\\begin{matrix} \\frac{a}{a\\raisebox{0.5em}{b}} \\cdot \\frac{a\\raisebox{-0.5em}{b}}{a} \\cd","display":false,"trigger":"automatic"}
+{"id":"c-00176","prefix":"\\def\\m#1{\\begin{pmatrix} #1 \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00177","prefix":"\\begin{array}{l}\n    \\cancel x \\quad \\cancel{2B} + \\bcancel 5 +\\bcancel{5ay} \\\\\n    \\text{\\sout{5ab}} + \\text{\\sout{5ABC}} + \\xcancel{\\oint_S{\\vec E\\cdot\\hat n\\,\\mathrm d a}} \\\\[0.3em]\n    \\frac","display":false,"trigger":"automatic"}
+{"id":"c-00178","prefix":"A \\xri","display":true,"trigger":"automatic"}
+{"id":"c-00179","prefix":"q_1, \\ldots, q_","display":false,"trigger":"automatic"}
+{"id":"c-00180","prefix":"\\texttt{balanced-accuracy}(y, \\mathbf{0}, w) = \\frac{","display":false,"trigger":"automatic"}
+{"id":"c-00181","prefix":"\\begin{array}{l}\n    \\text{``a'' b-","display":false,"trigger":"automatic"}
+{"id":"c-00182","prefix":"\\min_{w} {\\frac{1}{n_{\\text{samples}}}\n\\sum","display":true,"trigger":"automatic"}
+{"id":"c-00183","prefix":"\\min_ {w, b} \\frac{1}{2} w^T w + C \\sum_{i=1}^{n}\\max(0, |y_","display":true,"trigger":"automatic"}
+{"id":"c-00184","prefix":"\\left\\{ \\omega \\in ","display":true,"trigger":"automatic"}
+{"id":"c-00185","prefix":"\\mathrm{bdt","display":true,"trigger":"automatic"}
+{"id":"c-00186","prefix":"\\gamma + \\log(x) + \\int_0^x \\frac{","display":true,"trigger":"automatic"}
+{"id":"c-00187","prefix":"f(x) = \\sqrt{2/\\pi} \\exp(-x^2 / 2","display":true,"trigger":"automatic"}
+{"id":"c-00188","prefix":"f(x","display":true,"trigger":"automatic"}
+{"id":"c-00189","prefix":"\\begin{array}{ll}\n  \\mathrm H\\kern 1em\\mathrm H \\text{\\tiny (1em)","display":false,"trigger":"automatic"}
+{"id":"c-00190","prefix":"\\begin{array}{c|cc} & H_0 & H_1 \\\\ \\hline \\text{accept} & 1 - \\alpha & \\beta \\\\ \\","display":true,"trigger":"automatic"}
+{"id":"c-00191","prefix":"\\mathcal{L}(\\theta) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left","display":true,"trigger":"automatic"}
+{"id":"c-00192","prefix":"\\min_{w} { \\frac{1","display":true,"trigger":"automatic"}
+{"id":"c-00193","prefix":"f(x) = \\","display":true,"trigger":"automatic"}
+{"id":"c-00194","prefix":"\\t","display":false,"trigger":"automatic"}
+{"id":"c-00195","prefix":"\\mathop{\\overline{\\mathrm{lim}","display":false,"trigger":"automatic"}
+{"id":"c-00196","prefix":"\\begin{bmatrix*}[l] \\begin{m","display":true,"trigger":"automatic"}
+{"id":"c-00197","prefix":"\\frac{d}{dx} \\operatorname{arsinh} x = \\frac{1}{\\s","display":true,"trigger":"automatic"}
+{"id":"c-00198","prefix":"\\sqrt{\\sqrt{\\sqrt{x}}}_{\\sqrt{\\sqrt{x}}}^{\\sqrt{\\sqrt{\\sqrt{x}}}\n^{\\sqrt{\\sqrt{\\sqrt{x}}}}} \\\\\n\\sqrt{\\frac{\\frac{A}{B}}{\\f","display":false,"trigger":"automatic"}
+{"id":"c-00199","prefix":"P(\\chi^{\\prime ","display":true,"trigger":"automatic"}
+{"id":"c-00200","prefix":"\\begin{gather} a=\\frac 1 2 \\\\ e=b+c \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00201","prefix":"\\begin{equation} \\Gamma(z) = \\int_0^\\infty t^{z-1} e^{-t} \\, dt ","display":true,"trigger":"automatic"}
+{"id":"c-00202","prefix":"\\begin{CD} A @>a>> B \\\\ @VbVV @AAcA \\\\ C @= D \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00203","prefix":"k(x,y) = \\prod_i \\frac{2\\sqr","display":true,"trigger":"automatic"}
+{"id":"c-00204","prefix":"y=\\frac{\\mathrm{counts}}{\\mathrm{exposur","display":false,"trigger":"automatic"}
+{"id":"c-00205","prefix":"\\m","display":true,"trigger":"automatic"}
+{"id":"c-00206","prefix":"\\min_{w} {\\frac{1}{n_{\\tex","display":true,"trigger":"automatic"}
+{"id":"c-00207","prefix":"x^\\relax2 ","display":false,"trigger":"automatic"}
+{"id":"c-00208","prefix":"\\Ka","display":false,"trigger":"automatic"}
+{"id":"c-00209","prefix":"\\te","display":true,"trigger":"automatic"}
+{"id":"c-00210","prefix":"{\\color{#0f0} a} {\\color{#00ff00} b} {\\color{#abcd} c} {\\co","display":true,"trigger":"automatic"}
+{"id":"c-00211","prefix":"{\\color{#0f0} a} {\\color{#00ff00","display":true,"trigger":"automatic"}
+{"id":"c-00212","prefix":"\\begin{array}{l}\nx\\overset?=1 \\quad \\underset{*}{x}^2 \\quad \\overset{a}{b}b\\underset{a}{b}b \\\\\n{\\displaystyle\\lim_{t","display":false,"trigger":"automatic"}
+{"id":"c-00213","prefix":"\\begin{array}{ll}\n    a\\kern1emb^{a\\kern1emb^{a\\kern1emb}} &\n    {\\footnotesize a\\kern1emb^{a\\kern1emb^{a\\kern1emb}}} \\\\\n    a\\mkern18mub^{a\\mkern18mub^{a\\mkern18mub}} &\n    {\\footnotesize a\\mkern18mub^{a\\mkern18mub^{a\\mkern18mub}}} \\\\\n    \\rule{1em}{1em}^{\\rule{1em}{1em}}\\rule{18mu}{18mu}^{\\rule{18mu}{18mu}} &\n    {\\footnotesize\\rule{1em}{1em}^{\\rule{1em}{1em}}\\ru","display":false,"trigger":"automatic"}
+{"id":"c-00214","prefix":"\\forall \\varepsilon > 0 \\; \\exists \\delta > 0 : |x - a| ","display":true,"trigger":"automatic"}
+{"id":"c-00215","prefix":"\\begin{alignedat}{2} 10x &+ 3 ","display":true,"trigger":"automatic"}
+{"id":"c-00216","prefix":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(\\mathbf{r},t) = \\left[ -\\frac{\\hbar^2}{2m} \\nabla^2 + V(\\mathbf{r","display":true,"trigger":"automatic"}
+{"id":"c-00217","prefix":"\\hat{w}_{i, y_i} = \\max\\left","display":false,"trigger":"automatic"}
+{"id":"c-00218","prefix":"f(x) = \\exp(-(x + \\exp(","display":true,"trigger":"automatic"}
+{"id":"c-00219","prefix":"f(x) = \\frac{\\ex","display":true,"trigger":"automatic"}
+{"id":"c-00220","prefix":"\\sqrt{\\sqrt{\\sqrt{x}}}_{\\sqrt{\\sqrt{x}}}^{\\sqrt{\\sqrt{\\sqrt{x}}}\n^{","display":false,"trigger":"automatic"}
+{"id":"c-00221","prefix":"f(x, a, b) = \\frac{","display":true,"trigger":"automatic"}
+{"id":"c-00222","prefix":"a\\kern1.5 em b\\k","display":true,"trigger":"automatic"}
+{"id":"c-00223","prefix":"f(x) = \\frac{1}{\\sqrt{2\\pi x^3}} \\exp\\left(-\\frac{1}{2x}\\r","display":true,"trigger":"automatic"}
+{"id":"c-00224","prefix":"f(\\mathbf{x}) = \\frac{\\kappa^{d/2-1}}{(2\\pi)^{d/2}I_{d/2-1}(\\kappa)}\n       \\exp\\left","display":true,"trigger":"automatic"}
+{"id":"c-00225","prefix":"\\te","display":false,"trigger":"automatic"}
+{"id":"c-00226","prefix":"\\min_{w} || X w - y||_2^2 + \\alpha ||w|","display":true,"trigger":"automatic"}
+{"id":"c-00227","prefix":"f(x, a) = \\f","display":true,"trigger":"automatic"}
+{"id":"c-00228","prefix":"\\left(\\begin{array}{|rl:c||}\n    1&2&3\\\\ \\hline\n    1+1&2+1&3+1\\cr1\\over2&\\scriptstyle 1/2&\\frac12\\\\[1ex] \\hline ","display":false,"trigger":"automatic"}
+{"id":"c-00229","prefix":"\\begin{array}{l}\n    \\red{\\cancel x \\quad \\cancel{2B} + \\bcancel 5 +\\bcancel{5ay}} \\\\\n    \\color{green}{\\text{\\s","display":false,"trigger":"automatic"}
+{"id":"c-00230","prefix":"\\frac{1}{","display":false,"trigger":"automatic"}
+{"id":"c-00231","prefix":"(","display":false,"trigger":"automatic"}
+{"id":"c-00232","prefix":"\\begin{array}{l}\n    \\not=\\not>","display":false,"trigger":"automatic"}
+{"id":"c-00233","prefix":"\\begin{aligned}\n(U^*, V^*) = \\underset{U, V}{\\operatorname{arg\\,min\\,}} & \\frac{1}{2}\n             ||X-UV||_{\\text{Fro}}^2+\\alpha||V||_{1,1} \\\\\n             \\text{subject to } & ||U_k||_2 \\l","display":true,"trigger":"automatic"}
+{"id":"c-00234","prefix":"\\begin{array}{ll}\n  \\mathrm H\\kern 1em\\mathrm H \\text{\\tiny (1em)}\n  & \\mathrm H\\kern 1ex\\mathrm H \\text{\\tiny (1ex)} \\\\\n  \\mathrm H{\\scriptstyle \\kern 1em}\\mat","display":false,"trigger":"automatic"}
+{"id":"c-00235","prefix":"\\sum_{i=0}^","display":true,"trigger":"automatic"}
+{"id":"c-00236","prefix":"x ","display":true,"trigger":"automatic"}
+{"id":"c-00237","prefix":"a^{\\big","display":false,"trigger":"automatic"}
+{"id":"c-00238","prefix":"\\llap{left} \\rlap{right} \\clap{mi","display":true,"trigger":"automatic"}
+{"id":"c-00239","prefix":"\\alpha_1 = \\alpha_","display":false,"trigger":"automatic"}
+{"id":"c-00240","prefix":"\\m","display":true,"trigger":"automatic"}
+{"id":"c-00241","prefix":"D^2(y, \\hat{y}) = 1 - \\frac{\\te","display":true,"trigger":"automatic"}
+{"id":"c-00242","prefix":"\\textcolor{blue}{\\","display":true,"trigger":"automatic"}
+{"id":"c-00243","prefix":"p","display":true,"trigger":"automatic"}
+{"id":"c-00244","prefix":"f(x) = \\frac{1}{\\pi (","display":true,"trigger":"automatic"}
+{"id":"c-00245","prefix":"\\newcommand{\\norm}[1]{\\left\\l","display":true,"trigger":"automatic"}
+{"id":"c-00246","prefix":"Loss(\\hat{y},y,W) = \\frac{1}{2n}\\sum_{i=0}^n||\\hat{y}_i - y_i ||_2^2 + \\frac{\\alpha}{2n","display":true,"trigger":"automatic"}
+{"id":"c-00247","prefix":"\\def\\pair#1#2{\\left\\langle #1, #2 \\","display":true,"trigger":"automatic"}
+{"id":"c-00248","prefix":"\\begin{pmatrix*}[r] -1 & 3 \\\\ 2 & ","display":true,"trigger":"automatic"}
+{"id":"c-00249","prefix":"\\sum_{i=0}^\\infty \\frac{","display":true,"trigger":"automatic"}
+{"id":"c-00250","prefix":"f(x, \\mu, \\sigma, \\alpha, \\beta) =\n\\frac{\\alpha \\beta}{(\\","display":true,"trigger":"automatic"}
+{"id":"c-00251","prefix":"(\\alpha_W \\rho ||W||_1 + \\frac{\\alpha_W(1-\\rho)}{2} ||W||_{\\mathrm{Fro}} ^ 2) * n\\_features\n+ (\\alpha_H \\rho ||H||_1 + \\frac{\\alpha_H(1-\\rho)}{2} |","display":true,"trigger":"automatic"}
+{"id":"c-00252","prefix":"\\mathrm{kl\\_div}(x, y) =\n  \\begin{cases}\n    x \\log(x / y) - x + y & x > 0, y > 0 \\\\\n    y & x = 0, y \\ge 0 \\\\\n    \\infty & \\text{otherwise}\n  \\en","display":true,"trigger":"automatic"}
+{"id":"c-00253","prefix":"d_{KL","display":true,"trigger":"automatic"}
+{"id":"c-00254","prefix":"w \\leftarrow w - \\eta (\\alpha \\frac{\\partial R(w)}{\\","display":true,"trigger":"automatic"}
+{"id":"c-00255","prefix":"\\begin{align} \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\ \\nabla \\cdot ","display":true,"trigger":"automatic"}
+{"id":"c-00256","prefix":"f(x, \\mu, \\sigma, \\alpha, \\beta) =\n\\frac{\\alpha \\beta}{(\\alpha + \\beta) x}\n\\phi\\left( \\frac{\\log x - \\mu}{\\sigma} \\right)\n\\left( R(y_1) + R(y_2) \\right","display":true,"trigger":"automatic"}
+{"id":"c-00257","prefix":"MCC = \\frac{\n    c \\times s - \\sum_{k}^{K} p_k \\times t_k\n}{\\sqrt{\n    (s^2 - \\sum_{k}^{K} p_k^2) \\ti","display":true,"trigger":"automatic"}
+{"id":"c-00258","prefix":"\\text{D}(y, \\hat{y}) = \\frac{1}{n_\\text{samples}}\n\\sum_{i=0}^{n_\\text{samples} - 1}\n\\begin{cases}\n(y_i-\\hat{y}_i)^2, & \\text{for }p=0\\text{ (Normal)}\\\\\n2(y_i \\log(y_i/\\hat{y}_i) + \\hat{y}_i - y_i),  & \\text{for }p=1\\text{ (Poisson)}\\\\\n2(\\log(\\hat{y}_i/y_i) + y_i/\\hat{y}_i - 1),  & \\text{for }p=2\\text{ (Gamma)}\\\\\n2\\left(\\frac{\\","display":true,"trigger":"automatic"}
+{"id":"c-00259","prefix":"1\\begin{array}{c}2","display":false,"trigger":"automatic"}
+{"id":"c-00260","prefix":"\\text{D}(y, \\hat{y}) = \\frac{1}{n_\\text{samples}}\n\\sum_{i=0}^{n_\\text{samples} - 1}\n\\begin{ca","display":true,"trigger":"automatic"}
+{"id":"c-00261","prefix":"f(x, a, b) = \\frac{x^","display":true,"trigger":"automatic"}
+{"id":"c-00262","prefix":"\\widehat{f}(\\xi) = \\in","display":true,"trigger":"automatic"}
+{"id":"c-00263","prefix":"f(x, c) = c (-x)^{c-1} ","display":true,"trigger":"automatic"}
+{"id":"c-00264","prefix":"\\{0, 1, \\dot","display":false,"trigger":"automatic"}
+{"id":"c-00265","prefix":"\\left[\\begin{array}{cc|c} 1 & 0 & \\frac12 \\\\[2pt] 0 & 1 & \\sqrt{2} \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00266","prefix":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( \\begin{matrix} b \\end{matrix} \\rig","display":true,"trigger":"automatic"}
+{"id":"c-00267","prefix":"\\def\\a{bc} \\fr","display":false,"trigger":"automatic"}
+{"id":"c-00268","prefix":"F_\\beta = \\frac{(1 + \\beta^2) \\text{tp}}{(1 + \\beta^2","display":true,"trigger":"automatic"}
+{"id":"c-00269","prefix":"\\begin{matrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} & \\begin{bmatrix} e \\end{bmatrix} \\\\ \\begin{vmatrix} f \\end{vmatrix} & \\begin{Vmatrix} g \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00270","prefix":"n_{\\min} = \\min(n_{\\mathrm{samples}}, n_{\\mathrm{features}}","display":false,"trigger":"automatic"}
+{"id":"c-00271","prefix":"f(x, a) = \\frac{1}{x^2 \\Phi(a) \\sqrt{2\\pi}} *\n          \\exp(-\\","display":true,"trigger":"automatic"}
+{"id":"c-00272","prefix":"\\overbrace{\\displaystyle{\\oint_S{\\vec E\\cdot\\hat n\\,\\mathrm d a}}}^\\text{emf} = \\underbrace{\\frac{q_{\\text{enc}}}{\\varepsilon_0","display":false,"trigger":"automatic"}
+{"id":"c-00273","prefix":"\\begin{aligned}\n\\min_{w, \\rho, \\xi} & \\quad \\frac{1}{2}\\Vert w \\Vert^2 - \\rho + \\frac{1}{\\nu n} \\sum_{i=1}^n \\xi_i \\\\\n\\text{s.t.} & \\quad \\langle w, x_i \\rangle \\geq \\rho - \\xi_i \\qua","display":true,"trigger":"automatic"}
+{"id":"c-00274","prefix":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < ","display":true,"trigger":"automatic"}
+{"id":"c-00275","prefix":"f(x) = x \\ex","display":true,"trigger":"automatic"}
+{"id":"c-00276","prefix":"\\underbrace{1 + 1 + \\cdots + 1}_{n \\text{ ","display":true,"trigger":"automatic"}
+{"id":"c-00277","prefix":"{\\displaystyle\\mathchoice{D","display":false,"trigger":"automatic"}
+{"id":"c-00278","prefix":"\\begin{aligned}\nf(x, \\kappa) &= \\frac{1}{\\k","display":true,"trigger":"automatic"}
+{"id":"c-00279","prefix":"2({y}\\log\\frac{y}{\\hat{y}","display":false,"trigger":"automatic"}
+{"id":"c-00280","prefix":"\\begin{pmatrix} a_{11} & a_{12} \\\\ a_{21} & a_{22} \\e","display":true,"trigger":"automatic"}
+{"id":"c-00281","prefix":"\\begin{matrix}\n  \\rm rm & it & \\it it & \\bf bf & \\sf sf & \\tt tt \\\\\n  \\text{\\rm rm} & \\text{rm} & \\text{\\it it} & \\text{\\bf bf} & \\text{\\sf sf} & \\text{\\tt tt} \\\\\n  i\\rm r\\it i & \\text{r\\it i\\rm r}\n\\end{","display":false,"trigger":"automatic"}
+{"id":"c-00282","prefix":"\\mathsf{ReLU}(u) = \\max\\{","display":true,"trigger":"automatic"}
+{"id":"c-00283","prefix":"x\\underline{x}\\underline{\\underline{x}}\\underline{x_{x_{x_x}}}\\underline{x^{x^{x^x}}}\\overline{x}\\overline{x}\\ove","display":false,"trigger":"automatic"}
+{"id":"c-00284","prefix":"\\sum_{i=1}^{n} (y_i - \\hat{y}_","display":false,"trigger":"automatic"}
+{"id":"c-00285","prefix":"\\begin{array}{lccccc}\n\\text{\\'\\i} & \\text{\\.\\i} & \\text{\\`\\i} & \\text{\\\"\\i} & \\text{\\H\\i} & \\text{\\r\\i} \\\\\n\\text{\\'\\j} & \\text{\\.\\j} & \\text{\\`\\j} & \\text{\\\"\\j} & \\text{\\H\\j} & \\text{\\r\\j} \\\\\n\\text{\\'a} & \\text{\\.a} & \\text{","display":false,"trigger":"automatic"}
+{"id":"c-00286","prefix":"f(k) = (1-\\exp(-\\l","display":true,"trigger":"automatic"}
+{"id":"c-00287","prefix":"\\phantom{\\frac{1}{2}} \\hphantom{ab} \\vphantom{\\int} \\smash[t]{y} \\ma","display":true,"trigger":"automatic"}
+{"id":"c-00288","prefix":"\\text{pinball}(y","display":true,"trigger":"automatic"}
+{"id":"c-00289","prefix":"\\begin{matrix}\n    {\\sin_2^2 \\lim_2^2 \\int_2^2 \\sum_2^2}\n    {\\displaystyle \\li","display":false,"trigger":"automatic"}
+{"id":"c-00290","prefix":"\\left( x^2 \\middle/ \\right) ","display":false,"trigger":"automatic"}
+{"id":"c-00291","prefix":"f(k; p_1, p_2, ..., p_n) = \\sum_{A \\in F_k} \\prod_{i \\in A} ","display":true,"trigger":"automatic"}
+{"id":"c-00292","prefix":"\\begin{ma","display":false,"trigger":"automatic"}
+{"id":"c-00293","prefix":"\\rule{1em}{2em} \\rule[-1ex]{2pt","display":true,"trigger":"automatic"}
+{"id":"c-00294","prefix":"f(x, \\lambda, \\alpha, \\beta, \\delta, \\mu) =\n   \\frac{(\\gamma/\\delta)^\\lambda}{\\sqrt{2\\pi}K_\\lambda(\\delta \\gamma)}\n   e^{\\beta (x - \\mu)} \\times \\frac{K_{\\lambda - 1/2}\n   (\\alpha \\sqr","display":true,"trigger":"automatic"}
+{"id":"c-00295","prefix":"\\min_ {w, b, \\zeta, \\zeta^*} \\frac{1}{2","display":true,"trigger":"automatic"}
+{"id":"c-00296","prefix":"\\begin{array}{l}\n    𝐀𝐚𝟎𝐴𝑎𝑨𝒂𝔅𝔞𝔸𝒜 \\\\\n    𝖠𝖺𝟢𝗔𝗮𝟬𝘈𝘢𝙰𝚊𝟶 \\\\\n    \\text{𝐀𝐚𝟎𝐴𝑎𝑨𝒂𝔅𝔞𝔸𝒜} \\\\\n    \\text{𝖠𝖺𝟢𝗔𝗮𝟬𝘈𝘢𝙰𝚊𝟶} \\\\\n    ","display":false,"trigger":"automatic"}
+{"id":"c-00297","prefix":"\\begin{gathered} a + b = c \\\\ d = \\frac{e}{f} \\e","display":true,"trigger":"automatic"}
+{"id":"c-00298","prefix":"\\hat{p}_","display":true,"trigger":"automatic"}
+{"id":"c-00299","prefix":"\\","display":false,"trigger":"automatic"}
+{"id":"c-00300","prefix":"\\hat{y}(w, ","display":true,"trigger":"automatic"}
+{"id":"c-00301","prefix":"\\alpha\\beta\\gamma\\om","display":false,"trigger":"automatic"}
+{"id":"c-00302","prefix":"\\begin{array}{l}\n    \\red{\\cancel x \\quad \\cancel{2B} + \\bcancel 5 +\\bcancel{5ay}} \\\\\n    \\color{green}{\\text{\\sout{5ab}} + \\text{\\sout{5ABC}} + \\xcancel{\\oint_S{","display":false,"trigger":"automatic"}
+{"id":"c-00303","prefix":"f(x, b) = x \\ex","display":true,"trigger":"automatic"}
+{"id":"c-00304","prefix":"\\newcommand\\vect[2]{\\begin{bmatrix} #1 \\\\ #2 \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00305","prefix":"p(y|X,w,\\alpha) = \\mathcal{N}(y|X w,","display":true,"trigger":"automatic"}
+{"id":"c-00306","prefix":"\\frac{1}{\\left|L\\right|} \\sum_{l \\in L} F_\\be","display":false,"trigger":"automatic"}
+{"id":"c-00307","prefix":"\\begin{matrix}\n  \\rm rm & it & \\it it & \\bf bf & \\sf sf & \\tt tt \\\\\n  ","display":false,"trigger":"automatic"}
+{"id":"c-00308","prefix":"\\min_ {w, b, \\zeta, \\zeta^*} \\frac{1}{2} w^T w + C \\sum_{i=1}^{n} (\\zeta_","display":true,"trigger":"automatic"}
+{"id":"c-00309","prefix":"L_{\\log}(y, \\hat{p}) = -\\log \\operatorname{Pr}(y|\\hat{p}) = -(y \\log (\\hat{p}) + (1 - y) \\","display":true,"trigger":"automatic"}
+{"id":"c-00310","prefix":"f(x, \\lambda, \\al","display":true,"trigger":"automatic"}
+{"id":"c-00311","prefix":"L_\\text{Hinge}(y, w) = \\frac{1}{n_\\text{samples}} \\sum_{i=0}^{n_\\text{samples}-1} \\max\\lef","display":true,"trigger":"automatic"}
+{"id":"c-00312","prefix":"f(x, n_1, n_2, \\lambda) =\n    \\exp\\left(\\frac{\\lambda}{2} +\n              \\lambda n_1 \\frac{x}{2(n_1 x + n_2)}\n        \\right)\n    n_1^{n_1/2} n_2^{n_2/2} x^{n_1/2 - 1} \\\\\n    (n_2 + n_1 x)^{-(n_1 + n_2)/2}\n    \\gamma(n_1/2) \\gamma(1 + n_2/2) \\\\\n    \\frac{L^{\\frac{n_1}{2}-1}_{n_2/2}\n        \\left(-\\lambda n_1 \\frac{x}{2(n_1 x + n_2)}\\right)}\n    {B(n_1/2, n_2/2)\n        \\g","display":true,"trigger":"automatic"}
+{"id":"c-00313","prefix":"e^{i\\pi} + 1 = 0 ","display":true,"trigger":"automatic"}
+{"id":"c-00314","prefix":"\\m","display":false,"trigger":"automatic"}
+{"id":"c-00315","prefix":"f(x; \\nu, \\l","display":true,"trigger":"automatic"}
+{"id":"c-00316","prefix":"\\frac{x^2}{y^2} + z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} +\\nobreak z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} + ~ z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} + \\hspace{1em} z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} + z^2 = \\hspace*{1em}\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} + z^2 =\nhi \\allowbreak th","display":false,"trigger":"automatic"}
+{"id":"c-00317","prefix":"\\","display":true,"trigger":"automatic"}
+{"id":"c-00318","prefix":"\\llap{left} \\rlap{right} \\clap{mid} \\underbar{un","display":true,"trigger":"automatic"}
+{"id":"c-00319","prefix":"\\left\\langle \\phi \\middle| \\hat{H} \\middle| \\psi \\right\\ra","display":true,"trigger":"automatic"}
+{"id":"c-00320","prefix":"coverage(y, \\hat{f}) = \\frac{1}{n_{\\text{samples}}}\n  \\sum_{i=0}^{n_{\\text{samples}} - 1} ","display":true,"trigger":"automatic"}
+{"id":"c-00321","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00322","prefix":"P(\\chi^{\\prime 2} \\vert \\nu, \\lambda) =\\sum_{j=0}^{\\inf","display":true,"trigger":"automatic"}
+{"id":"c-00323","prefix":"\\un","display":true,"trigger":"automatic"}
+{"id":"c-00324","prefix":"\\sigma^2 = \\frac{\\sum_{i=1}^{n} (y_i - ","display":true,"trigger":"automatic"}
+{"id":"c-00325","prefix":"\\begin{matrix} \\tex","display":false,"trigger":"automatic"}
+{"id":"c-00326","prefix":"U_2 \\Lam","display":false,"trigger":"automatic"}
+{"id":"c-00327","prefix":"\\left\\lfloor \\frac{n}{2} \\right\\rfloor + \\le","display":true,"trigger":"automatic"}
+{"id":"c-00328","prefix":"MCC = \\frac{\n    c \\times s - \\sum_{k","display":true,"trigger":"automatic"}
+{"id":"c-00329","prefix":"f(X) = (2 \\pi)^{-\\frac{mn}{2}}|U|^{-\\frac{n}{2}} |V|^{-\\frac{m}{2","display":true,"trigger":"automatic"}
+{"id":"c-00330","prefix":"\\def\\a{\\left","display":false,"trigger":"automatic"}
+{"id":"c-00331","prefix":"\\pha","display":true,"trigger":"automatic"}
+{"id":"c-00332","prefix":"f(x, b) = ","display":true,"trigger":"automatic"}
+{"id":"c-00333","prefix":"\\begin{matrix} \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} & \\begin{b","display":true,"trigger":"automatic"}
+{"id":"c-00334","prefix":"\\begin{al","display":true,"trigger":"automatic"}
+{"id":"c-00335","prefix":"f(x, a) = \\frac{1}{x^2 \\Phi(a) \\sqrt{2\\p","display":true,"trigger":"automatic"}
+{"id":"c-00336","prefix":"K = U \\Lambda U^T\n= \\begin{bmatrix} U_1 \\\\ U_2\\end{bmatrix} \\Lambda \\begin{bmatrix} U_1 \\\\ U_2 \\end{bmatrix}^","display":true,"trigger":"automatic"}
+{"id":"c-00337","prefix":"\\begin{aligned}\nD_n^+ &= \\text{sup}_x (F_n(x) - ","display":true,"trigger":"automatic"}
+{"id":"c-00338","prefix":"\\begin{darray}{l|r} \\sum_i x_i & \\int_0^1 f \\\\ \\hline \\pro","display":true,"trigger":"automatic"}
+{"id":"c-00339","prefix":"\\hspace{1em} x \\h","display":false,"trigger":"automatic"}
+{"id":"c-00340","prefix":"\\vec{F} = q \\left","display":true,"trigger":"automatic"}
+{"id":"c-00341","prefix":"\\begin{matrix}\n    A \\xrightleftarrows{} B \\x","display":false,"trigger":"automatic"}
+{"id":"c-00342","prefix":"\\begin{matrix}\n    {\\sin_2^2 \\lim_2^2 \\int_2^2 \\sum_2^2}\n    {\\displaystyle \\lim_2^2 \\int_2^2 \\intop_2^2 \\sum_2^2} \\\\\n    \\limsup_{x \\rightarrow \\infty} x \\stackrel{?}= \\liminf_{x \\rightarrow \\infty","display":false,"trigger":"automatic"}
+{"id":"c-00343","prefix":"f(x) = \\frac{\\Gamma((\\nu + p)/2)}{\\Gamma(\\nu/2)\\nu^{p/2}\\pi^{p/2}|\\Sigma|^{1/2}}\n       \\left[1 + \\","display":true,"trigger":"automatic"}
+{"id":"c-00344","prefix":"\\begin{Bmatrix} n \\\\ k \\end{Bmatrix} = k \\begin{Bmatrix} n - 1 ","display":true,"trigger":"automatic"}
+{"id":"c-00345","prefix":"\\mathfrak{Ax2k\\breve{a}\\omega\\Ome","display":false,"trigger":"automatic"}
+{"id":"c-00346","prefix":"n_{\\text{component","display":false,"trigger":"automatic"}
+{"id":"c-00347","prefix":"\\mathnormal{Ax2k\\breve{a}\\omega","display":false,"trigger":"automatic"}
+{"id":"c-00348","prefix":"\\begin{aligned}\np &= \\frac{\\mu}{\\sigma^2} \\\\\nn &= \\frac{\\mu^2}{\\sigma^2 - \\mu}\n","display":true,"trigger":"automatic"}
+{"id":"c-00349","prefix":"p(x) = \\mathcal{","display":true,"trigger":"automatic"}
+{"id":"c-00350","prefix":"2 R_{\\mathrm{G}}(x, y, z) =\n   z R_{\\mathrm{F}}(x, y, z) -\n   \\fra","display":true,"trigger":"automatic"}
+{"id":"c-00351","prefix":"\\biggl","display":true,"trigger":"automatic"}
+{"id":"c-00352","prefix":"F_\\b","display":true,"trigger":"automatic"}
+{"id":"c-00353","prefix":"\\begin{da","display":true,"trigger":"automatic"}
+{"id":"c-00354","prefix":"f(a,b)=\\begin{","display":false,"trigger":"automatic"}
+{"id":"c-00355","prefix":"\\begin{array}{l} bl{ack\\color{red}red\\textcolor{green}{green}red\\color{blue}blue}bla","display":false,"trigger":"automatic"}
+{"id":"c-00356","prefix":"\\begin{m","display":false,"trigger":"automatic"}
+{"id":"c-00357","prefix":"\\let\\foo=\\","display":true,"trigger":"automatic"}
+{"id":"c-00358","prefix":"y_i=\\left\\{-1, +","display":false,"trigger":"automatic"}
+{"id":"c-00359","prefix":"y = 1 - I_x(a, b) = 1 - \\","display":true,"trigger":"automatic"}
+{"id":"c-00360","prefix":"\\operatorname*{arg\\,max}_{\\theta \\in \\Theta","display":true,"trigger":"automatic"}
+{"id":"c-00361","prefix":"f(x, \\beta) = \\frac{\\beta","display":true,"trigger":"automatic"}
+{"id":"c-00362","prefix":"f(x, s) = \\frac{1}{s x \\sqrt{2\\pi}}\n          \\exp\\left(-\\frac{\\log^","display":true,"trigger":"automatic"}
+{"id":"c-00363","prefix":"{\\displaystyle\\mathchoice{D}{T}{S}{SS}} {\\textstyle\\mathchoice{D}{T}{S}{SS}} {\\scriptstyle \\mathchoice{D}{T}{S}{SS}} {\\scriptscriptstyle\\mathchoice{D}{T}{S}{SS}} \\dis","display":false,"trigger":"automatic"}
+{"id":"c-00364","prefix":"He_n(x) = (-1)^n e^{x^2/2} \\frac{d^","display":true,"trigger":"automatic"}
+{"id":"c-00365","prefix":"\\frac{1}{n\\_cla","display":false,"trigger":"automatic"}
+{"id":"c-00366","prefix":"p = \\int_0^x \\f","display":true,"trigger":"automatic"}
+{"id":"c-00367","prefix":"\\text{\\ss\\ \\o\\ ","display":true,"trigger":"automatic"}
+{"id":"c-00368","prefix":"\\frac{\\Gamma((df+1)/2)}{\\sqrt{\\pi df} \\G","display":true,"trigger":"automatic"}
+{"id":"c-00369","prefix":"P(\\chi^{\\prime 2} \\vert \\nu, \\l","display":true,"trigger":"automatic"}
+{"id":"c-00370","prefix":"\\text{Étendue : } R = \\max_i x_i - \\m","display":true,"trigger":"automatic"}
+{"id":"c-00371","prefix":"\\boldsymbol\\alpha=(\\alpha_1,\\l","display":false,"trigger":"automatic"}
+{"id":"c-00372","prefix":"\\begin{a","display":false,"trigger":"automatic"}
+{"id":"c-00373","prefix":"\\gamma + \\log(x) + \\int_0^x \\","display":true,"trigger":"automatic"}
+{"id":"c-00374","prefix":"\\iiint_V \\left( \\nabla \\cdot \\mathbf{F} \\right) dV = \\oiint_{\\partial V} \\mat","display":true,"trigger":"automatic"}
+{"id":"c-00375","prefix":"\\edef","display":false,"trigger":"automatic"}
+{"id":"c-00376","prefix":"\\begin{array}{l}\n    \\overrightarrow{AB} \\quad \\overleftarrow{AB} \\quad \\Overrightarrow{AB} \\quad \\overleftrightarrow{AB} \\quad \\overgroup{AB} \\\\\n    \\overlinesegment{AB} \\quad \\overleftharpoon{AB} \\quad \\overrightharpoon{AB} \\quad \\left(\\underleftarrow{\\frac{value}{j}}\\right)  \\\\\n    \\widecheck{AB} \\quad \\widehat{ABC} \\quad \\widetilde{AB} \\quad \\widetilde{ABC} \\\\\n    \\overrightarrow{F} + \\overrightarrow{AB} + \\overrightarrow{F}^2 + \\overrightarrow{F}_","display":false,"trigger":"automatic"}
+{"id":"c-00377","prefix":"\\dfrac{\\partial^2 u}{\\partial x^2} + \\tfrac{1}{c^2}\\frac{\\partial^2 u}{\\p","display":true,"trigger":"automatic"}
+{"id":"c-00378","prefix":"\\min_{w, \\rho} \\frac{1}{2}\\Vert w \\Vert^2 - \\rho + \\frac{1}{","display":true,"trigger":"automatic"}
+{"id":"c-00379","prefix":"\\begin{array}{l} \\dfrac{1+\\phantom{x^{\\blue{2}}} = x}{1+x^{\\blue{2}} = x} \\left(\\vphantom{\\int_t} zzz \\right) ","display":false,"trigger":"automatic"}
+{"id":"c-00380","prefix":"\\mathbf{A}^2+\\m","display":false,"trigger":"automatic"}
+{"id":"c-00381","prefix":"\\begin{Bmatrix} n \\\\ k \\end{Bmatrix} = k \\begin{Bmatrix} n - 1 \\\\ k \\end{Bmatrix} + \\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00382","prefix":"-\\frac{2}{\\imath\\pi","display":true,"trigger":"automatic"}
+{"id":"c-00383","prefix":"\\begin{darray}{rcl} f'(x) ","display":true,"trigger":"automatic"}
+{"id":"c-00384","prefix":"|r|\\leq\\de","display":false,"trigger":"automatic"}
+{"id":"c-00385","prefix":"\\tilde{O}\\bigl( \\sqrt{T \\log T","display":false,"trigger":"automatic"}
+{"id":"c-00386","prefix":"\\begin{array}{l} \\texttt{12345678901234} \\\\ \\texttt{A test  1~~2\\ \\ 3} \\\\ \\verb|A test 1  2  3| \\end{","display":false,"trigger":"automatic"}
+{"id":"c-00387","prefix":"L_{\\log}(Y, \\hat{P}) = -\\lo","display":true,"trigger":"automatic"}
+{"id":"c-00388","prefix":"\\frac{1}{\\lambda_i","display":false,"trigger":"automatic"}
+{"id":"c-00389","prefix":"\\begin{gathered}\n  x = \\frac{1}{2} \\\\\n  y = \\sum_{i=1}^n i\n\\end{","display":false,"trigger":"automatic"}
+{"id":"c-00390","prefix":"L_\\text{Hinge}(y, w) = \\frac{1}{n_\\text{samples}}\n\\sum_{i=0}^{n_\\tex","display":true,"trigger":"automatic"}
+{"id":"c-00391","prefix":"f(x, a) = \\frac{1","display":true,"trigger":"automatic"}
+{"id":"c-00392","prefix":"\\hat{","display":false,"trigger":"automatic"}
+{"id":"c-00393","prefix":"\\left\\{ x \\in \\mathbb{R} \\,\\middle|\\, \\left\\lVert x \\right\\rVert < \\left\\lc","display":true,"trigger":"automatic"}
+{"id":"c-00394","prefix":"\\min_ {w, b} \\frac{1}{2} w^T w + C \\sum_{i=1}^{n","display":true,"trigger":"automatic"}
+{"id":"c-00395","prefix":"\\frac{x^2}{y^2} + z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} +\\nobreak z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} + ~ z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} + \\hspace{1em} z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} + z^2 = \\hspace*{1em}\nz^2 + \\frac{x^2}{y^2} =\n","display":false,"trigger":"automatic"}
+{"id":"c-00396","prefix":"\\be","display":true,"trigger":"automatic"}
+{"id":"c-00397","prefix":"\\begin{gather*} \\sum_{k=1}^{n} k \\\\ \\prod_{k=1}^{n} k \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00398","prefix":"L_{\\log}(Y, \\hat{P}) = -","display":true,"trigger":"automatic"}
+{"id":"c-00399","prefix":"\\frac{αβγδεϵζηθϑικλμνξοπϖρϱςστυφϕχψω}{ΓΔΘΞΠΣΦΨΩϝ\\mathbf{Ω}\\mathbf{\\Om","display":false,"trigger":"automatic"}
+{"id":"c-00400","prefix":"\\min_{w} \\frac{1}{S}\\sum_{i=1}^n s_i\n\\left(-y_i \\log(\\hat{p}(X_i)) - (1 - y_i) \\log(1 - \\hat{p}(X_i))\\right)\n+ \\frac{r(w)}{S C","display":true,"trigger":"automatic"}
+{"id":"c-00401","prefix":"f(x) = \\frac{1}{\\pi}\\int_0^\\infty \\exp(-t \\log t - xt)\\sin(\\pi t","display":true,"trigger":"automatic"}
+{"id":"c-00402","prefix":"H_{\\epsilon}(z) = \\begin{ca","display":true,"trigger":"automatic"}
+{"id":"c-00403","prefix":"\\left\\lgroup \\left\\lmoustache x \\right\\rm","display":true,"trigger":"automatic"}
+{"id":"c-00404","prefix":"f","display":true,"trigger":"automatic"}
+{"id":"c-00405","prefix":"\\begin{align} \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\ \\nabla \\cdot \\mathbf{B} &= 0 \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00406","prefix":"\\begin{align} U_2 \\Lambda U_2^T &= \\left(K_{21} U_1 \\Lambda^{-1}\\right) \\Lambda \\left(K_{21} U_1 \\Lambda^{-1}\\right)^T\n\\\\&= K_{21} U_1 (\\Lambda^{-1} \\Lambda) \\Lambda^{-1} U_1^","display":true,"trigger":"automatic"}
+{"id":"c-00407","prefix":"f(x, \\kappa) = \\frac{|\\beta|}{\\Gamma(\\alpha)}\n               (\\be","display":true,"trigger":"automatic"}
+{"id":"c-00408","prefix":"\\begin{ar","display":false,"trigger":"automatic"}
+{"id":"c-00409","prefix":"\\frac{1}{c(c-1)}\\sum_","display":true,"trigger":"automatic"}
+{"id":"c-00410","prefix":"\\begin{array}{l}\n    \\cancel x \\quad \\cancel{2B} + \\bcancel 5 +\\bcancel{5ay} \\\\\n    \\text{\\sout{5ab}","display":false,"trigger":"automatic"}
+{"id":"c-00411","prefix":"\\sqrt{\\sqrt{\\sqrt{x}}}_{\\sqrt{\\sqrt{x}}}^{\\sqrt{\\sqrt{\\sqrt{x}}}\n^{\\sqrt{\\sqrt{\\sqrt{x}}","display":false,"trigger":"automatic"}
+{"id":"c-00412","prefix":"f(\\mathbf{x}) = \\frac{\\kappa","display":true,"trigger":"automatic"}
+{"id":"c-00413","prefix":"\\text{post-test odds} = \\text{Likelihood ratio} \\times \\text{pre-test odd","display":true,"trigger":"automatic"}
+{"id":"c-00414","prefix":"Ai'(z) = -\\frac{z}{\\pi \\sqrt{3}","display":true,"trigger":"automatic"}
+{"id":"c-00415","prefix":"f(x, c) = \\frac{(1-x^2)^{c/2-1}}{B(1/","display":true,"trigger":"automatic"}
+{"id":"c-00416","prefix":"\\begin{array}{l} \\dfrac{1+\\phantom{x^{\\blue{2}}} = x}{1+x^{\\blue{2}} = x} \\left(\\vphantom{\\int_t} zzz \\right) \\left( X \\hphantom{\\frac{\\frac X X}{X}} \\right)\\\\ \\text{a \\phantom{123}} b \\hphantom{\\frac{1}{2}}=c \\vphantom{101112} d \\\\ \\sqrt{\\mathstrut a} + \\sqrt{\\mathstrut d","display":false,"trigger":"automatic"}
+{"id":"c-00417","prefix":"\\begin{array}{l}\n    \\text{``a'' b---c -- d----`e'-{-}-f} -- \\\\\n    \\text{\\it ``a'' b---c -- d----`e'-{-}","display":false,"trigger":"automatic"}
+{"id":"c-00418","prefix":"\\sum_{\\boldsymbol{\\alpha}}^{\\boldsymbol{\\beta}} \\boldsymbol{\\omega}+ \\boldsymbol{\\int_\\alpha^\\beta} \\bo","display":false,"trigger":"automatic"}
+{"id":"c-00419","prefix":"\\operatorname*{arg","display":true,"trigger":"automatic"}
+{"id":"c-00420","prefix":"f(x; a, b) = C_{a,b}^{-1}\n            \\left(1+\\frac{x}{\\left(a+b+x^2\\right)^{1/2}}\\right)^{a+1/2}\n            \\left(1-\\frac{x}{\\left(a+b+x^2\\right)^{1/2}}\\right","display":true,"trigger":"automatic"}
+{"id":"c-00421","prefix":"P_n^{(\\alpha, \\beta)}(x) = \\frac{(\\alpha + 1)_n}{\\Gamma(n + 1)}\n  {}_","display":true,"trigger":"automatic"}
+{"id":"c-00422","prefix":"\\texttt{top-k accuracy}(y, \\hat{f}) = \\frac{1}{n_\\text{samples}} \\sum_{i=0}^{n_\\text{samples}-1} \\s","display":true,"trigger":"automatic"}
+{"id":"c-00423","prefix":"\\begin{matrix}\n    \\frac{\\partial^2 f}{\\partial x_1^2} & \\frac{\\pa","display":true,"trigger":"automatic"}
+{"id":"c-00424","prefix":"\\begin{matrix} \\begin{pm","display":true,"trigger":"automatic"}
+{"id":"c-00425","prefix":"\\begin{array}{ll}\n    a\\kern1emb^{a\\kern1emb^{a\\kern1emb}} &\n    {\\footnotesize a\\kern1emb^{a\\kern1emb^{a\\kern1emb}}} \\\\\n    a\\mkern18mub^{a\\mkern18mub^{a","display":false,"trigger":"automatic"}
+{"id":"c-00426","prefix":"\\begin{Bmatrix} n \\\\ k \\end{Bmatrix} = k \\begin{Bmatrix} n - 1 \\\\ k \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00427","prefix":"\\begin{aligned}\n  \\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\[2pt]\n  \\nabla \\cdot \\mathbf{B} &= 0 \\\\[2pt]\n  \\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\[1em]\n  \\nabla \\times \\mathbf{B} &= \\mu_0 \\mathbf{J}\n\\end{","display":true,"trigger":"automatic"}
+{"id":"c-00428","prefix":"f(n) = \\begin{cases} n/2 & \\text{if $n$ is even} \\\\ 3n+1 & \\text{if $n$ is odd} \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00429","prefix":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( \\begin{m","display":true,"trigger":"automatic"}
+{"id":"c-00430","prefix":"\\oint_{\\partial \\Sigma} \\mathbf{B} \\cdot d\\boldsymbol{\\ell} = \\mu_0 \\iint_{\\Sigma} \\left( \\mathbf{J} + \\varepsilon_0 \\frac{\\partial \\mathbf{E}}{\\partial t","display":true,"trigger":"automatic"}
+{"id":"c-00431","prefix":"f(x) = \\sqrt{2/\\pi","display":true,"trigger":"automatic"}
+{"id":"c-00432","prefix":"0 \\le ","display":false,"trigger":"automatic"}
+{"id":"c-00433","prefix":"\\det\\begin{pmatrix} a_{11} - \\lam","display":true,"trigger":"automatic"}
+{"id":"c-00434","prefix":"\\a","display":false,"trigger":"automatic"}
+{"id":"c-00435","prefix":"\\Psi = \\sigma^2 \\mathbf{I","display":false,"trigger":"automatic"}
+{"id":"c-00436","prefix":"\\lambda, ","display":false,"trigger":"automatic"}
+{"id":"c-00437","prefix":"\\begin{array}{l}\n    \\cancel x \\quad \\cancel{2B} + \\bcancel 5 +\\bcancel{5ay} \\\\\n    \\text{\\sout{5ab}} + \\text{\\sout{5ABC}} + \\xcancel{\\oint_S{\\vec E\\cdot\\hat n\\,\\mathrm d a}} \\\\[0.3em]\n    \\frac{x+\\cancel B}{x+\\cancel x} + \\frac{x+\\cancel y}{x} + \\cancel{B}_1^2 + \\cancel{B^2} \\\\","display":false,"trigger":"automatic"}
+{"id":"c-00438","prefix":"\\mathrm{bdtr}(k, n, p) =\n\\s","display":true,"trigger":"automatic"}
+{"id":"c-00439","prefix":"\\langle P(y_l, \\hat{y}_l) | l \\in L \\r","display":false,"trigger":"automatic"}
+{"id":"c-00440","prefix":"\\begin{ar","display":false,"trigger":"automatic"}
+{"id":"c-00441","prefix":"\\begin{CD} A @>{f}>> B \\\\ @V{g}VV @VV{h}V ","display":true,"trigger":"automatic"}
+{"id":"c-00442","prefix":"\\begin{array}{l}\n    1+\\sqrt[3]{2}+\\sqrt[1923^234]{2^{2^{2^{2^{2^{2^{2^{2^{2^{2^{2^2}}}}}}}}","display":false,"trigger":"automatic"}
+{"id":"c-00443","prefix":"\\begin{array}{ll}\n    a\\kern1emb^{a\\kern1emb^{a\\kern1emb}} &\n    {\\footnotesize a\\kern1emb^{a\\kern1emb^{a\\kern1emb}}} \\\\\n    a\\mkern18mub^{a\\mkern18mub^{a\\mkern18mub}} &\n    {\\footnotesize a\\mkern18mub^{a\\mkern18mub^{a\\mkern18mub}}} \\\\\n    \\rule{1em}{1em}^{\\rule{1em}{1em}}\\rule{18mu}{18mu}^{\\rule{18mu}{18mu}} &\n    {\\footnotesize\\rule{1em}{1em}^{\\rule{1em}{1em}}\\rule{18mu}{18mu}^{\\rule{18m","display":false,"trigger":"automatic"}
+{"id":"c-00444","prefix":"f(x, a, b) = \\frac{\\Gamma(a+b) x^","display":true,"trigger":"automatic"}
+{"id":"c-00445","prefix":"p = \\frac{n}{","display":true,"trigger":"automatic"}
+{"id":"c-00446","prefix":"f(x, p, a, b) =\n    \\frac{(a^2 - b^2)^{p/2}}\n    {\\sqrt{2\\pi}a^{p-1/2}\n    K_p\\Big(\\sqrt{a^2 - b^2}\\Big)}\n    e^{bx} \\times \\frac{","display":true,"trigger":"automatic"}
+{"id":"c-00447","prefix":"\\min_{w, \\sigma} {\\sum_{i=1}^n\\left(\\sigma + H_{\\epsilon}\\left(\\frac{X_{i}w - y_{i}}{\\sigma}\\right)\\sigma\\right) + \\alpha {||w||_2","display":true,"trigger":"automatic"}
+{"id":"c-00448","prefix":"\\begin{a","display":false,"trigger":"automatic"}
+{"id":"c-00449","prefix":"\\frac{1}{\\left|L\\right","display":false,"trigger":"automatic"}
+{"id":"c-00450","prefix":"P\\left( A \\,\\middle\\vert\\, B \\right","display":true,"trigger":"automatic"}
+{"id":"c-00451","prefix":"f(S) = \\frac{|S|^{\\frac{\\nu - p - 1}{2}}}{2^{ \\frac{\\nu p}{2} }\n       |\\Sigma|^\\frac{\\nu}{2} \\Gamma_p \\left ( \\frac{\\nu}{2} \\right )}\n       \\ex","display":true,"trigger":"automatic"}
+{"id":"c-00452","prefix":"f(x; k, \\nu) = \\frac{k(k-1)\\n","display":true,"trigger":"automatic"}
+{"id":"c-00453","prefix":"\\sqrt[[]{y} + \\sqrt[\\left","display":false,"trigger":"automatic"}
+{"id":"c-00454","prefix":"f(x; a, b) = C_{a,b}^{-1}\n            \\left(1+\\frac{x}{\\left(a+b+x^2\\right)^","display":true,"trigger":"automatic"}
+{"id":"c-00455","prefix":"\\begin{array}{l}\n    \\overrightarrow{AB} \\quad \\overleftarrow{AB} \\quad \\Overrightarrow{AB} \\quad \\overleftrightarrow{AB} \\quad \\overgroup{AB} \\\\\n    \\overlinesegment{AB} \\quad \\overleftharpoon{AB} \\quad \\overrightharpoon{AB} \\quad \\left(\\underleftarrow{\\frac{value}{j}}\\right)  \\\\\n    \\widecheck{AB} \\quad \\widehat{ABC} \\quad \\widetilde{AB} \\quad \\widetilde{ABC} \\\\\n    \\overrightarrow{F} + \\overrightarrow{AB} + \\overrightarrow{F}^2 + \\overrightarrow{F}_2 + \\overrightarrow{F}_1^2 \\\\\n    \\overrightarrow{AB}^2+\\frac{\\overrightarrow{AB}}{\\overrightarrow{AB}} + \\sqrt{\\overrightarrow{AB}","display":false,"trigger":"automatic"}
+{"id":"c-00456","prefix":"F(d_n, d_d, n_c, f) = \\s","display":true,"trigger":"automatic"}
+{"id":"c-00457","prefix":"AIC = n \\log(2 \\pi \\sigma^2) + \\frac{\\sum_{i=1}^{n} (y_i - \\hat{y}_i)^2}{","display":true,"trigger":"automatic"}
+{"id":"c-00458","prefix":"k ","display":false,"trigger":"automatic"}
+{"id":"c-00459","prefix":"\\begin{ga","display":false,"trigger":"automatic"}
+{"id":"c-00460","prefix":"n_","display":false,"trigger":"automatic"}
+{"id":"c-00461","prefix":"\\min_{","display":true,"trigger":"automatic"}
+{"id":"c-00462","prefix":"R_{\\mathrm{G}}(x, y, z) =\n   \\frac{1}{4} \\int_0^{+\\infty} [(t + x) (t + y) (t + z)]^{-1/2}\n   \\left(\\frac{x}{t + x} + \\fra","display":true,"trigger":"automatic"}
+{"id":"c-00463","prefix":"\\beg","display":true,"trigger":"automatic"}
+{"id":"c-00464","prefix":"\\frac{a \\over b}{c \\br","display":false,"trigger":"automatic"}
+{"id":"c-00465","prefix":"\\raisebox{0.25em}{\\text{u","display":true,"trigger":"automatic"}
+{"id":"c-00466","prefix":"\\mathcal{O}(n_{\\text{samples}}(n_{\\text{features}} + n_{\\t","display":false,"trigger":"automatic"}
+{"id":"c-00467","prefix":"\\begin{gathered}\n    a + \\r","display":false,"trigger":"automatic"}
+{"id":"c-00468","prefix":"f(x) = \\","display":true,"trigger":"automatic"}
+{"id":"c-00469","prefix":"\\text{MSE}(y, \\hat{y}) = \\frac{1}{n_\\text{samples}} \\sum_{i=0}^{n_\\text{samples} - 1} (y_i ","display":true,"trigger":"automatic"}
+{"id":"c-00470","prefix":"{}_1F_1(a; b; x) = \\sum_{k = 0}^\\i","display":true,"trigger":"automatic"}
+{"id":"c-00471","prefix":"-\\int_0^z \\frac{","display":true,"trigger":"automatic"}
+{"id":"c-00472","prefix":"K = U \\Lambda U^T\n= \\begin{bmatrix} U_1 \\\\ U_2\\end{","display":true,"trigger":"automatic"}
+{"id":"c-00473","prefix":"f(x, n_1, n_2, \\lambda) =\n    \\exp\\left(\\frac{\\lambda}{2} +\n              \\lambda n_1 \\frac{x","display":true,"trigger":"automatic"}
+{"id":"c-00474","prefix":"f(x, df_1, df_2) = \\frac{df_2^{df_2/2} df_1^{df_1/2} x^{df_1 / 2-1}}\n                        {(df_2+df_1 x)^{(df_1+df_2)/2}\n                         B(df_1/2, ","display":true,"trigger":"automatic"}
+{"id":"c-00475","prefix":"\\left( 1 ","display":false,"trigger":"automatic"}
+{"id":"c-00476","prefix":"\\fr","display":false,"trigger":"automatic"}
+{"id":"c-00477","prefix":"\\texttt{balanced-accuracy}(y, \\hat{y}, w) = \\frac{1}{\\sum{\\hat{w}_i}} \\sum_i 1(\\hat{y}_i = y_","display":true,"trigger":"automatic"}
+{"id":"c-00478","prefix":"O(n_{\\mathrm{samples","display":false,"trigger":"automatic"}
+{"id":"c-00479","prefix":"w \\i","display":false,"trigger":"automatic"}
+{"id":"c-00480","prefix":"\\mathrm{B}(\\bo","display":true,"trigger":"automatic"}
+{"id":"c-00481","prefix":"G_n^{(p, q)}(x)\n  = \\binom{2","display":true,"trigger":"automatic"}
+{"id":"c-00482","prefix":"x \\ge ","display":false,"trigger":"automatic"}
+{"id":"c-00483","prefix":"f(x) = \\frac{1","display":true,"trigger":"automatic"}
+{"id":"c-00484","prefix":"\\beg","display":false,"trigger":"automatic"}
+{"id":"c-00485","prefix":"f(k) = \\binom{k+n-1}{","display":true,"trigger":"automatic"}
+{"id":"c-00486","prefix":"\\begin{align} U_2 \\Lambda U_2^T &= \\le","display":true,"trigger":"automatic"}
+{"id":"c-00487","prefix":"\\begin{aligned}\n\\textrm {subject to } & y_i - w^T \\phi (x_i) - b \\leq \\varepsilon + \\zeta_i,\\\\\n                      & w^T \\phi (x_i) + b - y_i \\leq \\varepsilon + \\zeta_i^*,","display":true,"trigger":"automatic"}
+{"id":"c-00488","prefix":"\\begin{gathered}\n    a \\mapsfrom b \\quad c ↤ d \\quad \\ma","display":false,"trigger":"automatic"}
+{"id":"c-00489","prefix":"\\begin{array}{l}\n    \\red{\\cancel x \\quad \\cancel{2B} + \\bcancel 5 +\\bcancel{5ay}} \\\\\n    \\color{green}{\\text{\\sout{5ab}","display":false,"trigger":"automatic"}
+{"id":"c-00490","prefix":"X = \\frac{U_n/d_n}{U_d/d_","display":true,"trigger":"automatic"}
+{"id":"c-00491","prefix":"\\begin{array}{l} bl{ack\\color{red}red\\textcolor{green}{green}red\\color{blue}blue}black \\\\ black\\left","display":false,"trigger":"automatic"}
+{"id":"c-00492","prefix":"f(x, \\nu) = \\frac{2 \\nu^\\nu}{\\Gamma(\\nu)} x^{2\\nu-1} \\exp(-","display":true,"trigger":"automatic"}
+{"id":"c-00493","prefix":"\\begin{alignedat}{2} 3x &","display":true,"trigger":"automatic"}
+{"id":"c-00494","prefix":"\\bar{y} = \\frac{1}{n} \\sum_{i=1}^{","display":false,"trigger":"automatic"}
+{"id":"c-00495","prefix":"\\begin{Bmatrix} n \\\\ k \\end{Bmatrix} = k \\begin{Bm","display":true,"trigger":"automatic"}
+{"id":"c-00496","prefix":"f(x) = - \\lo","display":true,"trigger":"automatic"}
+{"id":"c-00497","prefix":"x^\\frac","display":true,"trigger":"automatic"}
+{"id":"c-00498","prefix":"y = 1 - I_x(a, b) = ","display":true,"trigger":"automatic"}
+{"id":"c-00499","prefix":"f(x, \\mu) = \\frac{1}{\\","display":true,"trigger":"automatic"}
+{"id":"c-00500","prefix":"\\mathcal{O}(n^2_{\\tex","display":false,"trigger":"automatic"}
+{"id":"c-00501","prefix":"f(x) = \\frac{2}{\\","display":true,"trigger":"automatic"}
+{"id":"c-00502","prefix":"\\text{\\LaTeX}, \\text{\\TeX}, \\l","display":false,"trigger":"automatic"}
+{"id":"c-00503","prefix":"(\\cd","display":false,"trigger":"automatic"}
+{"id":"c-00504","prefix":"f(x) = ","display":true,"trigger":"automatic"}
+{"id":"c-00505","prefix":"Bi'(z) = \\frac{z}{\\sqrt{3}} \\left","display":true,"trigger":"automatic"}
+{"id":"c-00506","prefix":"\\begin{aligned} \\hat{\\mu} &= \\frac{1}{n} \\sum_{i=1}^{n} x_i \\\\ \\h","display":true,"trigger":"automatic"}
+{"id":"c-00507","prefix":"\\text{MedAE}(y, \\h","display":true,"trigger":"automatic"}
+{"id":"c-00508","prefix":"f(x, K) = \\frac{1}{2K} \\exp\\lef","display":true,"trigger":"automatic"}
+{"id":"c-00509","prefix":"F_\\beta = (1 + \\beta^2) \\frac{\\text{precision} \\times \\text{recall","display":true,"trigger":"automatic"}
+{"id":"c-00510","prefix":"\\begin{array}{l}\n    \\xrightarrow[ab]{ABC} + \\xRightarrow{ABC} \\\\\n    \\xrightleftharpoons[ab]{ABC} + \\xhookrightarrow[ab]{ABC} \\\\\n    \\xtwoheadrightarrow{ABC} + \\frac{\\xrightarrow[ab]{ABC}}{\\xrightarrow[ab]{ABC}} + \\left\\lvert\\xrightarrow[a","display":false,"trigger":"automatic"}
+{"id":"c-00511","prefix":"Y_v(z) = \\frac{1}{2\\imath} (H_","display":true,"trigger":"automatic"}
+{"id":"c-00512","prefix":"x_i \\in \\mathbf{R","display":false,"trigger":"automatic"}
+{"id":"c-00513","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00514","prefix":"K_v(x) \\sim \\sqrt{\\pi/","display":true,"trigger":"automatic"}
+{"id":"c-00515","prefix":"H^{(2)","display":true,"trigger":"automatic"}
+{"id":"c-00516","prefix":"\\begin{array}{l}\n  \\cdots;\\dots+\\dots\\int\\dots,\\dots \\\\\n  \\cdots{};\\ld","display":false,"trigger":"automatic"}
+{"id":"c-00517","prefix":"\\texttt{balanced-accuracy}(y, ","display":true,"trigger":"automatic"}
+{"id":"c-00518","prefix":"\\left. \\frac{d}{dx} f(x) \\right","display":true,"trigger":"automatic"}
+{"id":"c-00519","prefix":"L_{Hamming}(y, \\hat{y}) = \\frac{1","display":true,"trigger":"automatic"}
+{"id":"c-00520","prefix":"\\forall \\varepsilon > 0 \\; \\exists \\del","display":true,"trigger":"automatic"}
+{"id":"c-00521","prefix":"a\\mathrel{\\mathop{=","display":false,"trigger":"automatic"}
+{"id":"c-00522","prefix":"\\bigl[ 1 ","display":true,"trigger":"automatic"}
+{"id":"c-00523","prefix":"\\begin{array}{l}\n    \\overrightarrow{AB} \\quad \\overleftarrow{AB} \\quad \\Overrightarrow{AB} \\quad \\overleftrightarrow{AB} \\quad \\overgroup{AB} \\\\\n    \\overlinesegment{AB} \\quad \\overleftharpoon{AB} \\quad \\overrightharpoon{AB} \\quad \\left(\\underleftarrow{\\frac{value}{j}}\\right)  \\\\\n    \\widecheck{AB} \\quad \\widehat{ABC} \\quad \\widetilde{AB} \\quad \\widetilde{ABC} \\\\\n    \\overrightarrow{F} + \\overrightarrow{AB} + \\overrightarrow{F}^2 + \\overrightarrow{F}_2 + \\overrightarrow{F}_1^2 \\\\\n    \\overrightarrow{AB}^2+\\frac{\\overrightarrow{AB}}{\\overrightarrow{AB}} + \\sqrt{\\overrightarrow{AB}} + \\left\\lvert\\overrightarrow{AB}\\right\\rvert\n\\end{","display":false,"trigger":"automatic"}
+{"id":"c-00524","prefix":"\\ma","display":false,"trigger":"automatic"}
+{"id":"c-00525","prefix":"\\begin{array}{l}\n  \\boxed{F=ma} \\quad \\box","display":false,"trigger":"automatic"}
+{"id":"c-00526","prefix":"\\mathchoice{D}{T}{S}{SS","display":false,"trigger":"automatic"}
+{"id":"c-00527","prefix":"co","display":true,"trigger":"automatic"}
+{"id":"c-00528","prefix":"\\frac{x^2}{y^2} + z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} +\\nobreak z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} + ~ z^2 =\nz^2 + \\frac{x^2}{y^2} =\n\\frac{x^2}{y^2} + \\hspace{1em} z^2 =\nz^2 + \\frac{x^2","display":false,"trigger":"automatic"}
+{"id":"c-00529","prefix":"f(X) = (2 \\pi)^{-\\frac{mn}{2}}|U|^{-\\frac{n}{2}} |V|^{-\\frac{m}{2}}\n       \\exp\\left( -\\frac{1}{2} \\mathrm{Tr}\\left[ U^{-1} (X-M) V^{-1}\n       (X-M)^T \\right] \\ri","display":true,"trigger":"automatic"}
+{"id":"c-00530","prefix":"\\exp(-m) \\sum_{j = 0}^{\\lfloor{k}\\rfloor} \\frac{m^j","display":true,"trigger":"automatic"}
+{"id":"c-00531","prefix":"f(x, \\nu) = \\fra","display":true,"trigger":"automatic"}
+{"id":"c-00532","prefix":"\\frac{\\Gamma((df+1)/2)}{\\sqrt{\\pi df} \\Gamma(d","display":true,"trigger":"automatic"}
+{"id":"c-00533","prefix":"\\begin{p","display":false,"trigger":"automatic"}
+{"id":"c-00534","prefix":"\\begin{array}{cc}\n    a \\bmod 2 & b \\pod 3 \\\\\n    c \\pmod{4} & d \\mod{56} \\\\\n    \\displaystyle a\\bmod 2 & \\displaystyle b \\p","display":false,"trigger":"automatic"}
+{"id":"c-00535","prefix":"\\begin{aligned}\n\\textrm {subject to } & y_i - w^T \\phi (x_i) - b \\leq \\varepsilon + \\zeta_i,\\\\\n                      & w^T \\phi (x_i) + b - ","display":true,"trigger":"automatic"}
+{"id":"c-00536","prefix":"\\def\\arraystretch{1.5} \\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00537","prefix":"\\begin{bmatrix} 1 & 0 \\\\ 0 & \\lambda \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00538","prefix":"\\left\\lgroup \\left","display":true,"trigger":"automatic"}
+{"id":"c-00539","prefix":"\\begin{m","display":false,"trigger":"automatic"}
+{"id":"c-00540","prefix":"\\begin{rcases} a &= b \\\\ c &= d \\end{rcases} \\i","display":true,"trigger":"automatic"}
+{"id":"c-00541","prefix":"\\hat{p}_i  \\approx \\ope","display":false,"trigger":"automatic"}
+{"id":"c-00542","prefix":"\\begin{array}{l}\n    \\dfrac{a}{b","display":false,"trigger":"automatic"}
+{"id":"c-00543","prefix":"LRAP(y, \\hat{f}) = \\frac{1}{n_{\\text{samples}}}\n  \\sum_{i=0}^{n_{\\text{samples}} - 1} \\frac{1}{||y_i||_0}\n  \\sum_{j:y_{ij} = 1} \\frac{|\\mathcal","display":true,"trigger":"automatic"}
+{"id":"c-00544","prefix":"\\l","display":true,"trigger":"automatic"}
+{"id":"c-00545","prefix":"\\text{dev}(y, \\h","display":false,"trigger":"automatic"}
+{"id":"c-00546","prefix":"\\","display":false,"trigger":"automatic"}
+{"id":"c-00547","prefix":"f(x, c) ","display":true,"trigger":"automatic"}
+{"id":"c-00548","prefix":"\\begin{matrix} \\frac{a}{a\\raisebox{0.5em}{b}} \\cdot \\frac{a\\raisebox{-0.5em}{b}}{a} \\cdot \\sqrt{a\\raisebox{0.5em}{b}} \\cdot \\sqrt{a\\raisebox{-0.5em}{b}} \\cdot \\sqrt{a\\raisebox{0.5em}{b}\\raisebox{-0.5em}{b}} \\\\[2em] a + \\left(\\vcenter{\\","display":false,"trigger":"automatic"}
+{"id":"c-00549","prefix":"\\begin{aligned}\n\\min_{w, \\rho, \\xi} & \\quad \\frac{1}{2}\\Vert w \\Vert^2 - \\rho + \\frac{1}{\\nu n} \\sum_{i=1}^n \\xi_i \\\\\n\\text{s.t.} & \\quad \\langle w, x_i \\rangle \\geq \\rho - \\xi_i \\quad 1 \\leq i \\leq n \\\\\n& \\quad ","display":true,"trigger":"automatic"}
+{"id":"c-00550","prefix":"\\mathrm{bdtr}(k, n, p) =\nI_{1 - p}(n - \\","display":true,"trigger":"automatic"}
+{"id":"c-00551","prefix":"\\begin{array}{l}\n    1+\\sqr","display":false,"trigger":"automatic"}
+{"id":"c-00552","prefix":"\\text{pinball}(y, \\hat{y}) = ","display":true,"trigger":"automatic"}
+{"id":"c-00553","prefix":"\\left. \\fr","display":true,"trigger":"automatic"}
+{"id":"c-00554","prefix":"f(x","display":true,"trigger":"automatic"}
+{"id":"c-00555","prefix":"\\min_{w, b} \\frac{\\nu}{2}\\Vert ","display":true,"trigger":"automatic"}
+{"id":"c-00556","prefix":"\\text{D}(y, \\hat{y}) = \\frac{1}{n_\\text{samples}}\n\\sum_{i=0}^{n_\\text{samples} - 1}\n\\begin{cases}\n(y_i-\\hat{y}_i)^2, & \\text{for }p=0\\text{ (Normal)}\\\\\n2(y_i \\log(y_i/\\hat{y}_i) + \\hat{y}_i - y_i),  & \\text{for }p=1\\text{ (Poisson)}\\\\\n2(\\log(\\hat{y}_i/y_i) + y_i/\\hat{y}_i - 1),  & \\text{for }p=2\\text{ (","display":true,"trigger":"automatic"}
+{"id":"c-00557","prefix":"a \\big| b \\Big\\| c \\bigg/ d \\Bigg\\backslash e \\bigm","display":true,"trigger":"automatic"}
+{"id":"c-00558","prefix":"f(x) = \\frac{\\Gamma((\\nu + p)/2)}{\\Gamma(\\nu/2)\\nu^{p/2}\\pi^{p/2}|\\Sigma|^{1/2}}\n       \\left[1 + \\frac{1}{\\nu} (\\ma","display":true,"trigger":"automatic"}
+{"id":"c-00559","prefix":"\\begin{array}{lccccc}\n\\text{\\'\\i} & \\text{\\.\\i} & \\text{\\`\\i} & \\text{\\\"\\i} & \\text{\\H\\i} & \\text{\\r\\i} \\\\\n\\text{\\'\\j} & \\text{\\.\\j} & \\text{\\`\\j} & \\text{\\\"\\j} & \\text{\\H\\j} & \\text{\\r\\j} \\\\\n\\text{\\'a} & \\text{\\.a} & \\text{\\`a} & \\text{\\\"a} & \\text{\\H{a}} & \\text{\\r{a}} \\\\\n\\text{\\'A} & \\text{\\.A","display":false,"trigger":"automatic"}
+{"id":"c-00560","prefix":"\\bigl\\uparrow\\Bigl\\downarrow\\biggl\\updownarrow\n\\Biggl\\Uparrow\\Biggr\\Downarrow\\biggr\\langle\\Bigr\\}\\bigr\\rfloor\\; \\Set{ x | x<\\frac 1 2 } \\\\\n\\begin{pmatrix}\n    a & b & c\\\\\n    a & b & c\\\\\n    a & b & c\\\\\n\\end{pmatrix}\\; \\begin{bmatrix}\n    a & b & c\\\\\n    a & b & c\\\\\n    a & b & c\\\\\n","display":false,"trigger":"automatic"}
+{"id":"c-00561","prefix":"\\rule{","display":false,"trigger":"automatic"}
+{"id":"c-00562","prefix":"\\mathcal{N}(w|0,\\lambda^{-1}\\mathbf{I","display":true,"trigger":"automatic"}
+{"id":"c-00563","prefix":"k(x, y) = \\sum_i \\frac{","display":true,"trigger":"automatic"}
+{"id":"c-00564","prefix":"f(x, n_1, n_2, \\lambda) =\n    \\exp\\left(\\frac{\\lambda}{2} +\n              \\lambda n_1 \\frac{x}{2(n_1 x + n_2)}\n        \\right)\n    n_1^{n_1/2} n_2^{n_2/2} x^{n_1/2 - 1} \\\\\n    (n_2 + n_1 x)^{-(n_1 + n_2)/2}\n    \\gamma(n_1/2) \\ga","display":true,"trigger":"automatic"}
+{"id":"c-00565","prefix":"f(x, \\sigma^2; \\mu, \\lambda, \\alpha, \\beta) =\n    \\frac{\\sqrt{\\lambda}}{\\sqrt{2 \\pi \\sigma^2}}\n    \\frac{\\beta^\\alpha}{\\Gamma(\\alpha)}\n    \\left( \\frac{1}{\\sigma^2} \\right)^{\\alpha + 1}\n    \\exp \\left(- \\frac{2 \\beta + \\l","display":true,"trigger":"automatic"}
+{"id":"c-00566","prefix":"B(\\al","display":true,"trigger":"automatic"}
+{"id":"c-00567","prefix":"\\mathrm{Ax2","display":false,"trigger":"automatic"}
+{"id":"c-00568","prefix":"\\underset{w}{\\operatorname{arg\\,min\\,}} ||w||_0 \\text{ subject to } ||y-Xw||_","display":true,"trigger":"automatic"}
+{"id":"c-00569","prefix":"X \\ap","display":true,"trigger":"automatic"}
+{"id":"c-00570","prefix":"\\left\\uparrow \\begin{matrix} ","display":true,"trigger":"automatic"}
+{"id":"c-00571","prefix":"\\hat{w}_i = ","display":true,"trigger":"automatic"}
+{"id":"c-00572","prefix":"\\text{diag}","display":false,"trigger":"automatic"}
+{"id":"c-00573","prefix":"\\beta = \\frac{2}{","display":true,"trigger":"automatic"}
+{"id":"c-00574","prefix":"\\bar{I}_x(a, b) = 1 - I_x(a, b)\n                = 1 - \\frac{\\Gamma(a+b)}{\\Gamma(a)\\Gamma","display":true,"trigger":"automatic"}
+{"id":"c-00575","prefix":"\\mathop{\\rm max}\\limits_{a \\in A","display":true,"trigger":"automatic"}
+{"id":"c-00576","prefix":"\\begin{aligned} \\hat{\\mu} &= \\frac{1}{n} \\sum_{i=1}^{n} x_i \\\\ \\hat{\\sigma}^2 &= \\frac{1}{n-1} \\sum_{i=1}^{n} (x_i ","display":true,"trigger":"automatic"}
+{"id":"c-00577","prefix":"f(x, \\beta) = \\frac{\\beta}{\\Gamma(1/\\bet","display":true,"trigger":"automatic"}
+{"id":"c-00578","prefix":"\\oint_{\\partial S} \\mathbf{F} \\cdot d\\mathbf{r} = \\iint_S (\\nabla ","display":true,"trigger":"automatic"}
+{"id":"c-00579","prefix":"\\begin{array}{c|c:c} a & b & c \\\\ \\hline d & e & f \\\\ \\hdashline g & h & i \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00580","prefix":"L_\\text{Hinge}(y, w) = \\frac{1}{n_\\text{samples}} \\sum_{i=0}^{n_\\text{samples}-1} \\max\\left","display":true,"trigger":"automatic"}
+{"id":"c-00581","prefix":"\\frac{1}{\\left|S\\right|","display":false,"trigger":"automatic"}
+{"id":"c-00582","prefix":"\\begin{eq","display":true,"trigger":"automatic"}
+{"id":"c-00583","prefix":"\\begin{matrix} \\textsf{abc123 \\textbf{abc123} \\textit{abc123}}\\\\ \\text{abc123 \\textbf{abc123} \\t","display":false,"trigger":"automatic"}
+{"id":"c-00584","prefix":"\\mathtt{Ax2k\\breve{a}\\","display":false,"trigger":"automatic"}
+{"id":"c-00585","prefix":"\\sig","display":false,"trigger":"automatic"}
+{"id":"c-00586","prefix":"w \\leftarrow w - \\eta \\left[\\alpha \\frac{\\partial R(w)}{\\partial w}\n+ \\frac{\\partial L(w^T x_i + b, y_i)}{\\partial ","display":true,"trigger":"automatic"}
+{"id":"c-00587","prefix":"\\text{post-test odds} = \\text{Li","display":true,"trigger":"automatic"}
+{"id":"c-00588","prefix":"\\text{MAPE}(y, \\hat{y}) = \\frac{1}{n_{\\text{samples}}} \\sum_{i=0}^{n_{\\text{samples}}-1} \\frac{{","display":true,"trigger":"automatic"}
+{"id":"c-00589","prefix":"g(x, \\alpha, \\beta, \\delta, \\mu) =\n\\frac{\\alpha\\delta K_1\\left(\\alpha\\sqrt{\\delta^2 + (x - \\mu)^2}\\right)}\n{\\pi \\sqrt{\\delta^2 + (x - \\mu)^2}} \\,\ne^{\\delta \\sqrt{\\alp","display":true,"trigger":"automatic"}
+{"id":"c-00590","prefix":"\\sigma^2 = \\frac{\\sum_{i=1}^{n} (y_i - \\hat{y}_i)^2","display":true,"trigger":"automatic"}
+{"id":"c-00591","prefix":"Bi'(z","display":true,"trigger":"automatic"}
+{"id":"c-00592","prefix":"\\begin{array}{ll}\n  \\mathrm H\\kern 1em\\mathrm H \\text{\\tiny (1em)}\n  & \\mathrm H\\kern 1ex\\mathrm H \\text{\\tiny (1ex)} \\\\\n  \\mathrm H{\\scriptstyle \\kern 1em}\\mathrm H \\text{\\tiny (ss 1em)}\n  & \\mathrm H{\\scriptstyle \\kern 1ex}\\mathrm H \\text{\\tiny (ss 1ex)} \\\\\n  \\mathrm H{\\small \\kern 1em}\\mathrm H \\text{","display":false,"trigger":"automatic"}
+{"id":"c-00593","prefix":"d_{\\beta}(X, Y) = \\sum_{i,j} \\frac{1","display":true,"trigger":"automatic"}
+{"id":"c-00594","prefix":"\\begin{a","display":false,"trigger":"automatic"}
+{"id":"c-00595","prefix":"\\Braket{\\","display":true,"trigger":"automatic"}
+{"id":"c-00596","prefix":"2 \\","display":false,"trigger":"automatic"}
+{"id":"c-00597","prefix":"\\text{softmax}(z)_i = \\frac{\\exp(z_i)}{\\sum_{l=1}^k\\e","display":true,"trigger":"automatic"}
+{"id":"c-00598","prefix":"\\begin{al","display":true,"trigger":"automatic"}
+{"id":"c-00599","prefix":"\\left( X^{\\smash 2} \\right) \\sqrt{\\smash[b]{y","display":false,"trigger":"automatic"}
+{"id":"c-00600","prefix":"\\begin{gathered} \\cos^2 \\theta + \\sin^2 \\theta = 1 \\\\ e^{i\\pi} + 1 = 0 \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00601","prefix":"F_\\beta(A, B) := \\left(1 + \\beta^2\\right) \\f","display":false,"trigger":"automatic"}
+{"id":"c-00602","prefix":"{\\displaystyle","display":false,"trigger":"automatic"}
+{"id":"c-00603","prefix":"\\begin{array}{l}\n  \\cdo","display":false,"trigger":"automatic"}
+{"id":"c-00604","prefix":"\\begin{gather} x^2 \\tag{A} \\\\ y^2 \\tag{B} \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00605","prefix":"f(x) = \\frac{","display":true,"trigger":"automatic"}
+{"id":"c-00606","prefix":"\\begin{array}{l}\n    \\displaystyle \\int + \\oint + \\iint + \\oiint_i^n \\\\[0.6em]\n    \\displaystyle \\iiint + \\oiiint + \\textstyle \\int + ","display":false,"trigger":"automatic"}
+{"id":"c-00607","prefix":"\\begin{aligned} f(x) &= (x+1)^2 \\\\ &= x^","display":true,"trigger":"automatic"}
+{"id":"c-00608","prefix":"\\mathsf{ReLU}(u) = \\max\\{0, u\\} \\qquad \\te","display":true,"trigger":"automatic"}
+{"id":"c-00609","prefix":"P(A, B) := \\frac{\\left| A \\cap B \\right|}{\\left","display":false,"trigger":"automatic"}
+{"id":"c-00610","prefix":"F = \\sum_{j=0}^k {{n + j - 1}\\","display":true,"trigger":"automatic"}
+{"id":"c-00611","prefix":"\\sum_{\\boldsymbol{\\alpha}}^{\\boldsymbol{\\beta}} \\boldsymbol{\\omega}+ \\boldsymbol{\\int_\\alpha^\\beta} \\boldsymbol{\\Omega + {}} \\\\\n\\boldsymbol{\\lim_{x \\to \\infty} \\log Ax2k\\omega\\Omega\\imath+} \\\\\nx \\boldsymbol{+} y \\boldsymbol{=} ","display":false,"trigger":"automatic"}
+{"id":"c-00612","prefix":"x = 1 \\quad \\text{where } \\textrm{rm} ","display":true,"trigger":"automatic"}
+{"id":"c-00613","prefix":"MCC = \\frac{","display":true,"trigger":"automatic"}
+{"id":"c-00614","prefix":"\\def\\pair#1#2{\\left","display":true,"trigger":"automatic"}
+{"id":"c-00615","prefix":"R_{\\mathrm{F}}(x, y, z) =\n   \\frac{1}{2} \\int_0^{+\\infty} [(t + x) (t + y) ","display":true,"trigger":"automatic"}
+{"id":"c-00616","prefix":"P_n^{(\\alpha, \\beta)}(x) = \\frac{(\\alp","display":true,"trigger":"automatic"}
+{"id":"c-00617","prefix":"\\begin{gathered}\n    a + \\reflectbox{abc} = b \\\\\n    \\reflectbox{$x^2 + \\frac{a}{b}$}\n    \\quad \\mathreflectbox{x^2 + \\frac{a","display":false,"trigger":"automatic"}
+{"id":"c-00618","prefix":"\\begin{matrix}\n    {\\sin_2^2 \\lim_2^2 \\int_2^2 \\sum_2^2}\n    {\\displaystyle \\lim_2^2 \\int_2^2 \\intop_2^2 \\sum_2^2} \\\\\n    \\limsup_{x \\rightarrow \\infty} x \\stackrel{?}= \\l","display":false,"trigger":"automatic"}
+{"id":"c-00619","prefix":"f(x) = \\frac{n!}{x_1! \\cdots x_k!} p_1^{x_1} \\cdots p_k^{x","display":true,"trigger":"automatic"}
+{"id":"c-00620","prefix":"\\alp","display":false,"trigger":"automatic"}
+{"id":"c-00621","prefix":"LRAP(y, \\hat{f}) = \\frac{1}{n_{\\text{samples}}}\n  \\sum_{i=0}^{n_{\\text{samples}} - 1} \\frac{1}{||y_i||_0}\n  \\sum_{j:y_{ij","display":true,"trigger":"automatic"}
+{"id":"c-00622","prefix":"(0, \\in","display":false,"trigger":"automatic"}
+{"id":"c-00623","prefix":"|x| = \\begin{cases} x & \\text{if } x \\ge 0 \\\\ -x & \\text{otherwise} \\end{","display":true,"trigger":"automatic"}
+{"id":"c-00624","prefix":"\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^","display":true,"trigger":"automatic"}
+{"id":"c-00625","prefix":"\\text{\\small small \\l","display":true,"trigger":"automatic"}
+{"id":"c-00626","prefix":"W_1 \\in \\ma","display":false,"trigger":"automatic"}
+{"id":"c-00627","prefix":"\\su","display":true,"trigger":"automatic"}
+{"id":"c-00628","prefix":"L(y_i, f(x_i)) = \\log(1 + \\exp (-y_i f(","display":false,"trigger":"automatic"}
+{"id":"c-00629","prefix":"i\\hbar \\frac{\\partial}{\\partial t} \\Psi(","display":true,"trigger":"automatic"}
+{"id":"c-00630","prefix":"\\begin{array}{l}\n    \\displaystyle \\int + \\oint + \\iint + \\oiint_i^n \\\\[0.6em]\n    \\displaystyle \\iiint + \\oiiint + \\textstyle \\int + \\oint_i^","display":false,"trigger":"automatic"}
+{"id":"c-00631","prefix":"\\hat{f} \\in \\mathbb{R}^{n_\\text{samples} \\t","display":false,"trigger":"automatic"}
+{"id":"c-00632","prefix":"y = I_x(a, b) = \\frac{\\Gamma(a+b)}{\\Gamma(a)\\Gamma(b)}\n\\int_0^x t^{a-1}(1-t)^{b","display":true,"trigger":"automatic"}
+{"id":"c-00633","prefix":"\\frac{1}{\\le","display":false,"trigger":"automatic"}
+{"id":"c-00634","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00635","prefix":"f(x) = ","display":true,"trigger":"automatic"}
+{"id":"c-00636","prefix":"\\begin{ar","display":false,"trigger":"automatic"}
+{"id":"c-00637","prefix":"p = \\fr","display":true,"trigger":"automatic"}
+{"id":"c-00638","prefix":"\\begin{aligned} \\hat{\\mu} &= \\frac{1}{n} \\sum_{i=1}^{n} x_i ","display":true,"trigger":"automatic"}
+{"id":"c-00639","prefix":"f(x) = \\frac{1}{|x| \\sqrt{2\\pi |x|}} \\exp{ \\left(-\\f","display":true,"trigger":"automatic"}
+{"id":"c-00640","prefix":"\\mathrm{kl\\_div}(x, y) =\n  \\begin{c","display":true,"trigger":"automatic"}
+{"id":"c-00641","prefix":"\\begin{matrix} \\frac{a}{a\\raisebox{0.5em}{b}} \\cdot \\frac{a\\raisebox{-0.5em}{b}}{a} \\cdot \\sqrt{a\\raisebox{0.5em}{b}} \\cdot \\sqrt{a\\raisebox{-0.5em}{b}} \\cdot \\sqrt{a\\raisebox{0.","display":false,"trigger":"automatic"}
+{"id":"c-00642","prefix":"f(k) = \\binom{","display":true,"trigger":"automatic"}
+{"id":"c-00643","prefix":"y_1 = \\alpha \\sigma - \\frac{\\log x - \\mu}{\\sig","display":false,"trigger":"automatic"}
+{"id":"c-00644","prefix":"k(x,y) = \\langle \\phi(x), \\phi(y) \\ra","display":true,"trigger":"automatic"}
+{"id":"c-00645","prefix":"\\begin{","display":false,"trigger":"automatic"}
+{"id":"c-00646","prefix":"\\fr","display":true,"trigger":"automatic"}
+{"id":"c-00647","prefix":"\\left\\langle \\phi \\middle| \\hat{H} \\middle| \\psi \\right\\r","display":true,"trigger":"automatic"}
+{"id":"c-00648","prefix":"f(x, \\sigma^2; \\mu, \\lambda, \\alpha, \\beta) =\n    \\frac{\\sqrt{\\lambda}}{\\sqrt{2 \\pi \\sigma^2}}\n    \\frac{\\beta^\\alpha","display":true,"trigger":"automatic"}
+{"id":"c-00649","prefix":"1\\begin{array}","display":false,"trigger":"automatic"}
+{"id":"c-00650","prefix":"\\hat{p}_{i,0} = 1 - \\","display":false,"trigger":"automatic"}
+{"id":"c-00651","prefix":"\\mathsf{Ax2k\\breve{a","display":false,"trigger":"automatic"}
+{"id":"c-00652","prefix":"R_{\\mathrm{J","display":true,"trigger":"automatic"}
+{"id":"c-00653","prefix":"\\char\"41 + \\char'101 + \\char65 + \\c","display":false,"trigger":"automatic"}
+{"id":"c-00654","prefix":"f(x) = \\frac{1}{\\pi (1 ","display":true,"trigger":"automatic"}
+{"id":"c-00655","prefix":"f(x, s) = \\frac{1}{s x \\sqrt{2\\pi","display":true,"trigger":"automatic"}
+{"id":"c-00656","prefix":"\\frac{1}{c(c-1)}\\sum_{j=1}^{c}\\sum_{k > j}^c (\\text{AUC}(j | k) +\n\\text{AUC}(k | ","display":true,"trigger":"automatic"}
+{"id":"c-00657","prefix":"P(\\chi^{\\prime 2} \\ve","display":true,"trigger":"automatic"}
+{"id":"c-00658","prefix":"f(x) = \\frac{\\Gamma((\\nu + p)/2)}{\\Gamma(\\nu/2)\\nu^{p/2}\\pi^{p/2}|\\Sigma|^{1/2}}\n       \\left[1 + \\frac{1}{\\nu} (\\mathbf{x} - \\boldsymbol{\\mu})^{\\top}\n       \\boldsymbol{","display":true,"trigger":"automatic"}
+{"id":"c-00659","prefix":"p = \\int_0^x \\frac{\\Gamma(a + b)}{\\Gam","display":true,"trigger":"automatic"}
+{"id":"c-00660","prefix":"\\d","display":false,"trigger":"automatic"}
+{"id":"c-00661","prefix":"f(x, a, b) = \\frac{1}{x \\log(","display":true,"trigger":"automatic"}
+{"id":"c-00662","prefix":"\\frac{","display":true,"trigger":"automatic"}
+{"id":"c-00663","prefix":"C = \\frac{1","display":false,"trigger":"automatic"}
+{"id":"c-00664","prefix":"f(x, c) = \\begin{c","display":true,"trigger":"automatic"}
+{"id":"c-00665","prefix":"f(x, a) = \\","display":true,"trigger":"automatic"}
+{"id":"c-00666","prefix":"L_\\text{Hinge}(y, w) = \\frac{1}{n_\\text{samples}}\n\\sum_{i=0}^{n_\\text{samples}-1} \\max\\left\\{1 + \\hat{w}_{i, y_","display":true,"trigger":"automatic"}
+{"id":"c-00667","prefix":"\\hbox{a $b$ c","display":false,"trigger":"automatic"}
+{"id":"c-00668","prefix":"\\mathbb{Ax2k\\breve{a}","display":false,"trigger":"automatic"}
+{"id":"c-00669","prefix":"\\lambda ","display":false,"trigger":"automatic"}
+{"id":"c-00670","prefix":"\\bigl\\uparrow\\Bigl\\downarrow\\biggl\\updownarrow\n\\Biggl\\Uparrow\\Biggr\\Downarrow\\biggr\\langle\\Bigr\\}\\bigr\\rfloor\\; \\Set{ x | x<\\","display":false,"trigger":"automatic"}
+{"id":"c-00671","prefix":"d_{\\mathrm{Fro}}(","display":true,"trigger":"automatic"}
+{"id":"c-00672","prefix":"\\","display":true,"trigger":"automatic"}
+{"id":"c-00673","prefix":"\\begin{split} H &= -\\sum_i p_","display":true,"trigger":"automatic"}
+{"id":"c-00674","prefix":"B(\\alpha) = \\frac{\\prod_{i=1}{K}\\Gamma(\\alpha_i)}\n                 {\\G","display":true,"trigger":"automatic"}
+{"id":"c-00675","prefix":"f(x, a, b, c) = \\frac{c x^{c-1} \\exp(-x^c)}{\\exp(-a^c) - \\exp(-b^c)","display":true,"trigger":"automatic"}
+{"id":"c-00676","prefix":"\\min_{W} { \\frac{1}{2n_{\\text{samples}}} ||X W - Y||_{\\text{Fro}}^2 + \\alpha \\rho ||W||_{2 1} +\n\\frac{\\alpha(1-\\rho)","display":true,"trigger":"automatic"}
+{"id":"c-00677","prefix":"f(x, c) = ","display":true,"trigger":"automatic"}
+{"id":"c-00678","prefix":"\\dfrac{","display":true,"trigger":"automatic"}
+{"id":"c-00679","prefix":"\\begin{matrix} \\text{for $a < b$ and $ c < d $}. \\\\ \\textsf{for $a < b$ and $ c < d $}. \\\\ \\textsf{for $a < b \\textbf{ and ","display":false,"trigger":"automatic"}
+{"id":"c-00680","prefix":"\\operatorname{softmax}(z)_j = \\frac{e^","display":true,"trigger":"automatic"}
+{"id":"c-00681","prefix":"\\begin{matrix}\n    ^3+[-1][1-1]1=1(=1)\\lvert a\\rvert~b \\\\\n    \\scriptstyle{^3+[-1][1-1]1=1(=1)\\lvert a\\rvert~b} \\\\\n    \\scriptscriptstyle{^3+[-1][1-1]","display":false,"trigger":"automatic"}
+{"id":"c-00682","prefix":"\\begin{array}{l}\n    1+\\sqrt[3]{2}+\\s","display":false,"trigger":"automatic"}
+{"id":"c-00683","prefix":"L(y_i, f(x_i)) ","display":false,"trigger":"automatic"}
+{"id":"c-00684","prefix":"\\","display":false,"trigger":"automatic"}
+{"id":"c-00685","prefix":"\\begin{al","display":true,"trigger":"automatic"}
+{"id":"c-00686","prefix":"(y-\\","display":false,"trigger":"automatic"}
+{"id":"c-00687","prefix":"y \\i","display":false,"trigger":"automatic"}
+{"id":"c-00688","prefix":"\\left(\\begin{array}{|rl:c||}\n    1&2&3\\\\ \\hline\n    1+1&2+1&3+1\\cr1\\over2&\\scriptstyle 1/2&\\frac12\\\\[1ex] \\hline \\hdashline\n    \\begin{pmatrix}x\\\\y\\end{pmatrix}&0&\\begin{vmatrix}a&b\\\\c&d\\end{","display":false,"trigger":"automatic"}
+{"id":"c-00689","prefix":"2 R_{\\mathrm{G}}(x, y, z) =\n   z R_{\\m","display":true,"trigger":"automatic"}
+{"id":"c-00690","prefix":"\\Pr\\Bigl( \\bigl| S_n - n p \\bigr| \\ge \\epsilon n ","display":true,"trigger":"automatic"}
+{"id":"c-00691","prefix":"K = U \\Lambda U^T\n= \\begin{bmatrix} U_1 \\\\ U_2\\end{bmatrix} \\Lambda \\beg","display":true,"trigger":"automatic"}
+{"id":"c-00692","prefix":"\\left( \\begin{smallmatrix} p & q \\\\ r & s \\end{smallmatrix} \\right","display":true,"trigger":"automatic"}
+{"id":"c-00693","prefix":"\\begin{aligned}\n(U^*, V^*) = \\underset{U, V}{\\operatorname{arg\\,min\\,}} & \\frac{1}{2}\n             ||X-UV||_{\\text{Fro}}^2+\\alpha||V||_{1","display":true,"trigger":"automatic"}
+{"id":"c-00694","prefix":"\\left(\\begin{array}{|rl:c||}\n    1&2&3\\\\ \\hline\n    1+1&2+1&3+1\\cr1\\over2&\\scriptstyle 1/2&\\frac12\\\\[1ex] \\hline \\hdashline\n    \\begin{pmatrix}x\\\\y\\end{pmatrix}&0&\\begin{vmatrix}a&b\\\\c&d\\end{vmatrix}\n\\end{array}\\right] \\\\\n\\begin{smallmatrix} a & b \\\\ c & d \\end{smallmatrix} \\;\\;\n\\begin{","display":false,"trigger":"automatic"}
+{"id":"c-00695","prefix":"\\frac{1}{\\left|S\\","display":false,"trigger":"automatic"}
+{"id":"c-00696","prefix":"\\frac{1}{","display":false,"trigger":"automatic"}
+{"id":"c-00697","prefix":"\\begin{array}{ll}\n  \\mathrm H\\kern 1em\\mathrm H \\text{\\tiny (1em)}\n  & \\mathrm H\\kern 1ex\\mathrm H \\text{\\tiny (1ex)} \\\\\n  \\mathrm H{\\scriptstyle \\kern 1em}\\mathrm H \\text{\\tiny (ss 1em)}\n  & \\mathrm H{\\scriptstyle \\kern 1ex}\\mathrm H \\text{\\tiny (ss 1ex)} \\\\\n  \\ma","display":false,"trigger":"automatic"}
+{"id":"c-00698","prefix":"\\min_{w, ","display":true,"trigger":"automatic"}
+{"id":"c-00699","prefix":"S = \\sum_{i=1}^n \\sum_{k=0","display":false,"trigger":"automatic"}
+{"id":"c-00700","prefix":"\\begin{pmatrix} \\begin{cases} \\begin{aligned} a &= \\left( ","display":true,"trigger":"automatic"}
+{"id":"c-00701","prefix":"\\text{D}(y, \\hat{y}) = \\frac{1}{n_\\text{samples}}\n\\sum_{i=0}^{n_\\text{samples} - 1}\n\\begin{cases}\n(y_i-\\hat{y}_i)^2, & \\text{for }p=0\\text{ (Normal)}\\\\\n2(y_i \\log(y_i/\\hat{y}_i) + \\hat{y}_i - y_i),  & \\text{for }p=1\\text{ (Poisson)}\\\\\n2(\\log(\\hat{y}_i/y_i) + y_i/\\hat{y}_i - 1),  & \\text{for }p=2\\text{ (Gamma)}\\\\\n2\\lef","display":true,"trigger":"automatic"}
+{"id":"c-00702","prefix":"\\def\\a","display":true,"trigger":"automatic"}
+{"id":"c-00703","prefix":"\\Psi(\\chi) = \\Phi(\\chi) - \\c","display":true,"trigger":"automatic"}
+{"id":"c-00704","prefix":"\\min_W -\\frac{1}{S}\\sum_{i=1}^n \\sum_{k=0}^{K-1} s_{ik} [y_i = k] \\lo","display":true,"trigger":"automatic"}
+{"id":"c-00705","prefix":"\\begin{","display":false,"trigger":"automatic"}
+{"id":"c-00706","prefix":"L_{0-1}(y, \\hat{y}) = \\frac{1}{n_\\text{samples}} \\sum_{i=0}^{n_\\text{samples}-1} 1(\\hat{y","display":true,"trigger":"automatic"}
+{"id":"c-00707","prefix":"p(z, \\theta, \\beta |w, \\a","display":false,"trigger":"automatic"}
+{"id":"c-00708","prefix":"\\frac{\\textcolor{blue}{\\rule{1em}{2em}}}{","display":false,"trigger":"automatic"}
+{"id":"c-00709","prefix":"\\texttt{accuracy}(y, \\hat{y}) = \\frac{1}{n_\\text{samples}} \\sum_{i=0}^{n_\\text{s","display":true,"trigger":"automatic"}
+{"id":"c-00710","prefix":"\\iiint_V \\left( \\","display":true,"trigger":"automatic"}
+{"id":"c-00711","prefix":"\\begin{aligned} % header\n  x &= 1 \\\\ % first row\n  y &= \\frac{% numerator\n    a}{b} % denominator\n\\end{","display":true,"trigger":"automatic"}
+{"id":"c-00712","prefix":"\\vec{A}","display":false,"trigger":"automatic"}
+{"id":"c-00713","prefix":"w \\leftarrow w - \\eta \\l","display":true,"trigger":"automatic"}
+{"id":"c-00714","prefix":"\\lim_{(a, b) \\rightarrow (a_0, b_0)} \\mathrm{betainc}(a, ","display":true,"trigger":"automatic"}
+{"id":"c-00715","prefix":"R_{\\mathrm{G}}(x, y, z) =\n   \\frac{1}{4} \\int_","display":true,"trigger":"automatic"}
+{"id":"c-00716","prefix":"(z)_m = \\fra","display":true,"trigger":"automatic"}
+{"id":"c-00717","prefix":"\\begin{gathered}\n    a + \\reflectbox{abc} = b \\\\\n    \\reflectbox{$x^2 + \\frac{a}{b}$}\n    \\quad \\mathreflectbox{x^2 + \\frac{a}{b}} \\\\\n    x_{\\mat","display":false,"trigger":"automatic"}
+{"id":"c-00718","prefix":"\\begin{alignat}{2} x &= 1 & y &= 2 \\tag","display":true,"trigger":"automatic"}
+{"id":"c-00719","prefix":"2\\sum_{i \\in \\{0, 1, ..., k","display":false,"trigger":"automatic"}
+{"id":"c-00720","prefix":"\\left\\| \\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00721","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00722","prefix":"f(x, c) = \\exp","display":true,"trigger":"automatic"}
+{"id":"c-00723","prefix":"\\biggl\\{ x \\in \\mathbb{R}^d : \\lVert x \\rVert \\le 1 \\b","display":true,"trigger":"automatic"}
+{"id":"c-00724","prefix":"\\begin{a","display":true,"trigger":"automatic"}
+{"id":"c-00725","prefix":"R^2(y, \\hat{y}) = 1 - \\frac{\\sum_{i=1}^{n} (y_i - \\hat{y}_i)^2}{\\s","display":true,"trigger":"automatic"}
+{"id":"c-00726","prefix":"P\\left( A \\,\\middle\\vert\\, B \\right) = \\frac{P(B \\mid A)\\, P(A)}{\\su","display":true,"trigger":"automatic"}
+{"id":"c-00727","prefix":"\\begin{dcases} \\int_0^\\infty e^{-x}\\,dx & x > 0 \\\\ \\begin{cases} 1 & y \\\\ 0 & z \\e","display":true,"trigger":"automatic"}
+{"id":"c-00728","prefix":"\\mathrm{bdtr}(k, n, p) =\nI_{1 - p}(n - \\lfloor k \\rfloor, \\lf","display":true,"trigger":"automatic"}
+{"id":"c-00729","prefix":"\\begin{","display":true,"trigger":"automatic"}
+{"id":"c-00730","prefix":"\\sqrt{\\sqrt{\\sqrt{x}}}_{\\sqrt{\\sqrt{x}}}^{\\sqrt{\\sqrt{\\sqrt{x}}}\n^{\\sqrt{\\sqrt{\\sqrt{x}}}}} \\\\\n\\sqrt{\\frac{\\fr","display":false,"trigger":"automatic"}

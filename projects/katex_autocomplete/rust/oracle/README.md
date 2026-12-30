@@ -407,7 +407,7 @@ formula: the anchor is the token from which all longer prefixes get the same
 ## The evaluation set
 
 ```sh
-npm run evalset:check                 # eval/check.mjs on the seed set
+npm run evalset:check                 # eval/check.mjs on every set
 npm run evalset:report                # the same, writing the report files
 node rust/oracle/eval/testdata/selftest.mjs   # harvest and filter, on invented files
 npm run eval:notes:selftest
@@ -419,7 +419,8 @@ committed one. How to use it and how to submit a producer is in
 [the evaluation set's README](../fixtures/eval/README.md).
 
 The frozen set v1 is built from downloaded sources, once, with the owner's
-approval (not done yet): `eval/sources.json` pins the files by commit,
+approval (done 2026-12-30): `eval/sources.json` pins the files by commit and
+SHA-256,
 `eval/fetch.mjs` downloads them into a new empty folder outside the repository,
 `eval/harvest.py` (run with `python -I`) takes the math out of them without
 running any of it, and `eval/filter.mjs` keeps what KaTeX renders. Each script's
