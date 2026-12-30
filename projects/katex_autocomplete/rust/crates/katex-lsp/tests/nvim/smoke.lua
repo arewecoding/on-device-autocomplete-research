@@ -10,8 +10,9 @@
 -- Then a second, embedded Neovim with editors/nvim/example-init.lua accepts
 -- items with <C-y> through vim.lsp.completion and checks the buffer: snippet tab
 -- stops, a word tail that Neovim keeps, the indentation of a snippet of several
--- lines, and the `\r` that such a snippet leaves in a `dos` buffer. It is a second process because Insert mode needs a main loop
--- that reads keys, which a `-l` script does not have.
+-- lines, also in a `dos` buffer, where no `\r` may stay in a line. It is a
+-- second process because Insert mode needs a main loop that reads keys, which a
+-- `-l` script does not have.
 --
 -- Nothing is written to disk. Exits 0, or 1 with a message.
 
@@ -108,7 +109,7 @@ local function apply_completions(server, project, here)
       vim.o.swapfile = false
       vim.lsp.config('katex_lsp', { cmd = { server } })
       vim.cmd.edit(vim.fn.fnameescape(file))
-      -- Not the platform's default: `dos` is a known bug, checked last.
+      -- The same on every platform; `dos` is checked last.
       vim.bo.fileformat = 'unix'
     ]],
     server,
@@ -200,16 +201,15 @@ local function apply_completions(server, project, here)
   await_lines('aligned slot', { '  $$', '  \\begin{aligned}', '    x', '  \\end{aligned}', '  $$' })
   say('accept on an indented line: aligned keeps the indentation')
 
-  -- Known bug, the default for a new file on Windows: in a `dos` buffer the
-  -- server puts CRLF in the snippet and vim.snippet splits only on `\n`.
+  -- The default for a new file on Windows. The server then holds CRLF text, and
+  -- its snippet must still hold `\n` alone: vim.snippet splits only on that.
   keys('<Esc>')
   lua([[vim.bo.fileformat = 'dos']])
-  accept({ '  $$', line, '  $$' }, 2, #line, 'aligned')
-  await_lines(
-    'aligned in a dos buffer (if no line has `\\r` the bug is fixed: expect the unix lines)',
-    { '  $$', '  \\begin{aligned}\r', '    \r', '  \\end{aligned}', '  $$' }
-  )
-  say('accept in a dos buffer: \\r stays in the lines (known bug)')
+  item = accept({ '  $$', line, '  $$' }, 2, #line, 'aligned')
+  await_lines('aligned in a dos buffer', { '  $$', '  \\begin{aligned}', '    ', '  \\end{aligned}', '  $$' })
+  check(not item.textEdit.newText:find('\r', 1, true), 'the snippet of aligned holds `\\r`')
+  check_cursor('aligned in a dos buffer', 3, 4)
+  say('accept in a dos buffer: no \\r in any line')
 
   keys('<Esc>')
   lua([[

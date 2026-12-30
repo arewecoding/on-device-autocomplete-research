@@ -18,6 +18,15 @@ it on `PATH`, or give the editor its absolute path. The settings are listed in
 
 A private development extension: see [`vscode/README.md`](vscode/README.md).
 
+## Line endings
+
+In a snippet of several lines, such as an environment, the server breaks lines
+with `\n` alone, and the editor writes the document's line ending. Neovim's
+`vim.snippet` splits only on `\n`, and the smoke test checks that no `\r` is left
+in a `dos` buffer. For VS Code and Helix this comes from reading their source;
+it has not been tried in either. A client without snippet support gets plain
+text with the document's first line ending.
+
 ## Neovim (0.11 or later)
 
 Try it from `projects/katex_autocomplete/`, without loading your own
@@ -54,8 +63,11 @@ The smoke test CI runs, from `rust/` (PowerShell: set `$env:KATEX_LSP` first):
 KATEX_LSP=target/release/katex-lsp nvim --clean --headless -l crates/katex-lsp/tests/nvim/smoke.lua
 ```
 
-It reads the server's answers; it does not see how Neovim applies an edit. The
-smoke test reads `KATEX_LSP`; the VS Code extension reads `KATEX_LSP_PATH`.
+It checks the server's completion and diagnostic answers in one Neovim, then
+accepts completions in a second one with `<C-y>` and compares the buffer and the
+cursor: tab stops, a completion in the middle of a word, and a snippet of several
+lines on an indented line, with `fileformat=unix` and `dos`. The smoke test reads
+`KATEX_LSP`; the VS Code extension reads `KATEX_LSP_PATH`.
 
 Known limits of Neovim's built-in completion:
 

@@ -106,7 +106,7 @@ fn list(
         .iter()
         .any(|candidate| candidate.edit.new_text.contains('\n'));
     let continuation = if multiline {
-        continuation(document, region, cursor, client.insert_text_mode_as_is)
+        continuation(document, region, cursor, client)
     } else {
         String::new()
     };
@@ -194,8 +194,14 @@ fn item(
     } else {
         candidate.edit.new_text.clone()
     };
+    // Helix parses the text of an item of kind `Snippet` as a snippet whatever
+    // its format, which would turn a `\\` or a `\}` of plain text into `\` or `}`.
+    let kind = match item_kind(candidate.kind, client.completion_item_kinds.as_deref()) {
+        SNIPPET if !snippet => FUNCTION,
+        kind => kind,
+    };
     CompletionItem {
-        kind: item_kind(candidate.kind, client.completion_item_kinds.as_deref()),
+        kind,
         label: candidate.label,
         detail: candidate.detail,
         filter_text: candidate.filter_text,
@@ -236,17 +242,36 @@ fn item_kind(kind: CandidateKind, supported: Option<&[u8]>) -> u8 {
     }
 }
 
-/// What a `\n` of a new text becomes (design 8.2): the document's first line
-/// ending and a prefix from the cursor's line. The prefix is the line's
-/// indentation, for a client that inserts text as it is, and in Markdown its
-/// quote markers. A list marker before the formula becomes spaces.
-fn continuation(document: &Document, region: &Region, cursor: usize, as_is: bool) -> String {
-    let text = document.text.as_str();
-    let first = text.find(['\r', '\n']).and_then(|at| text.get(at..));
-    let mut continuation = String::from(match first {
+/// The first line ending of `text`, `\n` if it has none.
+fn line_ending(text: &str) -> &'static str {
+    match text.find(['\r', '\n']).and_then(|at| text.get(at..)) {
         Some(rest) if rest.starts_with("\r\n") => "\r\n",
         Some(rest) if rest.starts_with('\r') => "\r",
         _ => "\n",
+    }
+}
+
+/// What a `\n` of a new text becomes (design 8.2): a line break and a prefix
+/// from the cursor's line. The prefix is the line's indentation, for a client
+/// that inserts text as it is, and in Markdown its quote markers. A list marker
+/// before the formula becomes spaces.
+///
+/// The line break is `\n` in a snippet, which every multi-line item is for a
+/// client with snippet support: VS Code and Helix write the document's line
+/// ending for it, and Neovim's `vim.snippet` splits only on `\n`, so a `\r`
+/// would stay in the line. In plain text it is the document's first line ending,
+/// because Helix inserts plain text as it is.
+fn continuation(
+    document: &Document,
+    region: &Region,
+    cursor: usize,
+    client: &ClientCapabilities,
+) -> String {
+    let text = document.text.as_str();
+    let mut continuation = String::from(if client.snippet_support {
+        "\n"
+    } else {
+        line_ending(text)
     });
 
     let before = text.get(..cursor).unwrap_or_default();
@@ -254,7 +279,7 @@ fn continuation(document: &Document, region: &Region, cursor: usize, as_is: bool
     let line = text.get(start..).unwrap_or_default();
     let line = line.split(['\n', '\r']).next().unwrap_or_default();
     let indent = line.len() - line.trim_start_matches([' ', '\t']).len();
-    if as_is {
+    if client.insert_text_mode_as_is {
         continuation.push_str(line.get(..indent).unwrap_or_default());
     }
     if document.kind != DocKind::Markdown {
@@ -346,16 +371,26 @@ mod tests {
 
     /// The new text of the first item at `line:character` of `text`.
     fn first_text(kind: DocKind, text: &str, at: (u32, u32), as_is: bool) -> String {
-        let (document, _) = open(kind, text);
         let client = ClientCapabilities {
             snippet_support: true,
             insert_text_mode_as_is: as_is,
             ..ClientCapabilities::default()
         };
+        first_text_for(&client, kind, text, at)
+    }
+
+    /// The same for `client`.
+    fn first_text_for(
+        client: &ClientCapabilities,
+        kind: DocKind,
+        text: &str,
+        at: (u32, u32),
+    ) -> String {
+        let (document, _) = open(kind, text);
         let list = complete(
             &document,
             &params(at.0, at.1),
-            &client,
+            client,
             &Settings::default(),
             &Logger::default(),
         )
@@ -383,6 +418,35 @@ mod tests {
             seen += 1;
         }
         assert!(seen >= 9, "read {seen} variants");
+    }
+
+    #[test]
+    fn only_snippet_text_has_the_snippet_kind() {
+        for snippet_support in [false, true] {
+            let client = ClientCapabilities {
+                snippet_support,
+                ..ClientCapabilities::default()
+            };
+            let (document, _) = open(DocKind::Markdown, "$\\left$");
+            let items = complete(
+                &document,
+                &params(0, 6),
+                &client,
+                &Settings::default(),
+                &Logger::default(),
+            )
+            .unwrap()
+            .items;
+            assert!(items.iter().any(|item| item.label.starts_with("\\left")));
+            for item in &items {
+                assert_eq!(
+                    item.kind == super::SNIPPET,
+                    item.insert_text_format == super::SNIPPET_FORMAT,
+                    "{} with snippet support {snippet_support}",
+                    item.label
+                );
+            }
+        }
     }
 
     #[test]
@@ -472,29 +536,35 @@ mod tests {
     }
 
     #[test]
-    fn the_continuation_uses_the_first_line_ending() {
-        let text = "a\r\n> $$\r\n> \\begin{al\n> $$";
-        assert_eq!(
-            first_text(DocKind::Markdown, text, (2, 11), false),
-            "aligned\\}\r\n>   $1\r\n> \\\\end{aligned\\}"
-        );
+    fn a_snippet_breaks_lines_with_lf_alone() {
+        for (text, at) in [
+            ("a\r\n> $$\r\n> \\begin{al\n> $$", (2, 11)),
+            ("a\r> $$\r> \\begin{al\r> $$", (2, 11)),
+        ] {
+            assert_eq!(
+                first_text(DocKind::Markdown, text, at, false),
+                "aligned\\}\n>   $1\n> \\\\end{aligned\\}",
+                "{text:?}"
+            );
+        }
     }
 
     #[test]
-    fn the_continuation_takes_a_lone_cr_as_a_line_ending() {
-        assert_eq!(
-            first_text(DocKind::Markdown, "$$\r\\begin{al\r$$", (1, 9), false),
-            "aligned\\}\r  $1\r\\\\end{aligned\\}"
-        );
-        assert_eq!(
-            first_text(
-                DocKind::Markdown,
-                "a\rb\r\n\r\n$$\r\n\\begin{al",
-                (4, 9),
-                false
-            ),
-            "aligned\\}\r  $1\r\\\\end{aligned\\}"
-        );
+    fn plain_text_breaks_lines_with_the_first_line_ending() {
+        let client = ClientCapabilities::default();
+        let cases = [
+            ("$$\n\\begin{al\n$$", (1, 9), "\n"),
+            ("$$\r\n\\begin{al\r\n$$", (1, 9), "\r\n"),
+            ("$$\r\\begin{al\r$$", (1, 9), "\r"),
+            ("a\rb\r\n\r\n$$\r\n\\begin{al", (4, 9), "\r"),
+        ];
+        for (text, at, end) in cases {
+            assert_eq!(
+                first_text_for(&client, DocKind::Markdown, text, at),
+                format!("aligned}}{end}  {end}\\end{{aligned}}"),
+                "{text:?}"
+            );
+        }
     }
 
     #[test]

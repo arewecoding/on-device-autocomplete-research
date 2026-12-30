@@ -126,7 +126,8 @@ fn c5_without_snippet_support() {
         typed("\\"),
     );
     let at = range(0, 4, 7);
-    let mut expected = preselected(item("\\frac", 15, "fractions", 0, &at));
+    // Plain text is not of kind `Snippet`, which Helix would parse as one.
+    let mut expected = preselected(item("\\frac", 3, "fractions", 0, &at));
     expected["textEdit"]["newText"] = json!("\\frac{}{}");
     assert_eq!(*first(&result), expected);
 }
@@ -224,6 +225,27 @@ fn c15_crlf() {
     assert_eq!(
         *first(&result),
         preselected(snippet(item, "\\\\sqrt{$1\\}"))
+    );
+}
+
+#[test]
+fn c15_a_template_in_a_crlf_document() {
+    let text = "a\r\n> $$\r\n> \\begin{al\r\n> $$";
+    // A snippet has `\n` alone; the editor writes the document's line ending.
+    let result = ask("utf-16", MD, text, (2, 11), invoked());
+    assert_eq!(
+        first(&result)["textEdit"]["newText"],
+        "aligned\\}\n>   $1\n> \\\\end{aligned\\}"
+    );
+
+    // Plain text is inserted as it is by some editors, so it has CRLF.
+    let mut capabilities = snippet_client("utf-16");
+    capabilities["textDocument"]["completion"]["completionItem"]["snippetSupport"] = json!(false);
+    let result = complete(&mut start(capabilities), MD, text, (2, 11), invoked());
+    assert_eq!(first(&result)["insertTextFormat"], 1);
+    assert_eq!(
+        first(&result)["textEdit"]["newText"],
+        "aligned}\r\n>   \r\n> \\end{aligned}"
     );
 }
 

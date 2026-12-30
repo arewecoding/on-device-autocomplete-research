@@ -1187,7 +1187,8 @@ mod tests {
         run_fixtures(include_str!("../../tests/fixtures/regions.json"));
     }
 
-    // The Markdown of `rust/oracle/notes-selftest.mjs`, with another word.
+    // The Markdown of `rust/oracle/notes-selftest.mjs`, with another word and
+    // with `\tmspace+{1mu}` where the self-test now has `\raisebox1em x`.
     const NOTES: &str = r"# Notes
 
 Inline $\text{Word} + 1$, shown \(\message{Word}\) and undefined $\Word$.
