@@ -645,9 +645,10 @@ omega tau rho varphi bar dot circ
 
 True only if all hold: the context is Command, Delimiter or EnvironmentName;
 at least one letter is typed (not needed in `\end{`); the first candidate
-changes something; and it is not a typed-in-full command whose template adds
+changes something; it is not a typed-in-full command whose template adds
 only scripts (`\sum`, `\int`, `\lim`), so that Tab adds `_{}^{}` and Enter
-stays a newline.
+stays a newline; and the first candidate's source is not `Memory`
+([memory design](rust-memory-design.md), M10).
 
 ### 9.2 Expected results
 

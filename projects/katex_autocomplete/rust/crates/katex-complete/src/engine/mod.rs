@@ -150,9 +150,11 @@ impl Engine {
         }
         more |= list.len() > limit;
         list.truncate(limit);
+        // A candidate from memory is a whole formula: Enter must not take it.
         let preselect = list.first().is_some_and(|first| {
             let typed = replaced(source, first.edit.range);
-            rank::preselect(site.kind, typed, Some(&first.edit.new_text))
+            first.source != CandidateSource::Memory
+                && rank::preselect(site.kind, typed, Some(&first.edit.new_text))
         });
 
         let mut response = CompletionResponse {

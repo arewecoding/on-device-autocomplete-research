@@ -289,7 +289,8 @@ pub struct CompletionResponse {
     pub close: Option<Candidate>,
     /// The range that built-in candidates replace.
     pub replace: Span,
-    /// Whether Enter may accept the first candidate.
+    /// Whether Enter may accept the first candidate. False when its source is
+    /// [`CandidateSource::Memory`].
     pub preselect: bool,
     /// Whether more candidates matched than were returned.
     pub is_incomplete: bool,
