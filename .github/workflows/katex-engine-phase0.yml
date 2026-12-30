@@ -21,7 +21,7 @@ jobs:
         node-version: [22, 24]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # For the WASM engine, which `typecheck`, `test`, `build`, `wasm:parity`
       # and the playground need. Pinned so that the size budget of
       # scripts/build-wasm.mjs does not move on an unrelated push.
@@ -36,7 +36,7 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: wasm-pack@0.14.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm

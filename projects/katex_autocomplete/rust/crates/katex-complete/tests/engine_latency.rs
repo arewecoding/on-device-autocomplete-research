@@ -10,6 +10,10 @@
 //! times and the best taken, so that what else the machine does is not
 //! counted.
 //!
+//! With `KATEX_LATENCY_REPORT_ONLY=1`, as CI sets it, a miss of the budget is
+//! printed as a GitHub Actions warning and the test passes. Everything else
+//! that can fail still fails.
+//!
 //! The corpus has no long formula, so long sources are made of its formulas,
 //! one after the other, and typed at every [`SAMPLE`]th character.
 
@@ -140,7 +144,10 @@ fn typing_the_corpus_stays_within_the_budget() {
                 let start = Instant::now();
                 let response = engine.complete(black_box(&request));
                 time = time.min(start.elapsed());
-                assert!(black_box(response).is_ok());
+                assert!(
+                    black_box(response).is_ok(),
+                    "an engine error at byte {end} of {source:?}"
+                );
             }
             strokes[bucket].push(Stroke {
                 time,
@@ -174,5 +181,11 @@ fn typing_the_corpus_stays_within_the_budget() {
         }
     }
     println!("longer than 4000 characters: {longer} keystrokes, not timed");
-    assert!(over.is_empty(), "p99 over the budget: {over:?}");
+    if std::env::var("KATEX_LATENCY_REPORT_ONLY").is_ok_and(|v| v == "1") {
+        if !over.is_empty() {
+            println!("::warning::engine_latency: p99 over the budget: {over:?}");
+        }
+    } else {
+        assert!(over.is_empty(), "p99 over the budget: {over:?}");
+    }
 }

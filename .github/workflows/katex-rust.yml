@@ -61,7 +61,7 @@ jobs:
         working-directory: projects/katex_autocomplete/rust
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -105,18 +105,18 @@ jobs:
       # takes about 8 minutes and stays local.
       - run: cargo test --release -p katex-complete --test engine_fuzz -- --ignored many_mutated_rows
       # Prints p50, p99 and the maximum per keystroke. A shared runner's
-      # timing is noisy and its speed unknown, so a miss of the budget does
-      # not fail the job; the figures are in the log. Locally p99 is about
-      # half the budget at 200 characters (rust-engine-design.md, section 12).
-      # This also hides the test's other failures (an engine error, a corpus
-      # that does not load). engine_fuzz above runs the corpus rows strictly,
-      # but not the long sources this test makes of them.
+      # timing is noisy and its speed unknown, so KATEX_LATENCY_REPORT_ONLY
+      # turns a miss of the budget into a warning on the run. An engine error
+      # or a corpus that does not load still fails the job. Locally p99 is
+      # about half the budget at 200 characters (rust-engine-design.md,
+      # section 12).
       - run: cargo test --release -p katex-complete --test engine_latency -- --ignored --nocapture
-        continue-on-error: true
+        env:
+          KATEX_LATENCY_REPORT_ONLY: "1"
       # check() against the committed KaTeX labels; the report is in the log.
       - run: cargo test --release -p katex-complete --test differential -- --nocapture
       # The gates below render what the Rust examples write in the real KaTeX.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -170,10 +170,12 @@ jobs:
         working-directory: projects/katex_autocomplete/rust
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The `rust-version` of the workspace. Edition 2024 builds on 1.85, but
       # let chains need 1.88: do not use them.
       - uses: dtolnay/rust-toolchain@1.85
+        with:
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: projects/katex_autocomplete/rust
@@ -181,6 +183,9 @@ jobs:
       # Tests and examples, not benches: `cargo test` does not build those.
       - run: cargo test --workspace --locked
       - run: cargo test -p katex-complete-memory --all-features --locked
+      # The two crates that must build for the browser, on the same Rust.
+      - run: cargo check -p katex-complete-wasm --lib --target wasm32-unknown-unknown --locked
+      - run: cargo check -p katex-complete-memory --lib --all-features --target wasm32-unknown-unknown --locked
 
   # The language server in real editors (rust-lsp-design.md, section 14). The
   # VS Code extension is only type-checked here; its smoke test is local.
@@ -192,7 +197,7 @@ jobs:
         working-directory: projects/katex_autocomplete/rust
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -221,7 +226,7 @@ jobs:
         run: |
           log=$(nvim --clean --headless -c 'lua io.stdout:write(vim.lsp.log.get_filename())' -c q)
           cat "$log" || true
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
