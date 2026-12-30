@@ -10,19 +10,20 @@ version and anything else the patch
 
 ### Added
 
-- `katex-catalog`: command and environment tables generated from KaTeX 0.19.1.
+- `katex-complete-catalog`: command and environment tables generated from KaTeX 0.19.1.
 - `katex-complete`: lexer, grammar state, checker and completion engine, with
   closers, a token mask over a fixed vocabulary, candidate providers, host
   macros, strictness and definition settings, and the `serde` and `host`
   features.
 - `katex-complete-memory`: formulas written before, offered as candidates.
-- `katex-lsp`: completion and diagnostics for math in Markdown and LaTeX.
-- `tauri-plugin-katex` and its guest bindings `tauri-plugin-katex-api`: the
+- `katex-complete-lsp` (binary `katex-lsp`): completion and diagnostics for math in Markdown and LaTeX.
+- `tauri-plugin-katex-complete` and its guest bindings
+  `tauri-plugin-katex-complete-api`: the
   `complete`, `analyze` and `check` commands for Tauri v2.
-- `@arewecoding/katex-complete-wasm`: the engine as WebAssembly with TypeScript
+- `katex-complete` on npm: the engine as WebAssembly with TypeScript
   types, for browsers and Node.
 - Not published: the `katex-complete` command-line tool, and the evaluation
-  harness with its seed set.
+  harness with its evaluation sets.
 
 ### Known limits
 
@@ -32,4 +33,4 @@ version and anything else the patch
   [grammar's known refusals](docs/rust-grammar-design.md) and the
   [completion oracle's exceptions](rust/oracle/README.md#completion-checkmjs).
 - The plugin has not been built for mobile.
-- The package names are placeholders until the first release.
+- The package names are not reserved until the first release.

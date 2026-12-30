@@ -10,7 +10,7 @@ From `projects/katex_autocomplete`, in PowerShell (Git Bash's `link.exe`
 shadows the MSVC one):
 
 ```powershell
-cd rust; cargo build --release -p katex-lsp; cd ..
+cd rust; cargo build --release -p katex-complete-lsp; cd ..
 cd editors\vscode; npm ci; cd ..\..
 & "$env:LOCALAPPDATA\Programs\Microsoft VS Code\bin\code.cmd" `
   --disable-extensions `

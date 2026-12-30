@@ -41,7 +41,8 @@ the cursor at the end. The answer is to replace bytes 7 to 10, `\fr`, with
 ## Status
 
 - **Nothing is published** to crates.io or npm. Install from a clone.
-- **Package names are placeholders** and may change before the first release.
+- **Package names are chosen but not reserved**: until the first release anyone
+  else can still take them.
 - The version is 0.1.0, before 1.0: a minor version may break the API.
 - It follows **KaTeX 0.19.1**. The command tables are generated from KaTeX, and
   the real KaTeX is used in tests to check the library's answers.
@@ -54,7 +55,7 @@ the cursor at the end. The answer is to replace bytes 7 to 10, `\fr`, with
 | Command line     | `katex-complete` command           | [rust/crates/katex-complete-cli](rust/crates/katex-complete-cli/README.md)             |
 | JavaScript (npm) | WASM package with TypeScript types | [packages/katex-complete-wasm](packages/katex-complete-wasm/README.md)                 |
 | Editors (LSP)    | `katex-lsp` server                 | [rust/crates/katex-lsp](rust/crates/katex-lsp/README.md), [editors](editors/README.md) |
-| Tauri v2 app     | `tauri-plugin-katex`               | [rust/crates/tauri-plugin-katex](rust/crates/tauri-plugin-katex/README.md)             |
+| Tauri v2 app     | `tauri-plugin-katex-complete`      | [rust/crates/tauri-plugin-katex](rust/crates/tauri-plugin-katex/README.md)             |
 
 ## Quick starts
 
@@ -137,8 +138,8 @@ Save this as `demo.mjs` in the same folder and run `node demo.mjs`. It prints
 `\alpha`:
 
 ```js
-import { createEngine } from "@arewecoding/katex-complete-wasm";
-import { initNode } from "@arewecoding/katex-complete-wasm/node";
+import { createEngine } from "katex-complete";
+import { initNode } from "katex-complete/node";
 
 await initNode(); // in a browser: await init()
 const engine = createEngine();
@@ -181,16 +182,16 @@ extension), Neovim and Helix (untested).
 In the app's `src-tauri/Cargo.toml`, with the path to your clone:
 
 ```toml
-tauri-plugin-katex = { path = "../../on-device-autocomplete-research/projects/katex_autocomplete/rust/crates/tauri-plugin-katex" }
+tauri-plugin-katex-complete = { path = "../../on-device-autocomplete-research/projects/katex_autocomplete/rust/crates/tauri-plugin-katex" }
 ```
 
 Register the plugin:
 
 ```rust
-tauri::Builder::default().plugin(tauri_plugin_katex::init());
+tauri::Builder::default().plugin(tauri_plugin_katex_complete::init());
 ```
 
-and grant its commands in a capability: `{ "permissions": ["katex:default"] }`.
+and grant its commands in a capability: `{ "permissions": ["katex-complete:default"] }`.
 It needs Rust 1.92 and tauri 2.13 or later. The JavaScript bindings and the
 settings are in
 [the plugin's README](rust/crates/tauri-plugin-katex/README.md).
@@ -210,26 +211,38 @@ settings are in
 
 <!-- eval:begin -->
 
-Not measured yet. The benchmark is in place: prefix cases cut from formulas, a
-typing simulation and a KaTeX validity check
-([how to run it](rust/fixtures/eval/README.md)). Its frozen set of real
-formulas (v1) has not been fetched yet. The committed seed set is made of
-formulas written here, many of them used to build the engine, so its numbers are
-in-sample and are not quoted.
+On the `test` split of the frozen evaluation set v1, math from SciPy's
+docstrings and scikit-learn's user guide (`katex` and formulas written here are
+left out of these figures):
+
+| Figure                                                          | Value                |
+| --------------------------------------------------------------- | -------------------- |
+| Keystrokes saved in a typing simulation (`ksr`)                 | 19.7% (565 formulas) |
+| Right command in the first 5, after 2 letters                   | 97.0% (33 cases)     |
+| First candidate useful, after 0 to 3 letters of a command       | 57.1% (105 cases)    |
+| First candidate useful in `\begin`, `\end`, delimiters, scripts | 41.0% (39 cases)     |
+| Offered edits that KaTeX refuses (all strata, both splits)      | 0 of 1,735           |
+
+The engine does not predict ordinary characters, or a command before its `\` is
+typed: those cases score zero. Closers come from a slot of their own, which is
+right in 84.4% of the closing cases (45). The samples are small and lean to
+statistics. All figures, the method and the other strata are in the
+[report](rust/fixtures/eval/v1/report.md) and
+[how to run it](rust/fixtures/eval/README.md).
 
 <!-- eval:end -->
 
 ## Crates
 
-| Crate                                                                  | What it holds                     | Rust | Features        | To be published   |
-| ---------------------------------------------------------------------- | --------------------------------- | ---- | --------------- | ----------------- |
-| [`katex-catalog`](rust/crates/katex-catalog/README.md)                 | Tables generated from KaTeX       | 1.85 | `serde`         | yes               |
-| [`katex-complete`](rust/crates/katex-complete/README.md)               | Lexer, grammar, checker, engine   | 1.85 | `serde`, `host` | yes               |
-| [`katex-complete-memory`](rust/crates/katex-complete-memory/README.md) | Remembered formulas as candidates | 1.85 | `serde`         | yes               |
-| [`katex-complete-cli`](rust/crates/katex-complete-cli/README.md)       | The command                       | 1.85 | none            | no                |
-| `katex-complete-wasm`                                                  | WebAssembly bindings              | 1.85 | none            | as an npm package |
-| [`katex-lsp`](rust/crates/katex-lsp/README.md)                         | Language server                   | 1.85 | none            | yes               |
-| [`tauri-plugin-katex`](rust/crates/tauri-plugin-katex/README.md)       | Tauri v2 plugin                   | 1.92 | none            | yes               |
+| Crate                                                                     | What it holds                     | Rust | Features        | To be published   |
+| ------------------------------------------------------------------------- | --------------------------------- | ---- | --------------- | ----------------- |
+| [`katex-complete-catalog`](rust/crates/katex-catalog/README.md)           | Tables generated from KaTeX       | 1.85 | `serde`         | yes               |
+| [`katex-complete`](rust/crates/katex-complete/README.md)                  | Lexer, grammar, checker, engine   | 1.85 | `serde`, `host` | yes               |
+| [`katex-complete-memory`](rust/crates/katex-complete-memory/README.md)    | Remembered formulas as candidates | 1.85 | `serde`         | yes               |
+| [`katex-complete-cli`](rust/crates/katex-complete-cli/README.md)          | The command                       | 1.85 | none            | no                |
+| `katex-complete-wasm`                                                     | WebAssembly bindings              | 1.85 | none            | as an npm package |
+| [`katex-complete-lsp`](rust/crates/katex-lsp/README.md)                   | Language server                   | 1.85 | none            | yes               |
+| [`tauri-plugin-katex-complete`](rust/crates/tauri-plugin-katex/README.md) | Tauri v2 plugin                   | 1.92 | none            | yes               |
 
 `katex-complete-eval`, the benchmark harness, is never published. The other
 folders in `packages/` are the earlier TypeScript prototype, kept for reference;
@@ -287,6 +300,7 @@ The workflows are in `.github/workflows/` at the repository root:
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE)
 and [third-party notices](THIRD_PARTY_NOTICES.md) for attribution, including
-KaTeX (MIT). `katex-catalog`, `katex-complete` and the WASM package are
-`Apache-2.0 AND MIT`. The evaluation set v1, once fetched, will hold formulas
-from other projects, with their license texts in its `NOTICE.md`.
+KaTeX (MIT). `katex-complete-catalog`, `katex-complete` and the WASM package are
+`Apache-2.0 AND MIT`. The evaluation set v1 holds formulas from SciPy,
+scikit-learn (both BSD-3-Clause) and KaTeX (MIT), with their license texts in
+[its notices](rust/fixtures/eval/v1/NOTICE.md).

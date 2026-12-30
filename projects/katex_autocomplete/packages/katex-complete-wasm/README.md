@@ -1,8 +1,8 @@
-# @arewecoding/katex-complete-wasm
+# katex-complete
 
 The `katex-complete` engine compiled to WebAssembly: completion, analysis and
 checking of KaTeX source, synchronous and in the calling thread. Private and
-unpublished; the name is a placeholder. This project is not affiliated with
+unpublished; the name is not reserved. This project is not affiliated with
 KaTeX.
 
 ## Build
@@ -18,10 +18,12 @@ npx tsc -b --force packages/katex-complete-wasm  # the wrapper, into dist/
 ## Use
 
 ```ts
-import { createEngine, init } from "@arewecoding/katex-complete-wasm";
+import { createEngine, init } from "katex-complete";
 
-await init(); // in Node: initNode() from "@arewecoding/katex-complete-wasm/node"
-const engine = createEngine({ macros: [{ name: "\\RR", expansion: "\\mathbb{R}" }] });
+await init(); // in Node: initNode() from "katex-complete/node"
+const engine = createEngine({
+  macros: [{ name: "\\RR", expansion: "\\mathbb{R}" }],
+});
 const source = "\\frac{\\al";
 const { candidates, close } = engine.complete({
   source,

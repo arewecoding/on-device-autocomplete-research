@@ -20,7 +20,7 @@ and behaviour again before you start.
 `katex-complete` (package name; Rust name `katex_complete`) is a pure Rust
 library. Given a formula and a caret, it returns completions that KaTeX's
 grammar accepts at that point. It does no I/O, and its only dependencies are its
-own `katex-catalog` and, behind the off-by-default `serde` feature, `serde`
+own `katex-complete-catalog` and, behind the off-by-default `serde` feature, `serde`
 (`rust/crates/katex-complete/Cargo.toml` in this repository). It targets one
 KaTeX version, exported as `katex_complete::KATEX_VERSION`, now `"0.19.1"`.
 Lattice pins exactly that version (`L:app/package.json`).
@@ -69,7 +69,7 @@ cargo run -q -p katex-complete-cli -- check --refuse-definitions '\def\a{x} \a'
 A backend service, a thin shell command and a frontend component. Only
 completion is needed now; `check` can wait until Lattice shows diagnostics.
 
-Do not use the `tauri-plugin-katex` crate from this repository. It would name
+Do not use the `tauri-plugin-katex-complete` crate from this repository. It would name
 commands outside Lattice's generated bindings, which Lattice's rules forbid
 (`L:agent_docs/frontend-rules.md` line 41, `L:agent_docs/ipc-contract.md`
 section 2).
@@ -456,7 +456,7 @@ For development builds, add to `L:app/Cargo.toml`:
 [profile.dev.package.katex-complete]
 opt-level = 3
 
-[profile.dev.package.katex-catalog]
+[profile.dev.package.katex-complete-catalog]
 opt-level = 3
 ```
 
@@ -603,7 +603,7 @@ needs the owner, because `rust-engine` must be pushed first.
 | Path dependency (below)           | works; an edition 2021 crate built it                                                 | breaks a fresh clone; follows whatever branch is checked out there; `Cargo.lock` pins no revision                               |
 | Git dependency with `rev = "..."` | not possible yet: `rust-engine` is not pushed, and `origin/main` has no `rust/` files | the owner must push; network on first fetch; fetches the whole research repository; pinned                                      |
 | Vendored copy in Lattice          | possible                                                                              | about 25,000 lines; a new top-level component with its own ADR (`L:agent_docs/architecture-rules.md` section 1); manual updates |
-| crates.io                         | not possible: `publish = false`, names are not chosen                                 | the cleanest, later                                                                                                             |
+| crates.io                         | not possible: `publish = false`, nothing is released                                  | the cleanest, later                                                                                                             |
 
 The path, from `L:app/Cargo.toml`:
 

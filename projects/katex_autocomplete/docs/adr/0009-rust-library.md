@@ -1,6 +1,6 @@
 # ADR 0009: Rebuild the deterministic engine as a Rust library
 
-Status: accepted (public names still open)
+Status: accepted (public names chosen, not reserved)
 
 ## Context
 

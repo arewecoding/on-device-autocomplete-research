@@ -4,16 +4,16 @@ The Rust rebuild of the deterministic engine, following
 [the Rust engine plan](../docs/rust-engine-plan.md) and
 [ADR 0009](../docs/adr/0009-rust-library.md).
 
-| Crate                          | What it holds                                                                                                                      |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `crates/katex-catalog`         | Tables generated from the pinned KaTeX source                                                                                      |
-| `crates/katex-complete`        | Lexer, grammar state, checker and completion engine                                                                                |
-| `crates/katex-complete-memory` | Optional: remembered formulas as candidates ([README](crates/katex-complete-memory/README.md))                                     |
-| `crates/katex-complete-cli`    | `katex-complete` command: `complete`, `analyze`, `check`                                                                           |
-| `crates/katex-complete-wasm`   | WebAssembly bindings for JavaScript; built by `npm run wasm:build` from the project root                                           |
-| `crates/tauri-plugin-katex`    | Tauri v2 plugin; its own workspace on Rust 1.92 ([README](crates/tauri-plugin-katex/README.md))                                    |
-| `crates/katex-complete-eval`   | Benchmark harness `katex-eval`; not published ([evaluation set](fixtures/eval/README.md))                                          |
-| `crates/katex-lsp`             | Language server for math in Markdown and LaTeX ([README](crates/katex-lsp/README.md)); setups in [`editors`](../editors/README.md) |
+| Folder                         | What it holds                                                                                                                                                              |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crates/katex-catalog`         | `katex-complete-catalog`: tables from KaTeX                                                                                                                                |
+| `crates/katex-complete`        | Lexer, grammar state, checker and completion engine                                                                                                                        |
+| `crates/katex-complete-memory` | Optional: remembered formulas as candidates ([README](crates/katex-complete-memory/README.md))                                                                             |
+| `crates/katex-complete-cli`    | `katex-complete` command: `complete`, `analyze`, `check`                                                                                                                   |
+| `crates/katex-complete-wasm`   | WebAssembly bindings for JavaScript; built by `npm run wasm:build` from the project root                                                                                   |
+| `crates/tauri-plugin-katex`    | `tauri-plugin-katex-complete`: Tauri v2 plugin; its own workspace on Rust 1.92 ([README](crates/tauri-plugin-katex/README.md))                                             |
+| `crates/katex-complete-eval`   | Benchmark harness `katex-eval`; not published ([evaluation set](fixtures/eval/README.md))                                                                                  |
+| `crates/katex-lsp`             | `katex-complete-lsp` (binary `katex-lsp`): language server for Markdown and LaTeX math ([README](crates/katex-lsp/README.md)); setups in [`editors`](../editors/README.md) |
 
 ## Commands
 
@@ -35,8 +35,8 @@ that compare with KaTeX are npm scripts, run from the project root; see
 [fixtures/eval](fixtures/eval/README.md), and the packaging lists that
 `npm run release:check` compares against are in `release/files/`.
 
-Licensed under Apache-2.0; `katex-catalog` and `katex-complete` are
+Licensed under Apache-2.0; `katex-complete-catalog` and `katex-complete` are
 `Apache-2.0 AND MIT` (see [LICENSE](../LICENSE) and
 [the notices](../THIRD_PARTY_NOTICES.md)). Nothing is published: the public
-names are still open. [docs/releasing.md](../docs/releasing.md) is the release
+names are chosen but not reserved. [docs/releasing.md](../docs/releasing.md) is the release
 guide.

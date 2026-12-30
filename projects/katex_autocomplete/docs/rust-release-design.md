@@ -833,10 +833,66 @@ section 11.
 
 ## 14. Results
 
-2026-12-30. T1-T9 and T10a are built. **M9 is not done**: v1 (T10b) waits for
-the owner-approved fetch (Q3); T11 (names) and T12 (release) are the owner's.
-Nothing was published, nothing was fetched and no note was read by an agent. CI
-on GitHub has not run on this work, and Linux output is **Assumed** identical.
+2026-12-30. T1-T11 are built; T12 (release) is the owner's.
+Nothing was published and no note was read by an agent. The one download was
+the owner-approved fetch of 4.1 (Q3). CI on GitHub has not run on this work,
+and Linux output is **Assumed** identical.
+
+**v1** (T10b): the 16 pinned files matched their stated sizes; their SHA-256
+values are now in `sources.json`. Harvest: 2,219 formulas (413 blocks, 1,806
+inline) from 13 files (`mixture.rst` kept none after filtering). Kept 864 (scipy
+387, sklearn 358, katex 119), 9 of them
+wrapped; rejected: 648 too few tokens, 501 no control word, 193 duplicate, 12
+KaTeX, 0 escape-swallowed, 0 control character, 0 too long, 1 needs trust. With
+the 225 seed formulas: 1,089 formulas, 576 split units (the largest holds 53),
+730 cases, every quota met. Reruns of harvest, filter and cut gave the same
+bytes.
+
+The `needs-trust` rule came from review, after the sources were deleted: its one
+row (`katex-0038`, `\includegraphics`, drawn by KaTeX as an error) was removed
+from `formulas.jsonl`, the count added to the manifest, and the set cut again.
+The filter gives a refused row its number first, so no other id moves; that a
+rerun of harvest and filter gives exactly these rows is **Assumed**.
+
+| Class | P0  | P1  | P2  | P3  | ENV0 | ENV1 | ENV2 | END | CLOSE | NOCLOSE | SCRIPT | DELIM | CMD | CHAR |
+| ----- | --- | --- | --- | --- | ---- | ---- | ---- | --- | ----- | ------- | ------ | ----- | --- | ---- |
+| dev   | 14  | 29  | 23  | 22  | 7    | 7    | 5    | 10  | 24    | 27      | 11     | 10    | 28  | 23   |
+| test  | 26  | 51  | 57  | 38  | 10   | 10   | 11   | 20  | 76    | 33      | 29     | 20    | 52  | 57   |
+
+On `test`, the groups PFX (172), STRUCT (100), CLOSE (76) and NOCLOSE (33) all
+have at least 30 cases. In the headline strata (scipy and sklearn) NOCLOSE has
+18 and most single STRUCT classes fewer than 10; the report says so.
+
+| `test`                   | all strata | headline |
+| ------------------------ | ---------- | -------- |
+| `ksr`                    | 0.2243     | 0.1967   |
+| `hit@5`, P2              | 0.8246     | 0.9697   |
+| `useful@1`, group PFX    | 0.4535     | 0.5714   |
+| `useful@1`, group STRUCT | 0.4400     | 0.4103   |
+| `preselectWrong`, PFX    | 0.3081     | 0.1810   |
+
+1,735 candidates validated, 0 invalid, 0 unclosable, 0 false closes. CMD, CHAR
+and CLOSE `useful@1` are 0, as expected. `floors.json` (all strata, R9):
+`ksr` 0.2143, `p2Hit5` 0.8146, `pfxUseful1` 0.4435. `evalset:check` and so CI
+now gate v1.
+
+**Sample** (30 rows: 13 scipy, 12 sklearn, 5 katex, chosen by hash) read by the
+T10b builder agent, which wrote neither `harvest.py` nor `filter.mjs`: all are
+whole formulas with resolved escapes. The `katex` rows are layout test strings.
+A review agent then read its own sample of the harvested set (mulberry32, seed
+20261230: 30 formulas, 30 cases), before `katex-0038` was removed, and passed
+it.
+
+**Known limits of v1**, from review, kept because they follow from 4.2:
+
+- A formula that contains another is not its near-duplicate, so such pairs cross
+  the split (the review counted 10 of 30 characters or more, 2 in the headline
+  strata).
+- Chained units leave scikit-learn 54 `dev` formulas and 304 `test`, a 15% share
+  of `dev` where the hash aims at 40%.
+- The bias 4.1 expects is only partly what was found: `scipy.stats` leads and
+  environments are few, but 361 of the 864 harvested formulas are display style.
+  `report.md` states the counts.
 
 **Seed set** (in-sample, so not quoted as quality): 225 formulas, each its own
 split unit, 549 cases, 7,924 simulation prefixes, 1,324 candidates validated, 0
@@ -879,10 +935,42 @@ list holds:
   `tsconfig.base.json`.
 - 7.5: after Trusted Publishing the workflow needs a step that gets a crates.io
   token from OIDC; it has none yet ([releasing.md](releasing.md)).
-- `filter.mjs` has one more rejection reason, `escape-swallowed`.
+- `filter.mjs` has two more rejection reasons: `escape-swallowed`, and
+  `needs-trust` for a harvested formula with a command that `trust: false`
+  draws as an error.
+- 4.1, 4.5 and 4.7 (T10b): the reports of a set with `scipy` or `sklearn`
+  formulas also hold `headline` metrics per split and `simulation.headline`,
+  those two strata together; the README quotes these. `compare` (R10) and the
+  floors (R9) still use all strata, the in-sample `invented` included.
 
-**Open for the owner**: Q1-Q5; whether the npm WASM license should also name
-`Unicode-3.0`. `rust/oracle/eval/testdata/selftest.mjs` runs in no CI job.
+**T11, rename** (the owner chose scheme A of section 6, npm unscoped): the
+names of section 6 are now in the manifests, scripts, workflows and READMEs
+([releasing.md](releasing.md#names)). Looked up again the same day, read-only:
+the five crate names and both npm names answered 404 (`serde` and `react`
+200). Nothing was reserved. The older sections of this and the other design
+documents keep the names of their time.
+
+- Folders keep their names (7.6 does not ask for folder renames), so CI paths
+  and links do not move; `release-check.mjs` maps names to folders.
+- The catalog stays the dependency `katex-catalog` with
+  `package = "katex-complete-catalog"`, so code says `katex_catalog`; its own
+  README says `katex_complete_catalog`. The server's library is now
+  `katex_complete_lsp`; its binary, `serverInfo.name`, log prefix and the
+  editor configurations stay `katex-lsp`.
+- The plugin is `katex-complete` to Tauri: commands
+  `plugin:katex-complete|…`, permissions `katex-complete:…`. The rule is
+  now read in the sources (section 6 had it as Assumed): tauri-utils 2.11.1
+  `acl::build` keys a plugin's permissions, on the app side, by its
+  `links` value without `tauri-plugin-` (the plugin's own build uses the
+  package name, which is the same here). That `katex-complete:default` grants the commands in a
+  real app is **Assumed**: the hand check of the plugin's README ran under the
+  old name, and the IPC tests do not use capability files.
+- New, not in 7.5: `katex-complete` is both a crate and an npm package, so
+  `release-publish.mjs --only <name>` picks the crate and `--npm` the npm
+  package. Without it the npm step would have found the crate.
+
+**Open for the owner**: Q2-Q5; whether the npm WASM license should also name
+`Unicode-3.0`; whether R10 and the floors should leave out `invented`.
 
 ## 15. Judge's checks
 

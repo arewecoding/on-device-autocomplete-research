@@ -26,28 +26,28 @@ types (parser, checker, engine, later model inference) is Rust.
 
 ## Decisions
 
-| #   | Decision                    | Choice                                                                                                                                                                                                                                                                            | Why                                                                                                                                                                                                |
-| --- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | How suggestions are checked | **Our own KaTeX grammar checker in Rust**, built from KaTeX's own command tables. The real KaTeX is used only in tests, as an oracle.                                                                                                                                             | Keeps the library independent (no embedded JS engine), fast enough to run per token, and gives the transformer track its legal-next-token mask.                                                    |
-| D2  | Newlines and display math   | **Allowed.** Requests carry `mode: Inline \| Display`. Newlines are whitespace, as in KaTeX. Display-only environments (`align`, `equation`, `gather`, `split`) are legal in display mode.                                                                                        | The single-line rule was a policy choice, not a KaTeX limit, and it blocks the multi-line goal. Lattice needs both: it has delimited inline math and separate LaTeX blocks (confirmed 2026-12-22). |
-| D3  | Text positions              | Byte offsets inside the core; the public API takes a `PositionEncoding` (`Utf8` or `Utf16`). JS, WASM, Tauri and LSP adapters default to `Utf16`.                                                                                                                                 | Rust users expect bytes; browsers, CodeMirror and LSP count UTF-16 code units.                                                                                                                     |
-| D4  | Sync or async               | **Sync.** One call is microseconds. Debouncing and cancellation belong to the host.                                                                                                                                                                                               | Simpler API for every host; no runtime dependency.                                                                                                                                                 |
-| D5  | Extension point             | A public `CandidateProvider` trait. Profile completion, memory and later the model are all providers.                                                                                                                                                                             | The TypeScript engine only accepted a retriever, so a model had no clean place to plug in.                                                                                                         |
-| D6  | Layout                      | **Decided:** Cargo workspace at `projects/katex_autocomplete/rust/`, in this repository, with small atomic commits. crates.io and npm publish from a subdirectory, so no move is needed to release.                                                                               | Keeps history, fixtures and the TypeScript reference side by side.                                                                                                                                 |
-| D7  | License and names           | **License decided: Apache-2.0** (2026-12-23), for the whole project, with a NOTICE crediting KaTeX (MIT). Chosen for its explicit patent grant and because it puts no limits on Lattice, which may be sold. Crate and npm names are still open, so crates keep `publish = false`. | Names must be settled before anything is published.                                                                                                                                                |
+| #   | Decision                    | Choice                                                                                                                                                                                                                                                                                                                                                      | Why                                                                                                                                                                                                |
+| --- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | How suggestions are checked | **Our own KaTeX grammar checker in Rust**, built from KaTeX's own command tables. The real KaTeX is used only in tests, as an oracle.                                                                                                                                                                                                                       | Keeps the library independent (no embedded JS engine), fast enough to run per token, and gives the transformer track its legal-next-token mask.                                                    |
+| D2  | Newlines and display math   | **Allowed.** Requests carry `mode: Inline \| Display`. Newlines are whitespace, as in KaTeX. Display-only environments (`align`, `equation`, `gather`, `split`) are legal in display mode.                                                                                                                                                                  | The single-line rule was a policy choice, not a KaTeX limit, and it blocks the multi-line goal. Lattice needs both: it has delimited inline math and separate LaTeX blocks (confirmed 2026-12-22). |
+| D3  | Text positions              | Byte offsets inside the core; the public API takes a `PositionEncoding` (`Utf8` or `Utf16`). JS, WASM, Tauri and LSP adapters default to `Utf16`.                                                                                                                                                                                                           | Rust users expect bytes; browsers, CodeMirror and LSP count UTF-16 code units.                                                                                                                     |
+| D4  | Sync or async               | **Sync.** One call is microseconds. Debouncing and cancellation belong to the host.                                                                                                                                                                                                                                                                         | Simpler API for every host; no runtime dependency.                                                                                                                                                 |
+| D5  | Extension point             | A public `CandidateProvider` trait. Profile completion, memory and later the model are all providers.                                                                                                                                                                                                                                                       | The TypeScript engine only accepted a retriever, so a model had no clean place to plug in.                                                                                                         |
+| D6  | Layout                      | **Decided:** Cargo workspace at `projects/katex_autocomplete/rust/`, in this repository, with small atomic commits. crates.io and npm publish from a subdirectory, so no move is needed to release.                                                                                                                                                         | Keeps history, fixtures and the TypeScript reference side by side.                                                                                                                                 |
+| D7  | License and names           | **License decided: Apache-2.0** (2026-12-23), for the whole project, with a NOTICE crediting KaTeX (MIT). Chosen for its explicit patent grant and because it puts no limits on Lattice, which may be sold. **Names decided** (2026-12-30): the `katex-complete` family ([releasing](releasing.md#names)); crates keep `publish = false` until the release. | Names must be settled before anything is published.                                                                                                                                                |
 
 ## Architecture
 
 ```text
 rust/
   crates/
-    katex-catalog/        generated command, symbol, macro and environment tables
+    katex-catalog/        `katex-complete-catalog`: generated command and symbol tables
     katex-complete/       the core: lexer, grammar state, checker, engine
     katex-complete-memory/  optional: remembered formulas (in memory; the host saves them)
-    katex-lsp/            language server binary (lsp-server)
+    katex-lsp/            `katex-complete-lsp`: language server, binary `katex-lsp`
     katex-complete-cli/   debugging CLI (analyze / check / complete, JSON out)
     katex-complete-wasm/  wasm-bindgen bindings (npm release prepared at M9)
-    tauri-plugin-katex/   Tauri v2 plugin with JS guest bindings
+    tauri-plugin-katex/   `tauri-plugin-katex-complete`: Tauri v2 plugin, JS bindings
   oracle/                 Node scripts that run real KaTeX to produce test expectations
   fixtures/               shared golden cases (ported from the TypeScript tests)
 ```
@@ -199,7 +199,7 @@ characters and 0.85–1.50 ms up to 4,000 over nine runs on 2026-12-28,
 against budgets of 1 and 5 ms.
 Results and what is still open are in [the M4 design](rust-engine-design.md),
 sections 12 to 15. M5 is done (2026-12-29): the library targets KaTeX 0.19.1,
-a host can refuse macro definitions, `tauri-plugin-katex` is built and
+a host can refuse macro definitions, `tauri-plugin-katex` (now `tauri-plugin-katex-complete`) is built and
 [the Lattice guide](lattice-integration.md) is written; results are in
 [the M5 design](rust-tauri-design.md), section 10. Lattice's own work follows
 its process. M6 is done (2026-12-29): the engine builds to WebAssembly, a typed
@@ -210,10 +210,9 @@ browser. Results and what is still open are in
 (2026-12-30): CI passed and the owner tried the server in VS Code; results and
 what is open are in [the M7 design](rust-lsp-design.md), section 21. M8 is done
 (2026-12-30): CI passed; results and what is open are in
-[the M8 design](rust-memory-design.md), section 18. M9 is not done: the
-evaluation harness with its seed set, the docs and the release checks are built
-(2026-12-30), and the evaluation set v1 of real formulas waits for the
-owner-approved fetch; results are in
+[the M8 design](rust-memory-design.md), section 18. M9 is built (2026-12-30):
+the evaluation harness, the frozen set v1 of real formulas, the docs and the
+release checks; CI has not run on it yet. Results are in
 [the M9 design](rust-release-design.md), section 14.
 
 |     | Milestone                  | Days  | Done when                                                                                                                                                |
@@ -227,12 +226,12 @@ owner-approved fetch; results are in
 
 ### After that (about 7–12 days)
 
-|     | Milestone                 | Days | Done when                                                                                                                                                                                                                                                                    |
-| --- | ------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI passed; hand test of undo and IME pending. `wasm-pack` build, private npm package, playground on it.                                                                                                                                               |
-| M7  | Language server           | 2–3  | **Done** (2026-12-30); CI passed, VS Code tried by hand, Neovim by a headless smoke test. `katex-lsp`: completion and diagnostics in `.tex` and Markdown math.                                                                                                               |
-| M8  | Memory                    | 1–2  | **Done** (2026-12-30); CI passed. Optional `katex-complete-memory` provider, its tests, an owner-only counts evaluation and a Lattice guide section. Showing candidates in Lattice is its own work.                                                                          |
-| M9  | Evaluation, docs, release | 3–5  | Release-ready, nothing published: README and API docs, changelog, release checks and workflow. The evaluation set of several hundred prefix cases cut from real formulas (v1) waits for the owner-approved fetch; so far a seed set of 549 cases from formulas written here. |
+|     | Milestone                 | Days | Done when                                                                                                                                                                                           |
+| --- | ------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI passed; hand test of undo and IME pending. `wasm-pack` build, private npm package, playground on it.                                                                      |
+| M7  | Language server           | 2–3  | **Done** (2026-12-30); CI passed, VS Code tried by hand, Neovim by a headless smoke test. `katex-lsp`: completion and diagnostics in `.tex` and Markdown math.                                      |
+| M8  | Memory                    | 1–2  | **Done** (2026-12-30); CI passed. Optional `katex-complete-memory` provider, its tests, an owner-only counts evaluation and a Lattice guide section. Showing candidates in Lattice is its own work. |
+| M9  | Evaluation, docs, release | 3–5  | Release-ready, nothing published: README and API docs, changelog, release checks and workflow. The evaluation set v1 is frozen: 730 prefix cases cut from 1,089 formulas, most of them real.        |
 
 ## Lattice integration
 
@@ -274,7 +273,8 @@ owner-approved fetch; results are in
 
 ## Open questions for the owner
 
-1. The public crate and npm names (D7). The license is decided: Apache-2.0.
+1. ~~The public crate and npm names (D7).~~ Decided 2026-12-30: the
+   `katex-complete` family. The license is Apache-2.0.
 2. ~~Which editor component Lattice uses~~: a textarea (F18 of
    [the M5 design](rust-tauri-design.md)).
 3. ~~Whether Lattice offers user-defined macros~~: no. It renders with fresh

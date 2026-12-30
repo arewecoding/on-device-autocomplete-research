@@ -7,7 +7,7 @@ the MSVC toolchain from PowerShell (Git Bash's `link.exe` shadows MSVC's):
 
 ```sh
 cd rust
-cargo build --release -p katex-lsp
+cargo build --release -p katex-complete-lsp
 ```
 
 The binary is `rust/target/release/katex-lsp` (`katex-lsp.exe` on Windows). Put
