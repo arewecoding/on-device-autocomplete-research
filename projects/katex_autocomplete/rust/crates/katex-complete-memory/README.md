@@ -1,0 +1,126 @@
+# katex-complete-memory
+
+Remembered formulas as completion candidates for
+[`katex-complete`](../katex-complete). Your app says which formulas each place in
+its notes holds; while a formula is typed again, the engine offers the rest of
+it. It does not learn a model, it does not rewrite text before the caret, and it
+is not published. The design is
+[`rust-memory-design.md`](../../../docs/rust-memory-design.md).
+
+The crate does no I/O, reads no clock, logs nothing and uses no database. It
+needs Rust 1.85 and builds for `wasm32-unknown-unknown`.
+
+## Use
+
+```rust
+use katex_complete::{CandidateSource, CompletionRequest, Engine, EngineConfig};
+use katex_complete_memory::{FormulaId, Memory, MemoryConfig, SharedMemory};
+
+let memory = SharedMemory::new(Memory::new(MemoryConfig::default()));
+let engine = Engine::new(EngineConfig::default())?.with_provider(Box::new(memory.provider()));
+
+// What one place in the notes holds now. The key is yours; it is opaque here.
+memory.write(|m| m.set_origin("note-1/block-1", [r"E = mc^2"]));
+
+let source = "E = mc";
+let response = engine.complete(&CompletionRequest::new(source, 6))?;
+let candidate = &response.candidates[0];
+assert_eq!(candidate.source, CandidateSource::Memory);
+assert_eq!(candidate.edit.new_text, "^2");
+assert!(!response.preselect);
+
+// When the user accepts it.
+if let Some(id) = candidate.data.as_deref().and_then(FormulaId::from_data) {
+    memory.write(|m| m.accepted(id));
+}
+```
+
+`set_origin` replaces everything the origin held, so call it with all the
+formulas of that place each time, and with an empty list when the place is
+deleted. A formula is forgotten when no origin holds it. `remove_origin`,
+`retain_origins` and `clear` also forget.
+
+### When it offers something
+
+- Only what continues the formula typed so far, token by token from its start.
+  Spaces that KaTeX ignores do not matter; `x^2` and `x^{2}` differ.
+- While typing (`Automatic`), after a few tokens (`E = mc`, `\int_0`), one
+  offer. On request (`Invoked`), up to three, also for a half-typed command.
+- Never preselected, so Enter does not insert a formula by accident. Show it as
+  you like: `candidate.source` is `Memory`, its kind `Formula`, its detail
+  "from your notes".
+- Formulas that are very short, hold a `%` comment or a macro definition, or are
+  over 2,000 bytes are not kept. `set_origin` returns counts of what it skipped.
+
+### Saving and loading
+
+With the `serde` feature, `Memory::snapshot` gives a value to serialize and
+`Memory::restore` reads it back. Where to write it, and whether to, is yours.
+
+```rust
+let bytes = serde_json::to_vec(&memory.read(Memory::snapshot))?;
+
+// Read the header first: a newer version is refused before a full parse.
+serde_json::from_slice::<SnapshotHeader>(&bytes)?.check()?;
+let snapshot: Snapshot = serde_json::from_slice(&bytes)?;
+let (restored, _skipped) = Memory::restore(snapshot, MemoryConfig::default())?;
+memory.replace(restored);
+```
+
+Ids given before a restore or a replace are not valid after it. If `check` or
+`restore` says `UnsupportedVersion`, leave the file as it is. A host that keeps
+memory across restarts must also forget notes that were deleted or changed
+outside it; see [the Lattice guide](../../../docs/lattice-integration.md),
+section 7.
+
+## Privacy
+
+The formulas are the user's own text.
+
+- No error, count or `Debug` output of this crate holds a formula or an origin
+  key.
+- `Candidate`, `Proposal` and `CompletionResponse` of `katex-complete` derive
+  `Debug` **with** the text. Never format them, a snapshot or a deserializer's
+  error into a log: a `serde_json` error can quote the file. Report only what
+  `serde_json::Error::classify` returns.
+- Do not log panic payloads: a panic in a slice of the source quotes it.
+- A snapshot is plain text.
+
+## Cost
+
+The budget for the p99 of one `complete` is 1 ms at 200 characters and 5 ms at
+4,000. With up to 50,000 synthetic records it was met except in two cases: at 200
+characters an `Invoked` request could take up to about 1.3 ms, and when
+thousands of records share a long typed start it took up to about 12 ms. The
+numbers are at the top of `benches/recall.rs`. `cargo bench` needs a `[[bench]]`
+entry with `harness = false` that `Cargo.toml` does not have yet.
+
+## Owner evaluation
+
+How often memory would have helped on your own notes, as counts. It reads the
+Markdown files of a folder, prints fixed lines with integers and closed ids, none
+of your text, and writes no file. Only the owner of the notes runs it. From `projects/katex_autocomplete`, in PowerShell:
+
+```powershell
+$env:KATEX_NOTES_DIR = "<your notes folder>"
+node rust/oracle/memory-notes.mjs
+node rust/oracle/memory-notes.mjs --folder "<top-level folder>"
+Remove-Item Env:KATEX_NOTES_DIR
+```
+
+Run it with `node`, not through `npm run`, whose banner prints the folder name.
+It exits with status 1 if a safety counter is not 0. `npm run memory:eval:selftest`
+checks the script on a synthetic folder.
+
+## Tests
+
+From `rust/`:
+
+```sh
+cargo test -p katex-complete-memory --all-features
+```
+
+Without `--all-features` the snapshot tests do not run. The comparison with
+KaTeX is `npm run oracle:memory`, from the project root.
+
+Licensed under Apache-2.0 (see [LICENSE](../../../LICENSE)).

@@ -96,6 +96,7 @@ const filesToCheck = [
   "editors/vscode/README.md",
   "packages/katex-lsp/README.md",
   "rust/crates/katex-lsp/README.md",
+  "rust/crates/katex-complete-memory/README.md",
   "scripts/build-wasm.mjs",
   "scripts/check-format.mjs",
   "scripts/check-workspace-lint.mjs",

@@ -1,8 +1,9 @@
 # M8 design: remembered formulas (`katex-complete-memory`)
 
-Status: design, 2026-12-30, made on branch `rust-engine` at `c4d9d59`. Not
-built yet. Builds on [the plan](rust-engine-plan.md) (M8 row, D4, D5,
-"Lattice integration"), [the M4 engine](rust-engine-design.md) (providers,
+Status: built, 2026-12-30, on branch `rust-engine` (design made at
+`c4d9d59`); not marked done until CI passes. Results are in section 18.
+Builds on [the plan](rust-engine-plan.md) (M8 row, D4, D5, "Lattice
+integration"), [the M4 engine](rust-engine-design.md) (providers,
 section 8.1 validation, section 9 ranking), [the Lattice
 guide](lattice-integration.md) and ADR 0005 (authoritative records, derived
 indexes). It merges three design reports ("feel": what the writer sees;
@@ -224,8 +225,9 @@ pub struct Snapshot { /* format, version, clock, records */ }
 /// The first two fields alone; other fields are ignored when it is read. The
 /// host deserializes this first, so that a newer file whose fields changed
 /// is refused by `check` before a full parse can fail inside serde.
+/// Debug prints the version only: `format` is read from a file.
 #[cfg(feature = "serde")]
-#[derive(Clone, Debug, serde::Deserialize)]
+#[derive(Clone, serde::Deserialize)]
 pub struct SnapshotHeader { pub format: String, pub version: u32 }
 #[cfg(feature = "serde")]
 impl SnapshotHeader {
@@ -253,7 +255,7 @@ memory.write(|m| m.set_origin("file-7/block-3", formulas));
 // classify`), never by its message, which can quote the file.
 ```
 
-`Memory::new` builds its own default inline grammar for keys. With no macros
+`Memory::new` builds its own default display-mode grammar for keys, which also reads the display-only environments. With no macros
 it cannot fail; the `Err` arm keys every token in math mode rather than
 panicking.
 
@@ -269,6 +271,10 @@ each token.
 - Math mode: white space is dropped, so `x^2+y` and `x^2 + y` share a key.
 - Text mode: a run of white space is one space token, so `\text{a b}` and
   `\text{ab}` differ.
+- Exception, white space in math mode that KaTeX reads, is one space token:
+  after `\\` before `[`, and beside a group in `[...]` (between `[` and `{`,
+  or `}` and `]`), so `\\ [2pt]` and `\sqrt[ {[a]}]{x}` differ from their
+  unspaced forms.
 - A control word's text excludes the space after it.
 - Case-sensitive; no Unicode normalisation; no structural rewriting:
   `x^2` and `x^{2}` differ in v1 (the evaluation counts how often that matters).
@@ -294,6 +300,11 @@ A formula is trimmed, then skipped if it:
   `\renewcommand`, `\providecommand` (`definition`);
 - would be record number `max_formulas + 1` (`over_capacity`). Nothing is
   evicted: every record is still in a note.
+
+`set_origin` counts each distinct formula (after trimming) once per call; for an
+origin over `max_origin_bytes` it counts every one as `too_long`. `restore`
+counts a skipped text once, however many records and origins have it, and adds
+one `too_long` for each over-long origin of a record.
 
 Validity is **not** checked at ingest: it depends on the request's mode and
 macros (M7).
@@ -402,13 +413,23 @@ a few tens of MB (**Assumed**).
 
 ## 7. Storage and persistence
 
-The crate does no I/O. In memory: records `HashMap<Box<str>, Record>` (text to
-record), `Record { id, origins: Vec<Box<str>>, accepted: u32, tick: u64,
-token_offsets }`, the index `BTreeSet<(Box<str> key, FormulaId)>`, an order
-index `BTreeSet<(Reverse(origins), Reverse(accepted), Reverse(tick), len,
-FormulaId)>` (for an empty formula: its first 16 entries are probed in the
-order of 6.7; updated with each record change) and an origin map `HashMap<Box<str>, Vec<FormulaId>>`. A record with no
-origin is removed with its index entries.
+The crate does no I/O. In memory (`MEM:src/store.rs`):
+
+- `records: HashMap<u32, Record>`, keyed by a serial that is never reused, and
+  `by_text: HashMap<Arc<str>, u32>`.
+- `Record` holds the trimmed `text`, its `key`, `token_starts` (the byte offset
+  of each key token), `origins: BTreeSet<Arc<str>>`, `accepted: u32`,
+  `tick: u64` and the serial.
+- `index: BTreeSet<(Arc<str>, u32)>` of `(key, serial)`, for range scans by key
+  prefix.
+- `order: BTreeSet` of `(Reverse(origins), Reverse(accepted), Reverse(tick),
+text length, Arc<str> text, serial)`, updated with each record change.
+- `origins: HashMap<Arc<str>, Vec<u32>>`, the serials each origin holds.
+
+For an empty typed formula (no token before the replaced range and no partial
+word) recall reads up to 4,096 entries of the order index, keeps the records
+that fit the tail and takes the best 16. A record with no origin is removed with
+its index entries.
 
 The snapshot, as `serde_json` writes `Snapshot` (golden file
 `MEM:tests/golden/snapshot-v1.json`):
@@ -441,7 +462,11 @@ The snapshot, as `serde_json` writes `Snapshot` (golden file
   (`UnsupportedVersion`); the host must then leave the file alone. It applies
   the ingest rules and limits again, merges duplicate texts and drops records
   with no origin, so a hand-edited file cannot get past them. What it skips is
-  counted in `Ingest`.
+  counted in `Ingest`. Records with the same trimmed text are merged first, so
+  a skipped text counts once; each over-long origin of a record adds one
+  `too_long` (6.2).
+- If the clock or a tick exceeds `u64::MAX / 2`, `restore` replaces the ticks
+  by their ranks, which keeps their order.
 - A new field means a new version; older versions are migrated on restore.
 - The bytes are plaintext private data. Writing them atomically, where, and
   whether at all, is the host's job (section 9).
@@ -452,7 +477,8 @@ The snapshot, as `serde_json` writes `Snapshot` (golden file
   nothing.
 - `Ingest`, `RestoreError` and every count hold no text. `Memory`,
   `SharedMemory`, `MemoryProvider` and `Snapshot` have hand-written `Debug`
-  that prints counts only. No type of the crate holds a formula and derives
+  that prints counts only, and `SnapshotHeader` one that prints the version
+  only. No type of the crate holds a formula and derives
   `Debug`.
 - No panicking slices (the lints of section 4; `str::get` only), because a
   slice panic message quotes the string. The core engine does slice the
@@ -657,9 +683,14 @@ the memory candidates are the only ones (`close` is a separate field).
 All data is synthetic. Gates: fmt, clippy pedantic `-D warnings`, `cargo test`
 on stable and `cargo +1.85 test --workspace --locked`,
 `cargo test -p katex-complete-memory --all-features` (no member turns the
-crate's `serde` on, F22), and the WASM lint. Tests that need `serde`
-(`tests/snapshot.rs`, P7) are declared with `required-features = ["serde"]`,
-so a run without it skips them visibly instead of failing to compile.
+crate's `serde` on, F22), and the WASM lint. A run without `serde` still
+compiles: `tests/snapshot.rs` is declared with `required-features = ["serde"]`
+and is skipped without a message, while P7, the short snapshot fuzz test and
+the snapshot privacy test show as ignored. Among others, the
+unit tests `restore_record_applies_the_rules_and_merges` and
+`header_debug_holds_no_text` and the long test
+`many_random_snapshot_files_do_not_panic` are left out too; `tests/fixtures.rs`
+fills a fresh memory in place of restoring.
 
 ### 12.1 Unit tests (in their modules)
 
@@ -713,12 +744,16 @@ strictness. Besides the formula's own prefix, the producer types each cut
 again with the white space between math tokens removed and with a space
 added between tokens, so that results differ from records in spacing. Each
 output line names the record its candidate came from. The script renders
-every candidate with KaTeX 0.19.1, `trust: false`, `throwOnError: true`,
-KaTeX's default `maxExpand`, under both strictness settings: the existing O1
-and O2 checks, plus **O3: KaTeX's HTML for the edited source equals its HTML
-for the record**. O3 is what tests the key: a key that drops white space
-KaTeX keeps (for example in a raw argument such as `\url{a b}`; **Assumed**
-that KaTeX keeps it there) gives a result that renders but differs. Gate: zero
+every candidate with KaTeX 0.19.1, `throwOnError: true` and KaTeX's default
+`maxExpand`, under both strictness settings: the existing O1 and O2 checks
+(`trust: false`, as for the corpus filter), plus **O3: KaTeX's HTML for the edited source equals its HTML
+for the record**. O3 renders with `trust: true`, since untrusted KaTeX drops
+a URL's address; this only builds a string. The memory also holds two invented
+URL formulas. O3 is what tests the key: a key that drops white space KaTeX keeps (for
+example in a URL argument such as `\url{a b}`, which the self-test case "O3,
+white space in a URL" in the script checks) gives a result that renders but
+differs. `\url` is blocked, so no candidate inserts it, and the two URL
+formulas only test cuts after `\url{…}`. Gate: zero
 failures not covered by `oracle-allow.jsonl`; run in CI as
 `npm run oracle:memory`.
 
@@ -929,3 +964,99 @@ in the plan after CI is green; the evaluation and the Lattice wiring follow.
 
 Waves: (1) T1, T2; (2) T3, T4; (3) T5, T6, T7; (4) T8. Estimated total about
 2 days (**Assumed**); the cut order is in section 14.
+
+## 18. Results
+
+### T3: recall and provider
+
+All 52 rows of section 11 pass through the real engine in UTF-8 and UTF-16
+(`rust/fixtures/complete/memory.jsonl`, `MEM:tests/fixtures.rs`). The engine
+disproved no row, and no expected range, text or score was changed. Two rows
+were added for offsets that differ between the encodings. Scores that the
+table leaves out follow 6.7.
+
+Notes on the rows and choices where section 6 is silent:
+
+- Row 39: R12 and R11 are older than R13, the third candidate, so they are not
+  reached; the row does not show that they fail `check`.
+- Row 52 restores from a snapshot when `serde` is on, and fills a fresh memory
+  again when it is off.
+- The 16 probes (6.7) are the best 16 of the records that have a token to add
+  and fit the tail mode. The inline and "adds 2 tokens" rules apply within
+  them.
+- A key counts as taken only when a spelling of it is proposed, so a spelling
+  that fails (a newline in inline mode) leaves its turn to the next.
+- A tail with no key tokens that is not white space (a comment) is in no tail
+  mode.
+- A fill group is exactly `{}` or `[]`, white space aside: `{{}}` is not fill.
+- The 8,000 bytes are counted on each result before its key and `check`.
+- An empty formula with text after the cursor still reads the order index, and
+  takes the first 16 records there that fit the tail, among at most 4,096.
+- Added to M13: the provider also offers nothing while a `write` or `replace`
+  waits for the lock. Without this, completions on 4 threads kept a write
+  waiting for up to 0.8 s (p99 under 1 ms with it).
+- Open, for the design owner: 6.4 lets fill replace closers that the record
+  does not have, so `\sigma(x‸))` loses the second `)`.
+- Open, 6.8: a release measurement with every record sharing the typed text
+  misses the budget (p99 about 1.5 ms at 208 characters, 5,000 records; 5 to
+  7 ms at 1,856 characters). Most of the excess at long sources was the scan
+  comparing the whole prefix for each entry; `Memory::with_key_prefix` now
+  reads a bounded range instead (not measured again).
+
+### T1 to T7 and T8: state on 2026-12-30
+
+M8 is built; CI has not run on it, and the owner steps of section 17 are open.
+Sections 1 to 17 are the design as written; where the code differs, this section
+holds.
+
+**Settled before the push.**
+
+- The key keeps the white space that KaTeX reads (6.1); without that,
+  `npm run oracle:memory` failed O3.
+- Recall skips a record whose inserted text has a command that the engine
+  refuses (a blocked one such as `\href`), so that it takes no proposal's place.
+- `Memory::with_key_prefix` reads a bounded range of the key index.
+- `MEM:Cargo.toml` declares the `recall` bench with `harness = false`.
+
+**Literal `%` and blocked commands.** Recall looks for blocked commands by
+lexing the inserted text with `%` as a comment. A report that a literal `%`
+could hide one did not reproduce, so the code is unchanged. In the key grammar
+`%` is a comment in the argument of `\message`, so such a record is never kept.
+The commands whose arguments read `%` as a character are all blocked, so in a
+record one is seen before the `%`; and the engine gives no context inside such
+an argument, so no inserted text starts there. The unit test
+`a_literal_percent_needs_no_literal_lexing` covers the two facts about `%`. A
+new command that reads a literal argument and is not blocked would need recall
+to lex with `lex_mode`.
+
+**Bench (6.8).** Measured before the bounded range. For up to 50,000 records
+p99 is within budget, with two exceptions. `Invoked` misses it narrowly at 200
+characters (`hit/200`, 0.5-1.3 ms). When thousands of records share a long typed
+head it takes 0.9-2.2 ms at 200 characters and 5.4-11.9 ms at 1,856. The table
+is at the top of `MEM:benches/recall.rs`. The bounded range brought 1,856
+characters to 3 to 5 ms on a scratch copy (T3); it has not been measured since
+it was applied.
+
+**Where the code differs from the design.**
+
+- Section 6.2: a comment is checked before the evidence; orphaned records are
+  removed before new ones are added, so a replacement fits a full memory. A
+  final control space is stored as `\ `.
+- Section 7: `restore` counts each skipped text once and refuses version 0 as
+  `NotAMemory`.
+- Section 12.8: `KATEX_NOTES_TEST_*` switches serve the self-test, and a run
+  with one set says that it is not a real run.
+
+**T8.** The backend code of the Lattice guide (section 7) and the plugin
+README's example were compiled in scratch crates; the guide's shell and
+frontend parts were not. Two additions to section 9 of this design: the host
+records a note's new modification time after its own writes (`note_written`),
+and reconciles before it feeds an opened note. Without the first, Lattice's own
+save would look like an outside change; without the second, feeding a changed
+note would keep the origins of blocks removed from it. The notes and the
+snapshot are one file.
+
+**A trap for later work.** A scratch copy of the workspace that builds into
+`rust/target` can leave artifacts that Cargo then takes for those of the real
+tree; `cargo clean -p` did not remove them all. Give a copy its own target
+folder.

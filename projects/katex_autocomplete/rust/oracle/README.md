@@ -181,6 +181,24 @@ budget exception
 ([grammar design](../../docs/rust-grammar-design.md), section 13) is listed this
 way: a class for "Too many expansions" would also excuse an edit that loops.
 
+### --producer memory
+
+```sh
+npm run oracle:memory   # completion-check.mjs --producer memory
+```
+
+The oracle of [the memory design](../../docs/rust-memory-design.md), section
+12.4. The script gives `examples/oracle.rs` of `katex-complete-memory` the
+corpus formulas that KaTeX renders under both strictness settings, plus two
+invented URL formulas, and checks its candidates with O1, O2 and:
+
+- **O3**: KaTeX's HTML for the edited source equals its HTML for the record the
+  candidate came from. It renders with `trust: true`, so that a URL reaches the
+  HTML.
+
+It also fails if a candidate names no record. The dead-entry check of the allow
+file applies to the completions producer only.
+
 ## build-expectations.mjs
 
 ```sh
@@ -282,6 +300,34 @@ suspected construct and see that the rest agrees), pick the reason and append
 the line. Over-lenient rows fail even when listed. The list cannot go stale: the
 test fails on an entry that now agrees, that repeats another, or that names no
 committed row. The last rule also keeps note formulas out of the file.
+
+## memory-notes.mjs
+
+```sh
+KATEX_NOTES_DIR=<folder> node rust/oracle/memory-notes.mjs
+KATEX_NOTES_DIR=<folder> node rust/oracle/memory-notes.mjs --folder <top-level folder>
+npm run memory:eval:selftest   # needs cargo, not KATEX_NOTES_DIR
+```
+
+For the owner of the notes only. The counts evaluation of
+[the memory design](../../docs/rust-memory-design.md), section 12.8: how often
+the formula memory would have offered a formula of a folder of Markdown notes.
+It reads the formulas with `notes-extract.mjs` and pipes them to
+`cargo run --release --example memory_eval`. Without `KATEX_NOTES_DIR` it prints
+a line and exits 0.
+
+It prints integers and closed ids only and writes no file: nothing read from the
+notes reaches stdout or stderr. It exits non-zero if a safety count is not 0, the
+evaluation fails or there are no formulas. Run it with `node`, not `npm run`,
+whose banner would print the folder name.
+
+`memory-notes-selftest.mjs` runs it on made-up notes in a temporary folder and
+fails if anything from them reaches the output, a file is written or
+`git status` changes.
+
+`notes-extract.mjs` is a module that prints nothing: it lists the Markdown files
+of a folder and takes their formulas by the extraction rules below, so that
+`notes.mjs` and `memory-notes.mjs` share one set of rules.
 
 ## notes.mjs
 

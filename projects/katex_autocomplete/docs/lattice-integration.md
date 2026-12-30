@@ -1,6 +1,7 @@
 # Integrating KaTeX completion into Lattice
 
-Status: written 2026-12-28. Nothing in Lattice has been changed by this work.
+Status: written 2026-12-28; section 7 (formula memory) added 2026-12-30. Nothing
+in Lattice has been changed by this work.
 
 This guide is for the session that wires the `katex-complete` library into
 Lattice. It is meant to be enough together with Lattice's own documents. Follow
@@ -362,6 +363,9 @@ Also:
 
 ### 2.3 Frontend
 
+> Out of date in part: Lattice is moving the focused text block from a textarea
+> to a CodeMirror 6 editor (section 7). This section was not rewritten.
+
 A `MathCompletion.svelte` with its state in a `.svelte.ts` module, next to
 `MathPreview` in `app/src/lib/features/notes/blocks/text/`, mounted from
 `TextBlock.svelte` inside the same `{#if block.editing}` (lines 56-58). It calls
@@ -467,6 +471,9 @@ the library ends the app. The library forbids `unsafe` and has fuzz tests
 do not remove it.
 
 ## 5. Editor rules
+
+> Out of date in part: this section assumes a textarea. See the CodeMirror note
+> at the start of section 7.
 
 ### 5.1 Keys and focus
 
@@ -679,3 +686,456 @@ Apache licence text, this project's `NOTICE`, and the KaTeX MIT notice from
 `THIRD_PARTY_NOTICES.md` (the tables are generated from KaTeX). The three files
 are at the root of this project; a Git or vendored copy does not add them to
 Lattice's bundle by itself.
+
+## 7. Memory
+
+Optional, after completion works. `katex-complete-memory` remembers the formulas
+of the notes and offers the rest of one while it is typed again. The library's
+side is in [the M8 design](rust-memory-design.md); its
+[README](../rust/crates/katex-complete-memory/README.md) has the API. Lattice
+decides under its own process whether to take it.
+
+Claims about Lattice in this section were read at commit `3cfb280` (branch
+`feat/LAT-010-notes-editing`) with uncommitted work in the tree. In that tree the
+focused text block is a CodeMirror 6 editor (ADR-0026, Proposed); the committed
+`TextBlock.svelte` still holds a textarea. Sections 2.3 and 5 assume the
+textarea. Check again before you start.
+
+### 7.1 Prerequisites
+
+- The completion service of section 2.1. Lattice has not built it.
+- **A math region while a formula is typed.** Under Lattice's `$` rule
+  (section 5.4) an unclosed `$\int_0` is not math, nor is `$\int_0^\infty $`
+  (white space before the closing `$`), and nothing auto-pairs `$`. Memory needs
+  a few tokens already typed, so typing a new formula from left to right, its
+  main use, would almost never reach it. Lattice needs `$` auto-pairing, or a
+  lenient region around the caret for completion only, with the renderer's rule
+  unchanged, **before memory is worth turning on** (Q4 below).
+
+### 7.2 Questions for the owner
+
+These are open. The recommendation is not a decision.
+
+| #   | Question                                                                      | Recommendation                                                                                                                               |
+| --- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Should formula memory be off until the user turns it on?                      | Off. A suggestion can show one note's formula while another is on screen, for example when the screen is shared.                             |
+| Q2  | Keep memory across restarts, as a plaintext file per vault, or rebuild it?    | Keep it, with the reconcile step of 7.4. Without a vault scan a session-only memory knows little.                                            |
+| Q3  | Show a memory suggestion as ghost text at the caret, or as a row of the list? | Ghost text while typing; list rows on Ctrl+Space.                                                                                            |
+| Q4  | Auto-pair `$`, or find a lenient math region around the caret for completion? | Both: auto-pairing for the common case, and a completion-only region, from an unclosed `$` to the caret, white space before the `$` allowed. |
+
+### 7.3 Backend
+
+In `L:app/Cargo.toml`, beside `katex-complete` (section 6.3), and in
+`app/backend/Cargo.toml` as `katex-complete-memory.workspace = true`:
+
+```toml
+katex-complete-memory = { path = "../../Machine Learning/Tokenizer/projects/katex_autocomplete/rust/crates/katex-complete-memory", features = ["serde"] }
+
+[profile.dev.package.katex-complete-memory]
+opt-level = 3
+```
+
+The code below was compiled in a scratch crate (edition 2021, Lattice's
+`Cargo.lock` versions, its clippy denials, `clippy.toml` and `rustfmt.toml`,
+`cargo clippy -- -D warnings` clean), with a copy of `platform/atomic_file.rs`
+and `platform/app_paths.rs` and a stand-in for `VaultId`. A test there
+remembered a formula, was offered it with `preselect: false`, saved, restored,
+reconciled a deleted note, kept a damaged file aside, left a newer file
+unchanged and deleted the files.
+
+A new file, `app/backend/src/math_completion/memory.rs`:
+
+```rust
+//! The formulas remembered from notes, and the file they are kept in.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::UNIX_EPOCH;
+
+use katex_complete_memory::{
+    FormulaId, Memory, MemoryConfig, MemoryProvider, RestoreError, SharedMemory, Snapshot, SnapshotHeader,
+};
+use serde::{Deserialize, Serialize};
+
+use crate::platform::atomic_file::write_atomically;
+
+/// A note as it was when memory last learned from it.
+#[derive(Clone, Serialize, Deserialize)]
+struct SeenNote {
+    /// The file name in the vault's top folder.
+    file: String,
+    /// Its modification time, in milliseconds.
+    modified: u128,
+}
+
+/// The file: the notes by `file_id`, and the snapshot.
+#[derive(Serialize, Deserialize)]
+struct Saved {
+    notes: BTreeMap<String, SeenNote>,
+    memory: Snapshot,
+}
+
+/// What is read first, so that a newer file is told from a damaged one.
+#[derive(Deserialize)]
+struct SavedHeader {
+    memory: SnapshotHeader,
+}
+
+/// The open vault. It has no `Debug`: it holds note names.
+struct Vault {
+    folder: PathBuf,
+    /// `None` when nothing is to be written.
+    file: Option<PathBuf>,
+    notes: BTreeMap<String, SeenNote>,
+}
+
+/// Owns the memory. No vault is open while the setting is off.
+#[derive(Default)]
+struct State {
+    vault: Option<Vault>,
+}
+
+/// The formulas of the open vault.
+pub struct MathMemory {
+    shared: SharedMemory,
+    state: Mutex<State>,
+}
+
+impl std::fmt::Debug for MathMemory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Counts only.
+        f.debug_struct("MathMemory").field("shared", &self.shared).finish_non_exhaustive()
+    }
+}
+
+impl Default for MathMemory {
+    fn default() -> Self {
+        Self { shared: SharedMemory::new(empty()), state: Mutex::default() }
+    }
+}
+
+impl MathMemory {
+    pub(super) fn provider(&self) -> MemoryProvider {
+        self.shared.provider()
+    }
+
+    /// Saves the previous vault's memory and takes this one's. Call it only while the setting is
+    /// on. `file` is `None` if memory is not to be kept across restarts.
+    pub fn open_vault(&self, folder: PathBuf, file: Option<PathBuf>) -> io::Result<()> {
+        let mut state = self.state();
+        let saved = state.save(&self.shared);
+        let (memory, notes, file) = match file {
+            Some(file) => load(file),
+            None => (empty(), BTreeMap::new(), None),
+        };
+        self.shared.replace(memory);
+        state.vault = Some(Vault { folder, file, notes });
+        drop(state);
+        self.reconcile(None);
+        saved
+    }
+
+    /// Learns what one live block holds now. An empty list forgets the block.
+    pub fn remember(&self, file_id: &str, file: &str, block_id: &str, formulas: &[String]) {
+        let mut state = self.state();
+        let Some(vault) = state.vault.as_mut() else { return };
+        let origin = format!("{file_id}/{block_id}");
+        let formulas = formulas.iter().map(String::as_str);
+        self.shared.write(|memory| memory.set_origin(&origin, formulas));
+        let modified = modified(&vault.folder.join(file)).unwrap_or(0);
+        vault.notes.insert(file_id.to_owned(), SeenNote { file: file.to_owned(), modified });
+    }
+
+    /// Notes the new modification time after Lattice itself wrote the note's file.
+    pub fn note_written(&self, file_id: &str) {
+        let mut state = self.state();
+        let Some(vault) = state.vault.as_mut() else { return };
+        let Some(seen) = vault.notes.get_mut(file_id) else { return };
+        seen.modified = modified(&vault.folder.join(&seen.file)).unwrap_or(0);
+    }
+
+    /// Forgets every note whose file is gone or was changed by someone else. `open` is the
+    /// `file_id` of the open note, which Lattice may be writing.
+    pub fn reconcile(&self, open: Option<&str>) {
+        let mut state = self.state();
+        let Some(vault) = state.vault.as_mut() else { return };
+        // A vault that cannot be reached says nothing about its notes.
+        if !vault.folder.is_dir() {
+            return;
+        }
+        let folder = &vault.folder;
+        vault.notes.retain(|file_id, seen| {
+            open == Some(file_id.as_str()) || modified(&folder.join(&seen.file)) == Some(seen.modified)
+        });
+        let notes = &vault.notes;
+        self.shared.write(|memory| {
+            memory
+                .retain_origins(|origin| origin.split_once('/').is_some_and(|(file_id, _)| notes.contains_key(file_id)))
+        });
+    }
+
+    /// The user took a candidate that came from memory.
+    pub fn accepted(&self, data: &str) -> bool {
+        FormulaId::from_data(data).is_some_and(|id| self.shared.write(|memory| memory.accepted(id)))
+    }
+
+    /// Writes the file, if memory is kept. Call it a few seconds after a change and on exit.
+    pub fn save(&self) -> io::Result<()> {
+        self.state().save(&self.shared)
+    }
+
+    /// The setting was turned off: forgets everything, and deletes the files of every vault and
+    /// the copies kept of damaged ones.
+    pub fn turn_off(&self) -> io::Result<()> {
+        let mut state = self.state();
+        self.shared.write(Memory::clear);
+        let file = state.vault.take().and_then(|vault| vault.file);
+        let Some(folder) = file.as_deref().and_then(Path::parent) else { return Ok(()) };
+        match fs::remove_dir_all(folder) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+            _ => Ok(()),
+        }
+    }
+
+    fn state(&self) -> MutexGuard<'_, State> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+impl State {
+    fn save(&self, shared: &SharedMemory) -> io::Result<()> {
+        let Some(Vault { file: Some(file), notes, .. }) = &self.vault else { return Ok(()) };
+        let saved = Saved { notes: notes.clone(), memory: shared.read(Memory::snapshot) };
+        let bytes = serde_json::to_vec(&saved)?;
+        if let Some(folder) = file.parent() {
+            fs::create_dir_all(folder)?;
+        }
+        write_atomically(file, &bytes)?;
+        log::info!("math_memory_saved records={}", shared.read(Memory::len));
+        Ok(())
+    }
+}
+
+fn empty() -> Memory {
+    Memory::new(MemoryConfig::default())
+}
+
+fn modified(path: &Path) -> Option<u128> {
+    let time = fs::metadata(path).ok()?.modified().ok()?;
+    Some(time.duration_since(UNIX_EPOCH).ok()?.as_millis())
+}
+
+type Loaded = (Memory, BTreeMap<String, SeenNote>, Option<PathBuf>);
+
+/// Reads a vault's file. The last value is where to write, or `None` if the file must be left
+/// as it is. Errors are logged by kind: a parser's message can quote the file.
+fn load(file: PathBuf) -> Loaded {
+    let none = || (empty(), BTreeMap::new(), None);
+    let bytes = match fs::read(&file) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            return (empty(), BTreeMap::new(), Some(file));
+        }
+        Err(error) => {
+            log::warn!("math_memory_load_failed cause={:?}", error.kind());
+            return none();
+        }
+    };
+    let header: SavedHeader = match serde_json::from_slice(&bytes) {
+        Ok(header) => header,
+        Err(error) => return damaged(file, error.classify()),
+    };
+    match header.memory.check() {
+        Ok(()) => {}
+        Err(RestoreError::UnsupportedVersion { found }) => {
+            // Written by a newer Lattice: neither read nor overwritten.
+            log::warn!("math_memory_load_failed cause=newer_version version={found}");
+            return none();
+        }
+        Err(error) => return damaged(file, error),
+    }
+    let saved: Saved = match serde_json::from_slice(&bytes) {
+        Ok(saved) => saved,
+        Err(error) => return damaged(file, error.classify()),
+    };
+    match Memory::restore(saved.memory, MemoryConfig::default()) {
+        Ok((memory, _)) => (memory, saved.notes, Some(file)),
+        Err(error) => damaged(file, error),
+    }
+}
+
+/// Keeps a damaged file beside the new one and starts empty.
+fn damaged(file: PathBuf, cause: impl std::fmt::Debug) -> Loaded {
+    log::warn!("math_memory_load_failed cause={cause:?}");
+    let kept = fs::rename(&file, file.with_extension("damaged"));
+    (empty(), BTreeMap::new(), kept.is_ok().then_some(file))
+}
+```
+
+Changes to `math_completion/mod.rs` of section 2.1:
+
+```rust
+mod memory;
+
+pub use memory::MathMemory;
+pub use types::{CompleteMathRequest, MathCandidate, MathCompletions, MathRange, MathSource, MathTabStop, MathTrigger};
+
+use katex_complete::CandidateSource; // with the other imports
+
+/// Owns the completion engine and the formula memory.
+#[derive(Debug)]
+pub struct MathCompletionService {
+    engine: Engine,
+    memory: MathMemory,
+}
+
+// In `impl MathCompletionService`, `new` ends so, and `memory` is added.
+pub fn new() -> Result<Self, MacroError> {
+    let config = EngineConfig::default().with_definitions(Definitions::Refuse);
+    let memory = MathMemory::default();
+    let engine = Engine::new(config)?.with_provider(Box::new(memory.provider()));
+    Ok(Self { engine, memory })
+}
+
+/// The formula memory, for the commands that feed it.
+pub fn memory(&self) -> &MathMemory {
+    &self.memory
+}
+
+// `fn candidate` also fills the two new fields.
+let source = match found.source {
+    CandidateSource::Memory => MathSource::Memory,
+    _ => MathSource::BuiltIn,
+};
+MathCandidate {
+    source,
+    data: found.data,
+    // ... the fields of section 2.1
+}
+```
+
+In `math_completion/types.rs`, `MathCandidate` gains two fields and loses its
+derived `Debug`, which would print the user's text:
+
+```rust
+/// Where a candidate comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub enum MathSource {
+    /// The completion engine.
+    BuiltIn,
+    /// A formula remembered from the notes.
+    Memory,
+}
+
+/// One completion. Its `Debug` is written by hand: the text is the user's.
+#[derive(Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MathCandidate {
+    // ... the fields of section 2.1
+    /// Where it comes from.
+    pub source: MathSource,
+    /// For a remembered formula, the name to send back on accept.
+    pub data: Option<String>,
+}
+
+impl std::fmt::Debug for MathCandidate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MathCandidate")
+            .field("source", &self.source)
+            .field("range", &self.range)
+            .finish_non_exhaustive()
+    }
+}
+```
+
+In `platform/app_paths.rs`, since nothing else names files in app data:
+
+```rust
+/// `<data_dir>/math-memory/<vault_id>.json`, the formulas remembered for a vault.
+pub fn math_memory_file(&self, vault_id: &VaultId) -> PathBuf {
+    self.data_dir.join("math-memory").join(format!("{}.json", vault_id.as_str()))
+}
+```
+
+### 7.4 What Lattice must do
+
+The shell and frontend parts were not compiled or run (**Assumed**).
+
+1. **Setting.** `mathMemory: bool` in `Settings`, default off (Q1), with a
+   sentence saying that formulas are copied from notes into memory on this
+   device only. While it is off, never call `open_vault`, so nothing is learned.
+   Turning it off calls `turn_off`; turning it on calls `open_vault`.
+2. **Vault.** Where the vault is set or switched (`vault_change.rs`), after
+   `set_vault` has closed the open note, call `note_written` for that note, then
+   `open_vault` with the new folder. The file is `math_memory_file` of the
+   vault's `VaultId`, or `None` if Q2 is no or the vault has no identity yet.
+   One vault's formulas never show in another.
+3. **Feeding.** The frontend takes formulas with the editor's own Markdown
+   parser, so memory and renderer share one `$` rule, and sends one block at a
+   time: when a block loses focus (not on each keystroke, so half-typed formulas
+   are not learned), for all text blocks when a note is opened, in idle time,
+   and with an empty list when a deferred block delete becomes final. Only live
+   blocks: never history or comments. An unfocused block has no editor view;
+   **Assumed** that the parser runs on its text without one:
+
+   ```ts
+   import { noteLanguage } from "../../editor/language";
+
+   export function formulas(content: string): string[] {
+     const found: string[] = [];
+     noteLanguage.parser.parse(content).iterate({
+       enter: ({ name, from, to }) => {
+         if (name === "InlineMath") found.push(content.slice(from + 1, to - 1));
+       },
+     });
+     return found;
+   }
+   ```
+
+4. **Commands.** `remember_math { noteId, blockId, formulas }` maps `noteId` to
+   the note's `file_id` and file name and calls `remember`; `NotesService` has no
+   public method for that yet. `math_accepted { data }` calls `accepted` with a
+   memory candidate's `data`. Both are `(async)`: a write can wait.
+5. **Reconcile. Required when memory is kept across restarts.** Notes are
+   deleted, renamed and synced outside Lattice, and a kept memory would otherwise
+   suggest their formulas for good and hold its 50,000 places (nothing is
+   evicted). The file holds, per `file_id`, the note's file name and
+   modification time, and `reconcile` forgets a note whose file is gone or has
+   another time. Its formulas come back when it is opened; a renamed note is so
+   forgotten until then.
+   - Call `reconcile(open_file_id)` whenever the notes are listed.
+   - On opening a note, call `note_written` for the note that was closed, then
+     `reconcile(None)`, **then** feed the new note. Feeding first would accept a
+     changed file while keeping the origins of blocks removed outside Lattice.
+   - Lattice writes a note's file after it has been fed, so without
+     `note_written` its own save looks like an outside change. Call it after a
+     note is closed, and at exit after `NotesService::shutdown`, before `save`.
+     After a crash the open note is forgotten until it is opened again.
+6. **Saving.** `save` a few seconds after a change and on exit. The file is
+   plaintext, in app data, never in the vault. A damaged file is renamed beside
+   it and memory starts empty; a file of a newer version is left alone; both are
+   logged by kind only. A "Clear" action calls `turn_off` then `open_vault`.
+7. **Logs.** Counts only. Never format candidates, requests, responses,
+   snapshots or a `serde_json` error. Release builds abort on a panic, and a
+   panic message can quote a formula: check that nothing logs panic payloads
+   (**Assumed** that nothing does today).
+8. **Editor** (recommendation, Q3). Show an `automatic` candidate with source
+   `memory` as ghost text at the caret, not as a list row: a CodeMirror
+   decoration, with keys at `Prec.highest` that are active only while it shows.
+   Tab accepts (with no ghost, Tab indents as today), Escape dismisses the ghost
+   before it leaves the block, Enter never accepts it (`preselect` is false). On
+   `invoked` (Ctrl+Space), memory rows come below the built-ins with their
+   detail. No ghost during IME composition; stale responses are dropped; an
+   accept is one undo step. A candidate's range can end after the caret, to
+   replace closers such as the `}{}` of an accepted `\frac`, so accepting one
+   ends any active snippet fields.
+9. **Limits.** Lattice has no display math yet, so memory's display-only offers
+   do not arise. Without a vault scan memory grows as notes are opened.
+   Completion time with memory was not measured in Lattice; on synthetic data it
+   can exceed the 1 ms budget at 200 characters, narrowly for an `invoked`
+   request and by more when thousands of formulas share a long typed start (M8
+   design, section 18).

@@ -4,14 +4,15 @@ The Rust rebuild of the deterministic engine, following
 [the Rust engine plan](../docs/rust-engine-plan.md) and
 [ADR 0009](../docs/adr/0009-rust-library.md).
 
-| Crate                        | What it holds                                                                                                                      |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `crates/katex-catalog`       | Tables generated from the pinned KaTeX source                                                                                      |
-| `crates/katex-complete`      | Lexer, grammar state, checker and completion engine                                                                                |
-| `crates/katex-complete-cli`  | `katex-complete` command: `complete`, `analyze`, `check`                                                                           |
-| `crates/katex-complete-wasm` | WebAssembly bindings for JavaScript; built by `npm run wasm:build` from the project root                                           |
-| `crates/tauri-plugin-katex`  | Tauri v2 plugin; its own workspace on Rust 1.92 ([README](crates/tauri-plugin-katex/README.md))                                    |
-| `crates/katex-lsp`           | Language server for math in Markdown and LaTeX ([README](crates/katex-lsp/README.md)); setups in [`editors`](../editors/README.md) |
+| Crate                          | What it holds                                                                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `crates/katex-catalog`         | Tables generated from the pinned KaTeX source                                                                                      |
+| `crates/katex-complete`        | Lexer, grammar state, checker and completion engine                                                                                |
+| `crates/katex-complete-memory` | Optional: remembered formulas as candidates ([README](crates/katex-complete-memory/README.md))                                     |
+| `crates/katex-complete-cli`    | `katex-complete` command: `complete`, `analyze`, `check`                                                                           |
+| `crates/katex-complete-wasm`   | WebAssembly bindings for JavaScript; built by `npm run wasm:build` from the project root                                           |
+| `crates/tauri-plugin-katex`    | Tauri v2 plugin; its own workspace on Rust 1.92 ([README](crates/tauri-plugin-katex/README.md))                                    |
+| `crates/katex-lsp`             | Language server for math in Markdown and LaTeX ([README](crates/katex-lsp/README.md)); setups in [`editors`](../editors/README.md) |
 
 ## Commands
 

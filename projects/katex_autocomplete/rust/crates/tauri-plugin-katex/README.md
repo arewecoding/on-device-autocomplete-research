@@ -35,6 +35,45 @@ app's startup.
 Set the app's macros in the builder. A request may carry `macros` too, but then
 a grammar is compiled on every call.
 
+### Remembered formulas
+
+[`katex-complete-memory`](../katex-complete-memory/README.md) plugs in with
+`provider`; the plugin needs no other change. Depend on it by path
+(`features = ["serde"]` to save it). The app keeps a clone of the memory and
+feeds it through commands of its own:
+
+```rust
+use katex_complete_memory::{FormulaId, Memory, MemoryConfig, SharedMemory};
+
+/// What one block of a note holds now.
+#[tauri::command]
+fn remember_math(memory: tauri::State<'_, SharedMemory>, origin: String, formulas: Vec<String>) {
+    memory.write(|m| m.set_origin(&origin, formulas.iter().map(String::as_str)));
+}
+
+/// The user took a candidate; `data` is the candidate's own.
+#[tauri::command]
+fn math_accepted(memory: tauri::State<'_, SharedMemory>, data: String) {
+    if let Some(id) = FormulaId::from_data(&data) {
+        memory.write(|m| m.accepted(id));
+    }
+}
+
+pub fn with_math<R: tauri::Runtime>(app: tauri::Builder<R>) -> tauri::Builder<R> {
+    let memory = SharedMemory::new(Memory::new(MemoryConfig::default()));
+    let katex = tauri_plugin_katex::Builder::new()
+        .provider(Box::new(memory.provider()))
+        .build();
+    app.plugin(katex)
+        .manage(memory)
+        .invoke_handler(tauri::generate_handler![remember_math, math_accepted])
+}
+```
+
+A response's candidate then has `source: "memory"` and `data` to send to
+`math_accepted`. `invoke_handler` replaces the app's handler, so list these
+commands in the app's own. Never log responses: they hold the formulas.
+
 Grant the commands in a capability:
 
 ```json
