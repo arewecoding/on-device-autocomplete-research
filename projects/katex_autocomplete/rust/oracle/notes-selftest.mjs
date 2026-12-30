@@ -61,7 +61,7 @@ const NOTES = `# Notes
 
 Inline $\\text{${CANARY}} + 1$, shown \\(\\message{${CANARY}}\\) and undefined $\\${CANARY}$.
 
-A disagreement, $\\tmspace+{1mu}{${CANARY}}$, twice: $\\tmspace+{1mu}{${CANARY}}$.
+A disagreement, $\\raisebox1em x{${CANARY}}$, twice: $\\raisebox1em x{${CANARY}}$.
 
 $$
 \\begin{${CANARY}} x \\end{${CANARY}}
@@ -79,11 +79,11 @@ $$
 Costs \\$5, code \`$not ${CANARY}$\`, and an empty one: $$ $$
 
 \`\`\`tex
-$$ \\tmspace+{1mu}{${CANARY} fenced} $$
+$$ \\raisebox1em x{${CANARY} fenced} $$
 \`\`\`
 
 > ~~~
-> $\\tmspace+{1mu}{${CANARY} quoted}$
+> $\\raisebox1em x{${CANARY} quoted}$
 > ~~~
 `;
 
@@ -135,7 +135,7 @@ m
 const IN_BLOCKS = [..."abcdefgil", " j\nk ", "\nm\n> 0\n"];
 
 // Over-strict rows that name the canary where a construct is read from.
-const NAMES = `$\\def\\${CANARY}{\\tmspace+{1mu}{1em}}\\${CANARY}$
+const NAMES = `$\\def\\${CANARY}{\\raisebox1em xy}\\${CANARY}$
 
 $\\def\\a#1{}\\a{\\begin{${CANARY}}}$
 `;
@@ -176,7 +176,7 @@ try {
     assert.match(
       full,
       new RegExp(
-        `^  ${setting} over-strict, KaTeX ok, Rust [A-Za-z]+, \\\\tmspace: 2 / 1$`,
+        `^  ${setting} over-strict, KaTeX ok, Rust [A-Za-z]+, \\\\raisebox: 2 / 1$`,
         "m",
       ),
     );
@@ -223,7 +223,7 @@ try {
   writeFileSync(join(names, "names.md"), NAMES);
   assert.match(
     expectStatus(run({ KATEX_NOTES_DIR: names }), 1),
-    /over-strict, KaTeX ok, Rust [A-Za-z]+, \\tmspace: 1 \/ 1/,
+    /over-strict, KaTeX ok, Rust [A-Za-z]+, \\raisebox: 1 \/ 1/,
   );
 
   // Nothing to measure is not a pass.

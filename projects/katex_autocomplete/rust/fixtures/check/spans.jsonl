@@ -230,7 +230,7 @@
 {"source":"\\text{Let $x_{i$ and $y$ be $z$, so $w$.}","display":false,"expect":[["UnmatchedCloser",15,16],["Unclosed",41,41,10,11],["Unclosed",41,41,5,6]],"katex":{"warn":["eof",41,0,"end-in-argument",{"scan":5}]}}
 {"source":"\\text{$\\sqrt{x$, $y$, $z$, $w$}","display":false,"expect":[["UnmatchedCloser",14,15],["Unclosed",31,31,6,7],["Unclosed",31,31,5,6]],"katex":{"warn":["eof",31,0,"end-in-argument",{"scan":5}]}}
 {"source":"\\left{\\noexpand x}","display":false,"expect":[["InvalidDelimiter",5,6],["UnknownCommand",6,16]],"katex":{"warn":["token",5,13,"invalid-delimiter"]}}
-{"source":"\\big{\\def x{y} \\neq}","display":false,"expect":[["InvalidDelimiter",4,5],["NotAllowedAsArgument",15,19]],"katex":{"warn":["none",null,null,"invalid-delimiter"]}}
+{"source":"\\big{\\def x{y} \\neq}","display":false,"expect":[["InvalidDelimiter",4,5]],"katex":{"warn":["none",null,null,"invalid-delimiter"]}}
 {"source":"\\tag**","display":false,"expect":[["DisplayOnly",0,4]],"katex":{"warn":["none",null,null,"tag-inline"]}}
 {"source":"\\tag* *","display":false,"expect":[["DisplayOnly",0,4]],"katex":{"warn":["none",null,null,"tag-inline"]}}
 {"source":"\\big{\\futurelet\\s}","display":false,"expect":[["InvalidDelimiter",4,5]],"katex":{"warn":["token",4,14,"invalid-delimiter"]}}

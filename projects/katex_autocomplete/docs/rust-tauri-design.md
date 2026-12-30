@@ -693,15 +693,19 @@ Under both settings:
   the plugin fails to start).
 - A macro that reads arguments is refused as an unbraced argument
   (`\set\set{x}`).
-- `\relax` and `\nonumber` are refused inside environment names and counts
-  (`\begin{aligned\nonumber}`, `\begin{alignedat}{1\relax}`).
-- `\@char` is not in the catalog (`\@char{65}`).
-- Only ASCII characters and commands can be redefined
-  (`\renewcommand{↤}{x}`, `\newcommand{é}{x}`).
-- A definition inside a braced `\big` delimiter is refused
-  (`\big{\def x{y} (}`).
-- `\show` cannot take the closing brace of a scanned argument
-  (`\frac{x}{\show}`).
+- `\tmspace` refuses a command or a braced group in an argument
+  (`\tmspace+{1mu}{\alpha}`), text left over after its size
+  (`\tmspace{+}{1mu x}{}`), a macro parameter or a host macro's argument in
+  one (`\def\x#1{\tmspace+{#1}{}}\x{1mu}`), and itself inside `\set`, `\Set`
+  and `\Braket`.
+- `\relax` and `\nonumber` are refused inside environment counts
+  (`\begin{alignedat}{1\relax}`). Inside environment names they are accepted
+  since 2026-12-30, as are `\@char` and redefining non-ASCII characters.
+- `\futurelet` inside a braced `\big` delimiter is refused
+  (`\big{\futurelet\s(}`). Other definitions there are accepted.
+- `\let` and `\show` take the closing brace of a scanned argument only where
+  nothing but the end of the input must follow (`\frac{x}{\show}` is accepted,
+  `\mathrm{\text{\show}}` is refused).
 - Older than M5: `\char` in math inside bold or italic text is refused, because
   it can name an AMS glyph that those fonts lack (`\textbf{$\char65$}`,
   `\textit{$\char65$}`). `\mathbf{\char65}` is accepted.

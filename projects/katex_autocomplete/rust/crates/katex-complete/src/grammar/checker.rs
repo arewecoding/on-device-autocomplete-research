@@ -542,7 +542,7 @@ impl Tail<'_> {
             return self.at_end(ErrorKind::Unclosed, Some(start));
         }
         let kind = match literal {
-            Literal::Size(_) => ErrorKind::InvalidSize,
+            Literal::Size(_) | Literal::Tmspace(_) => ErrorKind::InvalidSize,
             Literal::Number(_) => ErrorKind::InvalidNumber,
             Literal::Color(_) => ErrorKind::InvalidColor,
             _ => return short,

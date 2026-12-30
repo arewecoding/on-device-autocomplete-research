@@ -9,7 +9,7 @@ use super::state::Tx;
 use super::types::{
     AtomFlags, Call, Ctx, Delim, DelimiterGroup, End, Expr, Frame, GroupOpener, Reject,
 };
-use super::{ErrorKind, Mode};
+use super::{ErrorKind, Mode, defs};
 use crate::{CmdId, Terminal};
 
 /// `\left`, which opens its body once it has its delimiter.
@@ -124,7 +124,7 @@ fn opener(terminal: Terminal<'_>) -> Option<GroupOpener> {
 }
 
 /// Inside the group around the delimiter of a `\big` command: one delimiter,
-/// with spaces and `\relax`, which leave nothing in the group.
+/// with spaces, `\relax` and definitions, which leave nothing in the group.
 fn grouped(
     tx: &mut Tx<'_>,
     mut call: Call,
@@ -137,6 +137,10 @@ fn grouped(
         Terminal::Name("\\endgroup") => Some(GroupOpener::BeginGroup),
         Terminal::Space => return Ok(Flow::Done),
         Terminal::Command(id) if id.command().name == "\\relax" => return Ok(Flow::Done),
+        Terminal::Command(id) if defs::kind(id.command().name).is_some() => {
+            defs::start_in_delimiter(tx, id)?;
+            return Ok(Flow::Done);
+        }
         _ => None,
     };
     let Some(closer) = closer else {

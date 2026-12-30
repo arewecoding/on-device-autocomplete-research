@@ -10,6 +10,7 @@ use super::args::{self, Carried};
 use super::check::Flow;
 use super::literal::number::CharFont;
 use super::literal::size::{Form, Size, Units};
+use super::literal::tmspace::Tmspace;
 use super::literal::{is_ams_character, is_blackboard};
 use super::state::Tx;
 use super::types::{
@@ -20,7 +21,7 @@ use crate::{CmdId, MathMode, Terminal};
 
 /// Commands that the grammar does not read: token tricks, and what `KaTeX`
 /// expands into commands the grammar does not read.
-const UNSUPPORTED: [&str; 5] = ["\\[", "\\]", "\\expandafter", "\\noexpand", "\\tmspace"];
+const UNSUPPORTED: [&str; 4] = ["\\[", "\\]", "\\expandafter", "\\noexpand"];
 
 /// Macros that end in `\relax` or expand to nothing, so no atom is left that a
 /// Unicode script could attach to.
@@ -55,6 +56,7 @@ fn leaves_no_atom(name: &str) -> bool {
             | "\\quad"
             | "\\thickspace"
             | "\\thinspace"
+            | "\\tmspace"
     )
 }
 
@@ -475,6 +477,7 @@ fn command(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<Flow, Reject>
         "\\right" => leftright::right(tx, expression, id)?,
         "\\middle" => leftright::middle(tx, id)?,
         "\\limits" | "\\nolimits" => script::limits(tx, expression)?,
+        "\\tmspace" => tmspace(tx, expression, id)?,
         // It is defined as `'`, a prime in math.
         "\\rq" if expression.mode == Mode::Math => {
             admit(tx, command)?;
@@ -537,6 +540,24 @@ fn line_break(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<(), Reject
         _ => deliver(tx, expression, Some(id), Carried::default()),
     }
     Ok(())
+}
+
+/// `\tmspace`, which is read where a list is: its atom comes first, and its
+/// three arguments are one literal.
+fn tmspace(tx: &mut Tx<'_>, expression: Expr, id: CmdId) -> Result<(), Reject> {
+    // A walker would take the braces off the arguments.
+    if expression.ctx.has(Ctx::WALKED) || cd::is_top(expression.end) {
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
+    let command = id.command();
+    admit(tx, command)?;
+    let text = expression.mode == Mode::Text;
+    let facts = command.facts_for(tx.strictness());
+    // Math reads the first size, text the second.
+    let units = facts.units_of_size(usize::from(text));
+    let units = Units::from(if text { units.text } else { units.math });
+    deliver(tx, expression, Some(id), Carried::default());
+    tx.push(Frame::Literal(Literal::Tmspace(Tmspace::new(text, units))))
 }
 
 /// `\tag`, of which one may wait for the end of its row or of the formula.
@@ -838,6 +859,7 @@ fn draws_no_glyph(name: &str) -> bool {
             | "\\negthinspace"
             | "\\negmedspace"
             | "\\negthickspace"
+            | "\\tmspace"
     )
 }
 

@@ -80,6 +80,27 @@ fn valid_formulas_have_no_diagnostics() {
 }
 
 #[test]
+fn a_wrong_argument_of_tmspace_is_reported_once() {
+    expect(&[
+        ("\\tmspace+{1mu}{1em} x", &[]),
+        ("{\\tmspace{+}{1m}}", &["InvalidSize 12:{1m}"]),
+        ("\\tmspace{+}{1em}{\\alpha}", &["InvalidSize 16:{\\alpha}"]),
+        ("{+}\\tmspace{+}{1mu x}{}", &["InvalidSize 14:{1mu x}"]),
+        // A first argument without braces is delimited on its own.
+        ("\\tmspace+{1zz}{}", &["InvalidSize 9:{1zz}"]),
+        ("{\\tmspace+{1zz}{}} x", &["InvalidSize 10:{1zz}"]),
+        ("\\tmspace+{\\alpha}{} x", &["InvalidSize 9:{\\alpha}"]),
+        // The arguments after a refused one are taken, whatever they are.
+        (
+            "\\big(\\tmspace{-1mu}{3mu}\\big)",
+            &["InvalidSize 19:{3mu}"],
+        ),
+        ("\\tmspace{+}{1mu x}\\left( y", &["InvalidSize 11:{1mu x}"]),
+        ("{\\tmspace{+}{1mu x}} y", &["InvalidSize 12:{1mu x}"]),
+    ]);
+}
+
+#[test]
 fn open_groups_and_their_openers() {
     expect(&[
         ("{x", &["Unclosed $ <0:{"]),

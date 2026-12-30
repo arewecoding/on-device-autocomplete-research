@@ -173,6 +173,17 @@ enum Skip {
         /// Whether the span stops before the closer.
         inner: bool,
     },
+    /// The arguments that `\tmspace` has still to take after one was
+    /// refused. `KaTeX` takes three whatever is in them, and may still render:
+    /// the third can be a command that it then drops.
+    Arguments {
+        /// How many, with the one being passed over.
+        left: u8,
+        /// The braces open in it.
+        depth: u32,
+        /// The diagnostic whose span grows to the end of the refused one.
+        anchored: Option<usize>,
+    },
     /// The braces of a name that have not begun yet.
     Name,
     /// A closer without a match right after a `^` or `_` that was refused as
@@ -190,7 +201,11 @@ fn braces(frame: &Frame) -> bool {
 
 /// Whether a macro call or a definition is being read.
 fn inside_call(state: &GrammarState) -> bool {
-    state.splice_len > 0 || matches!(state.stack.last(), Some(Frame::Def(_)))
+    state.splice_len > 0
+        || matches!(
+            state.stack.last(),
+            Some(Frame::Def(_) | Frame::Literal(Literal::Tmspace(_)))
+        )
 }
 
 /// Whether `terminal` has a meaning from `\let` or a definition that cannot be
@@ -205,7 +220,8 @@ fn unread_name(state: &GrammarState, terminal: Terminal<'_>) -> bool {
 
 /// Whether the refused `terminal` may be a command that reads what follows it:
 /// one that takes arguments or looks at the next token, a macro of the host, of
-/// the formula or of `KaTeX`, or anything refused where a macro call or a definition is
+/// the formula or of `KaTeX`, an unknown name, anything refused inside the
+/// arguments of `\tmspace`, or anything refused where a macro call or a definition is
 /// being read. What closes something is not one.
 fn may_take_input(state: &GrammarState, terminal: Terminal<'_>) -> bool {
     if inside_call(state) {
@@ -217,9 +233,9 @@ fn may_take_input(state: &GrammarState, terminal: Terminal<'_>) -> bool {
     }
     let id = match terminal {
         Terminal::Command(id) => id,
-        // The catalog lacks it, so only the grammar's own lists tell. What is
-        // in neither is a typo.
-        Terminal::Name(name) => return expr::unsupported(name) || macros::reserved(name),
+        // A name that nothing here defines, or that the catalog lacks. It may
+        // be a macro of the host that the grammar was not told of.
+        Terminal::Name(name) => return name != "\\endgroup",
         _ => return false,
     };
     let command = id.command();
@@ -278,10 +294,13 @@ impl Recovery {
     /// the error is that the literal is open.
     pub(super) fn unfinished(&self) -> Option<usize> {
         match self.skip {
-            Some(Skip::Group {
-                finish: Finish::Literal,
-                ..
-            }) => self.diagnostics.len().checked_sub(1),
+            Some(
+                Skip::Group {
+                    finish: Finish::Literal,
+                    ..
+                }
+                | Skip::Arguments { depth: 1.., .. },
+            ) => self.diagnostics.len().checked_sub(1),
             _ => None,
         }
     }
@@ -410,6 +429,11 @@ impl Recovery {
 
     /// At the end of the input: a `{` whose group is closed only now.
     pub(super) fn end(&mut self) {
+        // Missing arguments after a refused one are not a second error.
+        if let Some(Skip::Arguments { depth: 0, .. }) = self.skip {
+            self.skip = None;
+            self.finish(Finish::Literal);
+        }
         if let Some(depth) = self.closed_by_replay() {
             self.refuse_delimiters(depth);
         }
@@ -545,6 +569,11 @@ impl Recovery {
             self.literal = None;
             return;
         }
+        // `\tmspace` puts its literal there itself: no argument yet.
+        if before.is_none() && name == "\\tmspace" {
+            self.literal = None;
+            return;
+        }
         if environment || matches!(terminal, Terminal::Space | Terminal::Comment { .. }) {
             return;
         }
@@ -571,6 +600,13 @@ impl Recovery {
                 letter,
             });
         }
+        // `\tmspace` reads three arguments, with or without braces: each is
+        // delimited on its own.
+        if let (Some(Literal::Tmspace(old)), Literal::Tmspace(new)) = (before, literal) {
+            if old.argument() != new.argument() {
+                self.literal = None;
+            }
+        }
     }
 
     /// Keeps [`owner`](Self::owner) for a refused terminal.
@@ -594,6 +630,14 @@ impl Recovery {
             self.report(self.verb.unwrap_or(span), ErrorKind::UnterminatedVerb);
             self.feed(terminal, span);
             return;
+        }
+        // `\futurelet` after a prefix, inside the braces of a delimiter: the
+        // prefix goes, and the rest is as for `\futurelet` alone. Otherwise
+        // the delimiter would still be expected, and offered.
+        if kind == ErrorKind::InvalidDelimiter
+            && matches!(self.state.stack.last(), Some(Frame::Def(_)))
+        {
+            self.drop_frame();
         }
         if let Some(brace) = self.brace.filter(|_| self.in_delimiter_braces()) {
             self.give_up_braces(brace, kind);
@@ -858,10 +902,17 @@ impl Recovery {
             Literal::Preamble { preamble, .. } if preamble.is_count() => {
                 (whole.filter(|_| in_count(terminal)), kind)
             }
-            Literal::Color(_) | Literal::Size(_) | Literal::Number(_) => (whole, kind),
+            Literal::Color(_) | Literal::Size(_) | Literal::Tmspace(_) | Literal::Number(_) => {
+                (whole, kind)
+            }
             _ => (None, kind),
         };
         let delimiter = argument.and_then(|a| a.delimiter);
+        // A `}` that ends no argument is left to what is around.
+        let arguments = match literal {
+            Literal::Tmspace(a) if a.braced() || terminal != Terminal::EndGroup => Some(a),
+            _ => None,
+        };
         // `\hspace` is a macro, so `KaTeX` points inside its braces.
         let inner = delimiter.is_some() && start.is_some() && self.is_hspace();
         let start = start.map(|start| start + u32::from(inner));
@@ -886,6 +937,15 @@ impl Recovery {
             kind,
         );
         let index = self.diagnostics.len() - 1;
+        if let Some(tmspace) = arguments {
+            self.skip = Some(Skip::Arguments {
+                left: tmspace.arguments_left(),
+                depth: u32::from(tmspace.braced()),
+                anchored: anchored.then_some(index),
+            });
+            self.pass_over(terminal, span);
+            return;
+        }
         if let (Some(delimiter), Some(argument)) = (delimiter, argument) {
             self.skip = Some(Skip::Group {
                 delimiter,
@@ -991,6 +1051,39 @@ impl Recovery {
                     self.extend(index, span);
                 }
                 return letter;
+            }
+            Some(Skip::Arguments {
+                mut left,
+                mut depth,
+                mut anchored,
+            }) => {
+                let blank = matches!(terminal, Terminal::Space | Terminal::Comment { .. });
+                // No argument begins with a `}`: it closes what is around.
+                if depth == 0 && terminal == Terminal::EndGroup {
+                    self.finish(Finish::Literal);
+                    return false;
+                }
+                if let Some(index) = anchored {
+                    self.extend(index, span);
+                }
+                match terminal {
+                    Terminal::BeginGroup => depth += 1,
+                    Terminal::EndGroup => depth -= 1,
+                    _ => {}
+                }
+                if depth == 0 && !blank {
+                    left -= 1;
+                    anchored = None;
+                }
+                if left == 0 {
+                    self.finish(Finish::Literal);
+                } else {
+                    self.skip = Some(Skip::Arguments {
+                        left,
+                        depth,
+                        anchored,
+                    });
+                }
             }
             Some(Skip::Name) => match terminal {
                 Terminal::Space | Terminal::Comment { .. } => self.skip = Some(Skip::Name),

@@ -49,24 +49,14 @@
 {"source":"\\textbf{\\texttt{$\\tag{1}$}}","display":true,"strict":"both","reason":"tag-font"}
 {"source":"\\textbf{$\\tag{\\text{ℝ}}$}","display":true,"strict":"both","reason":"tag-font"}
 {"source":"\\texttt{$\\tag{\\textbf{a}}$}","display":true,"strict":"both","reason":"tag-font"}
-{"source":"\\tmspace{+}{1em}{1em}","display":false,"strict":"default","reason":"tmspace"}
-{"source":"\\text{\\tmspace{+}{1mu}{1mu}}","display":false,"strict":"default","reason":"tmspace"}
-{"source":"\\text{\\tmspace{+}{1em}{1mu}}","display":false,"strict":"default","reason":"tmspace"}
-{"source":"\\tmspace{+}{1mu}{1em}","display":false,"strict":"both","reason":"tmspace"}
-{"source":"\\text{\\tmspace{+}{1mu}{1em}}","display":false,"strict":"both","reason":"tmspace"}
-{"source":"\\tmspace{+}{1mu}{1mu}","display":false,"strict":"both","reason":"tmspace"}
 {"source":"\\genfrac{}{a!}{0pt}{}{a}{b}","display":false,"strict":"both","reason":"other","note":"Section 13: ! in a \\genfrac delimiter outside nested braces."}
 {"source":"\\mathchoice\\dotsb{}{}{}","display":false,"strict":"both","reason":"other","note":"Section 13: an unbraced \\dotsb as an argument of \\mathchoice."}
 {"source":"\\begin{alignedat}{513}a\\end{alignedat}","display":false,"strict":"both","reason":"other","note":"Section 13: an alignedat number above 512."}
 {"source":"\\pmod \\\\ y","display":false,"strict":"both","reason":"other","note":"Section 13: \\\\ as the argument of a macro, here the unbraced \\pmod of KaTeX, moves the list around it."}
 {"source":"\\def\\d[#1]{\\operatorname#1)} \\d[x+1]","display":false,"strict":"both","reason":"other","note":"Section 13: a macro whose parameter stands unbraced as an argument (\\operatorname#1)."}
 {"source":"\\begin{pmatrix} \\purpleE{x} & \\sum_{\\substack{0 \\le i \\le m \\\\ 0 < j < &n}} P(i,j) \\end{pmatrix}","display":true,"strict":"both","reason":"other","note":"Section 13: & in a later row of subarray, which \\substack is."}
-{"source":"\\frac{x \\mskip1mu y}{\\show}","display":true,"strict":"both","reason":"other","note":"bug: \\let, \\futurelet or \\show that takes the closing brace of a scanned argument as a token renders in KaTeX, as \\mathrm{\\show} does; it is refused (not listed in section 13)."}
-{"source":"\\frac{\\iota}{\\show} + \\colon","display":false,"strict":"both","reason":"other","note":"bug: \\let, \\futurelet or \\show that takes the closing brace of a scanned argument as a token renders in KaTeX, as \\mathrm{\\show} does; it is refused (not listed in section 13)."}
 {"source":"\\begin{pmatrix} (x+y) & \\pmod\\\\ \\huge & 0 \\end{pmatrix}","display":false,"strict":"both","reason":"other","note":"Section 13: \\\\ as the argument of a macro, here the unbraced \\pmod of KaTeX, moves the list around it."}
 {"source":"\\begin{aligned} \\nVDash &= \\set\\set{x} \\end{aligned}","display":false,"strict":"both","reason":"other","note":"Section 13: a macro that reads arguments, here KaTeX's \\set, as an unbraced argument. \\set{\\set{x}} is accepted."}
 {"source":"\\renewcommand\\mapsfrom{x}\\mapsfrom","display":false,"strict":"both","reason":"other","note":"Section 13: redefining a name that KaTeX's own macros use (grammar/reserved.rs): \\mapsfrom expands through \\mathreflectbox, and the character ↤ expands to \\mapsfrom."}
 {"source":"\\renewcommand{\\mathreflectbox}[1]{#1}\\mathreflectbox{x}","display":false,"strict":"both","reason":"other","note":"Section 13: redefining a name that KaTeX's own macros use (grammar/reserved.rs): \\mapsfrom expands through \\mathreflectbox, and the character ↤ expands to \\mapsfrom."}
-{"source":"\\big{\\def x{y} (}","display":false,"strict":"both","reason":"other","note":"bug: a definition inside the braced delimiter of a \\big size, which KaTeX applies before it unwraps the group, renders in KaTeX; the delimiter is refused (not listed in section 13)."}
-{"source":"\\big{\\def\\x{y} (}","display":false,"strict":"both","reason":"other","note":"bug: a definition inside the braced delimiter of a \\big size, which KaTeX applies before it unwraps the group, renders in KaTeX; the delimiter is refused (not listed in section 13)."}
-{"source":"\\big{\\futurelet\\s(}","display":false,"strict":"both","reason":"other","note":"bug: a definition inside the braced delimiter of a \\big size, which KaTeX applies before it unwraps the group, renders in KaTeX; the delimiter is refused (not listed in section 13)."}
+{"source":"\\big{\\futurelet\\s(}","display":false,"strict":"both","reason":"other","note":"bug, kept: \\futurelet inside the braced delimiter of a \\big size renders in KaTeX. Error recovery and the closers expect it to be refused there; \\def, \\let and the other definitions are accepted."}

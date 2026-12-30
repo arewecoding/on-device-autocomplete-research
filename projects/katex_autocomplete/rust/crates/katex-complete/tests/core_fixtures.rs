@@ -24,30 +24,6 @@ const OUT_OF_SCOPE: &[(&str, &str)] = &[
         "design 13: KaTeX loses a token to its lookahead",
     ),
     (
-        "\\tmspace{+}{1em}{1em}",
-        "design 13: \\tmspace splices its sizes unbraced",
-    ),
-    (
-        "\\text{\\tmspace{+}{1mu}{1mu}}",
-        "design 13: \\tmspace splices its sizes unbraced",
-    ),
-    (
-        "\\text{\\tmspace{+}{1em}{1mu}}",
-        "design 13: \\tmspace splices its sizes unbraced",
-    ),
-    (
-        "\\tmspace{+}{1mu}{1em}",
-        "design 13: \\tmspace splices its sizes unbraced",
-    ),
-    (
-        "\\text{\\tmspace{+}{1mu}{1em}}",
-        "design 13: \\tmspace splices its sizes unbraced",
-    ),
-    (
-        "\\tmspace{+}{1mu}{1mu}",
-        "design 13: \\tmspace splices its sizes unbraced",
-    ),
-    (
         "\\begin{CD}a\\over b\\end{CD}",
         "design 13: infix at the top of a CD cell",
     ),
@@ -100,16 +76,8 @@ const OUT_OF_SCOPE: &[(&str, &str)] = &[
         "design 13: a name that KaTeX's own macros use is reserved",
     ),
     (
-        "\\big{\\def x{y} (}",
-        "over-strict: a definition inside a braced \\big delimiter",
-    ),
-    (
-        "\\big{\\def\\x{y} (}",
-        "over-strict: a definition inside a braced \\big delimiter",
-    ),
-    (
         "\\big{\\futurelet\\s(}",
-        "over-strict: a definition inside a braced \\big delimiter",
+        "over-strict: \\futurelet inside a braced \\big delimiter",
     ),
 ];
 

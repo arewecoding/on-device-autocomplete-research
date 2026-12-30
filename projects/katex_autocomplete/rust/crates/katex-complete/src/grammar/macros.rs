@@ -735,7 +735,7 @@ fn needs_delimiter(tx: &Tx<'_>, delimiter: &Tok, terminal: Terminal<'_>) -> bool
         // A definition spells its parts out.
         Frame::Def(_) => true,
         // Units, which may need the letter or digit that the delimiter is.
-        Frame::Literal(Literal::Size(_)) => character,
+        Frame::Literal(Literal::Size(_) | Literal::Tmspace(_)) => character,
         Frame::Literal(Literal::Begin(_)) => name == "\\end",
         Frame::Call(call) => {
             name == "\\right"

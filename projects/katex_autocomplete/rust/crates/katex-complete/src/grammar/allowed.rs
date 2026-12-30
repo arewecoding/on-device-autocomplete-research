@@ -274,7 +274,7 @@ impl GrammarState {
 pub(super) fn literal_class(literal: Literal) -> TokenClass {
     match literal {
         Literal::Color(_) => TokenClass::ColorChar,
-        Literal::Size(_) => TokenClass::SizeChar,
+        Literal::Size(_) | Literal::Tmspace(_) => TokenClass::SizeChar,
         Literal::Number(_) => TokenClass::Digit,
         Literal::Begin(_) | Literal::End(_) => TokenClass::EnvNameChar,
         Literal::Verbatim(_)

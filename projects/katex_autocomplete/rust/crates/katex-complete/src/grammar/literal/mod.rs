@@ -15,6 +15,7 @@ pub(crate) mod envname;
 pub(crate) mod number;
 pub(crate) mod preamble;
 pub(crate) mod size;
+pub(crate) mod tmspace;
 pub(crate) mod verbatim;
 
 use std::fmt::Debug;

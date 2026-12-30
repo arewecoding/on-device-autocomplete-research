@@ -286,6 +286,7 @@ pub(super) fn push_literal(literal: &mut Literal, terminal: Terminal<'_>) -> Res
     match literal {
         Literal::Color(a) => a.push(terminal),
         Literal::Size(a) => a.push(terminal),
+        Literal::Tmspace(a) => a.push(terminal),
         Literal::Number(a) => a.push(terminal),
         Literal::Verbatim(a) => a.push(terminal),
         Literal::HtmlData(a) => a.push(terminal),
@@ -308,6 +309,7 @@ pub(super) fn literal_accepting(literal: &Literal) -> bool {
     match literal {
         Literal::Color(a) => a.accepting(),
         Literal::Size(a) => a.accepting(),
+        Literal::Tmspace(a) => a.accepting(),
         Literal::Number(a) => a.accepting(),
         Literal::Verbatim(a) => a.accepting(),
         Literal::HtmlData(a) => a.accepting(),

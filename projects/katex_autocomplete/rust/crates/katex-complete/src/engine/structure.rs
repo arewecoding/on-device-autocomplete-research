@@ -767,8 +767,27 @@ mod tests {
             ("\\@firstoftwo{\u{2038}", None),
             ("{\\html@mathml{x\u{2038}", None),
             ("\\left( \\@ifstar{x\u{2038}", None),
-            // A typo takes nothing.
-            ("{\\alpah {a\u{2038}", Some("[]}")),
+        ]);
+    }
+
+    #[test]
+    fn a_closer_is_offered_after_tmspace() {
+        assert_close(&[
+            ("\\left( \\tmspace+{1mu}{1em} x\u{2038}", Some("[]\\right)")),
+            ("{\\tmspace{+}{1mu}{1mu} a\u{2038}", Some("[]}")),
+        ]);
+    }
+
+    #[test]
+    fn an_unknown_name_may_own_what_is_open() {
+        assert_close(&[
+            // It may be a macro of the host that the grammar was not told of.
+            ("\\left(\\foo\\ \u{2038}", None),
+            ("{\\alpah {a\u{2038}", None),
+            ("{\\alpah} {a\u{2038}", Some("[]}")),
+            ("\\left( \\alpah + \u{2038}", None),
+            // The word under the cursor is not part of the state.
+            ("\\left( \\alpah\u{2038}", None),
         ]);
     }
 

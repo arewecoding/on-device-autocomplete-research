@@ -466,9 +466,19 @@ T1, T2 and T4 run in parallel. T3 starts once T2's types are committed. T5 runs 
   - A command inside a braced size: `\kern{1em\color}`, `\kern{\hline 1em}`.
   - Catalog macros that depend on their expansion's lookahead (such as `\pmod\frac12`, which renders).
   - `\noexpand` and `\expandafter` tricks, and macros inside literal arguments (`\color{\c}`).
-  - `\tmspace`, which splices its sizes unbraced: its parameters land inside
-    the size argument of `\kern` or `\mskip`, which the splice machinery
-    cannot fill.
+  - `\tmspace` is read since 2026-12-30: its three arguments are one literal
+    (`grammar/literal/tmspace.rs`), because two of them are spliced unbraced
+    into one size. Math reads that size from `#1#2`, text from `#1#3`, and the
+    remaining argument takes letters, digits, `.`, `+`, `-` and spaces. Still
+    refused, though KaTeX renders them: a command or a braced group in an
+    argument (`\tmspace+{1mu}{\alpha}`), other characters in the dropped one
+    (`\tmspace+{1mu}{,}`), and text left over after the size
+    (`\tmspace{+}{1mu x}{}`). A macro parameter or a host macro's argument in
+    one is refused too (`\def\x#1{\tmspace+{#1}{}}\x{1mu}`). `\tmspace` is
+    also refused inside `\set`, `\Set` and `\Braket`, and at the top of a `CD`
+    cell. After a refused argument, recovery passes over the rest of the three,
+    as KaTeX takes them whatever they are, so the third is not read as a
+    command and no candidate is offered to fill it.
   - In `CD`, at the top of a cell or a label: infix commands, declarations,
     `\mod`, `\pod`, `\pmod` and `\char`; anything but a space or a comment
     between `@` and its arrow character, so `@^`, `@_`, `@'`, `@²` and

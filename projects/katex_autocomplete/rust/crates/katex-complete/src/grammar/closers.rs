@@ -316,6 +316,7 @@ fn closing(literal: Literal) -> String {
     match literal {
         Literal::Color(a) => a.closing(&mut out),
         Literal::Size(a) => a.closing(&mut out),
+        Literal::Tmspace(a) => a.closing(&mut out),
         Literal::Number(a) => a.closing(&mut out),
         Literal::Verbatim(a) => a.closing(&mut out),
         Literal::HtmlData(a) => a.closing(&mut out),

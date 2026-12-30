@@ -24,7 +24,7 @@ pub const EXCEPTION_CAP_PERCENT: f64 = 1.0;
 
 /// The reasons an `allow.jsonl` entry may give: id and sentence. All refer to
 /// "Known differences" in section 13 of `docs/rust-grammar-design.md`.
-pub const REASONS: [(&str, &str); 10] = [
+pub const REASONS: [(&str, &str); 9] = [
     (
         "expansion-lookahead",
         "A catalog macro depends on what its expansion looks ahead at (design section 13).",
@@ -56,10 +56,6 @@ pub const REASONS: [(&str, &str); 10] = [
     (
         "tag-font",
         "`\\tag` is set in a font the grammar does not follow (design section 13).",
-    ),
-    (
-        "tmspace",
-        "`\\tmspace` splices its sizes unbraced (design section 13).",
     ),
     (
         "other",

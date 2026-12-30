@@ -9,6 +9,7 @@ use super::literal::envname::EnvName;
 use super::literal::number::CharNumber;
 use super::literal::preamble::Preamble;
 use super::literal::size::Size;
+use super::literal::tmspace::Tmspace;
 use super::literal::verbatim::{HtmlData, IncludeOptions, Verbatim};
 use super::macros::DefRef;
 use crate::MathMode;
@@ -709,6 +710,8 @@ pub(super) enum ScriptKind {
 pub(super) enum Literal {
     Color(Color),
     Size(Size),
+    /// The three arguments of `\tmspace`.
+    Tmspace(Tmspace),
     Number(CharNumber),
     Verbatim(Verbatim),
     HtmlData(HtmlData),

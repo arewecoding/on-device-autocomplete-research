@@ -89,16 +89,7 @@ pub(super) fn start(tx: &mut Tx<'_>, mut expression: Expr, id: CmdId) -> Result<
     {
         return Err(ErrorKind::DefinitionRefused);
     }
-    // A body must not define: nothing is recorded while splicing.
-    let refused = tx.nesting > 0
-        || tx.splice_len > 0
-        // `KaTeX` ends an option at the first `]` outside braces, which the
-        // tokens of a definition could be.
-        || expression.ctx.has(Ctx::WALKED | Ctx::IN_TAG | Ctx::STYLE | Ctx::IN_BRACKET)
-        || cd::is_top(expression.end)
-        || matches!(expression.end, End::Bracket(_) | End::CdLabel { .. })
-        || tx.flags.has(StateFlags::TAGGED);
-    if refused {
+    if refused_in(tx, expression) {
         return Err(ErrorKind::NotAllowedAsArgument);
     }
     let scope = scope(tx)?;
@@ -113,6 +104,46 @@ pub(super) fn start(tx: &mut Tx<'_>, mut expression: Expr, id: CmdId) -> Result<
         expression.atom = super::types::AtomFlags::default();
         tx.set_top(Frame::Expr(expression));
     }
+    push(tx, kind, global, scope)
+}
+
+/// The name of one of these commands inside the braces around the delimiter of
+/// a `\big` command. `KaTeX` parses them as a group that leaves only the
+/// delimiter, so a local definition lasts as long as the call on top does.
+/// `\futurelet` is not read there: the tokens it puts back cannot always be
+/// completed, and error recovery expects it to be refused.
+pub(super) fn start_in_delimiter(tx: &mut Tx<'_>, id: CmdId) -> Result<(), Reject> {
+    let command = id.command();
+    let (kind, global) = kind(command.name).ok_or(ErrorKind::InvalidDelimiter)?;
+    if kind == DefKind::Futurelet {
+        return Err(ErrorKind::InvalidDelimiter);
+    }
+    if tx.definitions() == Definitions::Refuse && !matches!(kind, DefKind::Message | DefKind::Show)
+    {
+        return Err(ErrorKind::DefinitionRefused);
+    }
+    if refused_in(tx, tx.expr()) {
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
+    let scope = u16::try_from(tx.depth() - 1).map_err(|_| ErrorKind::TooDeep)?;
+    expr::admit(tx, command)?;
+    push(tx, kind, global, scope)
+}
+
+/// Whether no definition may stand in or around `expression`.
+fn refused_in(tx: &Tx<'_>, expression: Expr) -> bool {
+    // A body must not define: nothing is recorded while splicing.
+    tx.nesting > 0
+        || tx.splice_len > 0
+        // `KaTeX` ends an option at the first `]` outside braces, which the
+        // tokens of a definition could be.
+        || expression.ctx.has(Ctx::WALKED | Ctx::IN_TAG | Ctx::STYLE | Ctx::IN_BRACKET)
+        || cd::is_top(expression.end)
+        || matches!(expression.end, End::Bracket(_) | End::CdLabel { .. })
+        || tx.flags.has(StateFlags::TAGGED)
+}
+
+fn push(tx: &mut Tx<'_>, kind: DefKind, global: bool, scope: u16) -> Result<(), Reject> {
     let stage = match kind {
         DefKind::Prefix => DefStage::Command,
         DefKind::Message => DefStage::Argument,
@@ -130,6 +161,40 @@ pub(super) fn start(tx: &mut Tx<'_>, mut expression: Expr, id: CmdId) -> Result<
         stretch: false,
         scope,
     }))
+}
+
+/// A `}` that `\let` or `\show` takes as its token where it is the brace that
+/// ends a scanned argument. `KaTeX` then reads all that follows as part of the
+/// argument, up to the end of the input. It is accepted where nothing but that
+/// end has to follow the argument: the command is in the outermost list and
+/// takes no further argument.
+fn unclosed(tx: &mut Tx<'_>) -> Result<(), Reject> {
+    let refused = ErrorKind::MissingArgument;
+    let (Some(Frame::Expr(contents)), Some(Frame::Call(call)), Some(Frame::Expr(around))) =
+        (tx.peek(0), tx.peek(1), tx.peek(2))
+    else {
+        return Err(refused);
+    };
+    let last = super::args::callee(call).is_some_and(|id| {
+        id.command().source == Source::Function
+            && usize::from(call.next_arg) + 1 == super::args::count(id.command())
+    });
+    if tx.depth() != 3
+        || contents.end != End::Argument
+        || around.end != End::Eof
+        || !last
+        // A local definition of the argument would not survive the frames.
+        || tx.defs.iter().any(|b| b.depth > 0)
+    {
+        return Err(refused);
+    }
+    tx.pop();
+    tx.pop();
+    tx.set_top(Frame::Expr(Expr {
+        end: End::Eof,
+        ..contents
+    }));
+    Ok(())
 }
 
 /// Whether `KaTeX` counts braces around this definition before it reads it, so
@@ -277,6 +342,12 @@ fn command_or_name(tx: &mut Tx<'_>, def: &mut Def, terminal: Terminal<'_>) -> Re
                 next,
                 DefKind::Def | DefKind::Edef | DefKind::Let | DefKind::Futurelet | DefKind::Prefix
             );
+            // Nor after a prefix inside the braces of a delimiter.
+            let delimiter = next == DefKind::Futurelet
+                && matches!(tx.peek(1), Some(Frame::Call(c)) if c.group.is_some());
+            if delimiter {
+                return Err(ErrorKind::InvalidDelimiter);
+            }
             if !prefixable || macros::find(tx.defs, tx.host(), tx.scope_end, terminal).is_some() {
                 return Err(invalid);
             }
@@ -490,14 +561,25 @@ fn copies(tx: &mut Tx<'_>, def: &mut Def, terminal: Terminal<'_>) -> Result<bool
             }
             if def.stage == DefStage::LetTarget && plain('=') {
                 def.stage = DefStage::LetValue;
-            } else if brace && scanned(tx) {
+            } else if terminal == Terminal::BeginGroup && scanned(tx) {
                 return Err(invalid);
             } else {
+                let mut scope = def.scope;
+                let ends_argument = terminal == Terminal::EndGroup && scanned(tx);
                 let record = Record::Let {
-                    scope: def.scope,
+                    scope,
                     global: def.global,
                 };
                 end(tx, *def, record);
+                if ends_argument {
+                    unclosed(tx)?;
+                    // The argument is now the outermost list.
+                    scope = 0;
+                    tx.record = Record::Let {
+                        scope,
+                        global: def.global,
+                    };
+                }
                 return Ok(false);
             }
         }
@@ -529,39 +611,55 @@ fn copies(tx: &mut Tx<'_>, def: &mut Def, terminal: Terminal<'_>) -> Result<bool
             tx.record = Record::First;
         }
         DefStage::Second => {
-            if brace && scanned(tx) {
-                return Err(invalid);
-            }
-            let pending = tx.pending.ok_or(invalid)?;
-            let first = pending
-                .first
-                .as_ref()
-                .and_then(Tok::terminal)
-                .ok_or(invalid)?;
-            // The new meaning is not known until `apply`. A character with a
-            // new meaning changes how literals and `KaTeX`'s own macros are
-            // read, so only characters that open neither may follow it.
-            let opens = matches!(pending.key, Key::Char(_))
-                && !(plain_character(first) && plain_character(terminal));
-            if opens
-                || pending.key.is(first)
-                || pending.key.is(terminal)
-                || reaches(tx, terminal, &pending.key)
-            {
-                return Err(ErrorKind::NotAllowedAsArgument);
-            }
-            let record = Record::Let {
-                scope: def.scope,
-                global: def.global,
-            };
-            end(tx, *def, record);
-            reread(tx, first)?;
-            reread(tx, terminal)?;
+            second(tx, *def, terminal)?;
             return Ok(false);
         }
         _ => {}
     }
     Ok(true)
+}
+
+/// The second token of `\futurelet`, after which both are read again.
+fn second(tx: &mut Tx<'_>, def: Def, terminal: Terminal<'_>) -> Result<(), Reject> {
+    let invalid = ErrorKind::MissingArgument;
+    // In a scanned argument a `}` is put back after the first token.
+    let ends_argument = terminal == Terminal::EndGroup && scanned(tx);
+    if terminal == Terminal::BeginGroup && scanned(tx) {
+        return Err(invalid);
+    }
+    let pending = tx.pending.ok_or(invalid)?;
+    let first = pending
+        .first
+        .as_ref()
+        .and_then(Tok::terminal)
+        .ok_or(invalid)?;
+    // The new meaning is not known until `apply`. A character with a
+    // new meaning changes how literals and `KaTeX`'s own macros are
+    // read, so only characters that open neither may follow it.
+    let opens = matches!(pending.key, Key::Char(_))
+        && !(plain_character(first) && plain_character(terminal));
+    if opens
+        || pending.key.is(first)
+        || pending.key.is(terminal)
+        || reaches(tx, terminal, &pending.key)
+    {
+        return Err(ErrorKind::NotAllowedAsArgument);
+    }
+    let record = Record::Let {
+        scope: def.scope,
+        global: def.global,
+    };
+    end(tx, def, record);
+    reread(tx, first)?;
+    if ends_argument && !matches!(tx.top(), Frame::Expr(e) if e.end == End::Argument) {
+        return Err(invalid);
+    }
+    reread(tx, terminal)?;
+    // The group of the definition has ended, and a local one with it.
+    if !def.global && tx.depth() <= usize::from(def.scope) {
+        tx.record = Record::Nothing;
+    }
+    Ok(())
 }
 
 /// A character that is no macro of `KaTeX`'s and no Unicode script, so that
@@ -577,7 +675,6 @@ fn plain_character(terminal: Terminal<'_>) -> bool {
 /// The argument of `\message`, `\errmessage` and `\show`.
 fn discarded(tx: &mut Tx<'_>, def: &mut Def, terminal: Terminal<'_>) -> Result<bool, Reject> {
     let invalid = ErrorKind::MissingArgument;
-    let brace = matches!(terminal, Terminal::BeginGroup | Terminal::EndGroup);
     match def.stage {
         DefStage::Argument => match terminal {
             Terminal::Space => {}
@@ -599,10 +696,14 @@ fn discarded(tx: &mut Tx<'_>, def: &mut Def, terminal: Terminal<'_>) -> Result<b
         },
         // It takes one token, a brace included.
         DefStage::Token => {
-            if brace && scanned(tx) {
+            if terminal == Terminal::BeginGroup && scanned(tx) {
                 return Err(invalid);
             }
+            let ends_argument = terminal == Terminal::EndGroup && scanned(tx);
             tx.pop();
+            if ends_argument {
+                unclosed(tx)?;
+            }
             return Ok(false);
         }
         _ => {}

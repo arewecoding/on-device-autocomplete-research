@@ -266,6 +266,57 @@
 {"source":"\\begin{matrix}a\\end\\relax{matrix}","display":false,"warn":["token",15,4,"environment-mismatch"]}
 {"source":"\\begin{matrix \\relax}a\\end{matrix}","display":false,"warn":["token",6,15,"unknown-environment"]}
 {"source":"\\begin{pmatrix\\relax}a\\end{matrix}","display":false,"warn":["token",22,4,"environment-mismatch"]}
+{"source":"\\mathrm{\\show}","display":false,"warn":["ok"]}
+{"source":"\\mathrm{\\show} y","display":false,"warn":["ok"]}
+{"source":"\\mathrm{x\\show}^2","display":false,"warn":["ok"]}
+{"source":"\\mathbf{x \\let y}","display":false,"warn":["ok"]}
+{"source":"\\mathbf{x \\let y} z","display":false,"warn":["ok"]}
+{"source":"\\frac{\\iota}{\\show}","display":false,"warn":["ok"]}
+{"source":"\\frac{\\iota}{\\show} + \\colon","display":false,"warn":["ok"]}
+{"source":"\\frac{x \\mskip1mu y}{\\show}","display":false,"warn":["ok"]}
+{"source":"\\text{\\show} x","display":false,"warn":["ok"]}
+{"source":"\\text{\\show} x^2","display":false,"warn":["token",14,1,"expected-end-of-input"]}
+{"source":"\\frac{\\show}{b}","display":false,"warn":["eof",15,0,"end-in-argument"]}
+{"source":"{\\mathrm{\\show}}","display":false,"warn":["token",15,1,"expected-end-of-input"]}
+{"source":"\\left(\\mathrm{\\show}\\right)","display":false,"warn":["token",20,6,"expected-end-of-input"]}
+{"source":"\\mathrm{\\show}}","display":false,"warn":["token",14,1,"expected-end-of-input"]}
+{"source":"\\mathrm{\\show{}","display":false,"warn":["eof",15,0,"end-in-argument",{"scan":7}]}
+{"source":"\\mathrm{\\sqrt{\\show}}","display":false,"warn":["token",20,1,"expected-brace"]}
+{"source":"\\mathrm{\\show} \\newcommand\\a{}","display":false,"warn":["ok"]}
+{"source":"\\mathrm{\\def\\a{y}\\show} \\newcommand\\a{}","display":false,"warn":["none",null,null,"newcommand-exists"]}
+{"source":"\\mathrm{\\message}","display":false,"warn":["token",16,1,"end-in-argument"]}
+{"source":"\\mathrm{\\futurelet\\a x}","display":false,"warn":["ok"]}
+{"source":"\\mathrm{\\futurelet\\a x} \\a","display":false,"warn":["token",24,2,"undefined-command"]}
+{"source":"\\mathrm{\\futurelet\\a x} \\renewcommand\\a{}","display":false,"warn":["none",null,null,"renewcommand-missing"]}
+{"source":"\\mathrm{\\futurelet\\a\\bgroup}","display":false,"warn":["token",27,1,"expected-brace"]}
+{"source":"\\big{\\def x{y} (}","display":false,"warn":["ok"]}
+{"source":"\\big{\\def\\x{y} (}","display":false,"warn":["ok"]}
+{"source":"\\big{\\def\\x{(}\\x}","display":false,"warn":["ok"]}
+{"source":"\\big{( \\def\\x{y}}","display":false,"warn":["ok"]}
+{"source":"\\big{\\gdef\\x{y} (} \\x","display":false,"warn":["ok"]}
+{"source":"\\big{\\def\\x{y} (} \\x","display":false,"warn":["token",18,2,"undefined-command"]}
+{"source":"\\big{\\def\\x{y} (} \\newcommand\\x{}","display":false,"warn":["ok"]}
+{"source":"\\big{\\def\\x{y} (} \\renewcommand\\x{}","display":false,"warn":["none",null,null,"renewcommand-missing"]}
+{"source":"\\big{\\futurelet\\s(} \\renewcommand\\s{}","display":false,"warn":["none",null,null,"renewcommand-missing"]}
+{"source":"\\big{\\renewcommand\\lbrace{x}\\lbrace}","display":false,"warn":["token",26,1,"invalid-delimiter",{"def_end":27}]}
+{"source":"\\big{\\def\\x{y}}","display":false,"warn":["token",4,11,"invalid-delimiter"]}
+{"source":"\\big\\def\\x{y}(","display":false,"warn":["token",4,4,"function-no-arguments"]}
+{"source":"\\Bigl\\begingroup\\let\\x( \\x\\endgroup y","display":false,"warn":["ok"]}
+{"source":"\\big{\\message{a}(}","display":false,"warn":["ok"]}
+{"source":"\\big{\\show a (}","display":false,"warn":["ok"]}
+{"source":"\\set{\\big{\\def\\x{y} (}}","display":false,"warn":["none",null,null,"undefined-command"]}
+{"source":"\\tmspace+{1mu}{1em}","display":false,"warn":["ok"]}
+{"source":"\\tmspace{1mu}{}{}","display":false,"warn":["ok"]}
+{"source":"\\tmspace{}{1mu}{x}","display":false,"warn":["ok"]}
+{"source":"\\tmspace{+ }{ 1mu }{ab}","display":false,"warn":["ok"]}
+{"source":"\\left( \\tmspace+{3mu}{.1667em} x \\right)","display":false,"warn":["ok"]}
+{"source":"\\def\\a{\\tmspace+{1mu}}\\a{1em}","display":false,"warn":["ok"]}
+{"source":"\\text{a\\tmspace{-}{1em}{2pt}b}","display":false,"warn":["ok"]}
+{"source":"\\tmspace{}{}{}","display":false,"warn":["foreign",null,null,"invalid-size"]}
+{"source":"\\tmspace+{1mu}","display":false,"warn":["eof",14,0,"end-in-argument"]}
+{"source":"x^\\tmspace+{1mu}{1em}","display":false,"warn":["foreign",null,null,"function-no-arguments"]}
+{"source":"\\frac\\tmspace+{1mu}{1em}2","display":false,"warn":["token",5,8,"end-in-argument"]}
+{"source":"\\tmspace{+}{1em}{1em}","display":false,"warn":["ok"],"error":["none",null,null,"strict-math-vs-text-units"]}
 {"source":"{x}","display":false,"warn":["ok"]}
 {"source":"\\bgroup x\\egroup","display":false,"warn":["ok"]}
 {"source":"\\begingroup x\\endgroup","display":false,"warn":["ok"]}
@@ -546,7 +597,6 @@
 {"source":"\\begin{subarray}{c}a&b\\end{subarray}","display":false,"warn":["none",null,null,"subarray-columns"]}
 {"source":"\\begin{equation}a&b\\end{equation}","display":true,"warn":["token",17,1,"too-many-tabs"]}
 {"source":"\\begin{split}a&b&c\\end{split}","display":true,"warn":["token",16,1,"too-many-tabs"]}
-{"source":"\\tmspace{+}{1em}{1em}","display":false,"warn":["ok"],"error":["none",null,null,"strict-math-vs-text-units"]}
 {"source":"\\text{\\tmspace{+}{1mu}{1mu}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-math-vs-text-units"]}
 {"source":"\\text{\\tmspace{+}{1em}{1mu}}","display":false,"warn":["ok"],"error":["none",null,null,"strict-math-vs-text-units"]}
 {"source":"\\tmspace{+}{1mu}{1em}","display":false,"warn":["ok"]}
@@ -1398,8 +1448,6 @@
 {"source":"\\includegraphics[height=1em,width=1em%]{a.png}","display":false,"warn":["ok"]}
 {"source":"\\htmlStyle{width: 1%;}{x}","display":false,"warn":["ok"],"error":["none",null,null,"strict-html-extension"]}
 {"source":"\\htmlData{a=1{,}2,b=3}{x}","display":false,"warn":["ok"],"error":["none",null,null,"strict-html-extension"]}
-{"source":"\\big{\\def x{y} (}","display":false,"warn":["ok"]}
-{"source":"\\big{\\def\\x{y} (}","display":false,"warn":["ok"]}
 {"source":"\\big{\\futurelet\\s(}","display":false,"warn":["ok"]}
 {"source":"\\def[x]{x}","display":true,"warn":["ok"]}
 {"source":"\\global\\def\\foo{x} \\foo","display":true,"warn":["ok"]}

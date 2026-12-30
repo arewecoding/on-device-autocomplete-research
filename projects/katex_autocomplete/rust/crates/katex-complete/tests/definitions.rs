@@ -421,3 +421,27 @@ fn serde_round_trip() {
     assert!(text.contains("\"mode\":\"math\""), "{text}");
     assert_eq!(read::<AnalysisReport>(&text), report);
 }
+
+/// Inside the braces of a `\big` delimiter `\futurelet` is refused. After a
+/// prefix it must be recovered from in the same way, or delimiters are offered
+/// that `KaTeX` takes for the name.
+#[test]
+fn a_prefixed_futurelet_in_a_delimiter_offers_what_a_plain_one_does() {
+    let engine = Engine::new(EngineConfig::default()).unwrap_or_else(|e| panic!("{e}"));
+    let offered = |source: &str| -> Vec<String> {
+        let request = CompletionRequest::new(source, source.len()).with_mode(MathMode::Inline);
+        let response = engine.complete(&request).unwrap_or_else(|e| panic!("{e}"));
+        response
+            .candidates
+            .into_iter()
+            .map(|c| c.edit.new_text)
+            .collect()
+    };
+    for open in ["{", "\\bgroup", "\\begingroup"] {
+        let plain = offered(&format!("\\big{open}\\futurelet\\"));
+        for prefix in ["\\global", "\\long", "\\long\\global"] {
+            let source = format!("\\big{open}{prefix}\\futurelet\\");
+            assert_eq!(offered(&source), plain, "{source}");
+        }
+    }
+}
