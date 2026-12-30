@@ -226,12 +226,12 @@ release checks; CI has not run on it yet. Results are in
 
 ### After that (about 7–12 days)
 
-|     | Milestone                 | Days | Done when                                                                                                                                                                                           |
-| --- | ------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI passed; hand test of undo and IME pending. `wasm-pack` build, private npm package, playground on it.                                                                      |
-| M7  | Language server           | 2–3  | **Done** (2026-12-30); CI passed, VS Code tried by hand, Neovim by a headless smoke test. `katex-lsp`: completion and diagnostics in `.tex` and Markdown math.                                      |
-| M8  | Memory                    | 1–2  | **Done** (2026-12-30); CI passed. Optional `katex-complete-memory` provider, its tests, an owner-only counts evaluation and a Lattice guide section. Showing candidates in Lattice is its own work. |
-| M9  | Evaluation, docs, release | 3–5  | Release-ready, nothing published: README and API docs, changelog, release checks and workflow. The evaluation set v1 is frozen: 730 prefix cases cut from 1,089 formulas, most of them real.        |
+|     | Milestone                 | Days | Done when                                                                                                                                                                                                                                   |
+| --- | ------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M6  | WASM and npm package      | 1–2  | **Done** (2026-12-29); CI passed; hand test of undo and IME pending. `wasm-pack` build, private npm package, playground on it.                                                                                                              |
+| M7  | Language server           | 2–3  | **Done** (2026-12-30); CI passed, VS Code tried by hand, Neovim by a headless smoke test. `katex-lsp`: completion and diagnostics in `.tex` and Markdown math.                                                                              |
+| M8  | Memory                    | 1–2  | **Done** (2026-12-30); CI passed. Optional `katex-complete-memory` provider, its tests, an owner-only counts evaluation and a Lattice guide section. Showing candidates in Lattice is its own work.                                         |
+| M9  | Evaluation, docs, release | 3–5  | **Done** (2026-12-30); CI passed at `50322e8`. Release-ready, nothing published: README and API docs, changelog, release checks and workflow. The evaluation set v1 is frozen: 730 prefix cases cut from 1,089 formulas, most of them real. |
 
 ## Lattice integration
 

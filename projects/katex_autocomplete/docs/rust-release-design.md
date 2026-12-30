@@ -1,8 +1,7 @@
 # M9 design: evaluation set, docs and release readiness
 
-Status: design, 2026-12-30, made on branch `rust-engine` at `0753b4a` (M8 is
-built; it is marked done when its CI is green, plan progress paragraph). Not
-started. Builds on [the plan](rust-engine-plan.md) (M9 row, D7, "Hooks for the
+Status: done, 2026-12-30; CI passed at `50322e8`. Designed on branch
+`rust-engine` at `0753b4a`. Builds on [the plan](rust-engine-plan.md) (M9 row, D7, "Hooks for the
 transformer track"), ADR 0006 (frozen evaluation fixtures, checked-in reports),
 ADR 0009 (Rust library), [the M4 engine](rust-engine-design.md) (providers,
 `complete_with`), [the M6 WASM design](rust-wasm-design.md) (npm package) and
@@ -835,8 +834,9 @@ section 11.
 
 2026-12-30. T1-T11 are built; T12 (release) is the owner's.
 Nothing was published and no note was read by an agent. The one download was
-the owner-approved fetch of 4.1 (Q3). CI on GitHub has not run on this work,
-and Linux output is **Assumed** identical.
+the owner-approved fetch of 4.1 (Q3). CI on GitHub passed at `50322e8`, so the
+Linux output matches. The first run, at `207228a`, failed once in an M7
+language server test; the cause and fix are in `rust-lsp-design.md` section 21.
 
 **v1** (T10b): the 16 pinned files matched their stated sizes; their SHA-256
 values are now in `sources.json`. Harvest: 2,219 formulas (413 blocks, 1,806
