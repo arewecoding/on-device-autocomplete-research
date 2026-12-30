@@ -1,10 +1,24 @@
 {
   "name": "tauri-plugin-katex-api",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Guest bindings of tauri-plugin-katex.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arewecoding/on-device-autocomplete-research.git",
+    "directory": "projects/katex_autocomplete/rust/crates/tauri-plugin-katex"
+  },
+  "homepage": "https://github.com/arewecoding/on-device-autocomplete-research/tree/main/projects/katex_autocomplete",
+  "bugs": {
+    "url": "https://github.com/arewecoding/on-device-autocomplete-research/issues"
+  },
+  "keywords": ["tauri", "tauri-plugin", "katex", "latex", "autocomplete"],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
+  "types": "./dist-js/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist-js/index.d.ts",
@@ -12,7 +26,9 @@
     }
   },
   "files": [
-    "dist-js"
+    "dist-js",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

@@ -2,7 +2,8 @@
 
 The `katex-complete` engine compiled to WebAssembly: completion, analysis and
 checking of KaTeX source, synchronous and in the calling thread. Private and
-unpublished; the name is a placeholder.
+unpublished; the name is a placeholder. This project is not affiliated with
+KaTeX.
 
 ## Build
 
@@ -62,4 +63,12 @@ engine.dispose();
   its own.
 - `src/drift.test.ts` compares the unions with the Rust enums.
 
-The design is in `docs/rust-wasm-design.md`.
+The design is in
+[`docs/rust-wasm-design.md`](https://github.com/arewecoding/on-device-autocomplete-research/blob/main/projects/katex_autocomplete/docs/rust-wasm-design.md).
+
+## License
+
+`Apache-2.0 AND MIT`: the project is under Apache-2.0 (`LICENSE`, `NOTICE`), and
+the module holds tables generated from KaTeX and a lexer that reimplements
+KaTeX's, under the MIT License (`THIRD_PARTY_NOTICES.md`). The licenses of the
+Rust code compiled into the `.wasm` are in `THIRD_PARTY_WASM.md`.

@@ -1,15 +1,35 @@
 {
   "name": "@arewecoding/katex-complete-wasm",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "The katex-complete engine compiled to WebAssembly, with TypeScript types.",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arewecoding/on-device-autocomplete-research.git",
+    "directory": "projects/katex_autocomplete/packages/katex-complete-wasm"
+  },
+  "homepage": "https://github.com/arewecoding/on-device-autocomplete-research/tree/main/projects/katex_autocomplete",
+  "bugs": {
+    "url": "https://github.com/arewecoding/on-device-autocomplete-research/issues"
+  },
+  "keywords": ["katex", "latex", "math", "autocomplete", "wasm"],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": false,
   "files": [
     "dist",
-    "wasm"
+    "wasm",
+    "src/index.ts",
+    "src/node.ts",
+    "src/types.ts",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md",
+    "THIRD_PARTY_WASM.md"
   ],
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
